@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 17:55">
+<meta name="appv" content="2026-12-01 18:10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Испит: гасни турбини</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -30,7 +30,7 @@ h1{font-size:30px;line-height:1.08;margin:4px 0 6px;font-weight:800}
 .lab{font-weight:700;margin:18px 0 8px}
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));background:var(--card);border-radius:14px;padding:4px;gap:4px}
 .seg button{border:0;background:none;border-radius:10px;min-height:44px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;padding:6px 8px}
-.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.15);font-weight:500}
+.seg button{transition:background .2s,color .2s}.seg button[aria-pressed=true]{background:linear-gradient(135deg,#5b5ef0,#8a4fe0);color:#fff;font-weight:700;box-shadow:0 3px 10px rgba(91,94,240,.45)}
 select{font:inherit;font-size:16px;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px}
 button,select{touch-action:manipulation}
 button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
