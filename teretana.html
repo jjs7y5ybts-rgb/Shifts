@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 22:30">
+<meta name="appv" content="2026-12-02 00:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Теретана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -10,24 +10,31 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
-/* VOICE: coach in your pocket — short, motivating, concrete numbers
-   IDEA: the training log notebook on the gym bench
-   PICTURE: today's workout (or rest) big, with protein and calories bars
-   COLOUR+TYPE: deep green hero, lime accent for progress; Rubik
+/* VOICE: coach in your pocket — short, concrete numbers from your own plan
+   IDEA: the training notebook on the gym bench
+   PICTURE: today's workout (Push / Pull / Legs / Full Body) big, with protein, calories and water bars
+   COLOUR+TYPE: deep green hero, one colour per workout; Rubik
    LAYOUT: tabs plan / workout / food / weight */
 .hero{background:#1b4332}
 .bar i{background:#74c69d}
 .day{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px}
 .day .d{flex:none;width:52px;text-align:center;font-size:13px;color:var(--mut)}.day .d b{display:block;font-size:20px;color:var(--ink)}
 .day .w{flex:1}.day .w small{display:block;color:var(--mut);font-size:13px}
-.tag{flex:none;font-weight:700;border-radius:10px;padding:4px 10px;font-size:14px;color:#fff}
-.tA{background:#2f9e44}.tB{background:#1c7ed6}.tR{background:#868e96}.tS{background:#f59f00;color:#1b1400}
+.tag{flex:none;font-weight:700;border-radius:10px;padding:4px 10px;font-size:13px;color:#fff;white-space:nowrap}
+.tP{background:#d6336c}.tU{background:#1c7ed6}.tL{background:#2f9e44}.tF{background:#7048e8}.tR{background:#868e96}.tS{background:#f59f00;color:#1b1400}.tA,.tB{background:#495057}
 .ex{background:var(--card);border-radius:16px;padding:12px 14px;margin-top:10px}
-.ex h3{margin:0;font-size:17px}.ex .pl{font-size:13px;color:var(--mut)}
+.ex h3{margin:0;font-size:17px;line-height:1.25}.ex .pl{font-size:13px;color:var(--mut);margin-top:2px}
+.ex .how{font-size:13px;color:var(--mut);margin-top:6px;border-left:3px solid var(--line);padding-left:8px}
 .sets{display:grid;gap:6px;margin-top:8px}
-.sets div{display:grid;grid-template-columns:2em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.sets div{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.sets div.opt b{color:var(--mut);font-weight:500}
 .sets input{background:var(--bg);text-align:center}
 .tip{font-size:13px;color:var(--ok);margin-top:6px;font-weight:500}
+.blk{border-radius:14px;padding:10px 14px;margin-top:10px;background:var(--card);font-size:14px}
+.blk b{font-size:16px}
+table.t tr.cur td{background:var(--okb);font-weight:700}
+.wat{display:flex;gap:8px;align-items:center;margin-top:10px}.wat .v{flex:1}
+.hk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-size:15px}.hk input{width:22px;height:22px;min-height:0}
 </style>
 </head>
 <body>
@@ -38,41 +45,76 @@
 <div class="tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">План</button><button role="tab" data-t="2" aria-selected="false">Тренинг</button><button role="tab" data-t="3" aria-selected="false">Исхрана</button><button role="tab" data-t="4" aria-selected="false">Тежина</button></div>
 
 <section id="t1">
-  <h2 style="margin-top:4px">Следните 7 дена</h2>
+  <div id="blkNow"></div>
+  <h2 style="margin-top:12px">Следните 7 дена</h2>
   <div class="list" id="week"></div>
-  <p class="hint">Тренинзите паѓаат во деновите дома според твојот распоред. Првиот ден по ноќна е одмор за да се наспиеш. Тренинзите А и Б се менуваат еден по друг.</p>
-  <details><summary>Тренинг А и Б</summary><div id="plans"></div></details>
-  <details><summary>Мои податоци и цели</summary>
-    <div class="g3"><label class="f">Висина (cm)<input id="h" type="number" inputmode="numeric"></label><label class="f">Тежина (kg)<input id="w" type="number" inputmode="decimal" step="0.1"></label><label class="f">Години<input id="age" type="number" inputmode="numeric"></label></div>
-    <div class="g2" style="margin-top:10px"><label class="f">Активност<select id="act"><option value="1.45">умерена (3 тренинзи)</option><option value="1.55">активна (3–4 тренинзи + работа на нозе)</option><option value="1.7">многу активна</option></select></label>
-    <label class="f">Вишок калории (kcal/ден)<input id="sur" type="number" inputmode="numeric" step="50"></label>
-    <label class="f">Протеини (g по kg)<input id="ppk" type="number" inputmode="decimal" step="0.1"></label></div>
-    <p class="hint" id="calc"></p></details>
+  <p class="hint">Циклус од 5 дена со 3 тренинзи: ден 2 (ноќна) наутро или напладне, ден 4 и ден 5 дома. Тренинзите одат по ред Push → Pull → Legs → Full Body и продолжуваат во следниот циклус. Ако на ден 2 си премногу уморен, прескокни го тренингот.</p>
+  <details><summary>Тренинзите: вежби, серии, одмор</summary><div id="plans"></div></details>
+  <details><summary>Како да качуваш тежини</summary>
+    <p style="margin-top:0">Правилото е <b>двојна прогресија</b>: прво повторувања до горната граница, па повеќе тежина.</p>
+    <ol style="padding-left:20px;margin:0"><li>Почни со тежина со која правиш долната граница (на пр. 6 од 6–10).</li><li>Секој тренинг обиди се за +1 повторување во барем една серија.</li><li>Кога сите серии стигнат до горната граница (на пр. 3×10), качи тежина и врати се на долната граница.</li></ol>
+    <table class="t" style="margin-top:10px"><tr><th>Тип вежба</th><th>Колку да качиш</th></tr><tr><td>Нозе (Smith, леѓ-прес, RDL)</td><td>+5 kg</td></tr><tr><td>Горно тело со шипка/машина</td><td>+2,5 kg</td></tr><tr><td>Еднорачни</td><td>следниот пар (+1–2 kg)</td></tr><tr><td>Кабли и изолации</td><td>следната плочка; ако скокот е голем, прво до 20 повт.</td></tr></table>
+    <p class="hint"><b>Загревање:</b> 5 мин велосипед, па за првата вежба серии со ~40%, 60%, 75% и 85% од работната тежина (10, 8, 5, 3 повт.). За другите вежби доволни се 1–2 лесни серии.</p>
+    <p class="hint"><b>Плато</b> (2 тренинзи без напредок): провери сон и калории → намали 1 серија → ако и понатаму нема, симни тежина 5–10% и гради повторно.</p>
+  </details>
+  <details><summary>12-неделен блок</summary>
+    <label class="f">Почеток на блокот (понеделник)<input id="bst" type="date"></label>
+    <table class="t" id="blkT" style="margin-top:10px"></table>
+    <p class="hint">Порано deload ако силата паѓа 2 тренинзи по ред, спиеш лошо повеќе дена или те болат зглобовите.</p>
+  </details>
+  <details><summary>Распоред по смени: сон и храна</summary>
+    <table class="t"><tr><th>Ден</th><th>Тренинг</th><th>Сон</th><th>Храна</th></tr>
+    <tr><td>1 Дневна</td><td>Одмор</td><td>Легни рано, цела ноќ</td><td>4–5 оброци, дел носи на работа</td></tr>
+    <tr><td>2 Ноќна</td><td>Тренинг наутро/напладне</td><td>Дремка 1,5–2 ч пред смената</td><td>Главен оброк пред смената, ноќе полесно</td></tr>
+    <tr><td>3 По ноќна</td><td>Одмор, прошетка</td><td>Спиј 4–5 ч наутро, навечер нормално</td><td>Мал оброк пред спиење, потоа нормално</td></tr>
+    <tr><td>4 Слободен</td><td>Тренинг (идеално Legs)</td><td>Нормален ноќен</td><td>Нормален распоред</td></tr>
+    <tr><td>5 Слободен</td><td>Тренинг</td><td>Легни рано</td><td>Нормален распоред</td></tr></table>
+    <p class="hint">Кофеин до 6–8 ч пред сонот; на ноќна само во првата половина од смената. Недела со лош сон: тренирај 2–3 повторувања пред отказ.</p>
+  </details>
+  <details><summary>Додатоци, сон и следење</summary>
+    <table class="t"><tr><th>Додаток</th><th>Доза</th></tr><tr><td>Креатин монохидрат</td><td>5 g секој ден. +1–2 kg вода во мускулите е нормално</td></tr><tr><td>Whey протеин</td><td>25–40 g по потреба, само за да стигнеш 190 g протеини</td></tr><tr><td>Кофеин</td><td>200–300 mg, ~60 мин пред тренинг, не подоцна од 6–8 ч пред сон</td></tr><tr><td>Витамин D3</td><td>1.000–2.000 IU (октомври–април); најдобро провери со анализа</td></tr></table>
+    <p class="hint"><b>Сон:</b> 7–9 ч за 24 часа, со дремките. Денски сон: темна соба, тапи за уши, ~18–19 °C. После ноќна, очила за сонце на пат до дома.</p>
+    <p class="hint"><b>Движење:</b> 7.000–10.000 чекори дневно и 1–2 × 20–30 мин лесно кардио, не на денот за нозе.</p>
+    <p class="hint"><b>Следење:</b> тежина секое утро (неделен просек), обем на половина 1× неделно, рака, бут, гради и фотографии на 4 недели, сила секој тренинг.</p>
+    <p class="hint">Ова не е медицински совет. Ако имаш здравствен проблем или повреда, прво прашај лекар.</p>
+  </details>
 </section>
 
 <section id="t2" hidden>
-  <div class="seg" id="wsel"><button data-v="A" aria-pressed="true">Тренинг А</button><button data-v="B" aria-pressed="false">Тренинг Б</button></div>
+  <div class="seg" id="wsel"><button data-v="P" aria-pressed="true">Push</button><button data-v="U" aria-pressed="false">Pull</button><button data-v="L" aria-pressed="false">Legs</button><button data-v="F" aria-pressed="false">Full Body</button></div>
+  <div id="wInfo"></div>
   <div id="exs"></div>
-  <button class="btn" id="wsave">Зачувај тренинг</button>
-  <div class="msg hint" id="wmsg"></div>
+  <button class="btn" id="wsave" style="margin-top:14px">Зачувај тренинг</button>
+  <div class="msg hint" id="wmsg" role="status" aria-live="polite"></div>
   <h2>Историја</h2>
   <div class="list" id="hist"></div>
 </section>
 
 <section id="t3" hidden>
   <div class="card" id="today"></div>
+  <h2>Оброци од планот</h2>
+  <div class="chips" id="meals"></div>
   <h2>Брзо додај</h2>
   <div class="chips" id="foods"></div>
-  <p class="hint">Вредностите се приближни. Со допир се додава една порција.</p>
-  <details><summary>Друга храна</summary><div class="g3"><input id="cn" placeholder="Име"><input id="cp" type="number" inputmode="decimal" placeholder="Протеини g"><input id="ck" type="number" inputmode="numeric" placeholder="kcal"></div><button class="btn sec" id="cadd">Додај</button></details>
+  <p class="hint">Вредностите се приближни. Месо, ориз и овес се мерат сурови. Со допир се додава една порција.</p>
+  <details><summary>Друга храна</summary><div class="g3"><input id="cn" placeholder="Име"><input id="cp" type="number" inputmode="decimal" placeholder="Протеини g"><input id="ck" type="number" inputmode="numeric" placeholder="kcal"></div><button class="btn sec" id="cadd" style="margin-top:8px">Додај</button></details>
   <h2>Денес</h2>
   <div class="list" id="eaten"></div>
   <h2>Последни 7 дена</h2>
   <table class="t" id="days7"></table>
+  <details><summary>Замени за намирници</summary>
+    <table class="t"><tr><th>Наместо</th><th>Може</th></tr><tr><td>Пилешко 200 g</td><td>Мисирка 200 g, посно телешко 180 g, 2 конзерви туна</td></tr><tr><td>Ориз 120 g</td><td>Компири 500 g, тестенини 120 g, леб 170 g</td></tr><tr><td>Урда 150 g</td><td>Скир или грчки јогурт 250 g, 4 белки + 1 јајце</td></tr><tr><td>Грав 250 g</td><td>Леќа 250 g, наут 200 g</td></tr><tr><td>Whey 30 g</td><td>Урда или скир 250 g</td></tr></table>
+    <p class="hint"><b>Шејк кога тешко јадеш:</b> млеко + овес + банана + путер од кикирики ≈ 700–900 kcal. Добар е и за ноќна смена.</p>
+  </details>
+  <details><summary>Дневни цели</summary>
+    <div class="g2"><label class="f">Калории (kcal)<input id="tk" type="number" inputmode="numeric" step="50"></label><label class="f">Протеини (g)<input id="tp" type="number" inputmode="numeric" step="5"></label><label class="f">Масти (g)<input id="tf" type="number" inputmode="numeric" step="5"></label><label class="f">Јаглехидрати (g)<input id="tc" type="number" inputmode="numeric" step="10"></label><label class="f">Вода (L)<input id="tw" type="number" inputmode="decimal" step="0.25"></label></div>
+    <p class="hint">Од планот: ~3.450 kcal и ~190 g протеини (2,0 g/kg) секој ден, и кога не тренираш. Тоа е околу 300 kcal повеќе од што трошиш, доволно за мускул без многу маснотии. На ноќна смена истите оброци само се поместуваат.</p>
+  </details>
 </section>
 
 <section id="t4" hidden>
-  <div class="card"><div class="g2"><label class="f">Датум<input id="wd" type="date"></label><label class="f">Тежина (kg)<input id="wk" type="number" inputmode="decimal" step="0.1"></label></div><button class="btn" id="wadd">Зачувај тежина</button></div>
+  <div class="card"><div class="g2"><label class="f">Датум<input id="wd" type="date"></label><label class="f">Тежина (kg)<input id="wk" type="number" inputmode="decimal" step="0.1"></label><label class="f">Половина (cm, 1× неделно)<input id="wz" type="number" inputmode="decimal" step="0.5" placeholder="не е задолжително"></label></div><button class="btn" id="wadd" style="margin-top:10px">Зачувај</button>
+  <p class="hint">Мери се секое утро, по будење, пред јадење. Се споредува неделниот просек.</p></div>
   <div class="kpis" id="wkpi"></div>
   <div class="fig"><svg id="wsvg" aria-label="Тежина низ времето"></svg></div>
   <div id="wadv"></div>
@@ -87,73 +129,142 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const n=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
 const fmt=v=>Math.round(v).toLocaleString('de-DE');
 const f1=v=>(Math.round(v*10)/10).toString().replace('.',',');
+const f2=v=>(Math.round(v*100)/100).toString().replace('.',',');
 const TK=todayK(),TI=idx(TK);
-const PLANS={A:[['Чучњеви со шипка',4,'6–8'],['Бенч прес',4,'6–8'],['Веслање со шипка',3,'8–10'],['Рамен потисок стоечки',3,'8–10'],['Романско мртво кревање',3,'8–10'],['Бицепс со шипка',3,'10–12']],
-             B:[['Мртво кревање',3,'5'],['Коси потисок со дамбели',4,'8–10'],['Влечење на скрипец или згибови',4,'8–10'],['Нож-преса',3,'10–12'],['Странични подигања',3,'12–15'],['Трицепс на скрипец',3,'10–12']]};
-const FOODS=[['Јајце',6,72],['Пилешки гради 150 g',34,180],['Туна, 1 конзерва',25,120],['Грчки јогурт 200 g',20,140],['Протеински шејк',24,120],['Говедско мелено 150 g',30,265],['Млеко 300 ml',10,180],['Бело сирење 100 g',14,265],['Овесни 80 g',10,300],['Ориз 100 g (сув)',7,360],['Леб, 2 парчиња',6,160],['Путер од кикирики 32 g',8,190],['Банана',1,105]];
+/* Тренинзи од планот: [вежба, серии, повт., пред отказ, одмор, тип за качување, тежина сега, како се прави] */
+const ORD=['P','U','L','F'];
+const PL={
+ P:{n:'Push',m:'гради, рамена, трицепс',d:'Вкупно ~20 серии, ~70 мин. „Пред отказ“ = колку чисти повторувања ти остануваат во резерва.',tip:'Ако брзаш, прво прескокни ја пеперутката: машината веќе ја работи средината.',ex:[
+  ['Кос потисок со еднорачни','3','6–10','1–2','2–3 мин','db'],
+  ['Машина за гради (подобро рамна)','3','8–12','1; последната до отказ','2 мин','mach'],
+  ['Пеперутка (средина гради)','2','10–15','0–1','90 сек','iso'],
+  ['Кабли од горе надолу (долна гради)','2','10–15','0–1','90 сек','iso'],
+  ['Потисок за рамена со еднорачни (90°)','2','8–12','1–2','2 мин','db'],
+  ['Странично кревање (средно рамо)','3–4','12–20','0–1','60–90 сек','db'],
+  ['Трицепс над глава со еднорачен','3','10–15','0–1','90 сек','db'],
+  ['Трицепс со јаже','2','12–15','0–1','60 сек','iso']]},
+ U:{n:'Pull',m:'грб, бицепс, задно рамо',d:'Две вежби за влечење одозгора и две веслања. Barbell rows поставени на 8–12 повторувања за да се чува долниот грб.',tip:'Ако задното рамо заостанува, префрли го веднаш по веслањата.',ex:[
+  ['Lat pulldown (широк хват)','3','6–10','1–2','2–3 мин','mach'],
+  ['Barbell rows','3','8–12','1–2','2 мин','mach'],
+  ['Pulldown со кратка дршка','2','10–12','1','2 мин','mach'],
+  ['T-bar веслање (со потпора за гради ако има)','2–3','8–12','1–2','2 мин','mach'],
+  ['Бицепс на коса клупа (45–60°)','3','8–12','0–1','90 сек','db'],
+  ['Hammer curls (90°)','2','10–15','0–1','60 сек','db'],
+  ['Задно рамо (reverse pec deck / face pull)','3','12–20','0–1','60–90 сек','iso']]},
+ L:{n:'Legs',m:'нозе',d:'V-squat е заменет со леѓ-прес. Редоследот: чучњеви, леѓ-прес, RDL, па изолации.',tip:'Загревање за чучњеви: празна шипка × 10, 10 + 10 kg × 6, 15 + 15 kg × 3.',ex:[
+  ['Smith чучњеви','3','6–10','1–2','3 мин','leg','20 + 20 kg','Длабоко (бутот барем паралелно со подот), спуштај 2–3 сек.'],
+  ['Леѓ-прес','3','8–12','1','2 мин','leg','50 + 50 kg','Стапалата на средина или малку повисоко, петиците долу. Застани пред да се одлепи долниот грб.'],
+  ['RDL (романско мртво)','3','6–10','2','2–3 мин','leg','','Прав грб, шипката блиску до нозете, спуштај до силно истегнување (обично малку под колената).'],
+  ['Седечки лег-кадл (1 серија секоја нога + 2 со двете)','3–4','10–15','0–1','90 сек','iso','','Потпирачот за бутови цврсто, оската во линија со коленото, спуштај полека до полно истегнување.'],
+  ['Леѓ-екстензии','2','12–15','0–1','90 сек','iso','','Горе задржи 1 сек, спуштај полека.'],
+  ['Листови стоечки','4','10–15','0–1','60–90 сек','iso','','Петиците најдолу и пауза 1–2 сек, па најгоре на прсти. Без скокање.']]},
+ F:{n:'Full Body',m:'цело тело',d:'Goblet чучњевите се на почеток и е додаден лег-кадл, за нозете да добијат доволно работа. За гради еден потисок е доволен, бидејќи градите се тренираат и на Push.',tip:'',ex:[
+  ['Goblet чучњеви со еднорачен','3','10–15','1; последната до отказ','2 мин','db'],
+  ['Кос потисок со еднорачни (или машина)','3','6–10','1–2','2–3 мин','db'],
+  ['Flyes','2','10–15','0–1','90 сек','iso'],
+  ['Lat pulldown, обратен тесен хват','3','8–12','1–2','2 мин','mach'],
+  ['Седечко веслање','3','8–12','1–2','2 мин','mach'],
+  ['Лег-кадл','3','10–15','0–1','90 сек','iso'],
+  ['Странично кревање (средно рамо)','3','12–20','0–1','60 сек','db'],
+  ['Бицепс 21s','2','21 (7+7+7)','0–1','90 сек','iso'],
+  ['Skull crushers','2','8–12','1','90 сек','mach']]}};
+const INC={leg:[5,'+5 kg'],mach:[2.5,'+2,5 kg'],db:[2,'следниот пар (+1–2 kg)'],iso:[2.5,'следната плочка']};
+const BLK=[[1,1,'Наоѓање тежини','3 / 2','како во табелите'],[2,2,'Раст','2–3 / 1–2','како во табелите'],[3,4,'Раст','1–2 / 0–1','+1 серија за 2–3 мускули што заостануваат'],[5,5,'Најтешка','1 / 0','+1 серија ако се опоравуваш'],[6,6,'Deload','4 / 3','~50% од сериите'],[7,7,'Нов стимул','3 / 2','замени 1–2 вежби по ден'],[8,10,'Раст','2 → 1 / 1 → 0','+1 серија за мускули што заостануваат'],[11,11,'Најтешка, нови рекорди','1 / 0','+1 серија ако се опоравуваш'],[12,12,'Deload + мерење','3–4','~50% серии; фотографии и обеми']];
+const MEALS=[['1. Појадок','Овес 100 g, млеко 300 ml, whey 30 g, банана, путер од кикирики 20 g',53,915],['2. Ужина','Интегрален леб 120 g, 3 јајца, урда 150 g, домат + краставица',47,685],['3. Ручек','Пилешки гради 200 g, ориз 120 g, маслиново масло 10 g, салата',54,780],['4. Пред/по тренинг','Јогурт 300 g, банана, мед 40 g',11,405],['5. Вечера','Тавче гравче 250 g, леб 80 g, маслиново масло 10 g, салата',29,630]];
+const FOODS=[['Шејк (млеко, овес, банана, кикирики)',26,720],['Whey 30 g',24,120],['Јајце',6,72],['Пилешки гради 200 g',46,240],['Туна, 1 конзерва',25,120],['Урда 150 g',17,150],['Скир / грчки јогурт 250 g',25,175],['Јогурт 300 g',10,190],['Млеко 300 ml',10,190],['Овес 100 g',13,380],['Ориз 120 g (суров)',8,430],['Интегрален леб 120 g',12,300],['Банана',1,105],['Путер од кикирики 20 g',5,120]];
 let G;try{G=JSON.parse(localStorage.getItem('gym-v1'))}catch(e){}
-G=Object.assign({h:197,w:95,age:29,act:1.55,sur:350,ppk:1.8,food:{},ses:[],wt:[]},G||{});
+G=Object.assign({h:197,w:95,age:29,food:{},ses:[],wt:[]},G||{});
+G=Object.assign({tk:3450,tp:190,tf:90,tc:460,tw:3.75,wat:{},cr:{},bst:'2026-11-30'},G);
 const save=()=>{try{localStorage.setItem('gym-v1',JSON.stringify(G))}catch(e){}};
-const curW=()=>{const L=G.wt.slice().sort((a,b)=>a.d<b.d?-1:1);return L.length?L[L.length-1].k:n(G.w)};
-function targets(){const w=curW(),bmr=10*w+6.25*n(G.h)-5*n(G.age)+5,tdee=bmr*n(G.act);return{bmr,tdee,kcal:Math.round((tdee+n(G.sur))/50)*50,prot:Math.round(w*n(G.ppk)/5)*5}}
-/* план според смените */
-function planFor(i){const c=code(i);if(c==='D')return['R','Дневна смена','Одмор, само истегнување ако имаш сила'];
-  if(c==='N')return['R','Ноќна смена','Одмор. По желба кратко кардио пред смена'];
-  if(c==='B')return['R','Боледување','Одмор'];
-  const b=base(i);if(c==='R'&&b.t==='R'&&b.r===1)return['R','Прв ден по ноќна','Одмор и сон, без тежок тренинг'];return['T','','']}
-function trainLetter(i){let k=0;for(let j=idx('2026-01-01');j<i;j++)if(planFor(j)[0]==='T')k++;return k%2?'B':'A'}
+const T=()=>({kcal:n(G.tk)||3450,prot:n(G.tp)||190,fat:n(G.tf),carb:n(G.tc),wat:n(G.tw)||3.75});
+const lbl=w=>PL[w]?PL[w].n:(w==='A'?'Тренинг А':w==='B'?'Тренинг Б':w);
+/* блок */
+function blkWeek(i){if(!G.bst)return null;const d=i-idx(G.bst);if(d<0)return null;return Math.floor(d/7)%12+1}
+const blkRow=w=>BLK.find(r=>w>=r[0]&&w<=r[1]);
+/* план според смените: ден 1 дневна одмор, ден 2 ноќна тренинг, ден 3 по ноќна одмор, ден 4 и 5 тренинг */
+function dayInfo(i){const c=code(i),b=base(i);
+  if(c==='B')return{t:0,a:'Боледување',b:'Одмор'};
+  if(c==='D')return{t:0,a:'Дневна смена',b:'Одмор. Легни рано, цела ноќ'};
+  if(c==='N')return{t:1,a:'Ноќна смена',b:'Тренинг наутро или напладне, дремка 1,5–2 ч пред смената',night:1};
+  if(b.t==='R'&&b.r===1)return{t:0,a:'Прв ден по ноќна',b:'Одмор, прошетка. Спиј 4–5 ч наутро',first:1};
+  return{t:1,a:'Слободен ден',b:b.r===2?'Нормален ноќен сон':'Легни рано'}}
+const lastSes=()=>G.ses.filter(s=>PL[s.w]).sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0)[0];
+const nextOf=w=>ORD[(ORD.indexOf(w)+1)%4];
+function schedule(days){const out=[],ls=lastSes();let nx=ls?nextOf(ls.w):'P';
+  for(let i=TI;i<TI+days;i++){const di=dayInfo(i);let w=null;
+    if(i===TI){const done=G.ses.filter(s=>s.d===TK&&PL[s.w]).pop();if(done){w=done.w;di.done=1}else if(di.t){w=nx;nx=nextOf(nx)}}
+    else if(di.t){w=nx;nx=nextOf(nx)}
+    out.push(Object.assign(di,{i,w}))}return out}
 function dayLabel(i){const k=fromIdx(i),[y,m,d]=k.split('-').map(Number);return[['нед','пон','вто','сре','чет','пет','саб'][wday(i)],d]}
-function hero(){const t=targets(),p=planFor(TI),L=p[0]==='T'?trainLetter(TI):null,f=G.food[TK]||[],pr=f.reduce((a,x)=>a+x.p,0),kc=f.reduce((a,x)=>a+x.k,0);
-  $('hero').innerHTML='<div class="sub" style="margin:0 0 6px">Денес</div><div class="big" style="font-size:clamp(32px,9vw,46px)">'+(L?'Тренинг '+(L==='A'?'А':'Б'):'Одмор')+'</div><div class="sub">'+(L?PLANS[L].map(x=>x[0]).slice(0,3).join(', ')+'…':esc(p[1]))+'</div>'+
-  '<div style="margin-top:14px;font-size:14px">Протеини '+fmt(pr)+' / '+t.prot+' g<div class="bar"><i style="width:'+Math.min(100,pr/t.prot*100)+'%"></i></div></div><div style="margin-top:8px;font-size:14px">Калории '+fmt(kc)+' / '+fmt(t.kcal)+' kcal<div class="bar"><i style="width:'+Math.min(100,kc/t.kcal*100)+'%;background:#ffd43b"></i></div></div>'}
-function renderPlan(){let h='';for(let i=TI;i<TI+7;i++){const p=planFor(i),[wd,d]=dayLabel(i);
-    if(p[0]==='T'){const L=trainLetter(i);h+='<div class="day"><div class="d">'+wd+'<b>'+d+'</b></div><div class="w"><b>Тренинг '+(L==='A'?'А':'Б')+'</b><small>'+PLANS[L].map(x=>x[0]).join(', ')+'</small></div><span class="tag t'+L+'">'+(L==='A'?'А':'Б')+'</span></div>'}
-    else h+='<div class="day"><div class="d">'+wd+'<b>'+d+'</b></div><div class="w"><b>'+esc(p[1])+'</b><small>'+esc(p[2])+'</small></div><span class="tag '+(p[1].startsWith('Прв')?'tS':'tR')+'">одмор</span></div>'}
-  $('week').innerHTML=h;
-  $('plans').innerHTML=['A','B'].map(L=>'<b>Тренинг '+(L==='A'?'А':'Б')+'</b><table class="t">'+PLANS[L].map(x=>'<tr><td>'+esc(x[0])+'</td><td class="r">'+x[1]+' × '+x[2]+'</td></tr>').join('')+'</table>').join('<div style="height:12px"></div>')+'<p class="hint">Почни со тежина со која можеш да направиш горната граница на повторувања со уредна техника. Кога ќе ја стигнеш во сите серии, следниот пат додај 2,5 kg.</p>';
-  ['h','w','age','sur','ppk'].forEach(k=>{if(document.activeElement!==$(k))$(k).value=G[k]});$('act').value=String(G.act);
-  const t=targets();$('calc').textContent='Основен метаболизам околу '+fmt(t.bmr)+' kcal, потрошувачка со активност околу '+fmt(t.tdee)+' kcal. За качување: '+fmt(t.kcal)+' kcal и '+t.prot+' g протеини дневно, со цел +0,25 до +0,5 kg неделно.'}
-['h','w','age','sur','ppk','act'].forEach(k=>$(k).addEventListener('input',e=>{G[k]=e.target.value;save();renderPlan();hero()}));
+function hero(){const t=T(),s=schedule(1)[0],f=G.food[TK]||[],pr=f.reduce((a,x)=>a+x.p,0),kc=f.reduce((a,x)=>a+x.k,0),wa=(G.wat[TK]||0)*0.5;
+  $('hero').innerHTML='<div class="sub" style="margin:0 0 6px">Денес'+(s.done?' · завршено ✓':'')+'</div><div class="big" style="font-size:clamp(32px,9vw,46px)">'+(s.w?esc(PL[s.w].n):'Одмор')+'</div><div class="sub">'+(s.w?esc(PL[s.w].m)+(s.night?' · пред ноќна, ако си уморен прескокни':''):esc(s.a))+'</div>'+
+  '<div style="margin-top:14px;font-size:14px">Протеини '+fmt(pr)+' / '+t.prot+' g<div class="bar"><i style="width:'+Math.min(100,pr/t.prot*100)+'%"></i></div></div><div style="margin-top:8px;font-size:14px">Калории '+fmt(kc)+' / '+fmt(t.kcal)+' kcal<div class="bar"><i style="width:'+Math.min(100,kc/t.kcal*100)+'%;background:#ffd43b"></i></div></div><div style="margin-top:8px;font-size:14px">Вода '+f1(wa)+' / '+f2(t.wat)+' L<div class="bar"><i style="width:'+Math.min(100,wa/t.wat*100)+'%;background:#4dabf7"></i></div></div>'}
+function blkBanner(i){const w=blkWeek(i);if(!w)return'';const r=blkRow(w);return'<div class="blk"><b>Недела '+w+' од 12 · '+esc(r[2])+'</b><br>Пред отказ (основни / изолации): <b>'+esc(r[3])+'</b> · серии: '+esc(r[4])+'</div>'}
+function renderPlan(){$('blkNow').innerHTML=blkBanner(TI);
+  $('week').innerHTML=schedule(7).map(s=>{const[wd,d]=dayLabel(s.i);
+    if(s.w)return'<div class="day"><div class="d">'+wd+'<b>'+d+'</b></div><div class="w"><b>'+esc(PL[s.w].n)+(s.done?' ✓':'')+'</b><small>'+esc(s.a)+' · '+esc(PL[s.w].m)+'</small></div><span class="tag t'+s.w+'">'+esc(PL[s.w].n)+'</span></div>';
+    return'<div class="day"><div class="d">'+wd+'<b>'+d+'</b></div><div class="w"><b>'+esc(s.a)+'</b><small>'+esc(s.b)+'</small></div><span class="tag '+(s.first?'tS':'tR')+'">одмор</span></div>'}).join('');
+  $('plans').innerHTML=ORD.map(w=>{const p=PL[w];return'<h3 style="margin:14px 0 4px">'+esc(p.n)+' – '+esc(p.m)+'</h3><p class="hint" style="margin:0 0 6px">'+esc(p.d)+'</p><table class="t"><tr><th>Вежба</th><th>Серии × повт.</th><th>Пред отказ</th><th>Одмор</th></tr>'+p.ex.map(x=>'<tr><td>'+esc(x[0])+(x[6]?' <small>('+esc(x[6])+')</small>':'')+'</td><td>'+esc(x[1])+' × '+esc(x[2])+'</td><td>'+esc(x[3])+'</td><td>'+esc(x[4])+'</td></tr>').join('')+'</table>'+(p.tip?'<p class="hint">'+esc(p.tip)+'</p>':'')}).join('');
+  if(document.activeElement!==$('bst'))$('bst').value=G.bst||'';const cw=blkWeek(TI);
+  $('blkT').innerHTML='<tr><th>Недела</th><th>Фаза</th><th>Пред отказ</th><th>Серии</th></tr>'+BLK.map(r=>'<tr'+(cw&&cw>=r[0]&&cw<=r[1]?' class="cur"':'')+'><td>'+(r[0]===r[1]?r[0]:r[0]+'–'+r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td>'+esc(r[4])+'</td></tr>').join('')}
+$('bst').addEventListener('change',e=>{G.bst=e.target.value;save();renderPlan();renderW()});
 /* тренинг */
-let WL=planFor(TI)[0]==='T'?trainLetter(TI):'A';
-function lastSes(L){return G.ses.filter(s=>s.w===L).sort((a,b)=>a.d<b.d?1:-1)[0]}
-function renderW(){$('wsel').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===WL));const last=lastSes(WL);
-  $('exs').innerHTML=PLANS[WL].map((x,ei)=>{const ls=last&&last.ex[ei]||[],top=+String(x[2]).split('–').pop(),hit=ls.length&&ls.every(s=>s.r>=top),sug=ls.length?(hit?n(ls[0].kg)+2.5:n(ls[0].kg)):'';
-    let rows='';for(let s=0;s<x[1];s++){const pv=ls[s]||{};rows+='<div><b>'+(s+1)+'.</b><input type="number" inputmode="decimal" step="0.5" placeholder="kg" data-e="'+ei+'" data-s="'+s+'" data-f="kg" value="'+(sug!==''?sug:'')+'"><input type="number" inputmode="numeric" placeholder="повт. ('+x[2]+')" data-e="'+ei+'" data-s="'+s+'" data-f="r"></div>'}
-    return'<div class="ex"><h3>'+esc(x[0])+'</h3><div class="pl">'+x[1]+' серии × '+x[2]+' повторувања'+(ls.length?' · минатиот пат: '+ls.map(s=>f1(s.kg)+'×'+s.r).join(', '):'')+'</div><div class="sets">'+rows+'</div>'+(hit?'<div class="tip">Ги стигна сите повторувања минатиот пат: додадени се 2,5 kg.</div>':'')+'</div>'}).join('');
-  $('hist').innerHTML=G.ses.length?G.ses.slice().sort((a,b)=>a.d<b.d?1:-1).slice(0,20).map(s=>{const vol=s.ex.flat().reduce((a,x)=>a+n(x.kg)*n(x.r),0),i=G.ses.indexOf(s),[y,m,d]=s.d.split('-');
-    return'<div class="item"><span class="tag t'+s.w+'">'+(s.w==='A'?'А':'Б')+'</span><div class="m"><b>'+(+d)+'.'+(+m)+'.'+y+'</b><small>волумен '+fmt(vol)+' kg</small></div><button class="x" data-sd="'+i+'" aria-label="Избриши">✕</button></div>'}).join(''):'<p class="hint">Сè уште нема зачувани тренинзи.</p>'}
-$('wsel').onclick=e=>{const b=e.target.closest('[data-v]');if(b){WL=b.dataset.v;renderW()}};
-$('wsave').onclick=()=>{const ex=PLANS[WL].map(()=>[]);document.querySelectorAll('#exs input[data-f="r"]').forEach(inp=>{const e=+inp.dataset.e,s=+inp.dataset.s,r=n(inp.value),kg=n(document.querySelector('#exs input[data-f="kg"][data-e="'+e+'"][data-s="'+s+'"]').value);if(r>0)ex[e][s]={kg,r}});
-  ex.forEach((a,i)=>ex[i]=a.filter(Boolean));if(!ex.some(a=>a.length)){$('wmsg').textContent='Внеси барем една серија со повторувања.';return}
-  G.ses.push({d:TK,w:WL,ex});save();$('wmsg').textContent='Тренингот е зачуван. Браво!';renderW()};
+let WL=(schedule(1)[0].w)||(lastSes()?nextOf(lastSes().w):'P');
+const top=r=>{const m=String(r).split('(')[0].match(/\d+/g);return m?+m[m.length-1]:0};
+const nSets=s=>{const m=String(s).match(/\d+/g);return m?+m[m.length-1]:3};
+const minSets=s=>{const m=String(s).match(/\d+/g);return m?+m[0]:3};
+function prevFor(w,name){const L=G.ses.filter(s=>s.w===w).sort((a,b)=>a.d<b.d?1:-1);for(const s of L){const e=(s.ex||[]).find(x=>x&&!Array.isArray(x)&&x.n===name);if(e&&e.s.length)return e.s}return null}
+function renderW(){$('wsel').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===WL));const p=PL[WL];
+  $('wInfo').innerHTML=blkBanner(TI)+'<p class="hint" style="margin:8px 0 0">'+esc(p.d)+(p.tip?' '+esc(p.tip):'')+'</p>';
+  $('exs').innerHTML=p.ex.map((x,ei)=>{const ls=prevFor(WL,x[0])||[],tp=top(x[2]),inc=INC[x[5]],hit=ls.length>=minSets(x[1])&&ls.every(s=>s.r>=tp),
+      base=ls.length?Math.max(...ls.map(s=>n(s.kg))):'',sug=ls.length?(hit?base+inc[0]:base):'';
+    let rows='';const ns=nSets(x[1]),mn=minSets(x[1]);for(let s=0;s<ns;s++)rows+='<div'+(s>=mn?' class="opt"':'')+'><b>'+(s+1)+'.</b><input type="number" inputmode="decimal" step="0.5" placeholder="kg" aria-label="Серија '+(s+1)+' kg" data-e="'+ei+'" data-s="'+s+'" data-f="kg" value="'+(sug!==''?sug:'')+'"><input type="number" inputmode="numeric" placeholder="повт. ('+esc(x[2].split(' ')[0])+')" aria-label="Серија '+(s+1)+' повторувања" data-e="'+ei+'" data-s="'+s+'" data-f="r"></div>';
+    const goal=ls.length?(hit?'Ги стигна '+tp+' повт. во сите серии: качи '+inc[1]+' и почни од долната граница.':'Иста тежина, обиди се за +1 повторување во барем една серија.'):'';
+    return'<div class="ex"><h3>'+(ei+1)+'. '+esc(x[0])+'</h3><div class="pl">'+esc(x[1])+' × '+esc(x[2])+' · пред отказ '+esc(x[3])+' · одмор '+esc(x[4])+(x[6]?' · тежина сега: '+esc(x[6]):'')+'</div>'+
+      (ls.length?'<div class="pl">Минатиот пат: '+ls.map(s=>f1(s.kg)+'×'+s.r).join(', ')+'</div>':'')+(x[7]?'<div class="how">'+esc(x[7])+'</div>':'')+'<div class="sets">'+rows+'</div>'+(goal?'<div class="tip">'+esc(goal)+'</div>':'')+'</div>'}).join('');
+  $('hist').innerHTML=G.ses.length?G.ses.slice().sort((a,b)=>a.d<b.d?1:-1).slice(0,25).map(s=>{const all=(s.ex||[]).flatMap(e=>Array.isArray(e)?e:(e&&e.s)||[]),vol=all.reduce((a,x)=>a+n(x.kg)*n(x.r),0),i=G.ses.indexOf(s),[y,m,d]=s.d.split('-');
+    return'<div class="item"><span class="tag t'+esc(s.w)+'">'+esc(lbl(s.w))+'</span><div class="m"><b>'+(+d)+'.'+(+m)+'.'+y+'</b><small>'+all.length+' серии · волумен '+fmt(vol)+' kg</small></div><button class="x" data-sd="'+i+'" aria-label="Избриши">✕</button></div>'}).join(''):'<p class="hint">Сè уште нема зачувани тренинзи.</p>'}
+$('wsel').onclick=e=>{const b=e.target.closest('[data-v]');if(b){WL=b.dataset.v;$('wmsg').textContent='';renderW()}};
+$('wsave').onclick=()=>{const p=PL[WL],ex=p.ex.map(x=>({n:x[0],s:[]}));document.querySelectorAll('#exs input[data-f="r"]').forEach(inp=>{const e=+inp.dataset.e,s=+inp.dataset.s,r=n(inp.value),kg=n(document.querySelector('#exs input[data-f="kg"][data-e="'+e+'"][data-s="'+s+'"]').value);if(r>0)ex[e].s.push({kg,r})});
+  if(!ex.some(a=>a.s.length)){$('wmsg').textContent='Внеси барем една серија со повторувања.';return}
+  G.ses=G.ses.filter(s=>!(s.d===TK&&s.w===WL));G.ses.push({d:TK,w:WL,ex:ex.filter(a=>a.s.length)});save();$('wmsg').textContent='Тренингот е зачуван. Следниот е '+PL[nextOf(WL)].n+'.';renderW();renderPlan();hero()};
 /* исхрана */
-function renderF(){const t=targets(),f=G.food[TK]||[],pr=f.reduce((a,x)=>a+x.p,0),kc=f.reduce((a,x)=>a+x.k,0);
-  $('today').innerHTML='<b>Протеини</b> '+fmt(pr)+' / '+t.prot+' g · фали '+fmt(Math.max(0,t.prot-pr))+' g<div class="bar"><i style="width:'+Math.min(100,pr/t.prot*100)+'%"></i></div><div style="margin-top:10px"><b>Калории</b> '+fmt(kc)+' / '+fmt(t.kcal)+' kcal · фали '+fmt(Math.max(0,t.kcal-kc))+'</div><div class="bar"><i style="width:'+Math.min(100,kc/t.kcal*100)+'%;background:#f59f00"></i></div>';
+function renderF(){const t=T(),f=G.food[TK]||[],pr=f.reduce((a,x)=>a+x.p,0),kc=f.reduce((a,x)=>a+x.k,0),wa=(G.wat[TK]||0)*0.5;
+  $('today').innerHTML='<b>Протеини</b> '+fmt(pr)+' / '+t.prot+' g · фали '+fmt(Math.max(0,t.prot-pr))+' g<div class="bar"><i style="width:'+Math.min(100,pr/t.prot*100)+'%"></i></div><div style="margin-top:10px"><b>Калории</b> '+fmt(kc)+' / '+fmt(t.kcal)+' kcal · фали '+fmt(Math.max(0,t.kcal-kc))+'</div><div class="bar"><i style="width:'+Math.min(100,kc/t.kcal*100)+'%;background:#f59f00"></i></div>'+
+    '<div class="wat"><div class="v"><b>Вода</b> '+f1(wa)+' / '+f2(t.wat)+' L<div class="bar"><i style="width:'+Math.min(100,wa/t.wat*100)+'%;background:#4dabf7"></i></div></div><button class="btn sm sec" id="wm" aria-label="Одземи 0,5 L">−</button><button class="btn sm" id="wp">+0,5 L</button></div>'+
+    '<label class="hk"><input type="checkbox" id="crk"'+(G.cr[TK]?' checked':'')+'> Креатин 5 g земен денес</label>'+
+    '<p class="hint" style="margin:6px 0 0">Цел за масти ~'+t.fat+' g и јаглехидрати ~'+t.carb+' g.</p>';
+  $('wp').onclick=()=>{G.wat[TK]=(G.wat[TK]||0)+1;save();renderF()};$('wm').onclick=()=>{G.wat[TK]=Math.max(0,(G.wat[TK]||0)-1);save();renderF()};
+  $('crk').onchange=e=>{if(e.target.checked)G.cr[TK]=1;else delete G.cr[TK];save()};
+  $('meals').innerHTML=MEALS.map((x,i)=>'<button class="chip" data-ml="'+i+'" title="'+esc(x[1])+'">'+esc(x[0])+' · '+x[3]+' kcal · '+x[2]+' g</button>').join('');
   $('foods').innerHTML=FOODS.map((x,i)=>'<button class="chip" data-fd="'+i+'">'+esc(x[0])+' · '+x[1]+' g</button>').join('');
-  $('eaten').innerHTML=f.length?f.map((x,i)=>'<div class="item"><div class="m"><b>'+esc(x.n)+'</b><small>'+x.k+' kcal</small></div><span class="v">'+f1(x.p)+' g</span><button class="x" data-fx="'+i+'" aria-label="Избриши">✕</button></div>').join(''):'<p class="hint">Денес сè уште ништо не е внесено.</p>';
+  $('eaten').innerHTML=f.length?f.map((x,i)=>'<div class="item"><div class="m"><b>'+esc(x.n)+'</b><small>'+fmt(x.k)+' kcal</small></div><span class="v">'+f1(x.p)+' g</span><button class="x" data-fx="'+i+'" aria-label="Избриши">✕</button></div>').join(''):'<p class="hint">Денес сè уште ништо не е внесено.</p>';
   let rows='<tr><th>Ден</th><th class="r">Протеини</th><th class="r">kcal</th></tr>';for(let i=TI-6;i<=TI;i++){const k=fromIdx(i),L=G.food[k]||[],[wd,d]=dayLabel(i),p=L.reduce((a,x)=>a+x.p,0),c=L.reduce((a,x)=>a+x.k,0);rows+='<tr><td>'+wd+' '+d+'</td><td class="r '+(p>=t.prot?'pos':'')+'">'+fmt(p)+' g</td><td class="r">'+fmt(c)+'</td></tr>'}
-  $('days7').innerHTML=rows;hero()}
+  $('days7').innerHTML=rows;
+  ['tk','tp','tf','tc','tw'].forEach(k=>{if(document.activeElement!==$(k))$(k).value=G[k]});hero()}
+['tk','tp','tf','tc','tw'].forEach(k=>$(k).addEventListener('input',e=>{G[k]=e.target.value;save();renderF()}));
 const addFood=(nm,p,k)=>{(G.food[TK]=G.food[TK]||[]).push({n:nm,p,k});save();renderF()};
+$('meals').onclick=e=>{const b=e.target.closest('[data-ml]');if(b){const x=MEALS[+b.dataset.ml];addFood(x[0]+': '+x[1],x[2],x[3])}};
 $('foods').onclick=e=>{const b=e.target.closest('[data-fd]');if(b){const x=FOODS[+b.dataset.fd];addFood(x[0],x[1],x[2])}};
 $('cadd').onclick=()=>{const nm=$('cn').value.trim()||'Храна';addFood(nm,n($('cp').value),n($('ck').value));$('cn').value=$('cp').value=$('ck').value=''};
 /* тежина */
+function weekAvg(L,from,to){const v=L.filter(p=>{const i=idx(p.d);return i>=from&&i<=to}).map(p=>p.k);return v.length>=3?v.reduce((a,b)=>a+b)/v.length:null}
 function renderWt(){const L=G.wt.slice().sort((a,b)=>a.d<b.d?-1:1),s=$('wsvg');
-  const first=L[0],last=L[L.length-1];let rate=null;
-  if(L.length>=2){const x=L.map(p=>idx(p.d)),y=L.map(p=>p.k),mx=x.reduce((a,b)=>a+b)/x.length,my=y.reduce((a,b)=>a+b)/y.length;let nu=0,de=0;x.forEach((v,i)=>{nu+=(v-mx)*(y[i]-my);de+=(v-mx)**2});rate=de?nu/de*7:0}
-  $('wkpi').innerHTML='<div class="kpi">Сега<b>'+(last?f1(last.k)+' kg':f1(n(G.w))+' kg')+'</b></div><div class="kpi">Вкупно<b class="'+(last&&first&&last.k-first.k>=0?'pos':'neg')+'">'+(L.length>=2?(last.k-first.k>=0?'+':'')+f1(last.k-first.k)+' kg':'—')+'</b></div><div class="kpi">Темпо<b>'+(rate===null?'—':(rate>=0?'+':'')+f1(rate)+' kg/нед.')+'</b></div>';
-  let adv='';if(rate!==null&&L.length>=4&&idx(last.d)-idx(first.d)>=14){if(rate<0.15)adv='<div class="alert warn">Качуваш побавно од целта. Додај околу 150–200 kcal дневно.</div>';else if(rate>0.6)adv='<div class="alert warn">Качуваш побрзо од целта, па можно е повеќе масно. Одземи околу 150 kcal дневно.</div>';else adv='<div class="alert ok">Темпото е во целта, продолжи така.</div>'}
+  const first=L[0],last=L[L.length-1],a1=weekAvg(L,TI-6,TI),a0=weekAvg(L,TI-13,TI-7),dw=a1!==null&&a0!==null?a1-a0:null,wz=L.filter(p=>p.z).pop();
+  $('wkpi').innerHTML='<div class="kpi">Сега<b>'+(last?f1(last.k)+' kg':f1(n(G.w))+' kg')+'</b></div><div class="kpi">Просек оваа недела<b>'+(a1!==null?f1(a1)+' kg':'—')+'</b></div><div class="kpi">Промена од минатата<b class="'+(dw===null?'':dw>=0?'pos':'neg')+'">'+(dw===null?'—':(dw>=0?'+':'')+f1(dw)+' kg')+'</b></div><div class="kpi">Половина<b>'+(wz?f1(wz.z)+' cm':'—')+'</b></div>';
+  let adv='';if(dw!==null){if(dw<0.1)adv='<div class="alert warn">Помалку од +0,1 kg неделно: додај 150–200 kcal дневно (на пр. +50 g ориз суров).</div>';else if(dw<0.2)adv='<div class="alert warn">Малку под целта. Следи уште една недела, па ако остане така додај 150–200 kcal.</div>';else if(dw<=0.5)adv='<div class="alert ok">+0,2–0,5 kg неделно: ништо не менувај.</div>';else if(dw<=0.6)adv='<div class="alert warn">Малку над целта. Следи уште една недела.</div>';else adv='<div class="alert warn">Повеќе од +0,6 kg неделно: одземи 150–200 kcal дневно.</div>'}
+  else adv='<p class="hint">Совет за калориите ќе се појави кога ќе имаш барем 3 мерења во секоја од последните две недели. Корекција се прави на секои 2 недели.</p>';
   $('wadv').innerHTML=adv;
-  $('wlist').innerHTML=L.slice().reverse().slice(0,30).map(p=>{const i=G.wt.indexOf(p),[y,m,d]=p.d.split('-');return'<div class="item"><div class="m"><b>'+(+d)+'.'+(+m)+'.'+y+'</b></div><span class="v">'+f1(p.k)+' kg</span><button class="x" data-wx="'+i+'" aria-label="Избриши">✕</button></div>'}).join('');
+  $('wlist').innerHTML=L.slice().reverse().slice(0,30).map(p=>{const i=G.wt.indexOf(p),[y,m,d]=p.d.split('-');return'<div class="item"><div class="m"><b>'+(+d)+'.'+(+m)+'.'+y+'</b>'+(p.z?'<small>половина '+f1(p.z)+' cm</small>':'')+'</div><span class="v">'+f1(p.k)+' kg</span><button class="x" data-wx="'+i+'" aria-label="Избриши">✕</button></div>'}).join('');
   const W=s.clientWidth,H=s.clientHeight;if(!W||L.length<2){s.innerHTML=W?'<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="var(--mut)" font-size="14">Внеси барем 2 мерења за графиконот</text>':'';return}
-  const xs=L.map(p=>idx(p.d)),ys=L.map(p=>p.k),x0=Math.min(...xs),x1=Math.max(...xs),lo=Math.min(...ys)-0.5,hi=Math.max(...ys)+0.5,Lm=38,R=8,T=10,B=22,X=v=>Lm+(v-x0)/(x1-x0||1)*(W-Lm-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
-  s.innerHTML='<rect x="'+Lm+'" y="'+T+'" width="'+(W-Lm-R)+'" height="'+(H-T-B)+'" rx="8" fill="var(--card)"/>'+[lo+0.5,hi-0.5].map(v=>'<text x="'+(Lm-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--mut)">'+f1(v)+'</text>').join('')+
+  const xs=L.map(p=>idx(p.d)),ys=L.map(p=>p.k),x0=Math.min(...xs),x1=Math.max(...xs),lo=Math.min(...ys)-0.5,hi=Math.max(...ys)+0.5,Lm=38,R=8,Tp=10,B=22,X=v=>Lm+(v-x0)/(x1-x0||1)*(W-Lm-R),Y=v=>Tp+(1-(v-lo)/(hi-lo))*(H-Tp-B);
+  s.innerHTML='<rect x="'+Lm+'" y="'+Tp+'" width="'+(W-Lm-R)+'" height="'+(H-Tp-B)+'" rx="8" fill="var(--card)"/>'+[lo+0.5,hi-0.5].map(v=>'<text x="'+(Lm-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--mut)">'+f1(v)+'</text>').join('')+
     '<path d="'+L.map((p,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+','+Y(p.k).toFixed(1)).join('')+'" fill="none" stroke="#2f9e44" stroke-width="3"/>'+L.map((p,i)=>'<circle cx="'+X(xs[i])+'" cy="'+Y(p.k)+'" r="3.5" fill="#2f9e44"/>').join('')}
 $('wd').value=TK;
-$('wadd').onclick=()=>{const k=n($('wk').value);if(!k){$('wk').focus();return}const d=$('wd').value||TK;G.wt=G.wt.filter(x=>x.d!==d);G.wt.push({d,k});$('wk').value='';save();renderWt();hero()};
+$('wadd').onclick=()=>{const k=n($('wk').value);if(!k){$('wk').focus();return}const d=$('wd').value||TK,z=n($('wz').value);G.wt=G.wt.filter(x=>x.d!==d);const o={d,k};if(z)o.z=z;G.wt.push(o);$('wk').value=$('wz').value='';save();renderWt();hero()};
 new ResizeObserver(renderWt).observe(document.querySelector('#t4 .fig'));
 document.addEventListener('click',e=>{const a=e.target.closest('[data-fx]');if(a){G.food[TK].splice(+a.dataset.fx,1);save();renderF()}
-  const b=e.target.closest('[data-sd]');if(b){G.ses.splice(+b.dataset.sd,1);save();renderW()}
+  const b=e.target.closest('[data-sd]');if(b){G.ses.splice(+b.dataset.sd,1);save();renderW();renderPlan();hero()}
   const c=e.target.closest('[data-wx]');if(c){G.wt.splice(+c.dataset.wx,1);save();renderWt();hero()}});
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));[1,2,3,4].forEach(j=>$('t'+j).hidden=b.dataset.t!=j);if(b.dataset.t==='4')renderWt()};
 renderPlan();renderW();renderF();renderWt();hero();
