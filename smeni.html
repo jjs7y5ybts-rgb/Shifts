@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 17:55">
+<meta name="appv" content="2026-12-01 18:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои смени</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -143,6 +143,7 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
 .food{margin-top:18px;background:var(--card);border-radius:18px;padding:14px 16px}.food .pin{margin:0}.food input{background:var(--bg)}
 #fres{margin-top:10px;font-size:15px}#fres b{font-size:20px}
 .pay2{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:6px 0}.pay2+.pay2{border-top:1px solid var(--line)}
+.fee{margin-top:14px;background:#e3f6ea;color:#14532d;border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:15px}.fee b{font-size:19px}.fee .tt{flex-basis:100%;font-size:14px}.fee .tt b{font-size:16px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.res{transition:none}}
 </style>
@@ -351,10 +352,10 @@ function renderPay(){const[y,m]=view.split('-').map(Number),R=hours(y,m),P=S.pay
   const tax=Math.max(0,(G-C-num(P.la))*0.1),net=G-C-tax;
   const fk=view,fm=(S.pay.fm||{})[fk],nh=(R.A.wN+R.A.sN+R.A.hN+R.A.xN)/60,hasM=fm!==undefined&&fm!=='',food=hasM?num(fm):num(S.pay.fs)*nh,impl=nh?num(fm)/nh:0;
   $('fres').innerHTML=(hasM?'<div class="hint" style="margin:0 0 6px">Внесен точен износ за '+esc(MN[m-1])+'. Тоа е <b style="font-size:15px">'+esc(fmtk(impl.toFixed(2)))+' ден. по ноќен час</b> ('+esc(fmtk(+nh.toFixed(2)))+' ноќни часа).'+(nh&&Math.abs(impl-num(S.pay.fs))>=0.01?' <button id="fuse" style="min-height:36px;margin-top:6px">Користи ја оваа стапка</button>':'')+'</div>':'<div class="hint" style="margin:0 0 6px">'+esc(fmtk(num(S.pay.fs)))+' ден. × '+esc(fmtk(+nh.toFixed(2)))+' ноќни часа (22–06). Проценка: внеси го точниот износ од платната листа ако го знаеш. Не влегува во бруто, па нема придонеси ни данок.</div>')+
-    '<div class="pay2"><span>Нето плата</span><span>'+(b?esc(den(net)):'—')+'</span></div><div class="pay2"><span>+ Исхрана</span><span>'+esc(den(food))+'</span></div><div class="pay2"><span><b style="font-size:17px">Вкупно на сметка</b></span><b>'+esc(den((b?net:0)+food))+'</b></div>';
+    '';
   if(document.activeElement!==$('pfs'))$('pfs').value=S.pay.fs??'';if(document.activeElement!==$('pfm'))$('pfm').value=fm??'';
   const bb=Math.min(b,69141*16),bn=b-bb*0.28-Math.max(0,(b-bb*0.28-num(P.la))*0.1),df=net-bn,dp=bn?df/bn*100:0;
-  $('ptot').innerHTML=b?'<div class="sub" style="margin:0 0 6px">Нето плата за '+esc(MN[m-1])+'</div><div class="big">'+esc(den(net))+'</div><div class="sub">Бруто '+esc(den(G))+' · '+R.wd+' календарски работни дена ('+fond+' ч фонд) · '+esc(den(rate))+' по час</div><div class="diff"><b>'+(df>=0?'+':'−')+esc(den(Math.abs(df)))+' ('+(df>=0?'+':'−')+esc(fmtk(Math.abs(dp).toFixed(1)))+'%)</b> во однос на основицата<small>'+esc(den(b))+' бруто = '+esc(den(bn))+' нето</small></div>'
+  $('ptot').innerHTML=b?'<div class="sub" style="margin:0 0 6px">Нето плата за '+esc(MN[m-1])+'</div><div class="big">'+esc(den(net))+'</div><div class="sub">Бруто '+esc(den(G))+' · '+R.wd+' календарски работни дена ('+fond+' ч фонд) · '+esc(den(rate))+' по час</div><div class="fee"><span>Надоместоци (исхрана)</span><b>+'+esc(den(food))+'</b><span class="tt">Вкупно на сметка <b>'+esc(den(net+food))+'</b></span></div><div class="diff"><b>'+(df>=0?'+':'−')+esc(den(Math.abs(df)))+' ('+(df>=0?'+':'−')+esc(fmtk(Math.abs(dp).toFixed(1)))+'%)</b> во однос на основицата<small>'+esc(den(b))+' бруто = '+esc(den(bn))+' нето</small></div>'
     :'<div class="big" style="font-size:28px">Внеси бруто плата</div><div class="sub">и години стаж за да ја видиш нето платата.</div>';
   $('ptab').innerHTML=!b?'':'<tr class="hd"><td>Заработка</td><td></td></tr>'+lines+(sm?'<tr><td>Додаток за смени<small>5% на часовите во смена</small></td><td>'+den(sm)+'</td></tr>':'')+
     (mt?'<tr><td>Минат труд<small>'+esc(fmtk(+pct.toFixed(2)))+'% ('+esc(String(num(P.y)))+' год.)</small></td><td>'+den(mt)+'</td></tr>':'')+
