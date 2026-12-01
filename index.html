@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 21:00">
+<meta name="appv" content="2026-12-01 22:45">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -44,13 +44,22 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
 .soon b{display:block;font-size:30px;font-weight:400;line-height:1}
 .foot{margin-top:28px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px}
 .foot button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.bk{display:flex;gap:8px;flex:none;margin-top:2px}
+.bk button{display:grid;justify-items:center;gap:1px;font:inherit;font-size:12px;font-weight:500;color:var(--ink);background:none;border:1px solid var(--line);border-radius:14px;min-width:60px;min-height:52px;padding:6px 8px;cursor:pointer}
+.bk svg{width:20px;height:20px}
+.bmsg{font-size:14px;color:var(--mut);margin:-12px 0 14px;min-height:0}
+.bmsg.ok{color:#2f9e44}.bmsg.no{color:#e0453a}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="day" id="day"></div>
-<h1>Мои алатки</h1>
+<div class="top"><div><div class="day" id="day"></div>
+<h1>Мои алатки</h1></div>
+<div class="bk"><button id="bkE" type="button" aria-label="Извези резервна копија"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Извези</button><button id="bkI" type="button" aria-label="Увези резервна копија"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Увези</button></div></div>
+<input type="file" id="bkF" accept=".json,application/json,text/plain" hidden>
+<div class="bmsg" id="bkM" role="status" aria-live="polite"></div>
 <div class="grp">Работа</div>
 <div class="grid">
   <a class="tile t1 wide" id="ts" href="smeni.html">
@@ -121,6 +130,31 @@ let u=0;for(const[k,v]of Object.entries(S.ov))if(v==='G'&&k.slice(0,4)==y){const
 const left=num(V.ent)+num(V.car)-u*P-V.man.reduce((a,x)=>a+num(x.n),0),L=+left.toFixed(1);
 if($('ov'))$('ov').textContent=fmtk(L)+(Math.abs(L)===1?' ден':' дена');
 if($('os'))$('os').textContent=L<0?'преминато':'остануваат во '+y;
+/* резервна копија */
+{const KEYS=['smeni-v2','ispit-v1','familija-v1','familija-gen','familija-gs','ccpp-v1','motor-v1','gym-v1','trade-v1'],
+  NAMES={'smeni-v2':'Смени, плата, одмор','ispit-v1':'Испит','familija-v1':'Фамилија','familija-gen':'Генерирани тестови','familija-gs':'Фамилија (поставки)','ccpp-v1':'CCPP','motor-v1':'Мотор','gym-v1':'Теретана','trade-v1':'Трејдинг'};
+  const M=$('bkM'),msg=(t,c)=>{M.textContent=t;M.className='bmsg'+(c?' '+c:'')};
+  const fd=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('mk-MK')+' '+d.toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})};
+  const showLast=()=>{let l='';try{l=localStorage.getItem('backup-last')||''}catch(e){}
+    if(!l){msg('Немаш резервна копија. Притисни „Извези“ и зачувај ја во Files.','');return}
+    const days=Math.floor((Date.now()-new Date(l))/864e5);msg('Последна резервна копија: '+fd(l)+(days>=14?' · време е за нова':''),days>=14?'no':'')};
+  $('bkE').onclick=async()=>{const data={};KEYS.forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)data[k]=v}catch(e){}});
+    if(!Object.keys(data).length){msg('Уште нема зачувани податоци.','no');return}
+    const now=new Date(),iso=now.toISOString(),name='moi-alatki-'+iso.slice(0,10)+'.json',
+      blob=new Blob([JSON.stringify({app:'moi-alatki',v:1,date:iso,data})],{type:'application/json'}),file=new File([blob],name,{type:'application/json'});
+    const done=()=>{try{localStorage.setItem('backup-last',iso)}catch(e){}showLast();M.className='bmsg ok';M.textContent='Извезено ('+Object.keys(data).map(k=>NAMES[k]).join(', ')+'). '+M.textContent};
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Мои алатки: резервна копија'});done()}catch(e){if(e&&e.name!=='AbortError')msg('Не успеа. Обиди се повторно.','no')}}
+    else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);done()}};
+  $('bkI').onclick=()=>$('bkF').click();
+  $('bkF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+    let j;try{j=JSON.parse(await f.text())}catch(x){msg('Ова не е резервна копија од Мои алатки.','no');return}
+    if(!j||j.app!=='moi-alatki'||typeof j.data!=='object'){msg('Ова не е резервна копија од Мои алатки.','no');return}
+    const ks=Object.keys(j.data).filter(k=>KEYS.includes(k)&&typeof j.data[k]==='string');
+    if(!ks.length){msg('Копијата е празна.','no');return}
+    if(!confirm('Да се врати копијата од '+fd(j.date)+'?\n\nСодржи: '+ks.map(k=>NAMES[k]).join(', ')+'.\n\nСегашните податоци за овие модули ќе бидат заменети.'))return;
+    try{ks.forEach(k=>{JSON.parse(j.data[k]);localStorage.setItem(k,j.data[k])})}catch(x){msg('Не успеа увезувањето: копијата е оштетена.','no');return}
+    msg('Увезено. Се вчитува…','ok');setTimeout(()=>location.reload(),600)};
+  showLast()}
 /* верзија и освежување */
 $('ver').textContent='Верзија: '+((document.querySelector('meta[name=appv]')||{}).content||'—');
 $('upd').onclick=async()=>{$('upd').textContent='Се освежува…';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
