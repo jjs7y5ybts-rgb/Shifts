@@ -2,9 +2,9 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 19:50">
+<meta name="appv" content="2026-12-01 21:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Фамилија: тестови</title>
+<title>Фамилија: училиште</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
@@ -94,17 +94,38 @@ summary{font-weight:700;padding:12px 0;cursor:pointer;min-height:44px}
 .ddp button{display:grid;gap:1px;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:0;border-left:4px solid var(--c);border-radius:8px;padding:9px 12px;margin:2px 0;min-height:48px;cursor:pointer}.ddp button span{font-size:13px;color:var(--mut)}.ddp button[aria-selected=true]{background:var(--card)}.ddp button[aria-selected=true] b::after{content:' ✓';color:var(--c)}
 .tl{display:grid;gap:8px}.tl button{display:grid;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:14px;padding:10px 14px;min-height:56px;cursor:pointer}.tl button span{font-size:13px;color:var(--mut)}.tl button[aria-checked=true]{border-color:#7a55e6;background:linear-gradient(135deg,rgba(91,94,240,.14),rgba(138,79,224,.14))}
 .tt{display:grid;grid-template-columns:150px 1fr 1fr;border:1.5px solid #111;border-top:0}.tt>div{padding:6px 8px;border-left:1.5px solid #111}.tt>div:first-child{border-left:0}.tt.hdr{border-top:1.5px solid #111;background:#eef0f4;font-weight:700;text-align:center;font-size:15px}.tt .k{font-weight:700}.tt .k small{display:block;font-weight:400;font-size:11px;color:#555}.tt .c.ok{color:#d62839;font-size:.92em;line-height:1.3}
+.kind{margin-bottom:4px}.kind button[aria-pressed=true]{background:linear-gradient(135deg,#e8590c,#d6336c);box-shadow:0 3px 10px rgba(214,51,108,.4)}
+.btns.one{grid-template-columns:1fr}
+.pf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pf label{display:grid;gap:4px;font-size:14px;color:var(--mut)}.pf input{font:inherit;font-size:16px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;width:100%}
+.lp-hd{border:2px solid #111;border-radius:10px;padding:10px 14px;margin-bottom:8px}.lp-hd h2{margin:0;font-size:20px;letter-spacing:.04em}.lp-hd .u{font-size:21px;font-weight:700;margin:4px 0 8px;line-height:1.2}
+.lp-g{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;font-size:13.5px}.lp-g div{display:flex;gap:6px;border-bottom:1px solid #bbb;padding:2px 0}.lp-g b{flex:none}.lp-g span{flex:1}
+.lp ol,.lp ul{margin:2px 0 4px;padding-left:22px}.lp li{margin:1px 0}
+.lp-t{display:grid;grid-template-columns:110px 1fr;border:1.5px solid #111;border-top:0;font-size:13.5px}.lp-t>div{padding:4px 8px}.lp-t>div+div{border-left:1.5px solid #111}.lp-t.f{border-top:1.5px solid #111}.lp-t b{display:block}
+.lp-f{display:grid;grid-template-columns:118px 1fr 0.62fr;border:1.5px solid #111;border-top:0;font-size:13.5px}.lp-f>div{padding:5px 8px}.lp-f>div+div{border-left:1.5px solid #111}.lp-f.h{border-top:1.5px solid #111;background:#eef0f4;font-weight:700;text-align:center}.lp-f .p b{display:block}.lp-f .p small{color:#555}.lp-f ul{padding-left:16px;margin:0}
+.lp-tb{border:2px solid #2b2b2b;border-radius:8px;background:#f6f7f4;padding:8px 12px;font-size:13.5px;line-height:1.45;white-space:pre-wrap;font-family:'PT Sans',Arial,sans-serif}
+.lp-ln{border-bottom:1px solid #999;height:24px}
+.lp-tm{display:flex;flex-wrap:wrap;gap:4px 6px}.lp-tm span{border:1px solid #888;border-radius:10px;padding:0 8px;font-size:13px}
+.page.t2 .lp-t,.page.t2 .lp-f,.page.t2 .lp-tb{font-size:12.8px}.page.t3 .lp-t,.page.t3 .lp-f,.page.t3 .lp-tb{font-size:12.2px}.page.t3 .lp-ln{height:18px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
 <a class="back" href="./">‹ Почетна</a>
-<h1>Фамилија: тестови</h1>
-<p class="lead">Тестови за печатење, со решенија и бодовна скала</p>
+<h1>Фамилија: училиште</h1>
+<p class="lead">Тестови и подготовки за час, за печатење</p>
 
-<div class="lab">Тест</div>
+<div class="seg kind" id="kind"><button data-v="0" aria-pressed="true">Тестови</button><button data-v="1" aria-pressed="false">Подготовка за час</button></div>
+<div class="lab" id="selLab">Тест</div>
 <div class="dd"><button id="ddb" class="ddb" aria-haspopup="listbox" aria-expanded="false"></button><div class="ddp" id="tsel" role="listbox" aria-label="Избери тест" hidden></div></div>
+<div id="planCtl" hidden>
+<div class="lab">Податоци во заглавието</div>
+<div class="pf"><label>Наставник<input id="pfN" autocomplete="name"></label><label>Училиште<input id="pfS"></label><label>Паралелка<input id="pfO" placeholder="пр. VII-2"></label><label>Датум<input id="pfD" type="date"></label></div>
+<p class="hint">Се зачувуваат и важат за сите подготовки. Празните полиња се печатат како линија за рачно пишување.</p>
+<div class="btns one"><button id="pdf3">Преземи PDF: подготовка</button></div>
+<div class="msg" id="msg3"></div>
+</div>
+<div id="testCtl">
 <div class="lab">Група</div>
 <div class="seg" id="grp"><button data-v="А" aria-pressed="true">Група А</button><button data-v="Б" aria-pressed="false">Група Б</button><button data-v="В" aria-pressed="false">Група В</button></div>
 <p class="hint">Групите Б и В ги имаат истите прашања, но секоја со друг редослед и со друго мешање на понудените одговори.</p>
@@ -113,9 +134,10 @@ summary{font-weight:700;padding:12px 0;cursor:pointer;min-height:44px}
 
 <div class="btns"><button id="pdf1">Преземи PDF: тест</button><button id="pdf2" class="alt">Преземи PDF: решенија</button></div>
 <div class="msg" id="msg"></div>
+</div>
 <button id="prn" class="prn">Печати (или „Save as PDF“)</button>
 
-<details>
+<details id="scD">
 <summary>Бодовна скала</summary>
 <p class="hint" style="margin-top:0">Најмал број бодови потребен за секоја оценка. Се печати на крајот од тестот.</p>
 <div class="sc" id="sc"></div>
@@ -127,14 +149,15 @@ summary{font-weight:700;padding:12px 0;cursor:pointer;min-height:44px}
 <div id="print" aria-hidden="true"></div>
 
 <script src="testovi.js"></script>
+<script src="casovi.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const T=window.TESTOVI||[];
+const T=window.TESTOVI||[],C=window.CASOVI||[];
 const LET=['а','б','в','г','д','ѓ'];
 let ST;try{ST=JSON.parse(localStorage.getItem('familija-v1'))}catch(e){}
-ST=Object.assign({t:0,g:'А',ans:0,scale:{}},ST||{});
+ST=Object.assign({t:0,g:'А',ans:0,scale:{},k:0,c:0,pf:{}},ST||{});ST.pf=Object.assign({n:'',s:'',o:'',d:''},ST.pf||{});
 const save=()=>{try{localStorage.setItem('familija-v1',JSON.stringify(ST))}catch(e){}};
 const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -179,49 +202,70 @@ function blocks(t,g,ans){const V=variant(t,g),P=total(t),out=[];let n=0;
   out.push('<div class="sk"><h3>Бодовна скала</h3><table><tr><th>Оценка</th>'+R.map(r=>'<td><b>'+r[0]+'</b> ('+r[1]+')</td>').join('')+'</tr><tr><th>Бодови</th>'+R.map(r=>'<td>'+r[2]+(r[3]>r[2]?' – '+r[3]:'')+'</td>').join('')+'</tr></table><div class="tot"><span>Освоени бодови: ______ / '+P+'</span><span>Оценка: ______</span></div></div>');
   return out}
 
+/* Подготовка за час */
+function planBlocks(c){const P=ST.pf,o=[],fd=d=>{if(!d)return'';const[y,m,x]=d.split('-');return x+'.'+m+'.'+y};
+  const v=x=>x?esc(x):'';
+  o.push('<div class="lp-hd"><h2>ПОДГОТОВКА ЗА ЧАС</h2><div class="u">'+esc(c.title)+'</div><div class="lp-g">'+
+    [['Предмет:',esc(c.subj)],['Одделение:',esc(c.grade)+(P.o?' · '+v(P.o):'')],['Тема:',esc(c.tema||'')],['Датум:',fd(P.d)],['Тип на час:',esc(c.tip||'')],['Наставник:',v(P.n)],['Извор:',esc(c.src||'')],['Училиште:',v(P.s)]]
+    .map(r=>'<div><b>'+r[0]+'</b><span>'+r[1]+'</span></div>').join('')+'</div></div>');
+  o.push('<div class="lp"><div class="sh">Цели на часот. Ученикот/ученичката ќе може:</div><ol>'+c.goals.map(g=>'<li>'+esc(g)+'</li>').join('')+'</ol></div>');
+  if(c.terms&&c.terms.length)o.push('<div class="lp"><div class="sh">Клучни поими</div><div class="lp-tm">'+c.terms.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div></div>');
+  o.push('<div class="lp"><div class="sh">Методи, форми и средства</div><div class="lp-t f"><div><b>Методи</b></div><div>'+esc(c.methods)+'</div></div><div class="lp-t"><div><b>Форми</b></div><div>'+esc(c.forms)+'</div></div><div class="lp-t"><div><b>Средства</b></div><div>'+esc(c.sredstva)+'</div></div></div>');
+  const tot=c.flow.reduce((a,f)=>a+f.min,0);
+  c.flow.forEach((f,i)=>{let h=i===0?'<div class="sh">Тек на часот ('+tot+' мин)</div><div class="lp-f h"><div>Дел</div><div>Активности на наставникот</div><div>Активности на учениците</div></div>':'';
+    h+='<div class="lp-f"><div class="p"><b>'+esc(f.part)+'</b><small>'+f.min+' мин</small></div><div><ul>'+f.n.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div><ul>'+f.u.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></div>';o.push(h)});
+  if(c.tabla&&c.tabla.length)o.push('<div class="lp"><div class="sh">План на табла</div><div class="lp-tb">'+c.tabla.map(esc).join('\n')+'</div></div>');
+  o.push('<div class="lp"><div class="sh">Прашања за проверка</div><ol>'+c.proverka.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ol></div>');
+  o.push('<div class="lp"><div class="sh">Домашна задача</div><ul>'+c.domasna.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ul></div>');
+  o.push('<div class="lp"><div class="sh">Забелешки по часот (самоевалуација)</div><div class="lp-ln"></div><div class="lp-ln"></div></div>');
+  return o}
+
 /* Распоредување на A4 страници */
-async function paginate(t,g,ans){let pages;for(const lv of ['','t2','t3']){pages=await paginate1(t,g,ans,lv);if(pages.length<=2)break}return pages}
-async function paginate1(t,g,ans,lv){const host=$('print');host.innerHTML='';
+const paginate=(t,g,ans)=>paginateG(()=>blocks(t,g,ans),esc(t.subj)+' · '+esc(t.title)+' · Група '+esc(g)+(ans?' · решенија':''),ans?' ans':'');
+const paginateC=c=>paginateG(()=>planBlocks(c),'Подготовка за час · '+esc(c.subj)+' · '+esc(c.title),' lp');
+async function paginateG(mk,foot,cls){const plan=cls===' lp';let pages;for(const lv of plan?['','t2']:['','t2','t3']){pages=await paginate1(mk(),foot,cls,lv);if(pages.length<=2)return pages}
+  return plan?await paginate1(mk(),foot,cls,''):pages}
+async function paginate1(B,foot,cls,lv){const host=$('print');host.innerHTML='';
   try{await document.fonts.ready}catch(e){}
   const pages=[];let pg=null,body=null;
-  const np=()=>{pg=document.createElement('div');pg.className='page'+(ans?' ans':'')+(lv?' '+lv:'');body=document.createElement('div');body.className='body';pg.appendChild(body);host.appendChild(pg);pages.push(pg)};
+  const np=()=>{pg=document.createElement('div');pg.className='page'+cls+(lv?' '+lv:'');body=document.createElement('div');body.className='body';pg.appendChild(body);host.appendChild(pg);pages.push(pg)};
   np();
-  for(const h of blocks(t,g,ans)){const tmp=document.createElement('div');tmp.innerHTML=h;const el=tmp.firstElementChild?tmp:tmp;const nodes=[...tmp.childNodes];
+  for(const h of B){const tmp=document.createElement('div');tmp.innerHTML=h;const el=tmp.firstElementChild?tmp:tmp;const nodes=[...tmp.childNodes];
     nodes.forEach(nd=>body.appendChild(nd));
     if(body.scrollHeight>body.clientHeight+1&&body.childNodes.length>nodes.length){nodes.forEach(nd=>nd.remove());np();nodes.forEach(nd=>body.appendChild(nd))}}
-  pages.forEach((p,i)=>{const f=document.createElement('div');f.className='foot';f.innerHTML='<span>'+esc(t.subj)+' · '+esc(t.title)+' · Група '+esc(g)+(ans?' · решенија':'')+'</span><span>Страна '+(i+1)+' од '+pages.length+'</span>';p.appendChild(f)});
+  pages.forEach((p,i)=>{const f=document.createElement('div');f.className='foot';f.innerHTML='<span>'+foot+'</span><span>Страна '+(i+1)+' од '+pages.length+'</span>';p.appendChild(f)});
   return pages}
 
 /* Преглед */
 let busy=false;
-async function preview(){const t=T[ST.t];if(!t)return;const pages=await paginate(t,ST.g,!!ST.ans);
+async function preview(){let pages;if(ST.k){const c=C[ST.c];if(!c)return;pages=await paginateC(c)}else{const t=T[ST.t];if(!t)return;pages=await paginate(t,ST.g,!!ST.ans)}
   $('pvi').innerHTML=pages.map(p=>p.outerHTML).join('');$('print').innerHTML='';fit()}
 function fit(){const w=$('pv').clientWidth,s=Math.min(1,w/794),n=$('pvi').children.length;$('pvi').style.transform='scale('+s+')';$('pv').style.height=(n*(1123+18)*s)+'px'}
 new ResizeObserver(fit).observe($('pv'));
 
 /* PDF */
 const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)});
-async function makePdf(ans){if(busy)return;busy=true;const t=T[ST.t];$('pdf1').disabled=$('pdf2').disabled=true;$('msg').textContent='Се подготвува PDF…';
+async function makePdf(ans){if(busy)return;busy=true;const plan=!!ST.k,t=plan?C[ST.c]:T[ST.t],M=plan?$('msg3'):$('msg');$('pdf1').disabled=$('pdf2').disabled=$('pdf3').disabled=true;M.textContent='Се подготвува PDF…';
   try{
     if(!window.jspdf)await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
     if(!window.html2canvas)await load('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-    const pages=await paginate(t,ST.g,ans);const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
-    for(let i=0;i<pages.length;i++){$('msg').textContent='Страна '+(i+1)+' од '+pages.length+'…';
+    const pages=plan?await paginateC(t):await paginate(t,ST.g,ans);const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+    for(let i=0;i<pages.length;i++){M.textContent='Страна '+(i+1)+' од '+pages.length+'…';
       const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,height:1123,windowWidth:794});
       if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297)}
     $('print').innerHTML='';
-    const name=(t.id+'-grupa-'+({'А':'A','Б':'B','В':'V'}[ST.g]||'A')+(ans?'-resenija':'')+'.pdf');
+    const name=plan?('podgotovka-'+t.id.replace(/^c-/,'')+'.pdf'):(t.id+'-grupa-'+({'А':'A','Б':'B','В':'V'}[ST.g]||'A')+(ans?'-resenija':'')+'.pdf');
     const blob=pdf.output('blob'),file=new File([blob],name,{type:'application/pdf'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:t.title});$('msg').textContent='Готово.'}catch(e){$('msg').textContent='PDF е подготвен. Ако не се отвори, обиди се повторно.'}}
-    else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);$('msg').textContent='PDF е преземен: '+name}
-  }catch(e){$('msg').textContent='Не успеа: потребен е интернет за првото креирање PDF. Обиди се повторно.'}
-  busy=false;$('pdf1').disabled=$('pdf2').disabled=false}
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:t.title});M.textContent='Готово.'}catch(e){M.textContent='PDF е подготвен. Ако не се отвори, обиди се повторно.'}}
+    else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);M.textContent='PDF е преземен: '+name}
+  }catch(e){M.textContent='Не успеа: потребен е интернет за првото креирање PDF. Обиди се повторно.'}
+  busy=false;$('pdf1').disabled=$('pdf2').disabled=$('pdf3').disabled=false}
 
 /* Контроли */
 const SC={'Географија':'#1c7ed6','Природни науки':'#2f9e44'},scol=s=>SC[s]||'#7a55e6';
-const drawList=()=>{const subs=[...new Set(T.map(t=>t.subj))];const t0=T[ST.t];
+const drawList=()=>{const L=ST.k?C:T,cur=ST.k?ST.c:ST.t;const subs=[...new Set(L.map(t=>t.subj))];const t0=L[cur];$('selLab').textContent=ST.k?'Наставна единица':'Тест';
   $('ddb').innerHTML='<span class="sw" style="background:'+scol(t0.subj)+'"></span><span class="tx"><b>'+esc(t0.title)+'</b><small>'+esc(t0.subj)+(t0.grade?' · '+esc(t0.grade):'')+'</small></span><span class="car">▾</span>';
-  $('tsel').innerHTML=subs.map(s=>'<div class="gh" style="background:'+scol(s)+'">'+esc(s)+'</div>'+T.map((t,i)=>t.subj!==s?'':'<button role="option" data-i="'+i+'" aria-selected="'+(i===ST.t)+'" style="--c:'+scol(s)+'"><b>'+esc(t.title)+'</b><span>'+(t.grade?esc(t.grade)+' · ':'')+esc(t.src||'')+'</span></button>').join('')).join('')};
+  $('tsel').innerHTML=subs.map(s=>'<div class="gh" style="background:'+scol(s)+'">'+esc(s)+'</div>'+L.map((t,i)=>t.subj!==s?'':'<button role="option" data-i="'+i+'" aria-selected="'+(i===cur)+'" style="--c:'+scol(s)+'"><b>'+esc(t.title)+'</b><span>'+(t.grade?esc(t.grade)+' · ':'')+esc(t.src||'')+'</span></button>').join('')).join('')};
 const openDD=o=>{$('tsel').hidden=!o;$('ddb').setAttribute('aria-expanded',o)};
 $('ddb').onclick=e=>{e.stopPropagation();openDD($('tsel').hidden)};
 document.addEventListener('click',e=>{if(!e.target.closest('.dd'))openDD(false)});
@@ -230,12 +274,16 @@ function drawScale(){const t=T[ST.t],s=scaleOf(t),P=total(t);
   $('sc').innerHTML=['<div>1<br><b>0</b></div>'].concat(s.map((v,i)=>'<div>'+(i+2)+'<input type="number" min="0" max="'+P+'" value="'+v+'" data-i="'+i+'" aria-label="Најмалку бодови за оценка '+(i+2)+'"></div>')).join('');
   $('sch').textContent='Вкупно '+P+' бода. Основно: 40%, 55%, 70% и 85% од бодовите.'}
 $('sc').addEventListener('change',e=>{const i=e.target.dataset.i;if(i===undefined)return;const t=T[ST.t],s=scaleOf(t);s[+i]=Math.max(0,+e.target.value||0);ST.scale[t.id]=s;save();preview()});
-$('tsel').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;ST.t=+b.dataset.i;save();openDD(false);drawList();drawScale();preview()};
+$('tsel').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;if(ST.k)ST.c=+b.dataset.i;else ST.t=+b.dataset.i;save();openDD(false);drawList();drawScale();preview()};
+const kindUI=()=>{$('kind').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===+ST.k));$('testCtl').hidden=$('scD').hidden=!!ST.k;$('planCtl').hidden=!ST.k};
+$('kind').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;ST.k=+b.dataset.v;save();kindUI();drawList();preview()};
+[['pfN','n'],['pfS','s'],['pfO','o'],['pfD','d']].forEach(([id,k])=>{$(id).value=ST.pf[k]||'';$(id).addEventListener('input',e=>{ST.pf[k]=e.target.value;save();clearTimeout(window._pt);window._pt=setTimeout(preview,350)})});
+$('pdf3').onclick=()=>makePdf(false);
 $('grp').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ST.g=b.dataset.v;save();segs();preview()}};
 $('mode').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ST.ans=+b.dataset.v;save();segs();preview()}};
 $('prn').onclick=()=>{try{window.print()}catch(e){$('msg').textContent='Печатењето не е достапно тука.'}};
 $('pdf1').onclick=()=>makePdf(false);$('pdf2').onclick=()=>makePdf(true);
-if(!T[ST.t])ST.t=0;drawList();segs();drawScale();preview();
+if(!T[ST.t])ST.t=0;if(!C[ST.c])ST.c=0;kindUI();drawList();segs();drawScale();preview();
 }
 </script>
 <script>
