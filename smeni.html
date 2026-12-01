@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 18:00">
+<meta name="appv" content="2026-12-01 18:05">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои смени</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -355,7 +355,7 @@ function renderPay(){const[y,m]=view.split('-').map(Number),R=hours(y,m),P=S.pay
     '';
   if(document.activeElement!==$('pfs'))$('pfs').value=S.pay.fs??'';if(document.activeElement!==$('pfm'))$('pfm').value=fm??'';
   const bb=Math.min(b,69141*16),bn=b-bb*0.28-Math.max(0,(b-bb*0.28-num(P.la))*0.1),df=net-bn,dp=bn?df/bn*100:0;
-  $('ptot').innerHTML=b?'<div class="sub" style="margin:0 0 6px">Нето плата за '+esc(MN[m-1])+'</div><div class="big">'+esc(den(net))+'</div><div class="sub">Бруто '+esc(den(G))+' · '+R.wd+' календарски работни дена ('+fond+' ч фонд) · '+esc(den(rate))+' по час</div><div class="fee"><span>Надоместоци (исхрана)</span><b>+'+esc(den(food))+'</b><span class="tt">Вкупно на сметка <b>'+esc(den(net+food))+'</b></span></div><div class="diff"><b>'+(df>=0?'+':'−')+esc(den(Math.abs(df)))+' ('+(df>=0?'+':'−')+esc(fmtk(Math.abs(dp).toFixed(1)))+'%)</b> во однос на основицата<small>'+esc(den(b))+' бруто = '+esc(den(bn))+' нето</small></div>'
+  $('ptot').innerHTML=b?'<div class="sub" style="margin:0 0 6px">Нето плата за '+esc(MN[m-1])+'</div><div class="big">'+esc(den(net))+'</div><div class="sub">Бруто '+esc(den(G))+' · '+R.wd+' календарски работни дена ('+fond+' ч фонд) · '+esc(den(rate))+' по час</div><div class="diff"><b>'+(df>=0?'+':'−')+esc(den(Math.abs(df)))+' ('+(df>=0?'+':'−')+esc(fmtk(Math.abs(dp).toFixed(1)))+'%)</b> во однос на основицата<small>'+esc(den(b))+' бруто = '+esc(den(bn))+' нето</small></div><div class="fee"><span>Надоместоци (исхрана)</span><b>+'+esc(den(food))+'</b><span class="tt">Вкупно на сметка <b>'+esc(den(net+food))+'</b></span></div>'
     :'<div class="big" style="font-size:28px">Внеси бруто плата</div><div class="sub">и години стаж за да ја видиш нето платата.</div>';
   $('ptab').innerHTML=!b?'':'<tr class="hd"><td>Заработка</td><td></td></tr>'+lines+(sm?'<tr><td>Додаток за смени<small>5% на часовите во смена</small></td><td>'+den(sm)+'</td></tr>':'')+
     (mt?'<tr><td>Минат труд<small>'+esc(fmtk(+pct.toFixed(2)))+'% ('+esc(String(num(P.y)))+' год.)</small></td><td>'+den(mt)+'</td></tr>':'')+
