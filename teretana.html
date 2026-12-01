@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-01 20:30">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Теретана</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: coach in your pocket — short, motivating, concrete numbers
+   IDEA: the training log notebook on the gym bench
+   PICTURE: today's workout (or rest) big, with protein and calories bars
+   COLOUR+TYPE: deep green hero, lime accent for progress; Rubik
+   LAYOUT: tabs plan / workout / food / weight */
+.hero{background:#1b4332}
+.bar i{background:#74c69d}
+.day{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px}
+.day .d{flex:none;width:52px;text-align:center;font-size:13px;color:var(--mut)}.day .d b{display:block;font-size:20px;color:var(--ink)}
+.day .w{flex:1}.day .w small{display:block;color:var(--mut);font-size:13px}
+.tag{flex:none;font-weight:700;border-radius:10px;padding:4px 10px;font-size:14px;color:#fff}
+.tA{background:#2f9e44}.tB{background:#1c7ed6}.tR{background:#868e96}.tS{background:#f59f00;color:#1b1400}
+.ex{background:var(--card);border-radius:16px;padding:12px 14px;margin-top:10px}
+.ex h3{margin:0;font-size:17px}.ex .pl{font-size:13px;color:var(--mut)}
+.sets{display:grid;gap:6px;margin-top:8px}
+.sets div{display:grid;grid-template-columns:2em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.sets input{background:var(--bg);text-align:center}
+.tip{font-size:13px;color:var(--ok);margin-top:6px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Теретана</h1>
+<div class="hero" id="hero"></div>
+<div class="tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">План</button><button role="tab" data-t="2" aria-selected="false">Тренинг</button><button role="tab" data-t="3" aria-selected="false">Исхрана</button><button role="tab" data-t="4" aria-selected="false">Тежина</button></div>
+
+<section id="t1">
+  <h2 style="margin-top:4px">Следните 7 дена</h2>
+  <div class="list" id="week"></div>
+  <p class="hint">Тренинзите паѓаат во деновите дома според твојот распоред. Првиот ден по ноќна е одмор за да се наспиеш. Тренинзите А и Б се менуваат еден по друг.</p>
+  <details><summary>Тренинг А и Б</summary><div id="plans"></div></details>
+  <details><summary>Мои податоци и цели</summary>
+    <div class="g3"><label class="f">Висина (cm)<input id="h" type="number" inputmode="numeric"></label><label class="f">Тежина (kg)<input id="w" type="number" inputmode="decimal" step="0.1"></label><label class="f">Години<input id="age" type="number" inputmode="numeric"></label></div>
+    <div class="g2" style="margin-top:10px"><label class="f">Активност<select id="act"><option value="1.45">умерена (3 тренинзи)</option><option value="1.55">активна (3–4 тренинзи + работа на нозе)</option><option value="1.7">многу активна</option></select></label>
+    <label class="f">Вишок калории (kcal/ден)<input id="sur" type="number" inputmode="numeric" step="50"></label>
+    <label class="f">Протеини (g по kg)<input id="ppk" type="number" inputmode="decimal" step="0.1"></label></div>
+    <p class="hint" id="calc"></p></details>
+</section>
+
+<section id="t2" hidden>
+  <div class="seg" id="wsel"><button data-v="A" aria-pressed="true">Тренинг А</button><button data-v="B" aria-pressed="false">Тренинг Б</button></div>
+  <div id="exs"></div>
+  <button class="btn" id="wsave">Зачувај тренинг</button>
+  <div class="msg hint" id="wmsg"></div>
+  <h2>Историја</h2>
+  <div class="list" id="hist"></div>
+</section>
+
+<section id="t3" hidden>
+  <div class="card" id="today"></div>
+  <h2>Брзо додај</h2>
+  <div class="chips" id="foods"></div>
+  <p class="hint">Вредностите се приближни. Со допир се додава една порција.</p>
+  <details><summary>Друга храна</summary><div class="g3"><input id="cn" placeholder="Име"><input id="cp" type="number" inputmode="decimal" placeholder="Протеини g"><input id="ck" type="number" inputmode="numeric" placeholder="kcal"></div><button class="btn sec" id="cadd">Додај</button></details>
+  <h2>Денес</h2>
+  <div class="list" id="eaten"></div>
+  <h2>Последни 7 дена</h2>
+  <table class="t" id="days7"></table>
+</section>
+
+<section id="t4" hidden>
+  <div class="card"><div class="g2"><label class="f">Датум<input id="wd" type="date"></label><label class="f">Тежина (kg)<input id="wk" type="number" inputmode="decimal" step="0.1"></label></div><button class="btn" id="wadd">Зачувај тежина</button></div>
+  <div class="kpis" id="wkpi"></div>
+  <div class="fig"><svg id="wsvg" aria-label="Тежина низ времето"></svg></div>
+  <div id="wadv"></div>
+  <div class="list" id="wlist"></div>
+</section>
+</div>
+<script src="core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
+const fmt=v=>Math.round(v).toLocaleString('de-DE');
+const f1=v=>(Math.round(v*10)/10).toString().replace('.',',');
+const TK=todayK(),TI=idx(TK);
+const PLANS={A:[['Чучњеви со шипка',4,'6–8'],['Бенч прес',4,'6–8'],['Веслање со шипка',3,'8–10'],['Рамен потисок стоечки',3,'8–10'],['Романско мртво кревање',3,'8–10'],['Бицепс со шипка',3,'10–12']],
+             B:[['Мртво кревање',3,'5'],['Коси потисок со дамбели',4,'8–10'],['Влечење на скрипец или згибови',4,'8–10'],['Нож-преса',3,'10–12'],['Странични подигања',3,'12–15'],['Трицепс на скрипец',3,'10–12']]};
+const FOODS=[['Јајце',6,72],['Пилешки гради 150 g',34,180],['Туна, 1 конзерва',25,120],['Грчки јогурт 200 g',20,140],['Протеински шејк',24,120],['Говедско мелено 150 g',30,265],['Млеко 300 ml',10,180],['Бело сирење 100 g',14,265],['Овесни 80 g',10,300],['Ориз 100 g (сув)',7,360],['Леб, 2 парчиња',6,160],['Путер од кикирики 32 g',8,190],['Банана',1,105]];
+let G;try{G=JSON.parse(localStorage.getItem('gym-v1'))}catch(e){}
+G=Object.assign({h:197,w:95,age:29,act:1.55,sur:350,ppk:1.8,food:{},ses:[],wt:[]},G||{});
+const save=()=>{try{localStorage.setItem('gym-v1',JSON.stringify(G))}catch(e){}};
+const curW=()=>{const L=G.wt.slice().sort((a,b)=>a.d<b.d?-1:1);return L.length?L[L.length-1].k:n(G.w)};
+function targets(){const w=curW(),bmr=10*w+6.25*n(G.h)-5*n(G.age)+5,tdee=bmr*n(G.act);return{bmr,tdee,kcal:Math.round((tdee+n(G.sur))/50)*50,prot:Math.round(w*n(G.ppk)/5)*5}}
+/* план според смените */
+function planFor(i){const c=code(i);if(c==='D')return['R','Дневна смена','Одмор, само истегнување ако имаш сила'];
+  if(c==='N')return['R','Ноќна смена','Одмор. По желба кратко кардио пред смена'];
+  if(c==='B')return['R','Боледување','Одмор'];
+  const b=base(i);if(c==='R'&&b.t==='R'&&b.r===1)return['R','Прв ден по ноќна','Одмор и сон, без тежок тренинг'];return['T','','']}
+function trainLetter(i){let k=0;for(let j=idx('2026-01-01');j<i;j++)if(planFor(j)[0]==='T')k++;return k%2?'B':'A'}
+function dayLabel(i){const k=fromIdx(i),[y,m,d]=k.split('-').map(Number);return[['нед','пон','вто','сре','чет','пет','саб'][wday(i)],d]}
+function hero(){const t=targets(),p=planFor(TI),L=p[0]==='T'?trainLetter(TI):null,f=G.food[TK]||[],pr=f.reduce((a,x)=>a+x.p,0),kc=f.reduce((a,x)=>a+x.k,0);
+  $('hero').innerHTML='<div class="sub" style="margin:0 0 6px">Денес</div><div class="big" style="font-size:clamp(32px,9vw,46px)">'+(L?'Тренинг '+(L==='A'?'А':'Б'):'Одмор')+'</div><div class="sub">'+(L?PLANS[L].map(x=>x[0]).slice(0,3).join(', ')+'…':esc(p[1]))+'</div>'+
+  '<div style="margin-top:14px;font-size:14px">Протеини '+fmt(pr)+' / '+t.prot+' g<div class="bar"><i style="width:'+Math.min(100,pr/t.prot*100)+'%"></i></div></div><div style="margin-top:8px;font-size:14px">Калории '+fmt(kc)+' / '+fmt(t.kcal)+' kcal<div class="bar"><i style="width:'+Math.min(100,kc/t.kcal*100)+'%;background:#ffd43b"></i></div></div>'}
+function renderPlan(){let h='';for(let i=TI;i<TI+7;i++){const p=planFor(i),[wd,d]=dayLabel(i);
+    if(p[0]==='T'){const L=trainLetter(i);h+='<div class="day"><div class="d">'+wd+'<b>'+d+'</b></div><div class="w"><b>Тренинг '+(L==='A'?'А':'Б')+'</b><small>'+PLANS[L].map(x=>x[0]).join(', ')+'</small></div><span class="tag t'+L+'">'+(L==='A'?'А':'Б')+'</span></div>'}
+    else h+='<div class="day"><div class="d">'+wd+'<b>'+d+'</b></div><div class="w"><b>'+esc(p[1])+'</b><small>'+esc(p[2])+'</small></div><span class="tag '+(p[1].startsWith('Прв')?'tS':'tR')+'">одмор</span></div>'}
+  $('week').innerHTML=h;
+  $('plans').innerHTML=['A','B'].map(L=>'<b>Тренинг '+(L==='A'?'А':'Б')+'</b><table class="t">'+PLANS[L].map(x=>'<tr><td>'+esc(x[0])+'</td><td class="r">'+x[1]+' × '+x[2]+'</td></tr>').join('')+'</table>').join('<div style="height:12px"></div>')+'<p class="hint">Почни со тежина со која можеш да направиш горната граница на повторувања со уредна техника. Кога ќе ја стигнеш во сите серии, следниот пат додај 2,5 kg.</p>';
+  ['h','w','age','sur','ppk'].forEach(k=>{if(document.activeElement!==$(k))$(k).value=G[k]});$('act').value=String(G.act);
+  const t=targets();$('calc').textContent='Основен метаболизам околу '+fmt(t.bmr)+' kcal, потрошувачка со активност околу '+fmt(t.tdee)+' kcal. За качување: '+fmt(t.kcal)+' kcal и '+t.prot+' g протеини дневно, со цел +0,25 до +0,5 kg неделно.'}
+['h','w','age','sur','ppk','act'].forEach(k=>$(k).addEventListener('input',e=>{G[k]=e.target.value;save();renderPlan();hero()}));
+/* тренинг */
+let WL=planFor(TI)[0]==='T'?trainLetter(TI):'A';
+function lastSes(L){return G.ses.filter(s=>s.w===L).sort((a,b)=>a.d<b.d?1:-1)[0]}
+function renderW(){$('wsel').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===WL));const last=lastSes(WL);
+  $('exs').innerHTML=PLANS[WL].map((x,ei)=>{const ls=last&&last.ex[ei]||[],top=+String(x[2]).split('–').pop(),hit=ls.length&&ls.every(s=>s.r>=top),sug=ls.length?(hit?n(ls[0].kg)+2.5:n(ls[0].kg)):'';
+    let rows='';for(let s=0;s<x[1];s++){const pv=ls[s]||{};rows+='<div><b>'+(s+1)+'.</b><input type="number" inputmode="decimal" step="0.5" placeholder="kg" data-e="'+ei+'" data-s="'+s+'" data-f="kg" value="'+(sug!==''?sug:'')+'"><input type="number" inputmode="numeric" placeholder="повт. ('+x[2]+')" data-e="'+ei+'" data-s="'+s+'" data-f="r"></div>'}
+    return'<div class="ex"><h3>'+esc(x[0])+'</h3><div class="pl">'+x[1]+' серии × '+x[2]+' повторувања'+(ls.length?' · минатиот пат: '+ls.map(s=>f1(s.kg)+'×'+s.r).join(', '):'')+'</div><div class="sets">'+rows+'</div>'+(hit?'<div class="tip">Ги стигна сите повторувања минатиот пат: додадени се 2,5 kg.</div>':'')+'</div>'}).join('');
+  $('hist').innerHTML=G.ses.length?G.ses.slice().sort((a,b)=>a.d<b.d?1:-1).slice(0,20).map(s=>{const vol=s.ex.flat().reduce((a,x)=>a+n(x.kg)*n(x.r),0),i=G.ses.indexOf(s),[y,m,d]=s.d.split('-');
+    return'<div class="item"><span class="tag t'+s.w+'">'+(s.w==='A'?'А':'Б')+'</span><div class="m"><b>'+(+d)+'.'+(+m)+'.'+y+'</b><small>волумен '+fmt(vol)+' kg</small></div><button class="x" data-sd="'+i+'" aria-label="Избриши">✕</button></div>'}).join(''):'<p class="hint">Сè уште нема зачувани тренинзи.</p>'}
+$('wsel').onclick=e=>{const b=e.target.closest('[data-v]');if(b){WL=b.dataset.v;renderW()}};
+$('wsave').onclick=()=>{const ex=PLANS[WL].map(()=>[]);document.querySelectorAll('#exs input[data-f="r"]').forEach(inp=>{const e=+inp.dataset.e,s=+inp.dataset.s,r=n(inp.value),kg=n(document.querySelector('#exs input[data-f="kg"][data-e="'+e+'"][data-s="'+s+'"]').value);if(r>0)ex[e][s]={kg,r}});
+  ex.forEach((a,i)=>ex[i]=a.filter(Boolean));if(!ex.some(a=>a.length)){$('wmsg').textContent='Внеси барем една серија со повторувања.';return}
+  G.ses.push({d:TK,w:WL,ex});save();$('wmsg').textContent='Тренингот е зачуван. Браво!';renderW()};
+/* исхрана */
+function renderF(){const t=targets(),f=G.food[TK]||[],pr=f.reduce((a,x)=>a+x.p,0),kc=f.reduce((a,x)=>a+x.k,0);
+  $('today').innerHTML='<b>Протеини</b> '+fmt(pr)+' / '+t.prot+' g · фали '+fmt(Math.max(0,t.prot-pr))+' g<div class="bar"><i style="width:'+Math.min(100,pr/t.prot*100)+'%"></i></div><div style="margin-top:10px"><b>Калории</b> '+fmt(kc)+' / '+fmt(t.kcal)+' kcal · фали '+fmt(Math.max(0,t.kcal-kc))+'</div><div class="bar"><i style="width:'+Math.min(100,kc/t.kcal*100)+'%;background:#f59f00"></i></div>';
+  $('foods').innerHTML=FOODS.map((x,i)=>'<button class="chip" data-fd="'+i+'">'+esc(x[0])+' · '+x[1]+' g</button>').join('');
+  $('eaten').innerHTML=f.length?f.map((x,i)=>'<div class="item"><div class="m"><b>'+esc(x.n)+'</b><small>'+x.k+' kcal</small></div><span class="v">'+f1(x.p)+' g</span><button class="x" data-fx="'+i+'" aria-label="Избриши">✕</button></div>').join(''):'<p class="hint">Денес сè уште ништо не е внесено.</p>';
+  let rows='<tr><th>Ден</th><th class="r">Протеини</th><th class="r">kcal</th></tr>';for(let i=TI-6;i<=TI;i++){const k=fromIdx(i),L=G.food[k]||[],[wd,d]=dayLabel(i),p=L.reduce((a,x)=>a+x.p,0),c=L.reduce((a,x)=>a+x.k,0);rows+='<tr><td>'+wd+' '+d+'</td><td class="r '+(p>=t.prot?'pos':'')+'">'+fmt(p)+' g</td><td class="r">'+fmt(c)+'</td></tr>'}
+  $('days7').innerHTML=rows;hero()}
+const addFood=(nm,p,k)=>{(G.food[TK]=G.food[TK]||[]).push({n:nm,p,k});save();renderF()};
+$('foods').onclick=e=>{const b=e.target.closest('[data-fd]');if(b){const x=FOODS[+b.dataset.fd];addFood(x[0],x[1],x[2])}};
+$('cadd').onclick=()=>{const nm=$('cn').value.trim()||'Храна';addFood(nm,n($('cp').value),n($('ck').value));$('cn').value=$('cp').value=$('ck').value=''};
+/* тежина */
+function renderWt(){const L=G.wt.slice().sort((a,b)=>a.d<b.d?-1:1),s=$('wsvg');
+  const first=L[0],last=L[L.length-1];let rate=null;
+  if(L.length>=2){const x=L.map(p=>idx(p.d)),y=L.map(p=>p.k),mx=x.reduce((a,b)=>a+b)/x.length,my=y.reduce((a,b)=>a+b)/y.length;let nu=0,de=0;x.forEach((v,i)=>{nu+=(v-mx)*(y[i]-my);de+=(v-mx)**2});rate=de?nu/de*7:0}
+  $('wkpi').innerHTML='<div class="kpi">Сега<b>'+(last?f1(last.k)+' kg':f1(n(G.w))+' kg')+'</b></div><div class="kpi">Вкупно<b class="'+(last&&first&&last.k-first.k>=0?'pos':'neg')+'">'+(L.length>=2?(last.k-first.k>=0?'+':'')+f1(last.k-first.k)+' kg':'—')+'</b></div><div class="kpi">Темпо<b>'+(rate===null?'—':(rate>=0?'+':'')+f1(rate)+' kg/нед.')+'</b></div>';
+  let adv='';if(rate!==null&&L.length>=4&&idx(last.d)-idx(first.d)>=14){if(rate<0.15)adv='<div class="alert warn">Качуваш побавно од целта. Додај околу 150–200 kcal дневно.</div>';else if(rate>0.6)adv='<div class="alert warn">Качуваш побрзо од целта, па можно е повеќе масно. Одземи околу 150 kcal дневно.</div>';else adv='<div class="alert ok">Темпото е во целта, продолжи така.</div>'}
+  $('wadv').innerHTML=adv;
+  $('wlist').innerHTML=L.slice().reverse().slice(0,30).map(p=>{const i=G.wt.indexOf(p),[y,m,d]=p.d.split('-');return'<div class="item"><div class="m"><b>'+(+d)+'.'+(+m)+'.'+y+'</b></div><span class="v">'+f1(p.k)+' kg</span><button class="x" data-wx="'+i+'" aria-label="Избриши">✕</button></div>'}).join('');
+  const W=s.clientWidth,H=s.clientHeight;if(!W||L.length<2){s.innerHTML=W?'<text x="'+W/2+'" y="'+H/2+'" text-anchor="middle" fill="var(--mut)" font-size="14">Внеси барем 2 мерења за графиконот</text>':'';return}
+  const xs=L.map(p=>idx(p.d)),ys=L.map(p=>p.k),x0=Math.min(...xs),x1=Math.max(...xs),lo=Math.min(...ys)-0.5,hi=Math.max(...ys)+0.5,Lm=38,R=8,T=10,B=22,X=v=>Lm+(v-x0)/(x1-x0||1)*(W-Lm-R),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  s.innerHTML='<rect x="'+Lm+'" y="'+T+'" width="'+(W-Lm-R)+'" height="'+(H-T-B)+'" rx="8" fill="var(--card)"/>'+[lo+0.5,hi-0.5].map(v=>'<text x="'+(Lm-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--mut)">'+f1(v)+'</text>').join('')+
+    '<path d="'+L.map((p,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+','+Y(p.k).toFixed(1)).join('')+'" fill="none" stroke="#2f9e44" stroke-width="3"/>'+L.map((p,i)=>'<circle cx="'+X(xs[i])+'" cy="'+Y(p.k)+'" r="3.5" fill="#2f9e44"/>').join('')}
+$('wd').value=TK;
+$('wadd').onclick=()=>{const k=n($('wk').value);if(!k){$('wk').focus();return}const d=$('wd').value||TK;G.wt=G.wt.filter(x=>x.d!==d);G.wt.push({d,k});$('wk').value='';save();renderWt();hero()};
+new ResizeObserver(renderWt).observe(document.querySelector('#t4 .fig'));
+document.addEventListener('click',e=>{const a=e.target.closest('[data-fx]');if(a){G.food[TK].splice(+a.dataset.fx,1);save();renderF()}
+  const b=e.target.closest('[data-sd]');if(b){G.ses.splice(+b.dataset.sd,1);save();renderW()}
+  const c=e.target.closest('[data-wx]');if(c){G.wt.splice(+c.dataset.wx,1);save();renderWt();hero()}});
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));[1,2,3,4].forEach(j=>$('t'+j).hidden=b.dataset.t!=j);if(b.dataset.t==='4')renderWt()};
+renderPlan();renderW();renderF();renderWt();hero();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 19:50">
+<meta name="appv" content="2026-12-01 20:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -38,7 +38,7 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
 .tile .s{font-size:14px;opacity:.92;margin-top:4px}
 .tile svg{position:absolute;right:-14px;top:-14px;width:92px;height:92px;opacity:.22}
 .wide{grid-column:1/-1;min-height:150px}
-.t1{background:#4b4ee0}.t5{background:#d9480f}.t4{background:#2b2f3a}.t2{background:#e0453a}.t3{background:#119c94}
+.t1{background:#4b4ee0}.t6{background:#1f3a5f}.t7{background:#0f1b2d}.t8{background:#1b4332}.t9{background:#3a3f47}.t5{background:#d9480f}.t4{background:#2b2f3a}.t2{background:#e0453a}.t3{background:#119c94}
 .dk{color:#1b1400}
 .soon{border:2px dashed var(--line);color:var(--mut);background:none;justify-content:center;align-items:center;text-align:center;font-size:15px}
 .soon b{display:block;font-size:30px;font-weight:400;line-height:1}
@@ -58,6 +58,27 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
     <span class="n">Смени</span><span class="v" id="sv"></span><span class="s" id="ss"></span>
   </a>
 
+</div>
+<div class="grid" style="margin-top:12px">
+  <a class="tile t6 wide" href="ccpp.html" style="min-height:120px">
+    <svg viewBox="0 0 24 24" fill="#fff"><path d="M3 20l6-8 4 4 8-12v16z"/></svg>
+    <span class="n">CCPP алатки</span><span class="v" style="font-size:22px">Рампа на снага · конвертор</span>
+  </a>
+</div>
+<div class="grp">Лично</div>
+<div class="grid">
+  <a class="tile t7" href="trading.html">
+    <svg viewBox="0 0 24 24" fill="#fff"><path d="M3 17l5-5 4 3 8-9v15H3z"/></svg>
+    <span class="n">Трејдинг</span><span class="v" id="trv">Дневник</span><span class="s" id="trs"></span>
+  </a>
+  <a class="tile t8" href="teretana.html">
+    <svg viewBox="0 0 24 24" fill="#fff"><rect x="2" y="9" width="4" height="6" rx="1"/><rect x="18" y="9" width="4" height="6" rx="1"/><rect x="6" y="11" width="12" height="2"/></svg>
+    <span class="n">Теретана</span><span class="v" id="gyv">План</span><span class="s" id="gys"></span>
+  </a>
+  <a class="tile t9 wide" href="motor.html" style="min-height:120px">
+    <svg viewBox="0 0 24 24" fill="#fff"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/></svg>
+    <span class="n">Мотор</span><span class="v" id="mov" style="font-size:22px">Сервис и гориво</span><span class="s" id="mos"></span>
+  </a>
 </div>
 <div class="grp">Фамилија</div>
 <div class="grid">
@@ -104,6 +125,10 @@ $('ver').textContent='Верзија: '+((document.querySelector('meta[name=appv
 $('upd').onclick=async()=>{$('upd').textContent='Се освежува…';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
   try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}
   location.replace('./?v='+Date.now())};
+/* лично */
+try{const T=JSON.parse(localStorage.getItem('trade-v1'));if(T&&T.trades){const tk=todayK(),p=T.trades.filter(t=>t.d===tk).reduce((a,t)=>a+t.pnl,0),nt=T.trades.filter(t=>t.d===tk).length;$('trv').textContent=(p>0?'+':p<0?'−':'')+'$'+Math.abs(Math.round(p));$('trs').textContent='денес · '+nt+(nt===1?' трејд':' трејдови')}}catch(e){}
+try{const G=JSON.parse(localStorage.getItem('gym-v1'));if(G){const f=(G.food||{})[todayK()]||[],pr=f.reduce((a,x)=>a+x.p,0),w=(G.wt||[]).slice().sort((a,b)=>a.d<b.d?-1:1).pop();$('gyv').textContent=Math.round(pr)+' g';$('gys').textContent='протеини денес'+(w?' · '+String(w.k).replace('.',',')+' kg':'')}}catch(e){}
+try{const M=JSON.parse(localStorage.getItem('motor-v1'));if(M&&M.km){$('mov').textContent=Math.round(M.km).toLocaleString('de-DE')+' km';$('mos').textContent=M.model||''}}catch(e){}
 /* фамилија */
 try{const n=(window.TESTOVI||[]).length;$('fs').textContent=n?n+(n===1?' тест':' тестови')+' · PDF со решенија и бодовна скала':''}catch(e){}
 /* испит */

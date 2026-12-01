@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-01 20:30">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мотор</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: garage-friendly, short — what needs doing next
+   IDEA: the service booklet in the seat compartment
+   PICTURE: big odometer number with the next due job underneath
+   COLOUR+TYPE: graphite with signal orange; Rubik
+   LAYOUT: tabs: service (items + documents), log (rides and fuel) */
+.hero{background:#2b2f36}
+.odo{font-variant-numeric:tabular-nums}
+.st{flex:none;width:12px;height:12px;border-radius:50%}
+.st.ok{background:var(--ok)}.st.warn{background:#f59f00}.st.no{background:var(--no)}
+.item .v small{text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Мотор</h1>
+<div class="hero" id="hero"></div>
+<div class="tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">Сервис</button><button role="tab" data-t="2" aria-selected="false">Возења и гориво</button></div>
+
+<section id="t1">
+  <div class="card"><div class="g2"><label class="f">Модел<input id="model" placeholder="на пр. Yamaha MT-07"></label><label class="f">Километража сега<input id="km" type="number" inputmode="numeric" min="0"></label></div></div>
+  <h2>Одржување</h2>
+  <div class="list" id="items"></div>
+  <p class="hint">Интервалите се општи. Провери ги во упатството за твојот мотор и смени ги подолу.</p>
+  <details><summary>Интервали и нова ставка</summary><div id="ied"></div>
+    <div class="g3" style="margin-top:10px"><input id="nn" placeholder="Нова ставка"><input id="nk" type="number" inputmode="numeric" placeholder="на км"><input id="nm" type="number" inputmode="numeric" placeholder="на месеци"></div>
+    <button class="btn sec" id="nadd">Додај ставка</button></details>
+  <h2>Документи</h2>
+  <div class="list" id="docs"></div>
+</section>
+
+<section id="t2" hidden>
+  <div class="kpis" id="fk"></div>
+  <div class="seg" id="lt" style="margin-top:14px"><button data-v="f" aria-pressed="true">Точење</button><button data-v="r" aria-pressed="false">Возење</button></div>
+  <div class="card" id="ff">
+    <div class="g2"><label class="f">Датум<input id="fd" type="date"></label><label class="f">Километража (одометар)<input id="fo" type="number" inputmode="numeric"></label>
+    <label class="f">Литри<input id="fl" type="number" inputmode="decimal" step="0.01"></label><label class="f">Цена по литар (ден.)<input id="fp" type="number" inputmode="decimal" step="0.1"></label></div>
+    <p class="hint">Потрошувачката се пресметува кога точиш до полно секој пат.</p>
+    <button class="btn" id="fadd">Зачувај точење</button></div>
+  <div class="card" id="rf" hidden>
+    <div class="g2"><label class="f">Датум<input id="rd" type="date"></label><label class="f">Поминати км<input id="rk" type="number" inputmode="numeric"></label></div>
+    <label class="f" style="margin-top:10px">Каде / белешка<input id="rn" placeholder="на пр. Маврово"></label>
+    <button class="btn" id="radd">Зачувај возење</button></div>
+  <h2>Дневник</h2>
+  <div class="list" id="log"></div>
+</section>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
+const fmt=v=>Math.round(v).toLocaleString('de-DE');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const days=k=>Math.round((new Date(k+'T12:00')-new Date(today()+'T12:00'))/864e5);
+const addM=(k,m)=>{const d=new Date(k+'T12:00');d.setMonth(d.getMonth()+m);return d.toISOString().slice(0,10)};
+const dfmt=k=>{const[y,m,d]=k.split('-');return +d+'.'+ +m+'.'+y};
+const DEF=()=>({model:'',km:0,items:[
+ {n:'Масло и филтер за масло',km:6000,mo:12},{n:'Подмачкување на ланецот',km:600,mo:0},{n:'Затегнување на ланецот',km:1000,mo:0},
+ {n:'Воздушен филтер',km:12000,mo:24},{n:'Свеќички',km:12000,mo:0},{n:'Плочки за сопирачки (проверка)',km:5000,mo:6},
+ {n:'Течност за сопирачки',km:0,mo:24},{n:'Притисок во гумите',km:0,mo:0.5}].map(x=>Object.assign(x,{last:null})),
+ docs:[{n:'Регистрација',d:''},{n:'Осигурување',d:''},{n:'Технички преглед',d:''}],log:[]});
+let S;try{S=JSON.parse(localStorage.getItem('motor-v1'))}catch(e){}
+S=Object.assign(DEF(),S||{});
+const save=()=>{try{localStorage.setItem('motor-v1',JSON.stringify(S))}catch(e){}};
+function status(it){if(!it.last)return{c:'warn',t:'не е внесено кога последно',sort:0};
+  const rk=it.km?it.last.km+it.km-num(S.km):Infinity,rdd=it.mo?days(it.last.d)+Math.round(it.mo*30.44):Infinity;
+  const parts=[];if(it.km)parts.push(rk<0?'задоцнето '+fmt(-rk)+' km':'уште '+fmt(rk)+' km');if(it.mo)parts.push(rdd<0?'задоцнето '+(-rdd)+' дена':'уште '+rdd+' дена');
+  const c=(rk<0||rdd<0)?'no':((it.km&&rk<=it.km*0.1)||(it.mo&&rdd<=14))?'warn':'ok';
+  return{c,t:parts.join(' · '),sort:Math.min(it.km?rk/it.km:9,it.mo?rdd/(it.mo*30):9)}}
+function render(){
+  if(document.activeElement!==$('model'))$('model').value=S.model;if(document.activeElement!==$('km'))$('km').value=S.km||'';
+  const st=S.items.map((it,i)=>({it,i,s:status(it)})).sort((a,b)=>a.s.sort-b.s.sort);
+  const due=st.filter(x=>x.it.last&&x.s.c!=='ok'),unk=st.filter(x=>!x.it.last).length;
+  $('hero').innerHTML='<div class="sub" style="margin:0 0 6px">'+esc(S.model||'Мојот мотор')+'</div><div class="big odo">'+fmt(num(S.km))+' km</div><div class="sub">'+(due.length?due.length+(due.length===1?' ставка бара внимание: ':' ставки бараат внимание: ')+esc(due[0].it.n):unk?'Притисни „Направено“ кај ставките што се правени неодамна, за да почне следењето.':'Сè е во ред.')+'</div>';
+  $('items').innerHTML=st.map(({it,i,s})=>'<div class="item"><span class="st '+s.c+'"></span><div class="m"><b>'+esc(it.n)+'</b><small>'+esc(s.t)+(it.last?' · последно '+dfmt(it.last.d)+(it.km?' на '+fmt(it.last.km)+' km':''):'')+'</small></div><button class="btn sm sec" data-done="'+i+'">Направено</button></div>').join('');
+  $('ied').innerHTML=S.items.map((it,i)=>'<div class="item"><div class="m"><b>'+esc(it.n)+'</b><div class="g2" style="margin-top:6px"><label class="f">на km<input type="number" inputmode="numeric" data-ik="'+i+'" value="'+(it.km||'')+'"></label><label class="f">на месеци<input type="number" inputmode="decimal" step="0.5" data-im="'+i+'" value="'+(it.mo||'')+'"></label></div></div><button class="x" data-del="'+i+'" aria-label="Избриши">✕</button></div>').join('');
+  $('docs').innerHTML=S.docs.map((d,i)=>{const n=d.d?days(d.d):null,c=n===null?'warn':n<0?'no':n<=30?'warn':'ok';
+    return'<div class="item"><span class="st '+c+'"></span><div class="m"><b>'+esc(d.n)+'</b><small>'+(n===null?'внеси датум на истекување':n<0?'истечено пред '+(-n)+' дена':'истекува за '+n+' дена')+'</small></div><input type="date" style="width:auto" data-doc="'+i+'" value="'+esc(d.d)+'" aria-label="Истекува"></div>'}).join('');
+  renderLog()}
+function renderLog(){const L=S.log.slice().sort((a,b)=>a.d<b.d?1:-1);
+  const fuel=S.log.filter(x=>x.t==='f').sort((a,b)=>a.km-b.km);let cons=[];for(let i=1;i<fuel.length;i++){const dk=fuel[i].km-fuel[i-1].km;if(dk>0)cons.push(fuel[i].l/dk*100)}
+  const m=today().slice(0,7),mf=S.log.filter(x=>x.t==='f'&&x.d.slice(0,7)===m),cost=mf.reduce((a,x)=>a+x.l*x.p,0),rk=S.log.filter(x=>x.t==='r'&&x.d.slice(0,7)===m).reduce((a,x)=>a+x.k,0);
+  const avg=cons.length?cons.reduce((a,b)=>a+b,0)/cons.length:null;
+  $('fk').innerHTML='<div class="kpi">Просечна потрошувачка<b>'+(avg?avg.toFixed(1).replace('.',',')+' l/100km':'—')+'</b></div><div class="kpi">Гориво овој месец<b>'+fmt(cost)+' ден.</b></div><div class="kpi">Возења овој месец<b>'+fmt(rk)+' km</b></div>';
+  $('log').innerHTML=L.length?L.map(x=>{const i=S.log.indexOf(x);return x.t==='f'?'<div class="item"><div class="m"><b>Точење · '+String(x.l).replace('.',',')+' l</b><small>'+dfmt(x.d)+' · '+fmt(x.km)+' km · '+String(x.p).replace('.',',')+' ден./l</small></div><span class="v">'+fmt(x.l*x.p)+' ден.</span><button class="x" data-ld="'+i+'" aria-label="Избриши">✕</button></div>'
+    :'<div class="item"><div class="m"><b>'+esc(x.n||'Возење')+'</b><small>'+dfmt(x.d)+'</small></div><span class="v">'+fmt(x.k)+' km</span><button class="x" data-ld="'+i+'" aria-label="Избриши">✕</button></div>'}).join(''):'<p class="hint">Сè уште нема записи.</p>'}
+$('model').oninput=e=>{S.model=e.target.value;save();render()};
+$('km').oninput=e=>{S.km=num(e.target.value);save();render()};
+document.addEventListener('click',e=>{const d=e.target.closest('[data-done]');if(d){S.items[+d.dataset.done].last={d:today(),km:num(S.km)};save();render()}
+  const x=e.target.closest('[data-del]');if(x){S.items.splice(+x.dataset.del,1);save();render()}
+  const l=e.target.closest('[data-ld]');if(l){S.log.splice(+l.dataset.ld,1);save();render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.ik!==undefined){S.items[+t.dataset.ik].km=num(t.value);save();render()}if(t.dataset.im!==undefined){S.items[+t.dataset.im].mo=num(t.value);save();render()}if(t.dataset.doc!==undefined){S.docs[+t.dataset.doc].d=t.value;save();render()}});
+$('nadd').onclick=()=>{const n=$('nn').value.trim();if(!n){$('nn').focus();return}S.items.push({n,km:num($('nk').value),mo:num($('nm').value),last:null});$('nn').value=$('nk').value=$('nm').value='';save();render()};
+$('lt').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$('lt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('ff').hidden=b.dataset.v!=='f';$('rf').hidden=b.dataset.v!=='r'};
+$('fd').value=$('rd').value=today();
+$('fadd').onclick=()=>{const km=num($('fo').value),l=num($('fl').value);if(!l){$('fl').focus();return}S.log.push({t:'f',d:$('fd').value||today(),km:km||num(S.km),l,p:num($('fp').value)});if(km>num(S.km))S.km=km;$('fl').value='';$('fo').value='';save();render()};
+$('radd').onclick=()=>{const k=num($('rk').value);if(!k){$('rk').focus();return}S.log.push({t:'r',d:$('rd').value||today(),k,n:$('rn').value.trim()});S.km=num(S.km)+k;$('rk').value=$('rn').value='';save();render()};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$('t1').hidden=b.dataset.t!=='1';$('t2').hidden=b.dataset.t!=='2'};
+render();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>
