@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 19:10">
+<meta name="appv" content="2026-12-01 19:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фамилија: тестови</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -102,8 +102,8 @@ summary{font-weight:700;padding:12px 0;cursor:pointer;min-height:44px}
 <div class="lab">Тест</div>
 <div class="tl" id="tsel" role="radiogroup" aria-label="Избери тест"></div>
 <div class="lab">Група</div>
-<div class="seg" id="grp"><button data-v="А" aria-pressed="true">Група А</button><button data-v="Б" aria-pressed="false">Група Б</button></div>
-<p class="hint">Група Б ги има истите прашања, но со измешан редослед и измешани понудени одговори.</p>
+<div class="seg" id="grp"><button data-v="А" aria-pressed="true">Група А</button><button data-v="Б" aria-pressed="false">Група Б</button><button data-v="В" aria-pressed="false">Група В</button></div>
+<p class="hint">Групите Б и В ги имаат истите прашања, но секоја со друг редослед и со друго мешање на понудените одговори.</p>
 <div class="lab">Приказ</div>
 <div class="seg" id="mode"><button data-v="0" aria-pressed="true">Тест за ученици</button><button data-v="1" aria-pressed="false">Со решенија</button></div>
 
@@ -138,10 +138,10 @@ const total=t=>t.sections.reduce((s,x)=>s+x.items.reduce((a,i)=>a+i.p,0),0);
 function scaleOf(t){const P=total(t),d=[0.4,0.55,0.7,0.85].map(f=>Math.floor(P*f)+1);const s=ST.scale[t.id];return Array.isArray(s)&&s.length===4?s.map(Number):d}
 
 /* Подготви ја варијантата (група А или Б) */
-function variant(t,g){const r=rng(g==='А'?11:29);
+function variant(t,g){const r=rng(g==='А'?11:g==='Б'?29:47);
   return t.sections.map(sec=>{
     let items=sec.items.map(it=>Object.assign({},it));
-    if(g==='Б'&&(sec.type==='mc'||sec.type==='tf'||sec.type==='fill'))items=shuf(items,r);
+    if(g!=='А'&&(sec.type==='mc'||sec.type==='tf'||sec.type==='fill'))items=shuf(items,r);
     items=items.map(it=>{
       if(sec.type==='mc'){const ord=g==='А'?it.o.map((_,i)=>i):shuf(it.o.map((_,i)=>i),r);return Object.assign(it,{ord})}
       if(sec.type==='match'){const ord=shuf(it.right.map((_,i)=>i),r);return Object.assign(it,{ord})}
@@ -206,7 +206,7 @@ async function makePdf(ans){if(busy)return;busy=true;const t=T[ST.t];$('pdf1').d
       const c=await window.html2canvas(pages[i],{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,height:1123,windowWidth:794});
       if(i)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',0.92),'JPEG',0,0,210,297)}
     $('print').innerHTML='';
-    const name=(t.id+'-grupa-'+(ST.g==='А'?'A':'B')+(ans?'-resenija':'')+'.pdf');
+    const name=(t.id+'-grupa-'+({'А':'A','Б':'B','В':'V'}[ST.g]||'A')+(ans?'-resenija':'')+'.pdf');
     const blob=pdf.output('blob'),file=new File([blob],name,{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:t.title});$('msg').textContent='Готово.'}catch(e){$('msg').textContent='PDF е подготвен. Ако не се отвори, обиди се повторно.'}}
     else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);$('msg').textContent='PDF е преземен: '+name}
