@@ -13,7 +13,7 @@ const $=id=>document.getElementById(id);
 const fmtk=v=>String(v).replace('.',',');
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
 const TY={D:{n:'Дневна',s:'Ден',c:'#f5b301',dk:1},N:{n:'Ноќна',s:'Ноќ',c:'#4b4ee0'},R:{n:'Дома',s:'дома',c:'#8b949e',off:1},G:{n:'Слободен ден',s:'слоб.',c:'#119c94',off:1},B:{n:'Боледување',s:'бол.',c:'#c2417a',off:1}};
-const DEF=()=>({t:{D:['07:00','19:00'],N:['19:00','07:00']},rest:3,restV:2,anc:{i:idx(todayK()),ph:'D'},per:[],ov:{},ex:{},orth:false,cus:[],vac:{ps:1,y:{}},pay:{b:'',y:'',mt:0.5,mx:20,la:10932,fs:9040,fm:{},k:{wD:1,wN:1.35,sD:1.5,sN:1.85,hD:2.5,hN:2.85,xD:3,xN:3.35,oD:1,eD:1}}});
+const DEF=()=>({t:{D:['07:00','19:00'],N:['19:00','07:00']},rest:3,restV:2,anc:{i:idx(todayK()),ph:'D'},per:[],ov:{},ex:{},orth:false,cus:[],vac:{ps:1,y:{}},pay:{b:'',y:'',mt:0.5,mx:20,la:10932,fs:53.81,fm:{},k:{wD:1,wN:1.35,sD:1.5,sN:1.85,hD:2.5,hN:2.85,xD:3,xN:3.35,oD:1,eD:1}}});
 let S;try{S=JSON.parse(localStorage.getItem('smeni-v2'))}catch(e){}
 S=Object.assign(DEF(),S&&S.t?S:{});S.pay=Object.assign(DEF().pay,S.pay);S.ex=S.ex||{};S.pay.k=Object.assign(DEF().pay.k,S.pay.k);
 const save=()=>{try{localStorage.setItem('smeni-v2',JSON.stringify(S))}catch(e){}};
@@ -69,5 +69,5 @@ function longDate(k){const i=idx(k);const[y,m,d]=k.split('-').map(Number);return
 function findNext(from,work){for(let i=1;i<=400;i++){const q=fromIdx(idx(from)+i);if(!TY[code(idx(q))].off===work)return q}return null}
 const den=v=>{const n=Math.round(v);return(n<0?'−':'')+String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' ден.'};
 if(!S.vac||!S.vac.y)S.vac={ps:1,y:{}};
-if(S.pay&&(+S.pay.fs===215||+S.pay.fs<500))S.pay.fs=9040;
+if(S.pay&&(+S.pay.fs===215||+S.pay.fs===53.8||+S.pay.fs>=500))S.pay.fs=53.81;
 reset();
