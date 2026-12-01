@@ -2,6 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
+<meta name="appv" content="2026-12-01 17:55">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -41,6 +42,8 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
 .dk{color:#1b1400}
 .soon{border:2px dashed var(--line);color:var(--mut);background:none;justify-content:center;align-items:center;text-align:center;font-size:15px}
 .soon b{display:block;font-size:30px;font-weight:400;line-height:1}
+.foot{margin-top:28px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px}
+.foot button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
 </style>
 </head>
@@ -71,6 +74,7 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
   </a>
   <div class="tile soon wide" style="min-height:84px"><div><b>+</b>Следен модул</div></div>
 </div>
+<div class="foot"><span id="ver"></span><button id="upd">Освежи апликација</button></div>
 </div>
 <script src="core.js"></script>
 <script>
@@ -94,10 +98,20 @@ let u=0;for(const[k,v]of Object.entries(S.ov))if(v==='G'&&k.slice(0,4)==y){const
 const left=num(V.ent)+num(V.car)-u*P-V.man.reduce((a,x)=>a+num(x.n),0),L=+left.toFixed(1);
 $('ov').textContent=fmtk(L)+(Math.abs(L)===1?' ден':' дена');
 $('os').textContent=L<0?'преминато':'остануваат во '+y;
+/* верзија и освежување */
+$('ver').textContent='Верзија: '+((document.querySelector('meta[name=appv]')||{}).content||'—');
+$('upd').onclick=async()=>{$('upd').textContent='Се освежува…';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}
+  location.replace('./?v='+Date.now())};
 /* испит */
 try{const I=JSON.parse(localStorage.getItem('ispit-v1'));if(I){const h=(I.hist||[]).slice(-1)[0],w=Object.keys(I.wrong||{}).length;if(h)$('iv').textContent='Последно: '+h.pc+'%';$('is').textContent=w?w+' грешени прашања за вежбање':'сè е исчистено'}}catch(e){}
 }
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>
+(()=>{const V=(document.querySelector('meta[name=appv]')||{}).content||'';
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{})}
+const chk=()=>fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/name="appv" content="([^"]+)"/);if(!m||m[1]===V)return;let k='';try{k=sessionStorage.getItem('appv-rl')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('appv-rl',m[1])}catch(e){}location.reload()}).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});chk();})();
+</script>
 </body>
 </html>

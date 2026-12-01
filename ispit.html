@@ -2,6 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
+<meta name="appv" content="2026-12-01 17:55">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Испит: гасни турбини</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -190,6 +191,11 @@ $('zx').onclick=()=>{$('zoom').hidden=true};
 drawHome();
 }
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>
+(()=>{const V=(document.querySelector('meta[name=appv]')||{}).content||'';
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{})}
+const chk=()=>fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/name="appv" content="([^"]+)"/);if(!m||m[1]===V)return;let k='';try{k=sessionStorage.getItem('appv-rl')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('appv-rl',m[1])}catch(e){}location.reload()}).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});chk();})();
+</script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
+<meta name="appv" content="2026-12-01 17:55">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои смени</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -89,6 +90,7 @@ details input,details select{background:var(--bg)}
 .tot .big{font-size:clamp(44px,13vw,64px);font-weight:800;line-height:1}
 .tot .sub{opacity:.9;margin-top:6px}
 table{width:100%;border-collapse:collapse;margin-top:14px;font-size:16px}
+#ptab,#htab{table-layout:fixed}#ptab td:first-child,#htab td:first-child{overflow-wrap:anywhere}#ptab td:last-child{width:8.6em}#htab td:last-child{width:7em}
 td{padding:11px 4px;border-bottom:1px solid var(--line)}
 td:last-child{text-align:right;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
 tr.z td{color:var(--mut);font-weight:400}
@@ -345,20 +347,20 @@ function renderPay(){const[y,m]=view.split('-').map(Number),R=hours(y,m),P=S.pay
   let gross=0,sg=0;const lines=ROWS.filter(([k])=>R.A[k]).map(([k,l,c])=>{const k1=num(P.k[k]),v=R.A[k]/60*rate*k1;gross+=v;if('wshx'.includes(k[0]))sg+=v;
     return'<tr><td><span class="dot" style="background:'+c+'"></span>'+l+'<small>'+esc(fh(R.A[k]))+' × '+esc(fmtk(k1))+'</small></td><td>'+den(v)+'</td></tr>'}).join('');
   const sm=sg*0.05;gross+=sm;const pct=Math.min(num(P.y)*num(P.mt),num(P.mx)),mt=gross*pct/100,G=gross+mt;
-  const base=G>0?Math.min(Math.max(G,69141*0.5),69141*16):0,rs=rates(y,m),contrib=rs.map(([n,r])=>[n,r,base*r/100]),C=contrib.reduce((a,x)=>a+x[2],0);
+  const base=G>0?Math.min(G,69141*16):0,rs=rates(y,m),contrib=rs.map(([n,r])=>[n,r,base*r/100]),C=contrib.reduce((a,x)=>a+x[2],0);
   const tax=Math.max(0,(G-C-num(P.la))*0.1),net=G-C-tax;
   const fk=view,fm=(S.pay.fm||{})[fk],nh=(R.A.wN+R.A.sN+R.A.hN+R.A.xN)/60,hasM=fm!==undefined&&fm!=='',food=hasM?num(fm):num(S.pay.fs)*nh,impl=nh?num(fm)/nh:0;
   $('fres').innerHTML=(hasM?'<div class="hint" style="margin:0 0 6px">Внесен точен износ за '+esc(MN[m-1])+'. Тоа е <b style="font-size:15px">'+esc(fmtk(impl.toFixed(2)))+' ден. по ноќен час</b> ('+esc(fmtk(+nh.toFixed(2)))+' ноќни часа).'+(nh&&Math.abs(impl-num(S.pay.fs))>=0.01?' <button id="fuse" style="min-height:36px;margin-top:6px">Користи ја оваа стапка</button>':'')+'</div>':'<div class="hint" style="margin:0 0 6px">'+esc(fmtk(num(S.pay.fs)))+' ден. × '+esc(fmtk(+nh.toFixed(2)))+' ноќни часа (22–06). Проценка: внеси го точниот износ од платната листа ако го знаеш. Не влегува во бруто, па нема придонеси ни данок.</div>')+
     '<div class="pay2"><span>Нето плата</span><span>'+(b?esc(den(net)):'—')+'</span></div><div class="pay2"><span>+ Исхрана</span><span>'+esc(den(food))+'</span></div><div class="pay2"><span><b style="font-size:17px">Вкупно на сметка</b></span><b>'+esc(den((b?net:0)+food))+'</b></div>';
   if(document.activeElement!==$('pfs'))$('pfs').value=S.pay.fs??'';if(document.activeElement!==$('pfm'))$('pfm').value=fm??'';
-  const bb=Math.min(Math.max(b,69141*0.5),69141*16),bn=b-bb*0.28-Math.max(0,(b-bb*0.28-num(P.la))*0.1),df=net-bn,dp=bn?df/bn*100:0;
+  const bb=Math.min(b,69141*16),bn=b-bb*0.28-Math.max(0,(b-bb*0.28-num(P.la))*0.1),df=net-bn,dp=bn?df/bn*100:0;
   $('ptot').innerHTML=b?'<div class="sub" style="margin:0 0 6px">Нето плата за '+esc(MN[m-1])+'</div><div class="big">'+esc(den(net))+'</div><div class="sub">Бруто '+esc(den(G))+' · '+R.wd+' календарски работни дена ('+fond+' ч фонд) · '+esc(den(rate))+' по час</div><div class="diff"><b>'+(df>=0?'+':'−')+esc(den(Math.abs(df)))+' ('+(df>=0?'+':'−')+esc(fmtk(Math.abs(dp).toFixed(1)))+'%)</b> во однос на основицата<small>'+esc(den(b))+' бруто = '+esc(den(bn))+' нето</small></div>'
     :'<div class="big" style="font-size:28px">Внеси бруто плата</div><div class="sub">и години стаж за да ја видиш нето платата.</div>';
   $('ptab').innerHTML=!b?'':'<tr class="hd"><td>Заработка</td><td></td></tr>'+lines+(sm?'<tr><td>Додаток за смени<small>5% на часовите во смена</small></td><td>'+den(sm)+'</td></tr>':'')+
     (mt?'<tr><td>Минат труд<small>'+esc(fmtk(+pct.toFixed(2)))+'% ('+esc(String(num(P.y)))+' год.)</small></td><td>'+den(mt)+'</td></tr>':'')+
     '<tr class="sum"><td>Бруто вкупно</td><td>'+den(G)+'</td></tr><tr class="hd"><td>Одбитоци</td><td></td></tr>'+
     contrib.map(([n,r,v])=>'<tr class="ded"><td>'+n+'<small>'+fmtk(r)+'%</small></td><td>−'+den(v)+'</td></tr>').join('')+
-    (base>G?'<tr><td colspan="2"><small>Придонесите се на минимална основица (50% од просечна плата).</small></td></tr>':'')+
+    (G>0&&G<69141*0.5?'<tr><td colspan="2"><small>Бруто е под минималната основица за придонеси (50% од просечна плата), па вистинските придонеси може да се повисоки.</small></td></tr>':'')+
     '<tr class="ded"><td>Персонален данок<small>10% од (бруто − придонеси − '+esc(den(num(P.la)))+')</small></td><td>−'+den(tax)+'</td></tr>'+
     '<tr class="sum"><td>Нето</td><td>'+den(net)+'</td></tr>';
   [['pb','b'],['py','y'],['pmt','mt'],['pmx','mx'],['pla','la']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=P[k]});
@@ -452,6 +454,11 @@ window.vacRender=render;
 <script>
 if(location.hash==='#casovi')document.getElementById('tb2').click();if(location.hash==='#plata')document.getElementById('tb3').click();if(location.hash==='#odmor')document.getElementById('tb4').click();
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>
+(()=>{const V=(document.querySelector('meta[name=appv]')||{}).content||'';
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{})}
+const chk=()=>fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/name="appv" content="([^"]+)"/);if(!m||m[1]===V)return;let k='';try{k=sessionStorage.getItem('appv-rl')}catch(e){}if(k===m[1])return;try{sessionStorage.setItem('appv-rl',m[1])}catch(e){}location.reload()}).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()});chk();})();
+</script>
 </body>
 </html>
