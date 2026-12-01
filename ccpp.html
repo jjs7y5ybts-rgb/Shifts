@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 20:30">
+<meta name="appv" content="2026-12-01 21:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CCPP алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -42,19 +42,21 @@
   </div>
 
   <h2>Што треба да се постигне?</h2>
-  <div class="seg" id="mode"><button data-m="e" aria-pressed="true">Енергија за периодот</button><button data-m="p" aria-pressed="false">Снага до одредено време</button></div>
+  <div class="seg" id="mode"><button data-m="e" aria-pressed="true">Цел MWh за часот</button><button data-m="p" aria-pressed="false">Само рампа до време</button></div>
 
   <div class="card" id="me">
     <div class="g2">
       <label class="f">Период од<input id="ps" type="time"></label>
       <label class="f">до<input id="pe" type="time"></label>
-      <label class="f">Целна енергија за периодот (MWh)<input id="et" type="number" inputmode="decimal" step="0.01"></label>
-      <label class="f">Произведено досега (MWh)<input id="ed" type="number" inputmode="decimal" step="0.01"></label>
+      <label class="f">Треба да направиме (MWh)<input id="et" type="number" inputmode="decimal" step="0.01" placeholder="пр. 100"></label>
+      <label class="f">Направено досега (MWh)<input id="ed" type="number" inputmode="decimal" step="0.01" placeholder="од броилото"></label>
     </div>
-    <p class="hint">„Произведено досега“ е од почетокот на периодот до моментот подолу, според броилото.</p>
+    <div class="chips" id="hrq"><button class="chip" data-h="0">Овој час</button><button class="chip" data-h="1">Следниот час</button></div>
+    <p class="hint">„Направено досега“ е од почетокот на часот до „Сега е“, според броилото. Пример: часот 20–21, треба 100 MWh, сега возиме 60 MW и сакаме брзо да ја прескокнеме зоната со вибрации. Ставаш нова снага 180 MW, а апликацијата кажува кога да тргнеш нагоре, така што часот да заврши точно на 100.</p>
   </div>
   <div class="card" id="mp" hidden>
     <label class="f">Новата снага треба да е постигната во<input id="pt" type="time"></label>
+    <p class="hint">Овде не се гледа енергијата. За да погодиш колку MWh за часот, користи „Цел MWh за часот“.</p>
   </div>
   <div class="card">
     <div class="g3">
@@ -97,6 +99,9 @@ const mins=h=>{const m=Math.round(h*60*10)/10;return m>=60?Math.floor(m/60)+' ч
 function nowFill(){const d=new Date();S.tn=pad(d.getHours())+':'+pad(d.getMinutes())+':00';if(!S.ps){S.ps=pad(d.getHours())+':00';S.pe=pad((d.getHours()+1)%24)+':00'}}
 if(!S.tn)nowFill();
 
+function p2now(P1,r,tn,pe,need){const lo=num(S.pmin),hi=num(S.pmax),f=P=>energy(P1,P,r,tn,tn,pe);
+  if(f(hi)<need-1e-6)return 'ни '+f1(hi)+' MW не е доволно';if(f(lo)>need+1e-6)return 'под '+f1(lo)+' MW';
+  let a=lo,b=hi;for(let i=0;i<50;i++){const m=(a+b)/2;if(f(m)<need)a=m;else b=m}return f1((a+b)/2)+' MW'}
 /* енергија од tn до te ако рампата почне во ts */
 function energy(P1,P2,r,tn,ts,te){const dr=Math.abs(P2-P1)/(r*60),sg=Math.sign(P2-P1);
   let e=P1*(ts-tn);const dur=Math.min(dr,te-ts),pe=P1+sg*r*60*dur;e+=(P1+pe)/2*dur;if(te-ts>dr)e+=P2*(te-ts-dr);return e}
@@ -137,7 +142,7 @@ function calc(){const P1=num(S.p1),P2=num(S.p2),r=num(S.rate),out=$('out');
   else{let a=tn,b=pe;const inc=hiE>lo;for(let i=0;i<60;i++){const m=(a+b)/2,e=energy(P1,P2,r,tn,m,pe);if((e<need)===inc)a=m;else b=m}ts=(a+b)/2;
     const end=Math.min(ts+dr,pe);
     html='<div class="sub" style="margin:0 0 6px">Почни рампа '+dir+' во</div><div class="when">'+hm(ts)+'</div><div class="sub">за '+mins(ts-tn)+' од сега · '+f1(P1)+' → '+f1(P2)+' MW за '+mins(dr)+'</div>'+
-      '<div style="margin-top:12px"><div class="row"><span>Цел за периодот</span><b>'+f2(Et)+' MWh</b></div><div class="row"><span>Произведено досега</span><b>'+f2(Ed)+' MWh</b></div><div class="row"><span>Уште треба</span><b>'+f2(need)+' MWh за '+mins(Tr)+'</b></div><div class="row"><span>Потребна просечна снага</span><b>'+f1(avg)+' MW</b></div><div class="row"><span>Ако не менуваш ништо</span><b>'+f2(Ed+stay)+' MWh ('+(Ed+stay-Et>=0?'+':'')+f2(Ed+stay-Et)+')</b></div><div class="row"><span>Стигнуваш на '+f1(P2)+' MW во</span><b>'+(ts+dr<=pe?hm(ts+dr):'по крајот на периодот')+'</b></div></div>'}
+      '<div style="margin-top:12px"><div class="row"><span>Цел за часот</span><b>'+f2(Et)+' MWh</b></div><div class="row"><span>Направено досега</span><b>'+f2(Ed)+' MWh</b></div><div class="row"><span>Уште треба</span><b>'+f2(need)+' MWh за '+mins(Tr)+'</b></div><div class="row"><span>Потребна просечна снага</span><b>'+f1(avg)+' MW</b></div><div class="row"><span>Ако не менуваш ништо</span><b>'+f2(Ed+stay)+' MWh ('+(Ed+stay-Et>=0?'+':'')+f2(Ed+stay-Et)+')</b></div><div class="row"><span>Ако тргнеш веднаш, доволна е нова снага</span><b>'+p2now(P1,r,tn,pe,need)+'</b></div><div class="row"><span>Стигнуваш на '+f1(P2)+' MW во</span><b>'+(ts+dr<=pe?hm(ts+dr):'по крајот на периодот')+'</b></div></div>'}
   out.innerHTML=html+warn.map(w=>'<div class="alert warn">'+w+'</div>').join('');
   if(ts!==null){const end=Math.min(ts+dr,pe),pend=P1+Math.sign(P2-P1)*r*60*(end-ts);draw([[tn,P1],[ts,P1],[end,pend],[pe,pend===P2?P2:pend]],[[tn,'сега'],[ts,hm(ts).slice(0,5)],[pe,hm(pe).slice(0,5)]],avg)}
   else draw([[tn,P1],[pe,P1]],[[tn,'сега'],[pe,hm(pe).slice(0,5)]],avg)}
@@ -147,6 +152,7 @@ const F=['pmax','pmin','rate','ps','pe','et','ed','pt','p1','p2','tn'];
 const fill=()=>F.forEach(k=>{if(document.activeElement!==$(k))$(k).value=S[k]});
 F.forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;save();calc()}));
 $('rq').onclick=e=>{const b=e.target.closest('[data-r]');if(b){S.rate=b.dataset.r;fill();save();calc()}};
+$('hrq').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const H=(new Date().getHours()+ +b.dataset.h)%24;S.ps=pad(H)+':00';S.pe=pad((H+1)%24)+':00';fill();save();calc()};
 $('now').onclick=()=>{const d=new Date();S.tn=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());fill();save();calc()};
 const setMode=m=>{S.mode=m;$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('me').hidden=m!=='e';$('mp').hidden=m!=='p';save();calc()};
 $('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)};
