@@ -138,6 +138,9 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
 .vaf{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px}
 .vaf input{background:var(--bg)}.vaf button{grid-column:1/-1}
 .vac input{width:100%}.vac h2{margin:0 0 10px}.vac .vyr h2{margin:0}
+.food{margin-top:18px;background:var(--card);border-radius:18px;padding:14px 16px}.food .pin{margin:0}.food input{background:var(--bg)}
+#fres{margin-top:10px;font-size:15px}#fres b{font-size:20px}
+.pay2{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:6px 0}.pay2+.pay2{border-top:1px solid var(--line)}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.res{transition:none}}
 </style>
@@ -232,6 +235,14 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
   </div>
   <div class="tot net" id="ptot"></div>
   <table id="ptab"></table>
+  <div class="food" id="food">
+    <div class="lab" style="margin-top:0">Надоместок за исхрана</div>
+    <div class="pin">
+      <label>Месечна основица (ден.)<input id="pfs" type="number" inputmode="decimal" step="1" min="0" placeholder="на пр. 9040"></label>
+      <label>Точен износ за месецот<input id="pfm" type="number" inputmode="decimal" min="0" placeholder="ако го знаеш"></label>
+    </div>
+    <div id="fres"></div>
+  </div>
   <details style="margin-top:16px">
     <summary>Коефициенти и стапки</summary>
     <div class="kgrid" id="kg"></div>
@@ -336,6 +347,10 @@ function renderPay(){const[y,m]=view.split('-').map(Number),R=hours(y,m),P=S.pay
   const sm=sg*0.05;gross+=sm;const pct=Math.min(num(P.y)*num(P.mt),num(P.mx)),mt=gross*pct/100,G=gross+mt;
   const base=G>0?Math.min(Math.max(G,69141*0.5),69141*16):0,rs=rates(y,m),contrib=rs.map(([n,r])=>[n,r,base*r/100]),C=contrib.reduce((a,x)=>a+x[2],0);
   const tax=Math.max(0,(G-C-num(P.la))*0.1),net=G-C-tax;
+  const fk=view,fm=(S.pay.fm||{})[fk],nh=(R.A.wN+R.A.sN+R.A.hN+R.A.xN)/60,hasM=fm!==undefined&&fm!=='',fnd=R.wd*8,food=hasM?num(fm):(fnd?num(S.pay.fs)*nh/fnd:0),impl=nh?num(fm)*fnd/nh:0;
+  $('fres').innerHTML=(hasM?'<div class="hint" style="margin:0 0 6px">Внесен точен износ за '+esc(MN[m-1])+'. Тоа одговара на основица од <b style="font-size:15px">'+esc(den(impl))+'</b> ('+esc(fmtk(+nh.toFixed(2)))+' ноќни часа од '+fnd+' ч фонд).'+(nh&&Math.abs(Math.round(impl)-num(S.pay.fs))>=10?' <button id="fuse" style="min-height:36px;margin-top:6px">Користи ја оваа стапка</button>':'')+'</div>':'<div class="hint" style="margin:0 0 6px">'+esc(den(num(S.pay.fs)))+' × '+esc(fmtk(+nh.toFixed(2)))+' ноќни часа (22–06) ÷ '+fnd+' ч фонд ('+R.wd+' работни дена × 8). Не влегува во бруто, па нема придонеси ни данок.</div>')+
+    '<div class="pay2"><span>Нето плата</span><span>'+(b?esc(den(net)):'—')+'</span></div><div class="pay2"><span>+ Исхрана</span><span>'+esc(den(food))+'</span></div><div class="pay2"><span><b style="font-size:17px">Вкупно на сметка</b></span><b>'+esc(den((b?net:0)+food))+'</b></div>';
+  if(document.activeElement!==$('pfs'))$('pfs').value=S.pay.fs??'';if(document.activeElement!==$('pfm'))$('pfm').value=fm??'';
   const bb=Math.min(Math.max(b,69141*0.5),69141*16),bn=b-bb*0.28-Math.max(0,(b-bb*0.28-num(P.la))*0.1),df=net-bn,dp=bn?df/bn*100:0;
   $('ptot').innerHTML=b?'<div class="sub" style="margin:0 0 6px">Нето плата за '+esc(MN[m-1])+'</div><div class="big">'+esc(den(net))+'</div><div class="sub">Бруто '+esc(den(G))+' · '+R.wd+' календарски работни дена ('+fond+' ч фонд) · '+esc(den(rate))+' по час</div><div class="diff"><b>'+(df>=0?'+':'−')+esc(den(Math.abs(df)))+' ('+(df>=0?'+':'−')+esc(fmtk(Math.abs(dp).toFixed(1)))+'%)</b> во однос на основицата<small>'+esc(den(b))+' бруто = '+esc(den(bn))+' нето</small></div>'
     :'<div class="big" style="font-size:28px">Внеси бруто плата</div><div class="sub">и години стаж за да ја видиш нето платата.</div>';
@@ -358,6 +373,9 @@ $('exL').addEventListener('click',e=>{if(e.target.closest('#exD')){delete S.ex[s
 const tab=n=>{[1,2,3,4].forEach(j=>{$('p'+j).hidden=j!==n;$('tb'+j).setAttribute('aria-selected',j===n?'true':'false')});if(n===2)renderHours();if(n===3)renderPay();if(n===4)window.vacRender()};
 [1,2,3,4].forEach(j=>$('tb'+j).onclick=()=>tab(j));
 [['pb','b'],['py','y'],['pmt','mt'],['pmx','mx'],['pla','la']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S.pay[k]=e.target.value;save();renderPay()}));
+$('pfs').addEventListener('input',e=>{S.pay.fs=e.target.value;save();renderPay()});
+$('fres').addEventListener('click',e=>{if(e.target.id==='fuse'){const[y,m]=view.split('-').map(Number),R=hours(y,m),nh=(R.A.wN+R.A.sN+R.A.hN+R.A.xN)/60;if(nh){S.pay.fs=Math.round(num(S.pay.fm[view])*R.wd*8/nh);save();renderPay()}}});
+$('pfm').addEventListener('input',e=>{S.pay.fm=S.pay.fm||{};if(e.target.value==='')delete S.pay.fm[view];else S.pay.fm[view]=e.target.value;save();renderPay()});
 $('kg').addEventListener('input',e=>{const k=e.target.dataset.kk;if(k){S.pay.k[k]=e.target.value;save();renderPay()}});
 $('dt').addEventListener('change',e=>{if(e.target.value)setSel(e.target.value)});
 $('tod').onclick=()=>setSel(todayK());
