@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 18:40">
+<meta name="appv" content="2026-12-01 18:50">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фамилија: тестови</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -47,23 +47,25 @@ summary{font-weight:700;padding:12px 0;cursor:pointer;min-height:44px}
 .pv .inner{transform-origin:0 0;width:794px}
 .pv .page{box-shadow:0 2px 14px rgba(0,0,0,.25);margin-bottom:18px}
 /* A4 лист */
-.page{width:794px;height:1123px;background:#fff;color:#111;font:15px/1.45 'PT Sans',Arial,sans-serif;padding:52px 60px 40px;position:relative;overflow:hidden}
-.page .body{height:1000px;overflow:hidden}
-.page .foot{position:absolute;left:60px;right:60px;bottom:26px;display:flex;justify-content:space-between;font-size:12px;color:#666;border-top:1px solid #ccc;padding-top:6px}
-.hd{border:2px solid #111;border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.page{width:794px;height:1123px;background:#fff;color:#111;font:14.5px/1.38 'PT Sans',Arial,sans-serif;padding:40px 52px 36px;position:relative;overflow:hidden}
+.page .body{height:1030px;overflow:hidden}
+.page.t2{font-size:13.5px;line-height:1.3}.page.t2 .qq{margin:4px 0 5px}.page.t2 .sh{margin:8px 0 4px}
+.page.t3{font-size:12.8px;line-height:1.26}.page.t3 .qq{margin:3px 0 4px}.page.t3 .sh{margin:6px 0 3px;font-size:14px}.page.t3 .od{gap:3px}.page.t3 .mt{gap:3px 20px}
+.page .foot{position:absolute;left:52px;right:52px;bottom:18px;display:flex;justify-content:space-between;font-size:12px;color:#666;border-top:1px solid #ccc;padding-top:6px}
+.hd{border:2px solid #111;border-radius:10px;padding:10px 14px;margin-bottom:10px}
 .hd .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .hd h2{margin:0;font-size:22px;line-height:1.15}
 .hd .g{font-size:20px;font-weight:700;border:2px solid #111;border-radius:8px;padding:0 10px;white-space:nowrap}
-.hd .s{font-size:13px;color:#444;margin:2px 0 10px}
+.hd .s{font-size:13px;color:#444;margin:2px 0 6px}
 .hd .f{display:grid;grid-template-columns:2.2fr 1fr 1fr;gap:16px;font-size:14px}
-.hd .f span{border-bottom:1px solid #111;padding-bottom:16px;display:block}
-.sh{font-weight:700;font-size:16px;margin:16px 0 6px;padding:4px 10px;background:#eef0f4;border-left:4px solid #4b4ee0}
-.qq{margin:8px 0 10px;break-inside:avoid}
+.hd .f span{border-bottom:1px solid #111;padding-bottom:12px;display:block}
+.sh{font-weight:700;font-size:15px;margin:12px 0 5px;padding:4px 10px;background:#eef0f4;border-left:4px solid #4b4ee0}
+.qq{margin:6px 0 7px;break-inside:avoid}
 .qq .qt{display:flex;gap:8px;justify-content:space-between}
 .qq .qt b.n{flex:none;width:26px}
 .qq .qt .tx{flex:1}
 .qq .qt .pt{flex:none;font-size:12px;color:#555;white-space:nowrap;padding-top:2px}
-.op{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin:4px 0 0 34px}
+.op{display:grid;grid-template-columns:1fr 1fr;gap:1px 18px;margin:3px 0 0 34px}.op.c4{grid-template-columns:repeat(4,auto);justify-content:start;gap:1px 26px}
 .op span{padding:1px 6px;border-radius:12px}
 .op span.ok{border:2px solid #d62839;color:#d62839;font-weight:700}
 .tf{display:flex;gap:10px;align-items:baseline}
@@ -72,12 +74,12 @@ summary{font-weight:700;padding:12px 0;cursor:pointer;min-height:44px}
 .tf .tn i.ok{border:2.5px solid #d62839;color:#d62839;background:#fdecee}
 .bl{display:inline-block;min-width:110px;border-bottom:1.5px solid #111;text-align:center;padding:0 4px;line-height:1.3}
 .bl.ok{color:#d62839;font-weight:700}
-.mt{display:grid;grid-template-columns:1fr 1.5fr;gap:6px 26px;margin:6px 0 0 34px}
+.mt{display:grid;grid-template-columns:1fr 1.5fr;gap:4px 26px;margin:4px 0 0 34px}
 .mt div{display:flex;gap:8px;align-items:center}
 .box{flex:none;width:30px;height:28px;border:1.5px solid #111;border-radius:6px;display:grid;place-items:center;font-weight:700;color:#d62839}
-.od{margin:6px 0 0 34px;display:grid;gap:6px}
+.od{margin:4px 0 0 34px;display:grid;gap:4px}
 .od div{display:flex;gap:10px;align-items:center}
-.sk{margin-top:18px;border:2px solid #111;border-radius:10px;padding:10px 14px;break-inside:avoid}
+.sk{margin-top:12px;border:2px solid #111;border-radius:10px;padding:10px 14px;break-inside:avoid}
 .sk h3{margin:0 0 6px;font-size:16px}
 .sk table{width:100%;border-collapse:collapse;font-size:14px}
 .sk td,.sk th{border:1px solid #999;padding:4px 6px;text-align:center}
@@ -152,10 +154,10 @@ function blocks(t,g,ans){const V=variant(t,g),P=total(t),out=[];let n=0;
   const pts=p=>'<span class="pt">'+p+(p===1?' бод':' бода')+'</span>';
   V.forEach(sec=>{let first=true;
     sec.items.forEach(it=>{n++;let h=first?'<div class="sh">'+esc(sec.title)+'</div>':'';first=false;
-      if(sec.type==='mc'){h+='<div class="qq"><div class="qt"><b class="n">'+n+'.</b><span class="tx">'+esc(it.q)+'</span>'+pts(it.p)+'</div><div class="op">'+it.ord.map((oi,k)=>'<span class="'+(ans&&oi===it.a?'ok':'')+'">'+LET[k]+') '+esc(it.o[oi])+'</span>').join('')+'</div></div>'}
+      if(sec.type==='mc'){h+='<div class="qq"><div class="qt"><b class="n">'+n+'.</b><span class="tx">'+esc(it.q)+'</span>'+pts(it.p)+'</div><div class="op'+(Math.max(...it.o.map(o=>o.length))<=17?' c4':'')+'">'+it.ord.map((oi,k)=>'<span class="'+(ans&&oi===it.a?'ok':'')+'">'+LET[k]+') '+esc(it.o[oi])+'</span>').join('')+'</div></div>'}
       else if(sec.type==='tf'){h+='<div class="qq"><div class="qt tf"><b class="n">'+n+'.</b><span class="tx">'+esc(it.q)+'</span><span class="tn"><i class="'+(ans&&it.a?'ok':'')+'">Т</i><i class="'+(ans&&!it.a?'ok':'')+'">Н</i></span>'+pts(it.p)+'</div></div>'}
       else if(sec.type==='fill'){let k=0;const tx=esc(it.q).replace(/___/g,()=>{const a=it.a[k++]||'';return'<span class="bl'+(ans?' ok':'')+'">'+(ans?esc(a):'&nbsp;')+'</span>'});
-        h+='<div class="qq"><div class="qt"><b class="n">'+n+'.</b><span class="tx" style="line-height:2">'+tx+'</span>'+pts(it.p)+'</div></div>'}
+        h+='<div class="qq"><div class="qt"><b class="n">'+n+'.</b><span class="tx" style="line-height:1.9">'+tx+'</span>'+pts(it.p)+'</div></div>'}
       else if(sec.type==='match'){const pos={};it.ord.forEach((ri,k)=>pos[ri]=k);
         h+='<div class="qq"><div class="qt"><b class="n">'+n+'.</b><span class="tx">'+esc(sec.title.split('.')[0])+':</span>'+pts(it.p)+'</div><div class="mt">'+
           it.left.map((l,i)=>{const ri=it.ord[i];return'<div><b>'+(i+1)+'.</b> '+esc(l)+' <span class="box" style="margin-left:auto">'+(ans?LET[pos[i]]:'')+'</span></div><div><b>'+LET[i]+')</b> '+esc(it.right[ri])+'</div>'}).join('')+'</div></div>';
@@ -168,10 +170,11 @@ function blocks(t,g,ans){const V=variant(t,g),P=total(t),out=[];let n=0;
   return out}
 
 /* Распоредување на A4 страници */
-async function paginate(t,g,ans){const host=$('print');host.innerHTML='';
+async function paginate(t,g,ans){let pages;for(const lv of ['','t2','t3']){pages=await paginate1(t,g,ans,lv);if(pages.length<=2)break}return pages}
+async function paginate1(t,g,ans,lv){const host=$('print');host.innerHTML='';
   try{await document.fonts.ready}catch(e){}
   const pages=[];let pg=null,body=null;
-  const np=()=>{pg=document.createElement('div');pg.className='page'+(ans?' ans':'');body=document.createElement('div');body.className='body';pg.appendChild(body);host.appendChild(pg);pages.push(pg)};
+  const np=()=>{pg=document.createElement('div');pg.className='page'+(ans?' ans':'')+(lv?' '+lv:'');body=document.createElement('div');body.className='body';pg.appendChild(body);host.appendChild(pg);pages.push(pg)};
   np();
   for(const h of blocks(t,g,ans)){const tmp=document.createElement('div');tmp.innerHTML=h;const el=tmp.firstElementChild?tmp:tmp;const nodes=[...tmp.childNodes];
     nodes.forEach(nd=>body.appendChild(nd));
