@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мои смени</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Смени">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, warm, glanceable — a tool you check half-asleep
+   IDEA: the shift roster pinned on the break-room wall, coloured by shift
+   PICTURE: the answer card — a huge coloured "Работиш / Дома си" block; hours as a payslip
+   COLOUR+TYPE: white/ink-black ground, shift colours carry meaning, red for holidays; Rubik
+   LAYOUT: one column, two tabs: roster and hours; settings folded below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#16181c,#f1f2f4);--mut:light-dark(#5d6570,#a3aab4);--line:light-dark(#e4e6ea,#2b2e34);--card:light-dark(#f4f5f7,#1c1e23);--red:light-dark(#d62839,#ff5d6c);--vp:#119c94;--tl:#119c94}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:32px;line-height:1.05;margin:4px 0 12px;font-weight:800}
+h2{font-size:21px;margin:0;font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-radius:14px;padding:4px;margin-bottom:16px}
+.tabs button{border:0;background:none;font-weight:500;padding:8px 4px;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.pick{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;min-height:44px}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,.d:focus-visible{outline:3px solid #4b4ee0;outline-offset:2px}
+.res{border-radius:22px;padding:22px;color:#fff;position:relative;overflow:hidden;transition:background .25s}
+.res .rel{font-size:15px;opacity:.9;padding-right:90px}
+.res .big{font-size:clamp(36px,10vw,52px);font-weight:800;line-height:1.05;margin:6px 0}
+.res .what{font-size:21px;font-weight:500}
+.res .hrs{font-size:17px;opacity:.92}
+.res .tag{position:absolute;top:16px;right:16px;background:rgba(0,0,0,.22);border-radius:99px;padding:3px 10px;font-size:13px}
+.res .note{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.res .note span{background:rgba(0,0,0,.2);border-radius:99px;padding:3px 10px;font-size:14px}
+.dk{color:#1b1400!important}.res.dk .tag,.res.dk .note span{background:rgba(0,0,0,.1)}
+.nexts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
+.nexts div{background:var(--card);border-radius:14px;padding:10px 12px;font-size:14px;color:var(--mut)}
+.nexts b{display:block;color:var(--ink);font-size:16px;font-weight:500}
+.ovr{margin:6px 0 4px;font-size:14px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.sec{margin-top:28px}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{font-size:13px;color:var(--mut);text-align:center;padding:4px 0}
+.wd.su{color:var(--red)}
+.d{aspect-ratio:1/1.08;border-radius:10px;border:2px solid transparent;padding:3px 5px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;font-size:15px;min-height:44px;color:#fff;font-weight:500;position:relative}
+.d small{font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden}
+.d.off{background:var(--card)!important;color:var(--mut)}
+.d.today{border-color:var(--ink)}
+.d.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #4b4ee0}
+.d.hol::before{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--bg)}
+.d.hol.off span{color:var(--red);font-weight:700}
+.d.vp::after{content:"";position:absolute;left:5px;right:5px;bottom:2px;height:3px;border-radius:2px;background:var(--vp)}
+.d.ov small::after{content:" ✎"}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.minfo{margin-top:10px;font-size:14px;color:var(--mut)}
+.minfo div{padding:2px 0}.minfo b{color:var(--red);font-weight:500}
+details{background:var(--card);border-radius:18px;padding:4px 16px 14px}
+summary{font-size:19px;font-weight:700;padding:12px 0;cursor:pointer;min-height:44px}
+.lab{font-weight:700;margin:18px 0 6px}
+.hint{font-size:14px;color:var(--mut);margin:2px 0 8px}
+.tr{display:grid;grid-template-columns:6.2em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.tr input{background:var(--bg);padding:8px 6px;font-size:16px}
+.lst{display:grid;gap:6px;margin-bottom:8px}
+.lst div{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:6px 6px 6px 12px;font-size:14px}
+.lst div span{flex:1}
+.lst button{min-height:36px;padding:4px 10px}
+.addf{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px}
+.addf input{background:var(--bg);font-size:16px;padding:8px}
+.addf button{grid-column:1/-1}
+details input,details select{background:var(--bg)}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.chk input{width:24px;height:24px;min-height:0;flex:none;accent-color:#4b4ee0}
+/* hours */
+.tot{background:#4b4ee0;color:#fff;border-radius:22px;padding:22px;margin-top:4px}
+.tot .big{font-size:clamp(44px,13vw,64px);font-weight:800;line-height:1}
+.tot .sub{opacity:.9;margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:16px}
+td{padding:11px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.z td{color:var(--mut);font-weight:400}
+tr.sum td{font-weight:700;border-bottom:0}
+td .dot{display:inline-block;margin-right:8px;vertical-align:-1px}
+.carry{margin-top:14px;background:var(--card);border-radius:14px;padding:12px 14px;font-size:15px}
+.carry div+div{margin-top:6px}
+.pin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
+.pin label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.net{background:#119c94}
+td small{color:var(--mut);display:block;font-size:13px}
+tr.ded td:last-child{color:var(--red)}
+tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
+.kgrid{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:6px 10px;align-items:center;font-size:15px}
+.kgrid input{padding:6px 8px;min-height:40px}
+.exf{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:6px}
+#exL{margin-top:8px}#exL div{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:6px 6px 6px 12px;font-size:15px}#exL span{flex:1}#exL button{min-height:36px;padding:4px 10px}
+.diff{margin-top:14px;background:rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;font-size:16px}.diff b{font-size:20px}.diff small{display:block;opacity:.9;font-size:14px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:#4b4ee0;text-decoration:none;font-weight:500}
+.vyr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.vbal{background:var(--tl);color:#fff;border-radius:22px;padding:22px}
+.vbal .big{font-size:clamp(52px,16vw,76px);font-weight:800;line-height:1}
+.vbal .big small{font-size:22px;font-weight:500;margin-left:6px}
+.vbal .sub{opacity:.92;margin-top:6px}
+.vbar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.28);margin-top:16px}
+.vbar i{display:block;height:100%;transition:width .3s}
+.vbar .t{background:#fff}.vbar .p{background:rgba(255,255,255,.6)}
+.vleg{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.vleg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:currentColor}
+.vleg .lt::before{background:#fff}.vleg .lp::before{background:rgba(255,255,255,.6)}.vleg .lr::before{background:rgba(255,255,255,.28)}
+.vplan{background:var(--card);border-radius:18px;padding:16px}
+.vtwo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.vtwo label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.vtwo input{background:var(--bg)}
+.vprev{margin:12px 0;font-size:15px}
+.vprev b{font-size:18px}
+.vgo{width:100%;background:var(--tl);color:#fff;border:0;font-weight:500}
+.vgo:disabled{opacity:.45}
+.vl{display:grid;gap:6px}
+.vi{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:6px 6px 6px 12px}
+.vi span{flex:1;font-size:15px}.vi small{display:block;color:var(--mut);font-size:13px}
+.vi button{min-height:38px;padding:4px 12px}
+.vem{color:var(--mut);font-size:15px}
+.vd{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.vr{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:10px;align-items:center;margin-bottom:8px}
+.vr input{background:var(--bg)}
+.vaf{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px}
+.vaf input{background:var(--bg)}.vaf button{grid-column:1/-1}
+.vac input{width:100%}.vac h2{margin:0 0 10px}.vac .vyr h2{margin:0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.res{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Мои смени</h1>
+<div class="tabs" role="tablist">
+  <button role="tab" id="tb1" aria-selected="true">Распоред</button>
+  <button role="tab" id="tb2" aria-selected="false">Часови</button>
+  <button role="tab" id="tb3" aria-selected="false">Плата</button>
+  <button role="tab" id="tb4" aria-selected="false">Одмор</button>
+</div>
+
+<section id="p1">
+<div class="pick">
+  <input type="date" id="dt" aria-label="Избери датум">
+  <button id="tod">Денес</button>
+  <button id="tmr">Утре</button>
+</div>
+<div class="res" id="res"></div>
+<div class="nexts" id="nexts"></div>
+<div class="ovr">Промени го само овој ден:</div>
+<div class="chips" id="ovr"></div>
+<div class="ovr" style="margin-top:14px">Дополнителни часови овој ден (обука, состанок):</div>
+<div class="exf"><input id="exH" type="number" step="0.5" min="0" inputmode="decimal" placeholder="Часови" aria-label="Дополнителни часови"><input id="exN" placeholder="Опис, на пр. Обука" aria-label="Опис"><button id="exA">Зачувај</button></div>
+<div id="exL"></div>
+
+<div class="sec">
+  <div class="mh"><button class="pm" aria-label="Претходен месец">‹</button><h2 class="mt"></h2><button class="nm" aria-label="Следен месец">›</button></div>
+  <div class="grid" id="cal"></div>
+  <div class="legend"><span><i style="background:#f5b301"></i>Дневна</span><span><i style="background:#4b4ee0"></i>Ноќна</span><span><i style="background:var(--red)"></i>Празник</span><span><i style="background:var(--vp);border-radius:2px;height:4px"></i>Период на одмор</span></div>
+  <div class="minfo" id="minfo"></div>
+</div>
+
+<div class="sec">
+<details id="set">
+<summary>Подесувања</summary>
+
+<div class="lab">Каде си денес во циклусот?</div>
+<select id="anc" aria-label="Денес ми е"></select>
+<p class="hint">Само ова кажи го точно, сè друго се пресметува само.</p>
+
+<div class="lab">Работно време</div>
+<div class="tr"><span>Дневна</span><input type="time" id="dS" aria-label="Дневна од"><input type="time" id="dE" aria-label="Дневна до"></div>
+<div class="tr"><span>Ноќна</span><input type="time" id="nS" aria-label="Ноќна од"><input type="time" id="nE" aria-label="Ноќна до"></div>
+
+<div class="lab">Денови дома по ноќна</div>
+<div class="tr"><span>Стандардно</span><select id="rest" aria-label="Стандардно дома"></select><span></span></div>
+<div class="tr"><span>Во одмор</span><select id="restV" aria-label="Дома во период на одмор"></select><span></span></div>
+
+<div class="lab">Периоди на одмор (зимски, летен)</div>
+<p class="hint">Во овие периоди циклусот е дневна, ноќна, па помалку денови дома.</p>
+<div class="lst" id="perL"></div>
+<div class="addf">
+  <input id="pN" list="pNl" placeholder="Име, на пр. Зимски" aria-label="Име на периодот">
+  <datalist id="pNl"><option value="Зимски одмор"><option value="Летен одмор"></datalist>
+  <input type="date" id="pF" aria-label="Од">
+  <input type="date" id="pT" aria-label="До">
+  <button id="pAdd">Додај период</button>
+</div>
+
+<div class="lab">Празници</div>
+<label class="chk"><input type="checkbox" id="orth"> Вклучи ги и православните верски (Бадник, Богојавление, Велики петок, Духовден, Успение)</label>
+<p class="hint">Државните неработни денови се веќе внесени. Ако празник падне во недела, понеделникот е неработен. Датумот за Рамазан Бајрам го определува Владата, па ако се разликува, додај го подолу.</p>
+<div class="lst" id="cusL"></div>
+<div class="addf">
+  <input id="cN" placeholder="Име на денот" aria-label="Име на неработниот ден">
+  <input type="date" id="cD" aria-label="Датум" style="grid-column:span 2">
+  <button id="cAdd">Додај неработен ден</button>
+</div>
+<p class="hint" style="margin-top:14px">Подесувањата се чуваат во овој прелистувач.</p>
+</details>
+</div>
+</section>
+
+<section id="p2" hidden>
+  <div class="mh"><button class="pm" aria-label="Претходен месец">‹</button><h2 class="mt"></h2><button class="nm" aria-label="Следен месец">›</button></div>
+  <div class="tot" id="tot"></div>
+  <table id="htab"></table>
+  <div class="carry" id="carry"></div>
+  <p class="hint" style="margin-top:12px">Ноќни часови се од 22:00 до 06:00. Секој час се брои според датумот во кој паѓа. Ако празник е во недела, часовите се бројат како празнични. Слободен ден земен на дневна или ноќна се брои 12 ч како обична дневна. Боледување не се брои.</p>
+  <button id="copy">Копирај извештај</button> <span id="cmsg" class="hint"></span>
+</section>
+
+<section id="p3" hidden>
+  <div class="mh"><button class="pm" aria-label="Претходен месец">‹</button><h2 class="mt"></h2><button class="nm" aria-label="Следен месец">›</button></div>
+  <div class="pin">
+    <label>Бруто плата (ден.)<input id="pb" type="number" inputmode="decimal" min="0" placeholder="на пр. 50000"></label>
+    <label>Години стаж<input id="py" type="number" inputmode="numeric" min="0" placeholder="на пр. 10"></label>
+  </div>
+  <div class="tot net" id="ptot"></div>
+  <table id="ptab"></table>
+  <details style="margin-top:16px">
+    <summary>Коефициенти и стапки</summary>
+    <div class="kgrid" id="kg"></div>
+    <div class="lab">Минат труд</div>
+    <div class="tr"><span>% по година</span><input id="pmt" type="number" step="0.1" min="0" aria-label="Процент по година стаж"><span></span></div>
+    <div class="tr"><span>Најмногу %</span><input id="pmx" type="number" step="1" min="0" aria-label="Максимален процент"><span></span></div>
+    <div class="lab">Лично ослободување (ден./месец)</div>
+    <div class="tr"><span>Износ</span><input id="pla" type="number" min="0" aria-label="Лично ослободување"><span></span></div>
+    <p class="hint">Стапките за придонеси се 28% вкупно. Од плата за јули 2026 се менува распределбата меѓу фондовите, но вкупното останува исто.</p>
+  </details>
+  <p class="hint" style="margin-top:12px">Цена на час = бруто ÷ (календарски работни денови во месецот, пон–пет вклучувајќи ги и празниците, × 8). Секоја категорија часови се множи со својот коефициент. На часовите во смена се додава 5% додаток за смени, а на сè заедно минатиот труд. Ова е проценка, конечниот износ зависи од колективниот договор и пресметката на фирмата.</p>
+</section>
+
+<section id="p4" class="vac" hidden>
+<div class="vyr"><button id="vpy" aria-label="Претходна година">‹</button><h2 id="vyt" style="margin:0"></h2><button id="vny" aria-label="Следна година">›</button></div>
+<div class="vbal" id="vbal"></div>
+
+<div class="sec">
+  <h2>Планирај одмор</h2>
+  <div class="vplan">
+    <div class="vtwo">
+      <label>Од<input type="date" id="vpf"></label>
+      <label>До<input type="date" id="vpt"></label>
+    </div>
+    <div class="vprev" id="vprev">Избери од кога до кога, па ќе ти кажам колку дена од одморот ќе потрошиш.</div>
+    <button class="vgo" id="vgo" disabled>Означи како одмор</button>
+  </div>
+</div>
+
+<div class="sec"><h2>Планирани</h2><div class="vl" id="vlp"></div></div>
+<div class="sec"><h2>Искористени</h2><div class="vl" id="vlt"></div></div>
+
+<div class="sec">
+<details>
+<summary>Подесувања</summary>
+<div class="vr"><span>Денови одмор за годинава</span><input id="vent" type="number" min="0" step="0.5" inputmode="decimal" aria-label="Денови одмор"></div>
+<div class="vr"><span>Пренесени од минатата година</span><input id="vcar" type="number" min="0" step="0.5" inputmode="decimal" aria-label="Пренесени денови"></div>
+<div class="vr"><span>Една смена на одмор троши (дена)</span><input id="vps" type="number" min="0" step="0.5" inputmode="decimal" aria-label="Денови по смена"></div>
+<p class="hint">Ако кај вас 12-часовна смена се брои како 1,5 ден одмор, стави 1,5.</p>
+<div style="font-weight:700;margin:16px 0 6px">Искористено пред апликацијата</div>
+<p class="hint">На пример денови земени порано годинава, пред да ги внесуваш смените тука.</p>
+<div class="vaf"><input id="vmn" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Дена" aria-label="Број на денови"><input id="vmt" placeholder="Опис, на пр. јануари" aria-label="Опис"><button id="vma">Додај</button></div>
+</details>
+</div>
+</section>
+</div>
+<script src="core.js"></script>
+<script>
+{
+/* ---- приказ ---- */
+let sel=todayK(),view=sel.slice(0,7);
+
+function renderRes(){const i=idx(sel),c=code(i),t=TY[c],b=base(i),r=$('res'),h=hol(sel),p=inPer(i);
+  r.className='res'+(t.dk?' dk':'');r.style.background=t.c;
+  let big=c==='D'||c==='N'?'Работиш':c==='R'?'Дома си':t.n,what='',hrs='';
+  if(!t.off){what=t.n+' смена';hrs=S.t[c][0]+' – '+S.t[c][1]+(mins(S.t[c][1])<=mins(S.t[c][0])?' (следниот ден)':'')}
+  else if(c==='R'&&!S.ov[sel])what='ден '+b.r+' од '+b.L+' дома';
+  const notes=[];if(h)notes.push('Празник: '+h.n);if(p)notes.push(p.n||'Период на одмор');if(S.ov[sel])notes.push('рачно сменето');const X=S.ex[sel];if(X)notes.push('+'+fmtk(num(X.h))+' ч '+(X.n||'дополнително'));
+  r.innerHTML='<span class="tag">'+esc(rel(sel))+'</span><div class="rel">'+esc(longDate(sel))+'</div><div class="big">'+esc(big)+'</div>'+
+    (what?'<div class="what">'+esc(what)+'</div>':'')+(hrs?'<div class="hrs">'+esc(hrs)+'</div>':'')+
+    (notes.length?'<div class="note">'+notes.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>':'');
+  const nw=findNext(sel,true),nf=findNext(sel,false);
+  const lb=q=>q?esc(sdate(q))+' · '+esc(rel(q))+(TY[code(idx(q))].off?'':' · '+esc(TY[code(idx(q))].n)):'—';
+  $('nexts').innerHTML='<div>Следна смена<b>'+lb(nw)+'</b></div><div>Следен слободен ден<b>'+lb(nf)+'</b></div>';
+  $('ovr').innerHTML=Object.entries(TY).map(([k,x])=>'<button class="chip" data-o="'+k+'"'+(S.ov[sel]===k?' aria-pressed="true" style="border:2px solid '+x.c+'"':'')+'><span class="dot" style="background:'+x.c+'"></span>'+esc(x.n)+'</button>').join('')+(S.ov[sel]?'<button data-o="">Врати по распоред</button>':'');
+  if(document.activeElement!==$('exH'))$('exH').value=X?X.h:'';if(document.activeElement!==$('exN'))$('exN').value=X?X.n:'';
+  $('exL').innerHTML=X?'<div><span><b>+'+esc(fmtk(num(X.h)))+' ч</b> '+esc(X.n||'Дополнителни часови')+'</span><button id="exD" aria-label="Отстрани">✕</button></div>':'';
+  $('dt').value=sel}
+
+function renderCal(){const[y,m]=view.split('-').map(Number);
+  document.querySelectorAll('.mt').forEach(e=>e.textContent=MN[m-1][0].toUpperCase()+MN[m-1].slice(1)+' '+y);
+  const a=idx(view+'-01'),lead=(wday(a)+6)%7,days=new Date(y,m,0).getDate(),tk=todayK();
+  let h=WD.map((w,j)=>'<div class="wd'+(j===6?' su':'')+'">'+w+'</div>').join('')+'<div></div>'.repeat(lead);const hl=[],pl=new Set();
+  for(let d=1;d<=days;d++){const k=view+'-'+pad(d),i=a+d-1,c=code(i),t=TY[c],H=hol(k),p=inPer(i);if(H)hl.push([d,H.n]);if(p)pl.add(p.n||'Период на одмор');
+    h+='<div class="d'+(t.off?' off':t.dk?' dk':'')+(k===tk?' today':'')+(k===sel?' sel':'')+(S.ov[k]?' ov':'')+(H?' hol':'')+(p?' vp':'')+'" style="background:'+t.c+'" data-k="'+k+'" role="button" tabindex="0" aria-label="'+esc(d+' '+MN[m-1]+': '+t.n+(H?', '+H.n:''))+'"><span>'+d+'</span><small'+(S.ex[k]?' style="font-weight:700"':'')+'>'+(S.ex[k]?'+'+esc(fmtk(num(S.ex[k].h)))+'ч':esc(t.s))+'</small></div>'}
+  $('cal').innerHTML=h;
+  $('minfo').innerHTML=hl.map(([d,n])=>'<div><b>'+d+' '+esc(MN[m-1])+'</b> – '+esc(n)+'</div>').join('')+[...pl].map(n=>'<div>Овој месец: '+esc(n)+' (по '+S.restV+' дена дома)</div>').join('')}
+
+const ROWS=[['wD','Дневни (работен ден)','#f5b301'],['wN','Ноќни (работен ден)','#4b4ee0'],['sD','Недела – дневни','#f08a24'],['sN','Недела – ноќни','#7b4fd6'],['hD','Празник – дневни','#e0453a'],['hN','Празник – ноќни','#a3214a'],['xD','Празник во недела – дневни','#c81d6b'],['xN','Празник во недела – ноќни','#6e1342'],['oD','Слободни денови (12 ч дневна)','#119c94'],['eD','Дополнителни часови (обука)','#2f80ed']];
+let lastRep='';
+function renderHours(){const[y,m]=view.split('-').map(Number),R=hours(y,m),tot=Object.values(R.A).reduce((x,v)=>x+v,0);
+  $('tot').innerHTML='<div class="sub" style="margin:0 0 6px">Вкупно часови (со слободни денови)</div><div class="big">'+esc(fh(tot))+'</div><div class="sub">'+(R.nD+R.nN)+' смени: '+R.nD+' дневни, '+R.nN+' ноќни'+(R.nO?', '+R.nO+' слободни':'')+'</div>';
+  $('htab').innerHTML=ROWS.map(([k,l,c])=>'<tr class="'+(R.A[k]?'':'z')+'"><td><span class="dot" style="background:'+c+'"></span>'+l+'</td><td>'+esc(fh(R.A[k]))+'</td></tr>').join('')+
+    '<tr class="sum"><td>Вкупно ноќни</td><td>'+esc(fh(R.A.wN+R.A.sN+R.A.hN+R.A.xN))+'</td></tr>';
+  const cr=[];if(R.cin)cr.push('Од ноќната на '+sdate(R.cinD)+' во овој месец влегуваат <b>'+esc(fh(R.cin))+'</b>.');
+  if(R.cout)cr.push('Ноќната на '+sdate(R.coutD)+' продолжува во следниот месец: <b>'+esc(fh(R.cout))+'</b> се префрлаат таму.');
+  $('carry').innerHTML=cr.length?cr.map(x=>'<div>'+x+'</div>').join(''):'<div>Нема часови префрлени од или во друг месец.</div>';
+  lastRep='Часови за '+MN[m-1]+' '+y+'\n'+ROWS.map(([k,l])=>l+': '+fh(R.A[k])).join('\n')+'\nВкупно: '+fh(tot)+' ('+R.nD+' дневни, '+R.nN+' ноќни смени)'}
+
+function renderSet(){$('dS').value=S.t.D[0];$('dE').value=S.t.D[1];$('nS').value=S.t.N[0];$('nE').value=S.t.N[1];
+  const o=v=>[1,2,3,4,5,6].map(n=>'<option'+(n===v?' selected':'')+'>'+n+'</option>').join('');$('rest').innerHTML=o(S.rest);$('restV').innerHTML=o(S.restV);
+  const b=base(idx(todayK())),cur=b.t==='R'?'R'+b.r:b.t,mx=Math.max(S.rest,S.restV);
+  $('anc').innerHTML=[['D','Дневна смена'],['N','Ноќна смена'],...Array.from({length:mx},(_,j)=>['R'+(j+1),(j+1)+'. ден дома'])].map(([v,l])=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>Денес: '+l+'</option>').join('');
+  $('orth').checked=S.orth;
+  $('perL').innerHTML=S.per.length?S.per.map((p,j)=>'<div><span><b>'+esc(p.n||'Период')+'</b> '+esc(sdate(p.f))+' '+esc(p.f.slice(0,4))+' – '+esc(sdate(p.t))+' '+esc(p.t.slice(0,4))+'</span><button data-pd="'+j+'" aria-label="Избриши">✕</button></div>').join(''):'<p class="hint">Сè уште нема внесени периоди.</p>';
+  $('cusL').innerHTML=S.cus.map((c,j)=>'<div><span><b>'+esc(sdate(c.d))+' '+esc(c.d.slice(0,4))+'</b> '+esc(c.n)+'</span><button data-cd="'+j+'" aria-label="Избриши">✕</button></div>').join('')}
+
+function rates(y,m){return(y>2026||(y===2026&&m>=7))?[['Пензиско и инвалидско',19.9],['Здравствено',7.5],['Невработеност',0.5],['Дополнително (повреда/болест)',0.1]]:[['Пензиско и инвалидско',18.8],['Здравствено',7.5],['Невработеност',1.2],['Дополнително (повреда/болест)',0.5]]}
+function renderPay(){const[y,m]=view.split('-').map(Number),R=hours(y,m),P=S.pay,b=num(P.b),fond=R.wd*8,rate=fond?b/fond:0;
+  let gross=0,sg=0;const lines=ROWS.filter(([k])=>R.A[k]).map(([k,l,c])=>{const k1=num(P.k[k]),v=R.A[k]/60*rate*k1;gross+=v;if('wshx'.includes(k[0]))sg+=v;
+    return'<tr><td><span class="dot" style="background:'+c+'"></span>'+l+'<small>'+esc(fh(R.A[k]))+' × '+esc(fmtk(k1))+'</small></td><td>'+den(v)+'</td></tr>'}).join('');
+  const sm=sg*0.05;gross+=sm;const pct=Math.min(num(P.y)*num(P.mt),num(P.mx)),mt=gross*pct/100,G=gross+mt;
+  const base=G>0?Math.min(Math.max(G,69141*0.5),69141*16):0,rs=rates(y,m),contrib=rs.map(([n,r])=>[n,r,base*r/100]),C=contrib.reduce((a,x)=>a+x[2],0);
+  const tax=Math.max(0,(G-C-num(P.la))*0.1),net=G-C-tax;
+  const bb=Math.min(Math.max(b,69141*0.5),69141*16),bn=b-bb*0.28-Math.max(0,(b-bb*0.28-num(P.la))*0.1),df=net-bn,dp=bn?df/bn*100:0;
+  $('ptot').innerHTML=b?'<div class="sub" style="margin:0 0 6px">Нето плата за '+esc(MN[m-1])+'</div><div class="big">'+esc(den(net))+'</div><div class="sub">Бруто '+esc(den(G))+' · '+R.wd+' календарски работни дена ('+fond+' ч фонд) · '+esc(den(rate))+' по час</div><div class="diff"><b>'+(df>=0?'+':'−')+esc(den(Math.abs(df)))+' ('+(df>=0?'+':'−')+esc(fmtk(Math.abs(dp).toFixed(1)))+'%)</b> во однос на основицата<small>'+esc(den(b))+' бруто = '+esc(den(bn))+' нето</small></div>'
+    :'<div class="big" style="font-size:28px">Внеси бруто плата</div><div class="sub">и години стаж за да ја видиш нето платата.</div>';
+  $('ptab').innerHTML=!b?'':'<tr class="hd"><td>Заработка</td><td></td></tr>'+lines+(sm?'<tr><td>Додаток за смени<small>5% на часовите во смена</small></td><td>'+den(sm)+'</td></tr>':'')+
+    (mt?'<tr><td>Минат труд<small>'+esc(fmtk(+pct.toFixed(2)))+'% ('+esc(String(num(P.y)))+' год.)</small></td><td>'+den(mt)+'</td></tr>':'')+
+    '<tr class="sum"><td>Бруто вкупно</td><td>'+den(G)+'</td></tr><tr class="hd"><td>Одбитоци</td><td></td></tr>'+
+    contrib.map(([n,r,v])=>'<tr class="ded"><td>'+n+'<small>'+fmtk(r)+'%</small></td><td>−'+den(v)+'</td></tr>').join('')+
+    (base>G?'<tr><td colspan="2"><small>Придонесите се на минимална основица (50% од просечна плата).</small></td></tr>':'')+
+    '<tr class="ded"><td>Персонален данок<small>10% од (бруто − придонеси − '+esc(den(num(P.la)))+')</small></td><td>−'+den(tax)+'</td></tr>'+
+    '<tr class="sum"><td>Нето</td><td>'+den(net)+'</td></tr>';
+  [['pb','b'],['py','y'],['pmt','mt'],['pmx','mx'],['pla','la']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=P[k]});
+  if(!$('kg').children.length)$('kg').innerHTML=ROWS.map(([k,l])=>'<span>'+l+'</span><input type="number" step="0.01" min="0" data-kk="'+k+'" value="'+esc(P.k[k])+'" aria-label="Коефициент '+l+'">').join('')}
+const all=()=>{reset();renderRes();renderCal();renderHours();renderPay();renderSet();save();window.vacRender&&window.vacRender()};
+window.smeniAll=all;
+const setSel=k=>{sel=k;view=k.slice(0,7);renderRes();renderCal();renderHours();renderPay()};
+const mv=d=>{let[y,m]=view.split('-').map(Number);m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}view=y+'-'+pad(m);renderCal();renderHours();renderPay()};
+
+$('exA').onclick=()=>{const h=num($('exH').value);if(h>0)S.ex[sel]={h:h,n:$('exN').value.trim()};else delete S.ex[sel];all()};
+$('exL').addEventListener('click',e=>{if(e.target.closest('#exD')){delete S.ex[sel];all()}});
+const tab=n=>{[1,2,3,4].forEach(j=>{$('p'+j).hidden=j!==n;$('tb'+j).setAttribute('aria-selected',j===n?'true':'false')});if(n===2)renderHours();if(n===3)renderPay();if(n===4)window.vacRender()};
+[1,2,3,4].forEach(j=>$('tb'+j).onclick=()=>tab(j));
+[['pb','b'],['py','y'],['pmt','mt'],['pmx','mx'],['pla','la']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S.pay[k]=e.target.value;save();renderPay()}));
+$('kg').addEventListener('input',e=>{const k=e.target.dataset.kk;if(k){S.pay.k[k]=e.target.value;save();renderPay()}});
+$('dt').addEventListener('change',e=>{if(e.target.value)setSel(e.target.value)});
+$('tod').onclick=()=>setSel(todayK());
+$('tmr').onclick=()=>setSel(fromIdx(idx(todayK())+1));
+document.querySelectorAll('.pm').forEach(b=>b.onclick=()=>mv(-1));
+document.querySelectorAll('.nm').forEach(b=>b.onclick=()=>mv(1));
+$('cal').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c){setSel(c.dataset.k);$('res').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+$('cal').addEventListener('keydown',e=>{const c=e.target.closest('[data-k]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setSel(c.dataset.k)}});
+$('ovr').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;
+  if(!o||S.ov[sel]===o||base(idx(sel)).t===o)delete S.ov[sel];else S.ov[sel]=o;all()});
+$('anc').addEventListener('change',e=>{S.anc={i:idx(todayK()),ph:e.target.value};all()});
+[['dS','D',0],['dE','D',1],['nS','N',0],['nE','N',1]].forEach(([id,k,j])=>$(id).addEventListener('change',e=>{if(e.target.value){S.t[k][j]=e.target.value;all()}}));
+const keepToday=f=>{const b=base(idx(todayK()));f();S.anc={i:idx(todayK()),ph:b.t==='R'?'R'+b.r:b.t}};
+$('rest').addEventListener('change',e=>{keepToday(()=>S.rest=+e.target.value);all()});
+$('restV').addEventListener('change',e=>{keepToday(()=>S.restV=+e.target.value);all()});
+$('pAdd').onclick=()=>{const f=$('pF').value,t=$('pT').value;if(!f||!t||t<f){$('pT').focus();return}
+  keepToday(()=>S.per.push({n:$('pN').value.trim()||'Период на одмор',f,t}));$('pN').value=$('pF').value=$('pT').value='';all()};
+$('perL').addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(b){keepToday(()=>S.per.splice(+b.dataset.pd,1));all()}});
+$('orth').addEventListener('change',e=>{S.orth=e.target.checked;all()});
+$('cAdd').onclick=()=>{const d=$('cD').value;if(!d){$('cD').focus();return}S.cus.push({d,n:$('cN').value.trim()||'Неработен ден'});$('cN').value=$('cD').value='';all()};
+$('cusL').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(b){S.cus.splice(+b.dataset.cd,1);all()}});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lastRep);$('cmsg').textContent='Копирано.'}catch(e){$('cmsg').textContent='Не успеа копирањето.'}};
+all();
+}
+</script>
+<script>
+{
+const T=todayK(),TI=idx(T);
+let Y=+T.slice(0,4);
+const yv=()=>{S.vac.y[Y]=Object.assign({ent:20,car:0,man:[]},S.vac.y[Y]);return S.vac.y[Y]};
+const ps=()=>num(S.vac.ps)||1;
+const dd=v=>fmtk(+(+v).toFixed(1));
+const dlabel=v=>{const n=+(+v).toFixed(1);return dd(n)+(n===1?' ден':' дена')};
+const full=k=>{const[y,m,d]=k.split('-').map(Number);return DN[wday(idx(k))]+', '+d+' '+MN[m-1]};
+function used(){const out=[];for(const[k,v]of Object.entries(S.ov))if(v==='G'&&k.slice(0,4)==Y){const t=base(idx(k)).t;if(t==='D'||t==='N')out.push({k,t})}return out.sort((a,b)=>a.k<b.k?-1:1)}
+function render(){if($('p4').hidden)return;const V=yv(),U=used(),P=ps();
+  const taken=U.filter(u=>idx(u.k)<=TI),plan=U.filter(u=>idx(u.k)>TI),man=V.man.reduce((a,m)=>a+num(m.n),0);
+  const tot=num(V.ent)+num(V.car),dt=taken.length*P+man,dp=plan.length*P,left=tot-dt-dp;
+  $('vyt').textContent=Y;
+  const w=v=>tot>0?Math.max(0,Math.min(100,v/tot*100)):0;
+  $('vbal').innerHTML='<div class="sub" style="margin:0 0 6px">'+(left<0?'Преминато за':'Ти остануваат')+'</div><div class="big">'+esc(dd(Math.abs(left)))+'<small>'+(Math.abs(left)===1?'ден':'дена')+'</small></div>'+
+    '<div class="sub">од '+esc(dlabel(num(V.ent)))+(num(V.car)?' + '+esc(dlabel(num(V.car)))+' пренесени':'')+'</div>'+
+    '<div class="vbar" role="img" aria-label="Искористено '+esc(dd(dt))+', планирано '+esc(dd(dp))+', остануваат '+esc(dd(left))+'"><i class="t" style="width:'+w(dt)+'%"></i><i class="p" style="width:'+w(dp)+'%"></i></div>'+
+    '<div class="vleg"><span class="lt">Искористено '+esc(dd(dt))+'</span><span class="lp">Планирано '+esc(dd(dp))+'</span><span class="lr">Слободно '+esc(dd(Math.max(0,left)))+'</span></div>';
+  const item=u=>'<div class="vi"><span><span class="vd" style="background:'+TY[u.t].c+'"></span>'+esc(full(u.k))+'<small>'+esc(TY[u.t].n)+' смена · '+esc(dlabel(P))+'</small></span><button data-rm="'+u.k+'" aria-label="Откажи">✕</button></div>';
+  $('vlp').innerHTML=plan.length?plan.map(item).join(''):'<div class="vem">Нема планирани денови.</div>';
+  $('vlt').innerHTML=(taken.length||V.man.length)?taken.map(item).join('')+V.man.map((m,j)=>'<div class="vi"><span>'+esc(m.t||'Рачно внесено')+'<small>'+esc(dlabel(num(m.n)))+'</small></span><button data-mr="'+j+'" aria-label="Избриши">✕</button></div>').join(''):'<div class="vem">Сè уште ништо искористено годинава.</div>';
+  ['ent','car'].forEach(id=>{if(document.activeElement!==$('v'+id))$('v'+id).value=V[id]});if(document.activeElement!==$('vps'))$('vps').value=S.vac.ps;
+  preview()}
+let pend=[];
+function preview(){const f=$('vpf').value,t=$('vpt').value;pend=[];
+  if(!f||!t){$('vgo').disabled=true;return}
+  if(t<f){$('vprev').textContent='Датумот „до“ е пред „од“.';$('vgo').disabled=true;return}
+  const a=idx(f),b=idx(t);if(b-a>366){$('vprev').textContent='Избери пократок период.';$('vgo').disabled=true;return}
+  let off=0,already=0;
+  for(let i=a;i<=b;i++){const k=fromIdx(i),bt=base(i).t;if(bt==='D'||bt==='N'){if(S.ov[k]==='G')already++;else pend.push(k)}else off++}
+  const P=ps(),cost=pend.length*P;
+  $('vprev').innerHTML=pend.length?'Во овој период имаш <b>'+pend.length+' '+(pend.length===1?'смена':'смени')+'</b>, па одморот ќе те чини <b>'+esc(dlabel(cost))+'</b>. Другите '+off+' дена си и онака дома.'+(already?' ('+already+' веќе се означени.)':'')
+    :(already?'Сите смени во овој период веќе се означени како одмор.':'Во овој период немаш смени, сите денови си дома.');
+  $('vgo').disabled=!pend.length}
+$('vpf').addEventListener('change',()=>{if(!$('vpt').value||$('vpt').value<$('vpf').value)$('vpt').value=$('vpf').value;preview()});
+$('vpt').addEventListener('change',preview);
+$('vgo').onclick=()=>{if(!pend.length)return;const P0=pend.slice();P0.forEach(k=>S.ov[k]='G');Y=+P0[0].slice(0,4);$('vpf').value=$('vpt').value='';window.smeniAll();$('vprev').textContent='Означено. Ќе го видиш и во календарот на смените.';render();$('vgo').disabled=true};
+$('p4').addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){delete S.ov[r.dataset.rm];window.smeniAll();render()}
+  const m=e.target.closest('[data-mr]');if(m){yv().man.splice(+m.dataset.mr,1);save();render()}});
+$('vpy').onclick=()=>{Y--;render()};$('vny').onclick=()=>{Y++;render()};
+['ent','car'].forEach(id=>$('v'+id).addEventListener('input',e=>{yv()[id]=e.target.value;save();render()}));
+$('vps').addEventListener('input',e=>{S.vac.ps=e.target.value;save();render()});
+$('vma').onclick=()=>{const n=num($('vmn').value);if(!(n>0)){$('vmn').focus();return}yv().man.push({n,t:$('vmt').value.trim()});$('vmn').value=$('vmt').value='';save();render()};
+window.vacRender=render;
+}
+
+</script>
+<script>
+if(location.hash==='#casovi')document.getElementById('tb2').click();if(location.hash==='#plata')document.getElementById('tb3').click();if(location.hash==='#odmor')document.getElementById('tb4').click();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
