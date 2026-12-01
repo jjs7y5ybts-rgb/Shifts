@@ -37,7 +37,7 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
 .tile .s{font-size:14px;opacity:.92;margin-top:4px}
 .tile svg{position:absolute;right:-14px;top:-14px;width:92px;height:92px;opacity:.22}
 .wide{grid-column:1/-1;min-height:150px}
-.t1{background:#4b4ee0}.t2{background:#e0453a}.t3{background:#119c94}
+.t1{background:#4b4ee0}.t4{background:#2b2f3a}.t2{background:#e0453a}.t3{background:#119c94}
 .dk{color:#1b1400}
 .soon{border:2px dashed var(--line);color:var(--mut);background:none;justify-content:center;align-items:center;text-align:center;font-size:15px}
 .soon b{display:block;font-size:30px;font-weight:400;line-height:1}
@@ -65,7 +65,11 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
 </div>
 <div class="grp">Друго</div>
 <div class="grid">
-  <div class="tile soon wide"><div><b>+</b>Следниот модул доаѓа тука</div></div>
+  <a class="tile t4 wide" href="ispit.html">
+    <svg viewBox="0 0 24 24" fill="#fff"><path d="M3 4h12l6 6v10H3z"/></svg>
+    <span class="n">Испит: гасни турбини</span><span class="v" id="iv">Учи и тестирај се</span><span class="s" id="is"></span>
+  </a>
+  <div class="tile soon wide" style="min-height:84px"><div><b>+</b>Следен модул</div></div>
 </div>
 </div>
 <script src="core.js"></script>
@@ -90,6 +94,8 @@ let u=0;for(const[k,v]of Object.entries(S.ov))if(v==='G'&&k.slice(0,4)==y){const
 const left=num(V.ent)+num(V.car)-u*P-V.man.reduce((a,x)=>a+num(x.n),0),L=+left.toFixed(1);
 $('ov').textContent=fmtk(L)+(Math.abs(L)===1?' ден':' дена');
 $('os').textContent=L<0?'преминато':'остануваат во '+y;
+/* испит */
+try{const I=JSON.parse(localStorage.getItem('ispit-v1'));if(I){const h=(I.hist||[]).slice(-1)[0],w=Object.keys(I.wrong||{}).length;if(h)$('iv').textContent='Последно: '+h.pc+'%';$('is').textContent=w?w+' грешени прашања за вежбање':'сè е исчистено'}}catch(e){}
 }
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>

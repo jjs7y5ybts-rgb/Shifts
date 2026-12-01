@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Испит: гасни турбини</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: focused, encouraging study partner — one question at a time
+   IDEA: an exam answer sheet: lettered bubbles that turn green or red
+   PICTURE: the question card with big lettered answer buttons; the score as a huge percentage
+   COLOUR+TYPE: indigo from the app, green for correct, red for wrong; Rubik
+   LAYOUT: setup → question → results; one column, thumb-reachable buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#16181c,#f1f2f4);--mut:light-dark(#5d6570,#a3aab4);--line:light-dark(#e1e4e8,#2e3138);--card:light-dark(#f4f5f7,#1c1e23);--ac:#4b4ee0;--ok:light-dark(#178a4c,#3fcf7f);--okb:light-dark(#e3f6ea,#173826);--no:light-dark(#d62839,#ff5d6c);--nob:light-dark(#fde7e9,#3d1a1e);--sel:light-dark(#e8e9fd,#272a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:680px;margin:0 auto;padding:16px 16px 40px}
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--ac);text-decoration:none;font-weight:500;background:none;border:0;padding:0;font-size:16px;cursor:pointer}
+h1{font-size:30px;line-height:1.08;margin:4px 0 6px;font-weight:800}
+.lead{color:var(--mut);margin:0 0 18px}
+.lab{font-weight:700;margin:18px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));background:var(--card);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:10px;min-height:44px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;padding:6px 8px}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.15);font-weight:500}
+select{font:inherit;font-size:16px;width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px}
+button,select{touch-action:manipulation}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.big{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--ac);color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;margin-top:22px}
+.big:disabled{opacity:.4}
+.sec2{background:var(--card);color:var(--ink);font-weight:500;font-size:16px;margin-top:10px}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:18px}
+.stat div{background:var(--card);border-radius:14px;padding:10px 12px;font-size:14px;color:var(--mut)}
+.stat b{display:block;color:var(--ink);font-size:20px}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+/* question */
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cnt{font-weight:700;font-variant-numeric:tabular-nums}
+.pbar{height:6px;background:var(--card);border-radius:99px;overflow:hidden;margin:8px 0 14px}
+.pbar i{display:block;height:100%;background:var(--ac);transition:width .25s}
+.chip{display:inline-block;font-size:13px;color:var(--mut);background:var(--card);border-radius:99px;padding:3px 10px;margin-bottom:8px}
+.qt{font-size:19px;font-weight:500;line-height:1.4;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.op{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;text-align:left;width:100%;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:12px;font:inherit;font-size:16px;line-height:1.4;cursor:pointer;min-height:56px}
+.op .l{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:15px}
+.op.sel{border-color:var(--ac);background:var(--sel)}.op.sel .l{background:var(--ac);border-color:var(--ac);color:#fff}
+.op.ok{border-color:var(--ok);background:var(--okb)}.op.ok .l{background:var(--ok);border-color:var(--ok);color:#fff}
+.op.no{border-color:var(--no);background:var(--nob)}.op.no .l{background:var(--no);border-color:var(--no);color:#fff}
+.op:disabled{cursor:default;opacity:1}
+.fb{margin-top:14px;border-radius:14px;padding:12px 14px;font-weight:500}
+.fb.ok{background:var(--okb);color:var(--ok)}.fb.no{background:var(--nob);color:var(--no)}
+.nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;margin-top:18px}
+.nav button{min-height:52px;border-radius:14px;font:inherit;font-size:17px;font-weight:700;border:0;cursor:pointer}
+.nav .pv{background:var(--card);color:var(--ink);font-weight:500}
+.nav .nx{background:var(--ac);color:#fff}
+.nav .nx:disabled{opacity:.4}
+.ans{background:var(--okb);border-radius:16px;padding:14px;margin-top:6px}
+.ans b{display:block;color:var(--ok);font-size:14px;margin-bottom:4px}
+.kn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.kn button{min-height:56px;border-radius:14px;border:0;font:inherit;font-size:17px;font-weight:700;color:#fff;cursor:pointer}
+.kn .y{background:var(--ok)}.kn .n{background:var(--no)}
+img.eq{vertical-align:middle;max-width:100%;max-height:2.5em;width:auto;height:auto;background:#fff;border-radius:4px;padding:1px 3px}
+img.pic{display:block;max-width:100%;height:auto;margin:10px 0;background:#fff;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+/* results */
+.score{border-radius:24px;padding:24px;color:#fff;text-align:center}
+.score .pc{font-size:clamp(60px,20vw,92px);font-weight:800;line-height:1}
+.score .sub{font-size:18px;margin-top:6px;opacity:.95}
+.wr{margin-top:22px}
+.wi{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.wi .q{font-weight:500;margin-bottom:8px}
+.wi .y{color:var(--no);font-size:15px}.wi .c{color:var(--ok);font-size:15px;margin-top:4px}
+.wi small{display:block;color:var(--mut);font-size:13px;margin-bottom:4px}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9;overflow:auto;display:flex;align-items:flex-start;justify-content:flex-start}
+.zoom img{width:200%;max-width:none;height:auto;background:#fff;margin:auto}
+.zoom button{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#000;font-size:22px;cursor:pointer}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.pbar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="zoom" id="zoom" hidden><img alt="Зголемена слика" id="zimg"><button id="zx" aria-label="Затвори">✕</button></div>
+<script src="ispit-data.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const D=window.QD,IMG=window.QI;
+const GT=[4,5,6]; // модули за гасни турбини
+const LET=['А','Б','В','Г','Д','Ѓ','Е'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rich=s=>s.replace(/\{\{(i\d+)\}\}/g,(m,k)=>IMG[k]?'<img class="'+(IMG[k].b?'pic':'eq')+'" src="'+IMG[k].s+'" alt="">':'');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let ST;try{ST=JSON.parse(localStorage.getItem('ispit-v1'))}catch(e){}
+ST=Object.assign({part:'t',mod:'mix',mode:'learn',n:20,wrong:{},hist:[]},ST||{});
+const save=()=>{try{localStorage.setItem('ispit-v1',JSON.stringify(ST))}catch(e){}};
+const TH=D.th.map((q,i)=>Object.assign({id:'t'+i},q)).filter(q=>q.a>=0);
+const PR=D.pr.map((q,i)=>Object.assign({id:'p'+i},q));
+const byId=Object.fromEntries([...TH,...PR].map(q=>[q.id,q]));
+let R=null; // тековна сесија
+
+function pool(){if(ST.part==='p')return PR;if(ST.mod==='mix')return TH;return TH.filter(q=>q.m===+ST.mod)}
+function pick(n){const P=pool();if(n==='all'||n>=P.length)return shuf(P);
+  if(ST.part==='t'&&ST.mod==='mix'){const g=shuf(P.filter(q=>GT.includes(q.m))),o=shuf(P.filter(q=>!GT.includes(q.m)));const ng=Math.min(g.length,Math.round(n*0.6));return shuf(g.slice(0,ng).concat(o.slice(0,n-ng)))}
+  return shuf(P).slice(0,n)}
+function mkItem(q){if(q.id[0]==='p')return{q,id:q.id,ans:null};const idx=q.o.map((_,i)=>i),ord=q.fix?idx:shuf(idx);return{q,id:q.id,ord,ans:null}}
+function start(list,mode){R={items:list.map(mkItem),i:0,mode:mode||ST.mode,part:list[0].id[0]==='p'?'p':'t',done:false};drawQ()}
+
+/* ---------- почетен екран ---------- */
+function drawHome(){
+  const P=pool(),wr=Object.keys(ST.wrong).filter(id=>byId[id]&&(id[0]==='p')===(ST.part==='p')),last=ST.hist.filter(h=>h.p===ST.part).slice(-1)[0];
+  const cnts=D.mods.map((_,i)=>TH.filter(q=>q.m===i).length);
+  $('app').innerHTML='<a class="back" href="./">‹ Почетна</a><h1>Испит: гасни турбини</h1><p class="lead">Ракувачи со гасни турбини · '+TH.length+' теоретски и '+PR.length+' практични прашања</p>'+
+  '<div class="lab">Дел</div><div class="seg" id="sp"><button data-v="t" aria-pressed="'+(ST.part==='t')+'">Теорија</button><button data-v="p" aria-pressed="'+(ST.part==='p')+'">Практичен дел</button></div>'+
+  (ST.part==='t'?'<div class="lab">Модул</div><select id="sm" aria-label="Модул"><option value="mix">Микс од сите (фокус на гасни турбини) · '+TH.length+'</option>'+D.mods.map((m,i)=>'<option value="'+i+'"'+(String(i)===String(ST.mod)?' selected':'')+'>'+esc(m)+' · '+cnts[i]+'</option>').join('')+'</select>'+
+    '<div class="lab">Режим</div><div class="seg" id="sr"><button data-v="learn" aria-pressed="'+(ST.mode==='learn')+'">Учење</button><button data-v="test" aria-pressed="'+(ST.mode==='test')+'">Тестирање</button></div>'+
+    '<p class="hint">'+(ST.mode==='learn'?'По секој одговор веднаш гледаш дали е точен.':'Одговараш на сè, а резултатот и грешките ги гледаш на крајот.')+'</p>'
+   :'<p class="hint">Го читаш прашањето, си одговараш во себе, па отвораш точен одговор и кажуваш дали знаеше. Резултатот е на крајот.</p>')+
+  '<div class="lab">Број на прашања</div><div class="seg" id="sn">'+[20,40,'all'].map(v=>'<button data-v="'+v+'" aria-pressed="'+(String(ST.n)===String(v))+'">'+(v==='all'?'Сите ('+P.length+')':v)+'</button>').join('')+'</div>'+
+  (ST.part==='t'&&ST.mod==='mix'?'<p class="hint">Во миксот околу 60% од прашањата се од модулите за гасни турбини (видови и состав, експлоатација, одржување), а останатите од другите модули.</p>':'')+
+  '<button class="big" id="go">Почни</button>'+
+  (wr.length?'<button class="big sec2" id="gw">Вежбај ги грешените ('+wr.length+')</button>':'')+
+  '<div class="stat"><div>Последен резултат<b>'+(last?last.pc+'%':'—')+'</b>'+(last?esc(last.d):'')+'</div><div>Грешени прашања<b>'+wr.length+'</b>се бришат кога ќе одговориш точно</div></div>';
+  $('sp').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ST.part=b.dataset.v;save();drawHome()}};
+  if($('sm'))$('sm').onchange=e=>{ST.mod=e.target.value;save();drawHome()};
+  if($('sr'))$('sr').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ST.mode=b.dataset.v;save();drawHome()}};
+  $('sn').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ST.n=b.dataset.v==='all'?'all':+b.dataset.v;save();drawHome()}};
+  $('go').onclick=()=>start(pick(ST.n));
+  if($('gw'))$('gw').onclick=()=>start(shuf(wr.map(id=>byId[id])),ST.part==='p'?'learn':ST.mode);
+  window.scrollTo(0,0)}
+
+/* ---------- прашање ---------- */
+function drawQ(){const it=R.items[R.i],q=it.q,n=R.items.length,mod=q.id[0]==='p'?(q.s||'Практичен дел'):D.mods[q.m];
+  let h='<div class="top"><button class="back" id="qx">✕ Прекини</button><span class="cnt">'+(R.i+1)+' / '+n+'</span></div><div class="pbar"><i style="width:'+((R.i+(it.ans!==null?1:0))/n*100)+'%"></i></div>'+
+    '<span class="chip">'+esc(mod)+'</span><div class="qt">'+rich(q.q)+'</div>';
+  if(R.part==='p'){
+    if(it.ans===null&&!it.show)h+='<button class="big" id="sh" style="margin-top:6px">Покажи одговор</button>';
+    else{h+='<div class="ans"><b>Точен одговор</b>'+rich(q.a)+'</div>';
+      if(it.ans===null)h+='<div class="kn"><button class="y" id="ky">✓ Знаев</button><button class="n" id="kn">✗ Не знаев</button></div>';
+      else h+='<div class="fb '+(it.ans?'ok':'no')+'">'+(it.ans?'Означено: знаеше':'Означено: не знаеше')+'</div>'}
+  }else{
+    const lock=R.mode==='learn'&&it.ans!==null;
+    h+='<div class="opts">'+it.ord.map((oi,k)=>{let c='';if(lock){if(oi===q.a)c=' ok';else if(oi===it.ans)c=' no'}else if(it.ans===oi)c=' sel';
+      return'<button class="op'+c+'" data-o="'+oi+'"'+(lock?' disabled':'')+'><span class="l">'+LET[k]+'</span><span>'+rich(q.o[oi])+'</span></button>'}).join('')+'</div>';
+    if(lock)h+='<div class="fb '+(it.ans===q.a?'ok':'no')+'">'+(it.ans===q.a?'Точно!':'Неточно. Точниот одговор е обележан со зелено.')+'</div>'}
+  const last=R.i===n-1,can=it.ans!==null;
+  h+='<div class="nav"><button class="pv" id="pv"'+(R.i===0?' disabled style="opacity:.4"':'')+'>‹ Назад</button><button class="nx" id="nx"'+(R.part==='p'||R.mode==='learn'?(can?'':' disabled'):'')+'>'+(last?(R.mode==='test'&&R.part==='t'?'Заврши тест':'Заврши'):'Следно ›')+'</button></div>';
+  if(R.mode==='test'&&R.part==='t'){const ans=R.items.filter(x=>x.ans!==null).length;h+='<p class="hint" style="text-align:center">Одговорени '+ans+' од '+n+'</p>'}
+  $('app').innerHTML=h;
+  $('qx').onclick=()=>{R=null;drawHome()};
+  $('pv').onclick=()=>{if(R.i>0){R.i--;drawQ()}};
+  $('nx').onclick=()=>{if(last)finish();else{R.i++;drawQ()}};
+  if(R.part==='p'){if($('sh'))$('sh').onclick=()=>{it.show=1;drawQ()};
+    if($('ky'))$('ky').onclick=()=>{it.ans=true;mark(it.id,true);if(!last){R.i++;}drawQ();if(last)finish()};
+    if($('kn'))$('kn').onclick=()=>{it.ans=false;mark(it.id,false);if(!last){R.i++;}drawQ();if(last)finish()}}
+  else $('app').querySelector('.opts').onclick=e=>{const b=e.target.closest('[data-o]');if(!b||b.disabled)return;it.ans=+b.dataset.o;if(R.mode==='learn')mark(it.id,it.ans===q.a);drawQ()};
+  window.scrollTo(0,0)}
+function mark(id,ok){if(ok)delete ST.wrong[id];else ST.wrong[id]=(ST.wrong[id]||0)+1;save()}
+
+/* ---------- резултат ---------- */
+function finish(){const n=R.items.length;
+  if(R.mode==='test'&&R.part==='t'){const un=R.items.filter(x=>x.ans===null).length;if(un&&!R.confirm){R.confirm=1;const nx=$('nx');nx.textContent='Има '+un+' без одговор. Заврши?';return}
+    R.items.forEach(x=>mark(x.id,x.ans===x.q.a))}
+  const ok=R.items.filter(x=>R.part==='p'?x.ans===true:x.ans===x.q.a),bad=R.items.filter(x=>!ok.includes(x)),pc=Math.round(ok.length/n*100);
+  const d=new Date();ST.hist.push({p:R.part,pc,n,d:d.getDate()+'.'+(d.getMonth()+1)+'. · '+ok.length+'/'+n});ST.hist=ST.hist.slice(-30);save();
+  const col=pc>=80?'#178a4c':pc>=60?'#c77700':'#d62839';
+  let h='<div class="top"><button class="back" id="hm">‹ Назад на изборот</button></div><div class="score" style="background:'+col+'"><div class="pc">'+pc+'%</div><div class="sub">'+ok.length+' точни од '+n+(bad.length?' · '+bad.length+' за повторување':' · сè точно!')+'</div></div>';
+  if(bad.length)h+='<button class="big" id="rw">Повтори ги грешните ('+bad.length+')</button>';
+  h+='<button class="big sec2" id="nw">Нов '+(R.mode==='test'?'тест':'круг')+'</button>';
+  if(bad.length){h+='<div class="wr"><div class="lab">Каде згреши</div>'+bad.map(x=>{const q=x.q;
+    if(R.part==='p')return'<div class="wi"><div class="q">'+rich(q.q)+'</div><div class="c">✓ '+rich(q.a)+'</div></div>';
+    return'<div class="wi"><small>'+esc(D.mods[q.m])+'</small><div class="q">'+rich(q.q)+'</div><div class="y">✗ '+(x.ans===null?'Без одговор':rich(q.o[x.ans]))+'</div><div class="c">✓ '+rich(q.o[q.a])+'</div></div>'}).join('')+'</div>'}
+  $('app').innerHTML=h;
+  const mode=R.mode,badQ=bad.map(x=>x.q);
+  $('hm').onclick=()=>{R=null;drawHome()};
+  if($('rw'))$('rw').onclick=()=>start(shuf(badQ),mode);
+  $('nw').onclick=()=>start(pick(ST.n),mode);
+  window.scrollTo(0,0)}
+
+/* зголемување на слики */
+document.addEventListener('click',e=>{const im=e.target.closest('img.pic');if(im){$('zimg').src=im.src;$('zoom').hidden=false}});
+$('zx').onclick=()=>{$('zoom').hidden=true};
+drawHome();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
