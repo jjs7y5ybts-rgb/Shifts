@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 17:55">
+<meta name="appv" content="2026-12-01 18:40">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -38,7 +38,7 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
 .tile .s{font-size:14px;opacity:.92;margin-top:4px}
 .tile svg{position:absolute;right:-14px;top:-14px;width:92px;height:92px;opacity:.22}
 .wide{grid-column:1/-1;min-height:150px}
-.t1{background:#4b4ee0}.t4{background:#2b2f3a}.t2{background:#e0453a}.t3{background:#119c94}
+.t1{background:#4b4ee0}.t5{background:#d9480f}.t4{background:#2b2f3a}.t2{background:#e0453a}.t3{background:#119c94}
 .dk{color:#1b1400}
 .soon{border:2px dashed var(--line);color:var(--mut);background:none;justify-content:center;align-items:center;text-align:center;font-size:15px}
 .soon b{display:block;font-size:30px;font-weight:400;line-height:1}
@@ -66,6 +66,13 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
     <span class="n">Годишен одмор</span><span class="v" id="ov"></span><span class="s" id="os"></span>
   </a>
 </div>
+<div class="grp">Фамилија</div>
+<div class="grid">
+  <a class="tile t5 wide" href="familija.html">
+    <svg viewBox="0 0 24 24" fill="#fff"><path d="M4 3h11l5 5v13H4z"/></svg>
+    <span class="n">Тестови за училиште</span><span class="v" id="fv">Креирај и печати</span><span class="s" id="fs"></span>
+  </a>
+</div>
 <div class="grp">Друго</div>
 <div class="grid">
   <a class="tile t4 wide" href="ispit.html">
@@ -77,6 +84,7 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
 <div class="foot"><span id="ver"></span><button id="upd">Освежи апликација</button></div>
 </div>
 <script src="core.js"></script>
+<script src="testovi.js"></script>
 <script>
 {
 const T=todayK(),TI=idx(T),[y,m,d]=T.split('-').map(Number);
@@ -103,6 +111,8 @@ $('ver').textContent='Верзија: '+((document.querySelector('meta[name=appv
 $('upd').onclick=async()=>{$('upd').textContent='Се освежува…';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
   try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}
   location.replace('./?v='+Date.now())};
+/* фамилија */
+try{const n=(window.TESTOVI||[]).length;$('fs').textContent=n?n+(n===1?' тест':' тестови')+' · PDF со решенија и бодовна скала':''}catch(e){}
 /* испит */
 try{const I=JSON.parse(localStorage.getItem('ispit-v1'));if(I){const h=(I.hist||[]).slice(-1)[0],w=Object.keys(I.wrong||{}).length;if(h)$('iv').textContent='Последно: '+h.pc+'%';$('is').textContent=w?w+' грешени прашања за вежбање':'сè е исчистено'}}catch(e){}
 }
