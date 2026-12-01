@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 18:40">
+<meta name="appv" content="2026-12-01 19:50">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -57,14 +57,7 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
     <svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="5" width="18" height="16" rx="3"/><rect x="7" y="2" width="2" height="5" rx="1"/><rect x="15" y="2" width="2" height="5" rx="1"/></svg>
     <span class="n">Смени</span><span class="v" id="sv"></span><span class="s" id="ss"></span>
   </a>
-  <a class="tile t2" href="smeni.html#plata">
-    <svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="10"/></svg>
-    <span class="n">Часови и плата</span><span class="v" id="hv"></span><span class="s" id="hs"></span>
-  </a>
-  <a class="tile t3" href="smeni.html#odmor">
-    <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><rect x="11" y="11" width="2" height="11" rx="1"/></svg>
-    <span class="n">Годишен одмор</span><span class="v" id="ov"></span><span class="s" id="os"></span>
-  </a>
+
 </div>
 <div class="grp">Фамилија</div>
 <div class="grid">
@@ -98,14 +91,14 @@ let nx=null;for(let i=1;i<=60;i++){const cc=code(TI+i);if(cc==='D'||cc==='N'){nx
 $('ss').textContent=(c==='D'||c==='N'?S.t[c][0]+' – '+S.t[c][1]+' · ':'')+(nx?'следна: '+(nx[0]===1?'утре':'за '+nx[0]+' дена')+', '+TY[nx[1]].n.toLowerCase():'')+(h?' · '+h.n:'');
 /* часови */
 const R=hours(y,m),tot=Object.values(R.A).reduce((a,v)=>a+v,0);
-$('hv').textContent=Math.round(tot/60)+' ч';
-$('hs').textContent='во '+MN[m-1]+' · '+(R.nD+R.nN)+' смени';
+if($('hv'))$('hv').textContent=Math.round(tot/60)+' ч';
+if($('hs'))$('hs').textContent='во '+MN[m-1]+' · '+(R.nD+R.nN)+' смени';
 /* одмор */
 const V=Object.assign({ent:20,car:0,man:[]},S.vac.y[y]),P=num(S.vac.ps)||1;
 let u=0;for(const[k,v]of Object.entries(S.ov))if(v==='G'&&k.slice(0,4)==y){const bt=base(idx(k)).t;if(bt==='D'||bt==='N')u++}
 const left=num(V.ent)+num(V.car)-u*P-V.man.reduce((a,x)=>a+num(x.n),0),L=+left.toFixed(1);
-$('ov').textContent=fmtk(L)+(Math.abs(L)===1?' ден':' дена');
-$('os').textContent=L<0?'преминато':'остануваат во '+y;
+if($('ov'))$('ov').textContent=fmtk(L)+(Math.abs(L)===1?' ден':' дена');
+if($('os'))$('os').textContent=L<0?'преминато':'остануваат во '+y;
 /* верзија и освежување */
 $('ver').textContent='Верзија: '+((document.querySelector('meta[name=appv]')||{}).content||'—');
 $('upd').onclick=async()=>{$('upd').textContent='Се освежува…';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -114,7 +107,7 @@ $('upd').onclick=async()=>{$('upd').textContent='Се освежува…';try{c
 /* фамилија */
 try{const n=(window.TESTOVI||[]).length;$('fs').textContent=n?n+(n===1?' тест':' тестови')+' · PDF со решенија и бодовна скала':''}catch(e){}
 /* испит */
-try{const I=JSON.parse(localStorage.getItem('ispit-v1'));if(I){const h=(I.hist||[]).slice(-1)[0],w=Object.keys(I.wrong||{}).length;if(h)$('iv').textContent='Последно: '+h.pc+'%';$('is').textContent=w?w+' грешени прашања за вежбање':'сè е исчистено'}}catch(e){}
+try{const I=JSON.parse(localStorage.getItem('ispit-v1'));if(I){const h=(I.hist||[]).slice(-1)[0],w=Object.keys(I.wrong||{}).length;if(h)$('iv').textContent='Последно: '+h.pc+'%';$('is').textContent=w?(w===1?'1 грешено прашање за вежбање':w+' грешени прашања за вежбање'):'сè е исчистено'}}catch(e){}
 }
 </script>
 <script>
