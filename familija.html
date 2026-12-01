@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 18:50">
+<meta name="appv" content="2026-12-01 19:10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фамилија: тестови</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -88,6 +88,8 @@ summary{font-weight:700;padding:12px 0;cursor:pointer;min-height:44px}
 #print{position:fixed;left:-10000px;top:0;width:794px}
 .prn{margin-top:6px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:8px 14px;cursor:pointer;width:100%}
 @media print{@page{size:A4;margin:0}body{background:#fff}.wrap>*:not(.pv){display:none!important}.wrap{padding:0;max-width:none}.pv{height:auto!important;margin:0}.pv .inner{transform:none!important}.pv .page{box-shadow:none;margin:0;break-after:page}}
+.tl{display:grid;gap:8px}.tl button{display:grid;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:14px;padding:10px 14px;min-height:56px;cursor:pointer}.tl button span{font-size:13px;color:var(--mut)}.tl button[aria-checked=true]{border-color:#7a55e6;background:linear-gradient(135deg,rgba(91,94,240,.14),rgba(138,79,224,.14))}
+.tt{display:grid;grid-template-columns:150px 1fr 1fr;border:1.5px solid #111;border-top:0}.tt>div{padding:6px 8px;border-left:1.5px solid #111}.tt>div:first-child{border-left:0}.tt.hdr{border-top:1.5px solid #111;background:#eef0f4;font-weight:700;text-align:center;font-size:15px}.tt .k{font-weight:700}.tt .k small{display:block;font-weight:400;font-size:11px;color:#555}.tt .c.ok{color:#d62839;font-size:.92em;line-height:1.3}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -98,7 +100,7 @@ summary{font-weight:700;padding:12px 0;cursor:pointer;min-height:44px}
 <p class="lead">Тестови за печатење, со решенија и бодовна скала</p>
 
 <div class="lab">Тест</div>
-<select id="tsel" aria-label="Избери тест"></select>
+<div class="tl" id="tsel" role="radiogroup" aria-label="Избери тест"></div>
 <div class="lab">Група</div>
 <div class="seg" id="grp"><button data-v="А" aria-pressed="true">Група А</button><button data-v="Б" aria-pressed="false">Група Б</button></div>
 <p class="hint">Група Б ги има истите прашања, но со измешан редослед и измешани понудени одговори.</p>
@@ -144,22 +146,26 @@ function variant(t,g){const r=rng(g==='А'?11:29);
       if(sec.type==='mc'){const ord=g==='А'?it.o.map((_,i)=>i):shuf(it.o.map((_,i)=>i),r);return Object.assign(it,{ord})}
       if(sec.type==='match'){const ord=shuf(it.right.map((_,i)=>i),r);return Object.assign(it,{ord})}
       if(sec.type==='order'){const ord=shuf(it.steps.map((_,i)=>i),r);return Object.assign(it,{ord})}
+      if(sec.type==='ttable'){return Object.assign(it,{ord:g==='А'?[0,1]:[1,0]})}
       return it});
     return Object.assign({},sec,{items})})}
 
 /* Блокови HTML за листот */
 function blocks(t,g,ans){const V=variant(t,g),P=total(t),out=[];let n=0;
-  out.push('<div class="hd"><div class="t"><h2>'+esc(t.title)+'</h2><span class="g">Група '+esc(g)+'</span></div><div class="s">'+esc(t.subj)+' · '+esc(t.grade)+' · вкупно '+P+' бода'+(ans?' · <b style="color:#d62839">РЕШЕНИЈА</b>':'')+'</div>'+
+  out.push('<div class="hd"><div class="t"><h2>'+esc(t.title)+'</h2><span class="g">Група '+esc(g)+'</span></div><div class="s">'+esc(t.subj)+(t.grade?' · '+esc(t.grade):'')+' · вкупно '+P+' бода'+(ans?' · <b style="color:#d62839">РЕШЕНИЈА</b>':'')+'</div>'+
     '<div class="f"><span>Име и презиме:</span><span>Одделение:</span><span>Датум:</span></div></div>');
   const pts=p=>'<span class="pt">'+p+(p===1?' бод':' бода')+'</span>';
   V.forEach(sec=>{let first=true;
+    if(sec.type==='ttable'){const o=sec.items[0].ord;sec.items.forEach((it,i)=>{const L=Math.max(...it.a.map(x=>x.length)),hgt=Math.round(Math.max(34,Math.ceil(L/38)*21+12)*(ans?1:1.17));
+      let h=i===0?'<div class="sh">'+esc(sec.title)+'</div><div class="tt hdr"><div></div>'+o.map(c=>'<div>'+esc(sec.cols[c])+'</div>').join('')+'</div>':'';
+      h+='<div class="tt"><div class="k">'+esc(it.k)+'<small>'+it.p+' бода</small></div>'+o.map(c=>'<div class="c'+(ans?' ok':'')+'" style="min-height:'+hgt+'px">'+(ans?esc(it.a[c]):'')+'</div>').join('')+'</div>';out.push(h)});return}
     sec.items.forEach(it=>{n++;let h=first?'<div class="sh">'+esc(sec.title)+'</div>':'';first=false;
       if(sec.type==='mc'){h+='<div class="qq"><div class="qt"><b class="n">'+n+'.</b><span class="tx">'+esc(it.q)+'</span>'+pts(it.p)+'</div><div class="op'+(Math.max(...it.o.map(o=>o.length))<=17?' c4':'')+'">'+it.ord.map((oi,k)=>'<span class="'+(ans&&oi===it.a?'ok':'')+'">'+LET[k]+') '+esc(it.o[oi])+'</span>').join('')+'</div></div>'}
       else if(sec.type==='tf'){h+='<div class="qq"><div class="qt tf"><b class="n">'+n+'.</b><span class="tx">'+esc(it.q)+'</span><span class="tn"><i class="'+(ans&&it.a?'ok':'')+'">Т</i><i class="'+(ans&&!it.a?'ok':'')+'">Н</i></span>'+pts(it.p)+'</div></div>'}
       else if(sec.type==='fill'){let k=0;const tx=esc(it.q).replace(/___/g,()=>{const a=it.a[k++]||'';return'<span class="bl'+(ans?' ok':'')+'">'+(ans?esc(a):'&nbsp;')+'</span>'});
         h+='<div class="qq"><div class="qt"><b class="n">'+n+'.</b><span class="tx" style="line-height:1.9">'+tx+'</span>'+pts(it.p)+'</div></div>'}
       else if(sec.type==='match'){const pos={};it.ord.forEach((ri,k)=>pos[ri]=k);
-        h+='<div class="qq"><div class="qt"><b class="n">'+n+'.</b><span class="tx">'+esc(sec.title.split('.')[0])+':</span>'+pts(it.p)+'</div><div class="mt">'+
+        h+='<div class="qq"><div class="qt"><b class="n">'+n+'.</b><span class="tx">'+esc(it.q||'Поврзи')+':</span>'+pts(it.p)+'</div><div class="mt">'+
           it.left.map((l,i)=>{const ri=it.ord[i];return'<div><b>'+(i+1)+'.</b> '+esc(l)+' <span class="box" style="margin-left:auto">'+(ans?LET[pos[i]]:'')+'</span></div><div><b>'+LET[i]+')</b> '+esc(it.right[ri])+'</div>'}).join('')+'</div></div>';
         h=h.replace('<div class="sh">'+esc(sec.title)+'</div>','<div class="sh">'+esc(sec.title)+'</div>')}
       else if(sec.type==='order'){h+='<div class="qq"><div class="qt"><b class="n">'+n+'.</b><span class="tx">Напиши го бројот на чекорот во квадратчето:</span>'+pts(it.p)+'</div><div class="od">'+
@@ -208,18 +214,18 @@ async function makePdf(ans){if(busy)return;busy=true;const t=T[ST.t];$('pdf1').d
   busy=false;$('pdf1').disabled=$('pdf2').disabled=false}
 
 /* Контроли */
-$('tsel').innerHTML=T.map((t,i)=>'<option value="'+i+'"'+(i===ST.t?' selected':'')+'>'+esc(t.title)+' ('+esc(t.grade)+')</option>').join('');
+const drawList=()=>{$('tsel').innerHTML=T.map((t,i)=>'<button role="radio" data-i="'+i+'" aria-checked="'+(i===ST.t)+'"><b>'+esc(t.title)+'</b><span>'+esc(t.subj)+(t.grade?' · '+esc(t.grade):'')+' · '+esc(t.src||'')+'</span></button>').join('')};
 const segs=()=>{$('grp').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ST.g));$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===+ST.ans))};
 function drawScale(){const t=T[ST.t],s=scaleOf(t),P=total(t);
   $('sc').innerHTML=['<div>1<br><b>0</b></div>'].concat(s.map((v,i)=>'<div>'+(i+2)+'<input type="number" min="0" max="'+P+'" value="'+v+'" data-i="'+i+'" aria-label="Најмалку бодови за оценка '+(i+2)+'"></div>')).join('');
   $('sch').textContent='Вкупно '+P+' бода. Основно: 40%, 55%, 70% и 85% од бодовите.'}
 $('sc').addEventListener('change',e=>{const i=e.target.dataset.i;if(i===undefined)return;const t=T[ST.t],s=scaleOf(t);s[+i]=Math.max(0,+e.target.value||0);ST.scale[t.id]=s;save();preview()});
-$('tsel').onchange=e=>{ST.t=+e.target.value;save();drawScale();preview()};
+$('tsel').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;ST.t=+b.dataset.i;save();drawList();drawScale();preview()};
 $('grp').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ST.g=b.dataset.v;save();segs();preview()}};
 $('mode').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ST.ans=+b.dataset.v;save();segs();preview()}};
 $('prn').onclick=()=>{try{window.print()}catch(e){$('msg').textContent='Печатењето не е достапно тука.'}};
 $('pdf1').onclick=()=>makePdf(false);$('pdf2').onclick=()=>makePdf(true);
-if(!T[ST.t])ST.t=0;segs();drawScale();preview();
+if(!T[ST.t])ST.t=0;drawList();segs();drawScale();preview();
 }
 </script>
 <script>
