@@ -95,10 +95,11 @@ const D=window.QD,IMG=window.QI;
 const GT=[4,5,6]; // модули за гасни турбини
 const LET=['А','Б','В','Г','Д','Ѓ','Е'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rich=s=>s.replace(/\{\{(i\d+)\}\}/g,(m,k)=>IMG[k]?'<img class="'+(IMG[k].b?'pic':'eq')+'" src="'+IMG[k].s+'" alt="">':'');
+const rich=s=>s.replace(/\{\{([a-z]\d+)\}\}/g,(m,k)=>IMG[k]?'<img class="'+(IMG[k].b?'pic':'eq')+'" src="'+IMG[k].s+'" alt="">':'');
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let ST;try{ST=JSON.parse(localStorage.getItem('ispit-v1'))}catch(e){}
 ST=Object.assign({part:'t',mod:'mix',mode:'learn',n:20,wrong:{},hist:[]},ST||{});
+if(ST.dv!==D.v){for(const k of Object.keys(ST.wrong))if(k[0]==='t')delete ST.wrong[k];ST.hist=ST.hist.filter(h=>h.p!=='t');ST.dv=D.v;try{localStorage.setItem('ispit-v1',JSON.stringify(ST))}catch(e){}}
 const save=()=>{try{localStorage.setItem('ispit-v1',JSON.stringify(ST))}catch(e){}};
 const TH=D.th.map((q,i)=>Object.assign({id:'t'+i},q)).filter(q=>q.a>=0);
 const PR=D.pr.map((q,i)=>Object.assign({id:'p'+i},q));
