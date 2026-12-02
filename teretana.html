@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-02 03:30">
+<meta name="appv" content="2026-12-02 05:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Теретана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -151,6 +151,7 @@ table.t tr.cur td{background:var(--okb);font-weight:700}
   <div class="kpis" id="wkpi"></div>
   <div class="fig"><svg id="wsvg" aria-label="Тежина низ времето"></svg></div>
   <div id="wadv"></div>
+  <div class="card" id="tdee"></div>
   <div class="list" id="wlist"></div>
 </section>
 </div>
@@ -264,7 +265,7 @@ $('wsave').onclick=()=>{const p=PL[WL],ex=p.ex.map(x=>({n:x[0],s:[]}));document.
 function renderF(){const t=T(),f=G.food[TK]||[],pr=f.reduce((a,x)=>a+x.p,0),kc=f.reduce((a,x)=>a+x.k,0),wa=(G.wat[TK]||0)*0.5;
   $('today').innerHTML='<b>Протеини</b> '+fmt(pr)+' / '+t.prot+' g · фали '+fmt(Math.max(0,t.prot-pr))+' g<div class="bar"><i style="width:'+Math.min(100,pr/t.prot*100)+'%"></i></div><div style="margin-top:10px"><b>Калории</b> '+fmt(kc)+' / '+fmt(t.kcal)+' kcal · фали '+fmt(Math.max(0,t.kcal-kc))+'</div><div class="bar"><i style="width:'+Math.min(100,kc/t.kcal*100)+'%;background:#f59f00"></i></div>'+
     '<div class="wat"><div class="v"><b>Вода</b> '+f1(wa)+' / '+f2(t.wat)+' L<div class="bar"><i style="width:'+Math.min(100,wa/t.wat*100)+'%;background:#4dabf7"></i></div></div><button class="btn sm sec" id="wm" aria-label="Одземи 0,5 L">−</button><button class="btn sm" id="wp">+0,5 L</button></div>'+
-    '<label class="hk"><input type="checkbox" id="crk"'+(G.cr[TK]?' checked':'')+'> Креатин 5 g земен денес</label>'+
+    pmeal(f)+'<label class="hk"><input type="checkbox" id="crk"'+(G.cr[TK]?' checked':'')+'> Креатин 5 g земен денес</label>'+
     '<p class="hint" style="margin:6px 0 0">Цел за масти ~'+t.fat+' g и јаглехидрати ~'+t.carb+' g.</p>';
   $('wp').onclick=()=>{G.wat[TK]=(G.wat[TK]||0)+1;save();renderF()};$('wm').onclick=()=>{G.wat[TK]=Math.max(0,(G.wat[TK]||0)-1);save();renderF()};
   $('crk').onchange=e=>{if(e.target.checked)G.cr[TK]=1;else delete G.cr[TK];save()};
@@ -279,9 +280,28 @@ const addFood=(nm,p,k)=>{(G.food[TK]=G.food[TK]||[]).push({n:nm,p,k});save();ren
 $('meals').onclick=e=>{const b=e.target.closest('[data-ml]');if(b){const mk=b.dataset.ml,t=mealTot(mk);addFood(MEAL[mk][0],Math.round(t[1]),Math.round(t[0]))}};
 $('foods').onclick=e=>{const b=e.target.closest('[data-fd]');if(b){const x=FOODS[+b.dataset.fd];addFood(x[0],x[1],x[2])}};
 $('cadd').onclick=()=>{const nm=$('cn').value.trim()||'Храна';addFood(nm,n($('cp').value),n($('ck').value));$('cn').value=$('cp').value=$('ck').value=''};
+/* протеин по оброк: 0,4–0,55 g/kg во 4+ оброци (Schoenfeld & Aragon 2018) */
+function pmeal(f){const w=curW(),lo=Math.round(w*0.4),hi=Math.round(w*0.55),ok=f.filter(x=>x.p>=lo).length;
+  return'<div style="margin-top:10px;font-size:15px"><b>Оброци со '+lo+'+ g протеини:</b> '+ok+' / 4 '+'<span style="color:var(--mut);font-size:13px">· цел 4–5 оброци по '+lo+'–'+hi+' g</span></div>'}
+function curW(){const L=G.wt.slice().sort((a,b)=>a.d<b.d?-1:1);return L.length?L[L.length-1].k:n(G.w)}
+/* вистинска потрошувачка (адаптивен TDEE) од внесот и трендот на тежината */
+function tdee(){const L=G.wt.slice().sort((a,b)=>a.d<b.d?-1:1);if(L.length<4)return{msg:'Потребни се барем 4 мерења на тежина и 7 дена внесена храна.'};
+  const end=TI-1,f0=idx(L[0].d),D=Math.min(21,end-f0);if(D<10)return{msg:'Потребни се барем 10 дена од првото мерење. Сега: '+Math.max(0,end-f0)+'.'};
+  const st=end-D,P=L.filter(p=>{const i=idx(p.d);return i>st&&i<=end+1});if(P.length<4)return{msg:'Потребни се барем 4 мерења во последните '+D+' дена.'};
+  const xs=P.map(p=>idx(p.d)),ys=P.map(p=>p.k),mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length;let nu=0,de=0;xs.forEach((x,i)=>{nu+=(x-mx)*(ys[i]-my);de+=(x-mx)**2});const sl=de?nu/de:0;
+  let sum=0,nd=0;for(let i=st+1;i<=end;i++){const k=(G.food[fromIdx(i)]||[]).reduce((a,x)=>a+x.k,0);if(k>=1200){sum+=k;nd++}}
+  if(nd<7)return{msg:'Внесена храна има само за '+nd+' од последните '+D+' дена. Потребни се барем 7 полни дена (над 1.200 kcal).'};
+  const avg=sum/nd,td=avg-sl*7700,rate=sl*7;return{td,avg,nd,D,rate,trend:my+sl*(end-mx),rec:Math.round((td+0.35*7700/7)/50)*50}}
+function renderTdee(){const r=tdee();if(r.msg){$('tdee').innerHTML='<b>Вистинска потрошувачка</b><p class="hint" style="margin:6px 0 0">'+r.msg+' Тогаш апликацијата ќе пресмета колку навистина трошиш, од тоа што јадеш и како се менува тежината.</p>';return}
+  const sur=n(G.tk)-r.td;
+  $('tdee').innerHTML='<b>Вистинска потрошувачка</b><div class="kpis"><div class="kpi">Трошиш околу<b>'+fmt(Math.round(r.td/10)*10)+' kcal</b></div><div class="kpi">Јадеш просечно<b>'+fmt(r.avg)+' kcal</b></div><div class="kpi">Тренд на тежина<b>'+f1(r.trend)+' kg</b></div><div class="kpi">Темпо<b class="'+(r.rate>=0?'pos':'neg')+'">'+(r.rate>=0?'+':'')+f1(r.rate)+' kg/нед.</b></div></div>'+
+   '<p style="margin:10px 0 0">Со целта од '+fmt(n(G.tk))+' kcal си '+(sur>=0?'<b>'+fmt(sur)+' kcal над</b>':'<b>'+fmt(-sur)+' kcal под</b>')+' потрошувачката. За +0,35 kg неделно: околу <b>'+fmt(r.rec)+' kcal</b>.</p>'+
+   (Math.abs(r.rec-n(G.tk))>=100?'<button class="btn sec" id="tdset">Постави цел '+fmt(r.rec)+' kcal</button>':'')+
+   '<p class="hint" style="margin:8px 0 0">Од последните '+r.D+' дена ('+r.nd+' со внесена храна). Пресметка: просечен внес − промена на трендот × 7.700 kcal/kg. Точноста зависи од тоа колку прецизно внесуваш. Најдобро после 3–4 недели.</p>';
+  const b=$('tdset');if(b)b.onclick=()=>{G.tk=r.rec;save();renderF();renderTdee()}}
 /* тежина */
 function weekAvg(L,from,to){const v=L.filter(p=>{const i=idx(p.d);return i>=from&&i<=to}).map(p=>p.k);return v.length>=3?v.reduce((a,b)=>a+b)/v.length:null}
-function renderWt(){const L=G.wt.slice().sort((a,b)=>a.d<b.d?-1:1),s=$('wsvg');
+function renderWt(){renderTdee();const L=G.wt.slice().sort((a,b)=>a.d<b.d?-1:1),s=$('wsvg');
   const first=L[0],last=L[L.length-1],a1=weekAvg(L,TI-6,TI),a0=weekAvg(L,TI-13,TI-7),dw=a1!==null&&a0!==null?a1-a0:null,wz=L.filter(p=>p.z).pop();
   $('wkpi').innerHTML='<div class="kpi">Сега<b>'+(last?f1(last.k)+' kg':f1(n(G.w))+' kg')+'</b></div><div class="kpi">Просек оваа недела<b>'+(a1!==null?f1(a1)+' kg':'—')+'</b></div><div class="kpi">Промена од минатата<b class="'+(dw===null?'':dw>=0?'pos':'neg')+'">'+(dw===null?'—':(dw>=0?'+':'')+f1(dw)+' kg')+'</b></div><div class="kpi">Половина<b>'+(wz?f1(wz.z)+' cm':'—')+'</b></div>';
   let adv='';if(dw!==null){if(dw<0.1)adv='<div class="alert warn">Помалку од +0,1 kg неделно: додај 150–200 kcal дневно (на пр. +50 g ориз суров).</div>';else if(dw<0.2)adv='<div class="alert warn">Малку под целта. Следи уште една недела, па ако остане така додај 150–200 kcal.</div>';else if(dw<=0.5)adv='<div class="alert ok">+0,2–0,5 kg неделно: ништо не менувај.</div>';else if(dw<=0.6)adv='<div class="alert warn">Малку над целта. Следи уште една недела.</div>';else adv='<div class="alert warn">Повеќе од +0,6 kg неделно: одземи 150–200 kcal дневно.</div>'}
