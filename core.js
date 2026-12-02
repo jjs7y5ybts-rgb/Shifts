@@ -71,3 +71,11 @@ const den=v=>{const n=Math.round(v);return(n<0?'−':'')+String(Math.abs(n)).rep
 if(!S.vac||!S.vac.y)S.vac={ps:1,y:{}};
 if(S.pay&&(+S.pay.fs===215||+S.pay.fs===53.8||+S.pay.fs>=500))S.pay.fs=53.81;
 reset();
+
+// Децимални броеви: сите полиња за броеви примаат и запирка и точка (iPhone покажува тастатура со запирка).
+(()=>{if(window.__dec)return;window.__dec=1;
+const fix=el=>{if(el.type==='number'){el.type='text';el.inputMode='decimal';el.autocomplete='off';el.setAttribute('autocorrect','off');el.spellcheck=false}};
+const scan=r=>{if(!r||r.nodeType!==1)return;if(r.matches('input[type=number]'))fix(r);r.querySelectorAll('input[type=number]').forEach(fix)};
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&t.inputMode==='decimal'&&t.value.indexOf(',')>=0){const p=t.selectionStart;t.value=t.value.replace(/,/g,'.');try{t.setSelectionRange(p,p)}catch(x){}}},true);
+const go=()=>{scan(document.documentElement);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(scan))).observe(document.documentElement,{childList:true,subtree:true})};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
