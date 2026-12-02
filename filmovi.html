@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-02 06:30">
+<meta name="appv" content="2026-12-02 18:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Што гледаме вечерва?</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -56,6 +56,11 @@
     <label class="f" style="margin-top:10px">Препорака од / белешка<input id="nnote" placeholder="пр. Ана рече дека е одлично"></label>
     <button class="btn" id="nadd">Додај во листата</button><p class="hint" id="nmsg"></p>
   </div>
+  <details class="card" id="topD"><summary><b>⭐ Топ листа по жанр</b></summary>
+    <p class="hint" style="margin-top:6px">Мој избор на филмови и серии со многу високи оценки од критичарите и публиката. Траењата се приближни.</p>
+    <div class="chips" id="tg"></div>
+    <div id="tl"></div>
+  </details>
   <div class="list" id="wl"></div>
 </section>
 
@@ -81,7 +86,7 @@ function hero(){const n=F.list.length,y=new Date().getFullYear(),dy=F.done.filte
   $('hero').innerHTML='<div class="big" style="font-size:clamp(28px,8vw,40px)">'+n+(n===1?' наслов':' наслови')+' на листата</div><div class="sub">Изгледано оваа година: '+dy+'. Без бесконечно скролање, само избери.</div>'}
 function filters(){$('ftime').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===F.ft));
   $('fmood').innerHTML=chipsHTML(MOODS,F.fm);$('fwho').innerHTML=chipsHTML(WHO,F.fw?[F.fw]:[])}
-function matches(){return F.list.filter(x=>lenOf(x)<=F.ft&&(!F.fm.length||F.fm.some(m=>(x.mood||[]).includes(m)))&&(!F.fw||!(x.who||[]).length||(x.who||[]).includes(F.fw)))}
+function matches(){return F.list.filter(x=>lenOf(x)<=F.ft+5&&(!F.fm.length||F.fm.some(m=>(x.mood||[]).includes(m)))&&(!F.fw||!(x.who||[]).length||(x.who||[]).includes(F.fw)))}
 $('ftime').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;F.ft=+b.dataset.v;save();filters()};
 $('fmood').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v,i=F.fm.indexOf(v);if(i>=0)F.fm.splice(i,1);else F.fm.push(v);save();filters()};
 $('fwho').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;F.fw=F.fw===b.dataset.v?'':b.dataset.v;save();filters()};
@@ -113,8 +118,31 @@ function done(){const D=F.done,r=D.filter(x=>x.r),avg=r.length?r.reduce((a,x)=>a
   $('done').innerHTML=D.length?D.map((x,i)=>{const d=new Date(x.at);return'<div class="item"><div class="m"><b>'+esc(x.t)+'</b><small>'+d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()+' · '+meta(x)+(x.rn?' · '+esc(x.rn):'')+'</small></div><span class="v" style="color:#f59f00">'+'★'.repeat(x.r||0)+'</span><button class="x" data-dx="'+i+'" aria-label="Врати на листата">↩</button></div>'}).join(''):'<p class="hint">Уште ништо изгледано.</p>'}
 $('done').onclick=e=>{const b=e.target.closest('[data-dx]');if(!b)return;const x=F.done.splice(+b.dataset.dx,1)[0];delete x.at;delete x.r;delete x.rn;F.list.unshift(x);save();all()};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));[1,2,3].forEach(j=>$('t'+j).hidden=b.dataset.t!=j)};
+
+/* топ листа: [наслов, година, минути, тип, расположенија] */
+const TOP=[
+['The Grand Budapest Hotel',2014,99,'f','смешно'],['The Intouchables',2011,112,'f','смешно,драма'],['Hot Fuzz',2007,121,'f','смешно,акција'],['Superbad',2007,113,'f','смешно'],['The Nice Guys',2016,116,'f','смешно,акција'],['Game Night',2018,100,'f','смешно'],['Palm Springs',2020,90,'f','смешно,романтично'],['Groundhog Day',1993,101,'f','смешно,романтично'],['The Hangover',2009,100,'f','смешно'],['Booksmart',2019,102,'f','смешно'],
+['Mad Max: Fury Road',2015,120,'f','акција'],['John Wick',2014,101,'f','акција'],['Top Gun: Maverick',2022,131,'f','акција'],['Mission: Impossible – Fallout',2018,147,'f','акција,напнато'],['The Dark Knight',2008,152,'f','акција,напнато'],['Gladiator',2000,155,'f','акција,драма'],['Edge of Tomorrow',2014,113,'f','акција,мисловно'],['Heat',1995,170,'f','акција,напнато'],['Die Hard',1988,132,'f','акција'],['The Raid',2011,101,'f','акција'],
+['Parasite',2019,132,'f','напнато,драма'],['Prisoners',2013,153,'f','напнато'],['Sicario',2015,121,'f','напнато,акција'],['Se7en',1995,127,'f','напнато'],['Gone Girl',2014,149,'f','напнато'],['Knives Out',2019,130,'f','напнато,смешно'],['No Country for Old Men',2007,122,'f','напнато'],['Nightcrawler',2014,117,'f','напнато'],['Zodiac',2007,157,'f','напнато'],['The Silence of the Lambs',1991,118,'f','напнато,страшно'],
+['Get Out',2017,104,'f','страшно,напнато'],['A Quiet Place',2018,90,'f','страшно'],['Hereditary',2018,127,'f','страшно'],['The Conjuring',2013,112,'f','страшно'],['It Follows',2014,100,'f','страшно'],['Alien',1979,117,'f','страшно,мисловно'],['The Shining',1980,146,'f','страшно'],['Talk to Me',2022,95,'f','страшно'],
+['Before Sunrise',1995,101,'f','романтично'],['La La Land',2016,128,'f','романтично'],['Past Lives',2023,106,'f','романтично,драма'],['About Time',2013,123,'f','романтично,смешно'],['Crazy, Stupid, Love',2011,118,'f','романтично,смешно'],['Pride & Prejudice',2005,129,'f','романтично'],['Eternal Sunshine of the Spotless Mind',2004,108,'f','романтично,мисловно'],['When Harry Met Sally...',1989,96,'f','романтично,смешно'],
+['The Shawshank Redemption',1994,142,'f','драма'],['Whiplash',2014,107,'f','драма,напнато'],['The Godfather',1972,175,'f','драма'],['12 Angry Men',1957,96,'f','драма'],['Good Will Hunting',1997,126,'f','драма'],['The Green Mile',1999,189,'f','драма'],['Oppenheimer',2023,180,'f','драма'],['Ford v Ferrari',2019,152,'f','драма,акција'],['Rush',2013,123,'f','драма,акција'],['The Pursuit of Happyness',2006,117,'f','драма'],
+['Inception',2010,148,'f','мисловно,акција'],['Interstellar',2014,169,'f','мисловно,драма'],['Arrival',2016,116,'f','мисловно'],['Blade Runner 2049',2017,164,'f','мисловно'],['Dune',2021,155,'f','мисловно,акција'],['Dune: Part Two',2024,166,'f','мисловно,акција'],['The Matrix',1999,136,'f','мисловно,акција'],['Ex Machina',2014,108,'f','мисловно,напнато'],['Everything Everywhere All at Once',2022,139,'f','мисловно,смешно'],['Memento',2000,113,'f','мисловно,напнато'],
+['Spider-Man: Into the Spider-Verse',2018,117,'f','анимирано,акција'],['Spirited Away',2001,125,'f','анимирано'],['Inside Out',2015,95,'f','анимирано,смешно'],['Coco',2017,105,'f','анимирано'],['Up',2009,96,'f','анимирано'],['WALL-E',2008,98,'f','анимирано'],['Toy Story',1995,81,'f','анимирано,смешно'],['Ratatouille',2007,111,'f','анимирано,смешно'],
+['Free Solo',2018,100,'f','документарно'],['Senna',2010,106,'f','документарно'],['Icarus',2017,120,'f','документарно,напнато'],['Man on Wire',2008,94,'f','документарно'],['My Octopus Teacher',2020,85,'f','документарно'],['14 Peaks: Nothing Is Impossible',2021,101,'f','документарно'],
+['Breaking Bad',2008,47,'s','напнато,драма'],['Better Call Saul',2015,47,'s','драма'],['Chernobyl',2019,60,'s','драма,напнато'],['Band of Brothers',2001,60,'s','акција,драма'],['True Detective',2014,55,'s','напнато'],['Peaky Blinders',2013,58,'s','драма,акција'],['Dark',2017,55,'s','мисловно,напнато'],['Severance',2022,50,'s','мисловно,напнато'],['Succession',2018,60,'s','драма'],['Fargo',2014,50,'s','напнато,смешно'],['The Bear',2022,30,'s','драма,смешно'],['The Office',2005,22,'s','смешно'],['Ted Lasso',2020,35,'s','смешно'],['Shōgun',2024,60,'s','драма,акција'],['Formula 1: Drive to Survive',2019,40,'s','документарно'],['Long Way Round',2004,45,'s','документарно']];
+let TG='смешно';
+const inList=t=>F.list.some(x=>x.t===t)||F.done.some(x=>x.t===t);
+const fromTop=r=>({id:Date.now()+Math.random(),t:r[0],y:r[1],type:r[3],len:r[2],src:'',mood:r[4].split(','),who:[],note:r[1]+(r[3]==='s'?' · серија':'')});
+function topUI(){$('tg').innerHTML=MOODS.concat(['серии']).map(m=>'<button class="chip" data-v="'+m+'" aria-pressed="'+(m===TG)+'">'+m+'</button>').join('');
+  const L=TOP.filter(r=>TG==='серии'?r[3]==='s':r[4].split(',').includes(TG)),miss=L.filter(r=>!inList(r[0]));
+  $('tl').innerHTML=(miss.length?'<button class="btn sec" id="tall">Додај ги сите ('+miss.length+')</button>':'')+'<div class="list">'+L.map((r,i)=>'<div class="item"><div class="m"><b>'+esc(r[0])+'</b><small>'+r[1]+' · '+(r[3]==='s'?'серија, епизода ~'+r[2]+' мин':r[2]+' мин')+'</small></div>'+(inList(r[0])?'<span class="v">✓</span>':'<button class="btn sm" data-ta="'+esc(r[0])+'">+</button>')+'</div>').join('')+'</div>';
+  const a=$('tall');if(a)a.onclick=()=>{miss.forEach(r=>F.list.push(fromTop(r)));save();all();topUI()}}
+$('tg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){TG=b.dataset.v;topUI()}};
+$('tl').addEventListener('click',e=>{const b=e.target.closest('[data-ta]');if(!b)return;const r=TOP.find(x=>x[0]===b.dataset.ta);if(r){F.list.push(fromTop(r));save();all();topUI()}});
+if(!F.seeded){if(!F.list.length)TOP.forEach(r=>F.list.push(fromTop(r)));F.seeded=1;save()}
 function all(){hero();filters();list();done()}
-$('nmood').innerHTML=chipsHTML(MOODS,NM);$('nwho').innerHTML=chipsHTML(WHO,NW);all();
+$('nmood').innerHTML=chipsHTML(MOODS,NM);$('nwho').innerHTML=chipsHTML(WHO,NW);all();topUI();
 }
 </script>
 <script src="upd.js"></script>
