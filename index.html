@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-02 18:00">
+<meta name="appv" content="2026-12-02 22:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -38,7 +38,7 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
 .tile .s{font-size:14px;opacity:.92;margin-top:4px}
 .tile svg{position:absolute;right:-14px;top:-14px;width:92px;height:92px;opacity:.22}
 .wide{grid-column:1/-1;min-height:150px}
-.t1{background:#4b4ee0}.t11{background:#2b8a3e}.t12{background:#5f3dc4}.t13{background:#0b7285}.t6{background:#1f3a5f}.t7{background:#0f1b2d}.t8{background:#1b4332}.t9{background:#3a3f47}.t5{background:#d9480f}.t4{background:#2b2f3a}.t2{background:#e0453a}.t3{background:#119c94}
+.t1{background:#4b4ee0}.t11{background:#2b8a3e}.t12{background:#5f3dc4}.t13{background:#0b7285}.t14{background:#e8590c}.t6{background:#1f3a5f}.t7{background:#0f1b2d}.t8{background:#1b4332}.t9{background:#3a3f47}.t5{background:#d9480f}.t4{background:#2b2f3a}.t2{background:#e0453a}.t3{background:#119c94}
 .dk{color:#1b1400}
 .soon{border:2px dashed var(--line);color:var(--mut);background:none;justify-content:center;align-items:center;text-align:center;font-size:15px}
 .soon b{display:block;font-size:30px;font-weight:400;line-height:1}
@@ -130,6 +130,10 @@ body.v-big .tile{min-height:150px}
     <svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="10"/></svg>
     <span class="n">Каде паркирав?</span><span class="v" id="pkv" style="font-size:22px">Зачувај паркинг</span><span class="s" id="pks"></span>
   </a>
+  <a class="tile t14 wide" href="prodaj.html" style="min-height:110px">
+    <svg viewBox="0 0 24 24" fill="#fff"><path d="M3 12l9-9h9v9l-9 9z"/></svg>
+    <span class="n">Продај брзо</span><span class="v" id="prv" style="font-size:22px">Цена и оглас</span><span class="s" id="prs"></span>
+  </a>
 </div>
 <div class="grp">Друго</div>
 <div class="grid">
@@ -209,8 +213,8 @@ if($('os'))$('os').textContent=L<0?'преминато':'остануваат в
   $('edr').onclick=()=>{if(!confirm('Да се врати стандардниот изглед?'))return;L=fresh();ch()};
   apply()}
 /* резервна копија */
-{const KEYS=['smeni-v2','ispit-v1','familija-v1','familija-gen','familija-gs','ccpp-v1','motor-v1','gym-v1','trade-v1','plaka-v1','film-v1','park-v1','home-v1'],
-  NAMES={'smeni-v2':'Смени, плата, одмор','ispit-v1':'Испит','familija-v1':'Фамилија','familija-gen':'Генерирани тестови','familija-gs':'Фамилија (поставки)','ccpp-v1':'CCPP','motor-v1':'Мотор','gym-v1':'Теретана','trade-v1':'Трејдинг','plaka-v1':'Кој плаќа','film-v1':'Што гледаме','park-v1':'Паркинг','home-v1':'Изглед на почетната'};
+{const KEYS=['smeni-v2','ispit-v1','familija-v1','familija-gen','familija-gs','ccpp-v1','motor-v1','gym-v1','trade-v1','plaka-v1','film-v1','park-v1','prodaj-v1','home-v1'],
+  NAMES={'smeni-v2':'Смени, плата, одмор','ispit-v1':'Испит','familija-v1':'Фамилија','familija-gen':'Генерирани тестови','familija-gs':'Фамилија (поставки)','ccpp-v1':'CCPP','motor-v1':'Мотор','gym-v1':'Теретана','trade-v1':'Трејдинг','plaka-v1':'Кој плаќа','film-v1':'Што гледаме','park-v1':'Паркинг','prodaj-v1':'Продај брзо','home-v1':'Изглед на почетната'};
   const M=$('bkM'),msg=(t,c)=>{M.textContent=t;M.className='bmsg'+(c?' '+c:'')};
   const fd=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('mk-MK')+' '+d.toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})};
   const showLast=()=>{let l='';try{l=localStorage.getItem('backup-last')||''}catch(e){}
@@ -243,6 +247,7 @@ try{const T=JSON.parse(localStorage.getItem('trade-v1'));if(T&&T.trades){const t
 try{const G=JSON.parse(localStorage.getItem('gym-v1'));if(G){const f=(G.food||{})[todayK()]||[],pr=f.reduce((a,x)=>a+x.p,0),w=(G.wt||[]).slice().sort((a,b)=>a.d<b.d?-1:1).pop();$('gyv').textContent=Math.round(pr)+' g';$('gys').textContent='протеини денес'+(w?' · '+String(w.k).replace('.',',')+' kg':'')}}catch(e){}
 try{const M=JSON.parse(localStorage.getItem('motor-v1'));if(M){if(M.km)$('mov').textContent=Math.round(M.km).toLocaleString('de-DE')+' km';const rd=M.ride&&M.ride.d===todayK()&&M.ride.s!=null;$('mos').textContent=rd?'Возење денес: '+M.ride.s+'/10':(M.model||'')}}catch(e){}
 /* забава */
+try{const Q=JSON.parse(localStorage.getItem('prodaj-v1'));if(Q&&Q.ads&&Q.ads.length){const a=Q.ads.filter(x=>x.st===1||x.st===2).length,sd=Q.ads.filter(x=>x.st===3);$('prv').textContent=a?a+(a===1?' активен оглас':' активни огласи'):'Цена и оглас';if(sd.length)$('prs').textContent='продадено: '+sd.length}}catch(e){}
 try{const K=JSON.parse(localStorage.getItem('plaka-v1'));if(K&&K.debts){const o=K.debts.filter(d=>!d.paid);if(o.length){$('kpv').textContent='Отворени долгови';$('kps').textContent=o.length+' записи'}}}catch(e){}
 try{const F=JSON.parse(localStorage.getItem('film-v1'));if(F&&F.list){$('flv').textContent=F.list.length+(F.list.length===1?' наслов':' наслови');$('fs2').textContent='на листата'}}catch(e){}
 try{const K=JSON.parse(localStorage.getItem('park-v1'));if(K&&K.cur){const d=new Date(K.cur.t);$('pkv').textContent=(K.cur.veh==='moto'?'Моторот':'Колата')+' од '+d.toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
