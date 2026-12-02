@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-02 23:30">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сметки за домот</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: calm household bookkeeper — what is due, what is paid
+   IDEA: the pile of envelopes by the door, sorted
+   PICTURE: hero with "to pay this month", rows with due dates and a tick
+   COLOUR+TYPE: steel blue; Rubik
+   LAYOUT: month switcher, bill rows, history chart, settings */
+.hero{background:#1864ab}
+.mo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}.mo b{font-size:20px}
+.mo button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
+.bill{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 12px;margin-top:8px}
+.bill .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--bg)}
+.bill .m{flex:1}.bill .m small{display:block;color:var(--mut);font-size:13px}.bill .m small.late{color:var(--no)}.bill .m small.soon{color:#e67700}
+.bill input{width:96px;text-align:right;min-height:44px;flex:none}
+.pay{flex:none;width:48px;height:48px;border-radius:14px;border:2px solid var(--line);background:none;font-size:22px;cursor:pointer;color:var(--ink)}
+.pay.on{background:#2f9e44;border-color:#2f9e44;color:#fff}
+.bill.paid .m b{text-decoration:line-through;opacity:.6}
+.chips .chip[aria-pressed=true]{background:#1864ab;color:#fff;border-color:#1864ab}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Сметки за домот</h1>
+<div class="hero" id="hero"></div>
+<div class="mo"><button id="mp" aria-label="Претходен месец">‹</button><b id="ml"></b><button id="mn" aria-label="Следен месец">›</button></div>
+<div id="list"></div>
+<p class="hint">Внеси го износот кога ќе дојде сметката (ако го оставиш празно, се зема вообичаениот), па допри ✓ кога ќе платиш.</p>
+<h2>Последни 12 месеци</h2>
+<div class="fig"><svg id="ch" aria-label="Вкупно по месец"></svg></div>
+<div class="kpis" id="kp"></div>
+<details><summary>Мои сметки</summary>
+  <div class="chips" id="pre"></div>
+  <div class="g3" style="margin-top:8px"><input id="bn" placeholder="Име (пр. EVN)"><input id="bd" type="number" inputmode="numeric" placeholder="Рок (ден во месецот)"><input id="ba" type="number" inputmode="decimal" placeholder="Вообичаено ден."></div>
+  <button class="btn sec" id="badd">Додај сметка</button>
+  <div class="list" id="bl"></div>
+</details>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
+const den=v=>Math.round(v).toLocaleString('de-DE')+' ден.';
+const MN=['јануари','февруари','март','април','мај','јуни','јули','август','септември','октомври','ноември','декември'];
+const PRE=[['⚡','Струја',20,2500],['💧','Вода',20,600],['🔥','Парно',25,3000],['🌐','Интернет / ТВ',15,1500],['📱','Телефон',15,800],['🏠','Кирија',5,12000],['🗑️','Комунални',25,400],['🛡️','Осигурување',10,0],['🏦','Кредит / рата',10,0]];
+let B;try{B=JSON.parse(localStorage.getItem('smetki-v1'))}catch(e){}
+B=Object.assign({bills:[],pay:{}},B||{});
+if(!B.bills.length)B.bills=PRE.slice(0,4).map((p,i)=>({id:i+1,ic:p[0],n:p[1],day:p[2],amt:p[3]}));
+const save=()=>{try{localStorage.setItem('smetki-v1',JSON.stringify(B))}catch(e){}};
+const now=new Date();let Y=now.getFullYear(),M=now.getMonth();
+const mk=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+const rec=(k,id)=>((B.pay[k]||{})[id])||{};
+const amtOf=(k,b)=>{const r=rec(k,b.id);return r.a!=null&&r.a!==''?n(r.a):n(b.amt)};
+function hero(){const k=mk(now.getFullYear(),now.getMonth()),un=B.bills.filter(b=>!rec(k,b.id).paid),sum=un.reduce((a,b)=>a+amtOf(k,b),0),d=now.getDate();
+  const next=un.slice().sort((a,b)=>a.day-b.day)[0];
+  $('hero').innerHTML='<div class="sub" style="margin:0 0 6px">За плаќање во '+MN[now.getMonth()]+'</div><div class="big" style="font-size:clamp(32px,9vw,46px)">'+(un.length?den(sum):'Сè е платено ✓')+'</div><div class="sub">'+(un.length?un.length+(un.length===1?' неплатена':' неплатени')+(next?' · следна: '+esc(next.n)+(next.day<d?' (доцни '+(d-next.day)+' дена)':next.day===d?' (денес)':' до '+next.day+'.'+(now.getMonth()+1)+'.'):''):'Браво, нема долгови овој месец.')+'</div>'}
+function list(){const k=mk(Y,M),cur=Y===now.getFullYear()&&M===now.getMonth(),past=Y*12+M<now.getFullYear()*12+now.getMonth(),d=now.getDate();$('ml').textContent=MN[M]+' '+Y;
+  $('list').innerHTML=B.bills.slice().sort((a,b)=>a.day-b.day).map(b=>{const r=rec(k,b.id),paid=!!r.paid;let st='',cl='';
+    if(paid)st='платено '+new Date(r.paid).toLocaleDateString('mk-MK');else if(past||(cur&&b.day<d)){st='доцни! рок беше '+b.day+'.';cl='late'}else if(cur&&b.day-d<=5){st=b.day===d?'рок денес':'рок за '+(b.day-d)+(b.day-d===1?' ден':' дена');cl='soon'}else st='рок до '+b.day+'. во месецот';
+    return'<div class="bill'+(paid?' paid':'')+'"><span class="ic">'+b.ic+'</span><div class="m"><b>'+esc(b.n)+'</b><small class="'+cl+'">'+st+'</small></div><input type="number" inputmode="decimal" data-a="'+b.id+'" value="'+(r.a!=null?r.a:'')+'" placeholder="'+(b.amt?Math.round(b.amt):'износ')+'" aria-label="Износ за '+esc(b.n)+'"><button class="pay'+(paid?' on':'')+'" data-p="'+b.id+'" aria-label="'+(paid?'Означи неплатено':'Означи платено')+'">✓</button></div>'}).join('')||'<p class="hint">Додај сметки во „Мои сметки“.</p>';
+  hero();chart()}
+$('list').addEventListener('input',e=>{const id=e.target.dataset.a;if(!id)return;const k=mk(Y,M);B.pay[k]=B.pay[k]||{};B.pay[k][id]=Object.assign(B.pay[k][id]||{},{a:e.target.value});save();hero();chart()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=mk(Y,M),id=b.dataset.p;B.pay[k]=B.pay[k]||{};const r=B.pay[k][id]=B.pay[k][id]||{};if(r.paid)delete r.paid;else{r.paid=Date.now();if(r.a==null||r.a==='')r.a=String(n((B.bills.find(x=>x.id==id)||{}).amt)||'')}save();list()});
+$('mp').onclick=()=>{M--;if(M<0){M=11;Y--}list()};$('mn').onclick=()=>{M++;if(M>11){M=0;Y++}list()};
+function chart(){const s=$('ch'),W=s.clientWidth,H=s.clientHeight;const pts=[];for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=mk(d.getFullYear(),d.getMonth()),P=B.pay[k]||{};
+    const t=B.bills.reduce((a,b)=>a+(P[b.id]&&P[b.id].paid?amtOf(k,b):0),0);pts.push([MN[d.getMonth()].slice(0,3),t])}
+  const paidM=pts.filter(p=>p[1]>0),avg=paidM.length?paidM.reduce((a,p)=>a+p[1],0)/paidM.length:0,mx=Math.max(1,...pts.map(p=>p[1]));
+  const yr=Object.entries(B.pay).filter(([k])=>k.startsWith(String(now.getFullYear()))).reduce((a,[k,P])=>a+B.bills.reduce((x,b)=>x+(P[b.id]&&P[b.id].paid?amtOf(k,b):0),0),0);
+  $('kp').innerHTML='<div class="kpi">Просек месечно<b>'+(avg?den(avg):'—')+'</b></div><div class="kpi">Оваа година<b>'+den(yr)+'</b></div>';
+  if(!W)return;const L=8,R=8,T=14,Bm=22,bw=(W-L-R)/12;
+  s.innerHTML=pts.map((p,i)=>{const h=(H-T-Bm)*p[1]/mx,x=L+i*bw+bw*0.15;return'<rect x="'+x.toFixed(1)+'" y="'+(H-Bm-h).toFixed(1)+'" width="'+(bw*0.7).toFixed(1)+'" height="'+Math.max(0,h).toFixed(1)+'" rx="4" fill="'+(i===11?'#1864ab':'#74c0fc')+'"/><text x="'+(x+bw*0.35).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="var(--mut)">'+p[0]+'</text>'}).join('')+(avg?'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-Bm-(H-T-Bm)*avg/mx).toFixed(1)+'" y2="'+(H-Bm-(H-T-Bm)*avg/mx).toFixed(1)+'" stroke="var(--mut)" stroke-dasharray="4 4"/>':'')}
+new ResizeObserver(chart).observe(document.querySelector('.fig'));
+function bl(){$('pre').innerHTML=PRE.filter(p=>!B.bills.some(b=>b.n===p[1])).map((p,i)=>'<button class="chip" data-pre="'+PRE.indexOf(p)+'">'+p[0]+' '+p[1]+'</button>').join('');
+  $('bl').innerHTML=B.bills.map((b,i)=>'<div class="item"><span>'+b.ic+'</span><div class="m"><b>'+esc(b.n)+'</b><small>рок '+b.day+'. · вообичаено '+(b.amt?den(b.amt):'—')+'</small></div><button class="x" data-bx="'+i+'" aria-label="Избриши">✕</button></div>').join('')}
+$('pre').onclick=e=>{const b=e.target.closest('[data-pre]');if(!b)return;const p=PRE[+b.dataset.pre];B.bills.push({id:Date.now(),ic:p[0],n:p[1],day:p[2],amt:p[3]});save();bl();list()};
+$('badd').onclick=()=>{const nm=$('bn').value.trim();if(!nm){$('bn').focus();return}B.bills.push({id:Date.now(),ic:'🧾',n:nm,day:Math.min(31,Math.max(1,Math.round(n($('bd').value))||15)),amt:n($('ba').value)});$('bn').value=$('bd').value=$('ba').value='';save();bl();list()};
+$('bl').onclick=e=>{const b=e.target.closest('[data-bx]');if(b&&confirm('Да се избрише „'+B.bills[+b.dataset.bx].n+'“?')){B.bills.splice(+b.dataset.bx,1);save();bl();list()}};
+save();bl();list();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

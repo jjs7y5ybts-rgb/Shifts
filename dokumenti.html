@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-02 23:30">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Лични документи</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: quiet guardian — tells you early, never at the border
+   IDEA: a wallet with expiry stickers
+   PICTURE: cards like ID cards, coloured by how soon they expire
+   COLOUR+TYPE: dark slate hero; Rubik
+   LAYOUT: hero next expiry, list of cards, add form */
+.hero{background:#343a40}
+.doc{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px;margin-top:8px;border-left:6px solid #2f9e44}
+.doc.w{border-left-color:#f59f00}.doc.o{border-left-color:#e8590c}.doc.x{border-left-color:#e03131}
+.doc .ic{font-size:26px;flex:none}.doc .m{flex:1}.doc .m small{display:block;color:var(--mut);font-size:13px}
+.doc .d{text-align:right;flex:none}.doc .d b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.doc .d small{color:var(--mut);font-size:12px}
+.doc .acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.chips .chip[aria-pressed=true]{background:#343a40;color:#fff;border-color:#343a40}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Лични документи</h1>
+<div class="hero" id="hero"></div>
+<div id="list"></div>
+<details class="card" id="addD" style="margin-top:14px"><summary><b>＋ Додај документ</b></summary>
+  <div class="chips" id="types" style="margin-top:8px"></div>
+  <div class="g2" style="margin-top:10px"><label class="f">Име<input id="dn" placeholder="пр. Пасош"></label><label class="f">Чиј е<input id="dw" placeholder="Јас" list="who"></label></div>
+  <datalist id="who"></datalist>
+  <div class="g2" style="margin-top:10px"><label class="f">Важи до<input id="de" type="date"></label><label class="f">Потсети пред<select id="dr"><option value="30">1 месец</option><option value="60" selected>2 месеци</option><option value="90">3 месеци</option><option value="180">6 месеци</option></select></label></div>
+  <label class="f" style="margin-top:10px">Белешка (не е задолжително)<input id="dt" placeholder="пр. последните 4 цифри, каде се чува"></label>
+  <button class="btn" id="dadd">Зачувај</button><p class="hint" id="msg"></p>
+</details>
+<p class="hint">„📅 Во календар“ прави настан со потсетник во календарот на iPhone, за да те потсети и кога апликацијата не е отворена. Не внесувај целосни броеви на документи.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPES=[['🪪','Лична карта'],['🛂','Пасош'],['🚗','Возачка дозвола'],['📄','Сообраќајна / регистрација'],['🛡️','Осигурување (кола/мотор)'],['🟩','Зелен картон'],['🔧','Технички преглед'],['🏥','Здравствена картичка'],['💳','Банкарска картичка'],['✈️','Виза / дозвола за престој'],['🏠','Осигурување на дом'],['📜','Друго']];
+let D;try{D=JSON.parse(localStorage.getItem('dok-v1'))}catch(e){}
+D=Object.assign({docs:[]},D||{});const save=()=>{try{localStorage.setItem('dok-v1',JSON.stringify(D))}catch(e){}};
+let TI=null,EDIT=null;
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const left=e=>Math.round((new Date(e+'T00:00:00')-today())/864e5);
+const fd=e=>{const[y,m,d]=e.split('-');return+d+'.'+(+m)+'.'+y};
+function when(n){if(n<0)return['истечен',-n+(n===-1?' ден':' дена')+' наназад'];if(n===0)return['денес','истекува'];if(n<60)return[n+'',n===1?'ден':'дена'];const m=Math.round(n/30.4);if(m<24)return[m+'',m===1?'месец':'месеци'];const y=Math.floor(n/365);return[y+(n%365>182?',5':''),'години']}
+function cls(n,r){return n<0?'x':n<=Math.min(30,r)?'o':n<=r?'w':''}
+function render(){const L=D.docs.slice().sort((a,b)=>a.e<b.e?-1:1);
+  $('list').innerHTML=L.length?L.map(d=>{const n=left(d.e),[a,b]=when(n);return'<div class="doc '+cls(n,d.r)+'"><span class="ic">'+d.ic+'</span><div class="m"><b>'+esc(d.n)+'</b><small>'+(d.w?esc(d.w)+' · ':'')+'важи до '+fd(d.e)+(d.t?' · '+esc(d.t):'')+'</small><div class="acts"><button class="btn sm sec" data-ics="'+d.id+'">📅 Во календар</button><button class="btn sm sec" data-ed="'+d.id+'">Обнови / измени</button><button class="x" data-del="'+d.id+'" aria-label="Избриши">✕</button></div></div><div class="d"><b>'+a+'</b><small>'+b+'</small></div></div>'}).join(''):'<p class="hint">Нема документи. Додај ги подолу.</p>';
+  const soon=L.filter(d=>left(d.e)<=d.r),nx=L.find(d=>left(d.e)>=0)||L[0];
+  $('hero').innerHTML=!L.length?'<div class="big" style="font-size:30px">Документите на едно место</div><div class="sub">Додај лична карта, пасош, возачка… и ќе те потсети навреме.</div>':
+    '<div class="sub" style="margin:0 0 6px">'+(soon.length?'Треба внимание':'Следно истекува')+'</div><div class="big" style="font-size:clamp(28px,8vw,40px)">'+(soon.length?soon.map(d=>esc(d.n)).slice(0,2).join(', '):esc(nx.n))+'</div><div class="sub">'+(soon.length?soon.length+(soon.length===1?' документ истекува наскоро или истекол':' документи истекуваат наскоро или истекле'):'за '+when(left(nx.e)).join(' ')+' ('+fd(nx.e)+')')+'</div>';
+  $('who').innerHTML=[...new Set(D.docs.map(d=>d.w).filter(Boolean))].map(w=>'<option value="'+esc(w)+'">').join('');
+  $('types').innerHTML=TYPES.map((t,i)=>'<button class="chip" data-ti="'+i+'" aria-pressed="'+(TI===i)+'">'+t[0]+' '+t[1]+'</button>').join('')}
+$('types').onclick=e=>{const b=e.target.closest('[data-ti]');if(!b)return;TI=+b.dataset.ti;$('dn').value=TYPES[TI][1];render()};
+$('dadd').onclick=()=>{const nm=$('dn').value.trim(),e=$('de').value;if(!nm){$('dn').focus();return}if(!e){$('de').focus();$('msg').textContent='Внеси до кога важи.';return}
+  const ic=TI!=null?TYPES[TI][0]:((TYPES.find(t=>t[1]===nm)||['📜'])[0]),o={id:EDIT||Date.now(),ic,n:nm,w:$('dw').value.trim(),e,r:+$('dr').value,t:$('dt').value.trim()};
+  if(EDIT){const i=D.docs.findIndex(x=>x.id===EDIT);D.docs[i]=o}else D.docs.push(o);EDIT=null;TI=null;['dn','dw','de','dt'].forEach(k=>$(k).value='');$('dadd').textContent='Зачувај';$('msg').textContent='Зачувано ✓ Допри „📅 Во календар“ за потсетник.';save();render()};
+function ics(d){const dt=d.e.replace(/-/g,''),st=new Date();const s=x=>String(x).padStart(2,'0'),stamp=st.getUTCFullYear()+s(st.getUTCMonth()+1)+s(st.getUTCDate())+'T'+s(st.getUTCHours())+s(st.getUTCMinutes())+'00Z';
+  const end=new Date(d.e+'T00:00:00');end.setDate(end.getDate()+1);const de=end.getFullYear()+s(end.getMonth()+1)+s(end.getDate());
+  const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Moi alatki//MK','BEGIN:VEVENT','UID:dok-'+d.id+'@moi-alatki','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+dt,'DTEND;VALUE=DATE:'+de,'SUMMARY:Истекува: '+d.n+(d.w?' ('+d.w+')':''),'DESCRIPTION:Обнови навреме. Внесено во Мои алатки.',
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+d.n+' истекува за '+d.r+' дена','TRIGGER:-P'+d.r+'D','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+d.n+' истекува за 1 недела','TRIGGER:-P7D','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const blob=new Blob([t],{type:'text/calendar'}),name='istekuva-'+d.id+'.ics',file=new File([blob],name,{type:'text/calendar'});
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(t);return}
+  {const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}}
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=+(b.dataset.ics||b.dataset.ed||b.dataset.del),d=D.docs.find(x=>x.id===id);if(!d)return;
+  if(b.dataset.ics)ics(d);
+  else if(b.dataset.ed){EDIT=id;$('dn').value=d.n;$('dw').value=d.w||'';$('de').value=d.e;$('dr').value=d.r;$('dt').value=d.t||'';$('dadd').textContent='Зачувај промени';$('addD').open=true;$('msg').textContent='Ако го обнови документот, внеси го новиот датум.';$('de').focus()}
+  else if(b.dataset.del&&confirm('Да се избрише „'+d.n+'“?')){D.docs=D.docs.filter(x=>x.id!==id);save();render()}};
+render();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-02 23:30">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тајмери</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: kitchen helper — one tap per timer, loud when done
+   IDEA: a row of egg timers on the counter
+   PICTURE: stacked cards, each a big countdown with a shrinking bar
+   COLOUR+TYPE: cherry red; big tabular digits; Rubik
+   LAYOUT: preset grid, custom timer, running list */
+.hero{background:#c92a2a}
+.pre{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pre button{min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;display:grid;place-items:center;line-height:1.2;padding:4px}
+.pre button small{color:var(--mut);font-size:12px}
+.tm{background:var(--card);border-radius:18px;padding:12px 14px;margin-top:10px;position:relative;overflow:hidden}
+.tm .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tm .t{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.tm .pb{height:6px;border-radius:3px;background:var(--bg);margin-top:6px;overflow:hidden}.tm .pb i{display:block;height:100%;background:#c92a2a}
+.tm .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.tm.done{background:#c92a2a;color:#fff;animation:bl 1s infinite}.tm.done .pb{display:none}
+@keyframes bl{50%{background:#e03131}}
+@media (prefers-reduced-motion:reduce){.tm.done{animation:none}}
+.tm.pau .t{opacity:.5}
+.hms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.ck input{width:22px;height:22px;min-height:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Тајмери</h1>
+<div class="hero" id="hero"></div>
+<div id="run"></div>
+<h2>Брзо почни</h2>
+<div class="pre" id="pre"></div>
+<details class="card" style="margin-top:12px"><summary><b>Свој тајмер</b></summary>
+  <label class="f" style="margin-top:8px">Име<input id="cn" placeholder="пр. Месо во рерна"></label>
+  <div class="hms" style="margin-top:8px"><label class="f">Часови<input id="ch" type="number" inputmode="numeric" placeholder="0"></label><label class="f">Минути<input id="cm" type="number" inputmode="numeric" placeholder="0"></label><label class="f">Секунди<input id="cs" type="number" inputmode="numeric" placeholder="0"></label></div>
+  <div class="g2" style="margin-top:8px"><button class="btn" id="cgo" style="margin:0">Почни</button><button class="btn sec" id="csave" style="margin:0">Зачувај како копче</button></div>
+</details>
+<label class="ck"><input type="checkbox" id="wl"> Држи го екранот вклучен додека тече тајмер</label>
+<p class="hint">Звукот и вибрацијата работат додека апликацијата е отворена. Ако го заклучиш телефонот, тајмерот продолжува да брои, а кога ќе се вратиш ќе пишува што заврши. За долги работи (перална, паркинг) вклучи го копчето погоре.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
+const DEFP=[['🍳','Јајца меко',360],['🥚','Јајца тврдо',600],['🍝','Тестенини',600],['🍕','Пица',720],['🍗','Рерна',2700],['🍵','Чај',240],['☕','Кафе',240],['🧺','Перална',5400],['👕','Сушара',7200],['🅿️','Паркинг',3600],['🏋️','Одмор меѓу серии',120],['😴','Дремка',1200]];
+let Q;try{Q=JSON.parse(localStorage.getItem('tajm-v1'))}catch(e){}
+Q=Object.assign({t:[],pre:null,wl:0},Q||{});if(!Q.pre)Q.pre=DEFP.map(p=>({ic:p[0],n:p[1],s:p[2]}));
+const save=()=>{try{localStorage.setItem('tajm-v1',JSON.stringify(Q))}catch(e){}};
+const fmt=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const dur=s=>s>=3600?Math.floor(s/3600)+' ч'+(s%3600?' '+Math.round(s%3600/60)+' мин':''):s>=60?Math.round(s/60)+' мин':s+' сек';
+const leftOf=t=>t.p!=null?t.p:(t.end-Date.now())/1000;
+function start(nm,ic,s){Q.t.push({id:Date.now()+Math.random(),n:nm,ic:ic||'⏱',dur:s,end:Date.now()+s*1000,p:null,ack:0});save();unlock();render();wake()}
+/* звук */
+let AC=null;const unlock=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}};
+function beep(){if(!AC)return;try{const t0=AC.currentTime;[0,0.25,0.5].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=880;g.gain.setValueAtTime(0.0001,t0+d);g.gain.exponentialRampToValueAtTime(0.3,t0+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.18);o.connect(g);g.connect(AC.destination);o.start(t0+d);o.stop(t0+d+0.2)})}catch(e){}}
+/* екран вклучен */
+let WL=null;async function wake(){const need=Q.wl&&Q.t.some(t=>t.p==null&&leftOf(t)>0);try{if(need&&!WL&&navigator.wakeLock){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}else if(!need&&WL){WL.release();WL=null}}catch(e){}}
+function render(){const L=Q.t.slice().sort((a,b)=>leftOf(a)-leftOf(b)),done=L.filter(t=>leftOf(t)<=0&&t.p==null);
+  $('run').innerHTML=L.map(t=>{const l=leftOf(t),d=l<=0&&t.p==null;return'<div class="tm'+(d?' done':'')+(t.p!=null?' pau':'')+'" data-id="'+t.id+'"><div class="h"><b>'+t.ic+' '+esc(t.n)+'</b><span class="hint" style="margin:0;'+(d?'color:#fff':'')+'">'+(d?'ГОТОВО':dur(t.dur))+'</span></div><div class="t">'+(d?'−'+fmt(-l):fmt(l))+'</div><div class="pb"><i style="width:'+Math.max(0,Math.min(100,l/t.dur*100)).toFixed(1)+'%"></i></div><div class="acts">'+
+    (d?'<button class="btn sm" data-a="stop" style="background:#fff;color:#c92a2a">Стоп</button><button class="btn sm sec" data-a="again">Пак</button>':(t.p!=null?'<button class="btn sm" data-a="res">▶ Продолжи</button>':'<button class="btn sm sec" data-a="pau">⏸ Пауза</button>')+'<button class="btn sm sec" data-a="p1">+1 мин</button><button class="btn sm sec" data-a="p5">+5 мин</button><button class="btn sm sec" data-a="stop">✕</button>')+'</div></div>'}).join('');
+  const act=L.filter(t=>leftOf(t)>0);
+  $('hero').innerHTML=done.length?'<div class="big" style="font-size:clamp(30px,9vw,44px)">⏰ '+done.map(t=>esc(t.n)).join(', ')+'</div><div class="sub">Готово!</div>':act.length?'<div class="sub" style="margin:0 0 6px">Следно завршува</div><div class="big" style="font-size:clamp(30px,9vw,44px)">'+esc(act[0].n)+' · '+fmt(leftOf(act[0]))+'</div><div class="sub">'+act.length+(act.length===1?' тајмер тече':' тајмери течат')+'</div>':'<div class="big" style="font-size:30px">Нема активни тајмери</div><div class="sub">Допри копче подолу за да почнеш.</div>';
+  document.title=done.length?'⏰ Готово!':act.length?fmt(leftOf(act[0]))+' '+act[0].n:'Тајмери'}
+function pre(){$('pre').innerHTML=Q.pre.map((p,i)=>'<button data-i="'+i+'">'+p.ic+' '+esc(p.n)+'<small>'+dur(p.s)+'</small></button>').join('')}
+$('pre').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const p=Q.pre[+b.dataset.i];start(p.n,p.ic,p.s)};
+let lp=null;$('pre').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');if(!b)return;lp=setTimeout(()=>{const i=+b.dataset.i;if(confirm('Да се отстрани копчето „'+Q.pre[i].n+'“?')){Q.pre.splice(i,1);save();pre()}},800)});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('pre').addEventListener(ev,()=>clearTimeout(lp)));
+const csec=()=>n($('ch').value)*3600+n($('cm').value)*60+n($('cs').value);
+$('cgo').onclick=()=>{const s=csec();if(!s){$('cm').focus();return}start($('cn').value.trim()||'Тајмер','⏱',s)};
+$('csave').onclick=()=>{const s=csec(),nm=$('cn').value.trim();if(!s||!nm){(nm?$('cm'):$('cn')).focus();return}Q.pre.push({ic:'⭐',n:nm,s});save();pre()};
+$('run').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const id=+b.closest('[data-id]').dataset.id,t=Q.t.find(x=>x.id===id);if(!t)return;const a=b.dataset.a;unlock();
+  if(a==='stop')Q.t=Q.t.filter(x=>x!==t);else if(a==='again'){t.end=Date.now()+t.dur*1000;t.ack=0}else if(a==='pau')t.p=leftOf(t);else if(a==='res'){t.end=Date.now()+t.p*1000;t.p=null}
+  else if(a==='p1'||a==='p5'){const add=(a==='p1'?60:300);if(t.p!=null)t.p+=add;else t.end+=add*1000;t.dur+=add}save();render();wake()};
+$('wl').checked=!!Q.wl;$('wl').onchange=e=>{Q.wl=e.target.checked?1:0;save();wake()};
+document.addEventListener('pointerdown',unlock,{once:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();wake()}});
+setInterval(()=>{if(document.hidden)return;let ring=false;Q.t.forEach(t=>{if(t.p==null&&leftOf(t)<=0){ring=true;if(!t.ack){t.ack=1;save();try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}}}});if(ring&&Math.floor(Date.now()/1000)%2===0)beep();tick()},500);
+function tick(){let need=false;document.querySelectorAll('#run .tm').forEach(el=>{const t=Q.t.find(x=>x.id===+el.dataset.id);if(!t){need=true;return}const l=leftOf(t),d=l<=0&&t.p==null;if(d!==el.classList.contains('done')){need=true;return}el.querySelector('.t').textContent=d?'−'+fmt(-l):fmt(l);const i=el.querySelector('.pb i');if(i)i.style.width=Math.max(0,Math.min(100,l/t.dur*100)).toFixed(1)+'%'});
+  if(need||document.querySelectorAll('#run .tm').length!==Q.t.length){render();return}const act=Q.t.filter(t=>leftOf(t)>0).sort((a,b)=>leftOf(a)-leftOf(b));const hb=$('hero').querySelector('.big');if(act.length&&hb&&!Q.t.some(t=>t.p==null&&leftOf(t)<=0)){hb.textContent=act[0].n+' · '+fmt(leftOf(act[0]));document.title=fmt(leftOf(act[0]))+' '+act[0].n}}
+pre();render();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

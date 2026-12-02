@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-02 23:30">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мои рецепти</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: grandma's notebook, but tidy — read it with flour on your hands
+   IDEA: a recipe card on the kitchen counter
+   PICTURE: big title, servings stepper, tick-off ingredients, numbered steps with timer buttons
+   COLOUR+TYPE: warm olive; Rubik, large in cooking mode
+   LAYOUT: list → recipe view → edit */
+.hero{background:#5c7a1f}
+.chips .chip[aria-pressed=true]{background:#5c7a1f;color:#fff;border-color:#5c7a1f}
+.rc{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px 14px;margin-top:8px;cursor:pointer}
+.rc .m{flex:1}.rc .m small{display:block;color:var(--mut);font-size:13px}.rc .fav{font-size:20px}
+.step2{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:16px;padding:8px 12px;margin-top:12px}
+.step2 b{font-size:22px}.step2 button{width:48px;height:48px;border-radius:14px;border:0;background:var(--bg);color:var(--ink);font-size:24px;font-weight:700;cursor:pointer}
+.ing{display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}.ing input{width:24px;height:24px;min-height:0;flex:none;accent-color:#5c7a1f}
+.ing.done span{text-decoration:line-through;opacity:.5}.ing b{font-variant-numeric:tabular-nums}
+.st{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:14px;padding:12px;margin-top:8px;cursor:pointer}
+.st .no{flex:none;width:30px;height:30px;border-radius:50%;background:#5c7a1f;color:#fff;display:grid;place-items:center;font-weight:700}
+.st.done{opacity:.45}.st.done .no{background:var(--mut)}
+.st .tb{margin-top:6px}
+body.cook .ing,body.cook .st{font-size:20px}body.cook .st .no{width:36px;height:36px}
+.top2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.stars button{font-size:24px;background:none;border:0;color:#adb5bd;cursor:pointer;min-width:36px;min-height:44px;padding:0}.stars button.on{color:#f59f00}
+textarea{width:100%;font:inherit;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./" id="back">‹ Почетна</a>
+<div id="vList">
+  <h1>Мои рецепти</h1>
+  <div class="hero" id="hero"></div>
+  <input id="q" placeholder="🔍 Барај рецепт или состојка" style="margin-top:12px" autocomplete="off">
+  <div class="chips" id="cats" style="margin-top:8px"></div>
+  <div id="rl"></div>
+  <button class="btn" id="new">＋ Нов рецепт</button>
+</div>
+<div id="vRec" hidden></div>
+<div id="vEd" hidden>
+  <h1 id="edT">Нов рецепт</h1>
+  <details class="card" id="pasteD"><summary><b>📋 Залепи цел рецепт од интернет</b></summary>
+    <p class="hint" style="margin-top:6px">Залепи текст со „Состојки“ и „Подготовка“. Апликацијата сама ги дели.</p>
+    <textarea id="pt" rows="5" placeholder="Залепи тука…"></textarea><button class="btn sec" id="parse">Подели го текстот</button></details>
+  <label class="f" style="margin-top:10px">Наслов<input id="et" placeholder="пр. Тавче гравче"></label>
+  <div class="g3" style="margin-top:10px"><label class="f">Категорија<select id="ec"></select></label><label class="f">Порции<input id="es" type="number" inputmode="numeric" placeholder="4"></label><label class="f">Време (мин)<input id="em" type="number" inputmode="numeric" placeholder="45"></label></div>
+  <label class="f" style="margin-top:10px">Состојки (секоја во нов ред)<textarea id="ei" rows="7" placeholder="500 g грав&#10;2 кромида&#10;1 лажица алева пиперка"></textarea></label>
+  <label class="f" style="margin-top:10px">Чекори (секој во нов ред)<textarea id="ep" rows="7" placeholder="Исечи го кромидот.&#10;Пржи 10 мин на тивок оган."></textarea></label>
+  <label class="f" style="margin-top:10px">Белешка<input id="en" placeholder="пр. од баба, подобро следниот ден"></label>
+  <div class="g2" style="margin-top:12px"><button class="btn sec" id="ecan" style="margin:0">Откажи</button><button class="btn" id="esave" style="margin:0">Зачувај</button></div>
+  <p class="hint" id="emsg"></p>
+</div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
+const CATS=['Појадок','Ручек','Вечера','Салата','Супа','Скара','Тестенини','Слатко','Фитнес','Друго'];
+const SEED=[
+{t:'Тавче гравче',c:'Ручек',s:4,m:150,i:['500 g грав (крупен, бел)','2 кромида','2 суви црвени пиперки','1 лажица алева пиперка','4 лажици масло','1 лажица брашно','1 лажичка сушено нане','сол и бибер'],p:['Накисни го гравот во вода преку ноќ.','Вари го 10 мин, исцеди ја водата и налеј свежа.','Вари уште 60 мин додека омекне, со пиперките.','Испржи го ситно сечениот кромид на масло 10 мин, додај брашно и алева пиперка.','Измешај го кромидот со гравот, посоли, додај нане и бибер.','Префрли во земјен сад и печи 40 мин на 200 °C додека се стегне одозгора.'],n:'Најдобро е следниот ден.'},
+{t:'Шопска салата',c:'Салата',s:2,m:10,i:['3 домати','1 краставица','1 пиперка','½ кромид','100 g бело сирење','2 лажици масло','сол'],p:['Исечи ги доматите, краставицата, пиперката и кромидот на коцки.','Посоли и прелиј со масло.','Изрендај го сирењето одозгора.'],n:''},
+{t:'Палачинки',c:'Слатко',s:4,m:30,i:['2 јајца','300 ml млеко','150 g брашно','1 лажица шеќер','1 прстофат сол','масло за тава'],p:['Изматети ги јајцата со млекото, шеќерот и солта.','Додавај брашно и матети без грутки.','Остави ја смесата 10 мин да одмори.','Пржи на малку масло по 1 мин од секоја страна.'],n:'Со еурокрем, мед или сирење.'},
+{t:'Пилешко со ориз',c:'Фитнес',s:2,m:35,i:['400 g пилешки гради','200 g ориз','1 лажица маслиново масло','1 лажичка алева пиперка','1 чешне лук','сол и бибер'],p:['Вари го оризот 15 мин во посолена вода.','Исечи го пилешкото на коцки и зачини со алева пиперка, лук, сол и бибер.','Пржи го пилешкото на масло 8 мин додека порумени.','Послужи со оризот и салата.'],n:'По порција ~640 kcal и ~55 g протеини (приближно).'},
+{t:'Протеински шејк',c:'Појадок',s:1,m:5,i:['300 ml млеко','40 g овес','1 банана','30 g whey','20 g путер од кикирики'],p:['Стави сè во блендер и блендирај 1 мин.'],n:'~720 kcal, ~45 g протеини (приближно).'}];
+let R;try{R=JSON.parse(localStorage.getItem('recepti-v1'))}catch(e){}
+R=Object.assign({list:null},R||{});if(!R.list)R.list=SEED.map((x,k)=>Object.assign({id:k+1,fav:0,r:0},x));
+const save=()=>{try{localStorage.setItem('recepti-v1',JSON.stringify(R))}catch(e){}};
+let CAT='',CUR=null,SV=1,EDIT=null,CK={},SD={};
+/* количини */
+const FR={'½':0.5,'¼':0.25,'¾':0.75,'⅓':1/3,'⅔':2/3};
+function parseQ(line){const m=line.match(/^\s*(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?|[½¼¾⅓⅔])\s*(.*)$/);if(!m)return null;let q=m[1].trim(),v;
+  if(FR[q]!=null)v=FR[q];else if(/\d+\s+\d+\/\d+/.test(q)){const[a,b]=q.split(/\s+/);const[x,y]=b.split('/');v=+a+(+x)/(+y)}else if(q.includes('/')){const[x,y]=q.split('/');v=+x/+y}else v=n(q);return{v,rest:m[2]}}
+function fq(v){if(v>=10)return String(Math.round(v));const r=Math.round(v*4)/4,w=Math.floor(r),f=r-w,F={0.25:'¼',0.5:'½',0.75:'¾'};if(Math.abs(r-v)<0.06)return(w?w:'')+(f?F[f]:'')||'0';return String(Math.round(v*10)/10).replace('.',',')}
+function scaled(line,k){const p=parseQ(line);if(!p||k===1)return esc(line);return'<b>'+fq(p.v*k)+'</b> '+esc(p.rest)}
+/* листа */
+function list(){const q=$('q').value.trim().toLowerCase(),L=R.list.filter(x=>(!CAT||(CAT==='★'?x.fav:x.c===CAT))&&(!q||x.t.toLowerCase().includes(q)||x.i.join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.fav-a.fav)||a.t.localeCompare(b.t,'mk'));
+  const used=[...new Set(R.list.map(x=>x.c))];$('cats').innerHTML=['','★'].concat(CATS.filter(c=>used.includes(c))).map(c=>'<button class="chip" data-c="'+c+'" aria-pressed="'+(c===CAT)+'">'+(c===''?'Сите':c==='★'?'★ Омилени':c)+'</button>').join('');
+  $('rl').innerHTML=L.length?L.map(x=>'<div class="rc" data-id="'+x.id+'" role="button" tabindex="0"><div class="m"><b>'+esc(x.t)+'</b><small>'+esc(x.c)+' · '+(x.m?x.m+' мин · ':'')+x.s+(x.s===1?' порција':' порции')+(x.r?' · '+'★'.repeat(x.r):'')+'</small></div><span class="fav">'+(x.fav?'★':'')+'</span></div>').join(''):'<p class="hint">Нема рецепти што одговараат.</p>';
+  $('hero').innerHTML='<div class="big" style="font-size:clamp(28px,8vw,40px)">'+R.list.length+(R.list.length===1?' рецепт':' рецепти')+'</div><div class="sub">'+(R.list.filter(x=>x.fav).length?R.list.filter(x=>x.fav).length+' омилени · ':'')+'менувај порции, штиклирај состојки, тајмер на секој чекор</div>'}
+$('q').addEventListener('input',list);
+$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){CAT=b.dataset.c;list()}};
+$('rl').onclick=e=>{const c=e.target.closest('[data-id]');if(c)openR(+c.dataset.id)};
+/* рецепт */
+function show(v){$('vList').hidden=v!=='l';$('vRec').hidden=v!=='r';$('vEd').hidden=v!=='e';scrollTo(0,0);if(v!=='r'){document.body.classList.remove('cook');wl(false)}}
+function openR(id){CUR=R.list.find(x=>x.id===id);if(!CUR)return;SV=CUR.s||1;CK={};SD={};rec();show('r')}
+function tmBtn(step){const m=step.match(/(\d+(?:[.,]\d+)?)\s*(мин|минути|минута|ч\b|час|часа|часови)/i);if(!m)return'';const s=Math.round(n(m[1])*(/^ч|час/i.test(m[2])?3600:60));return'<div class="tb"><button class="btn sm sec" data-tm="'+s+'" data-tn="'+esc(CUR.t)+'">⏱ '+m[1]+' '+(/^ч|час/i.test(m[2])?'ч':'мин')+'</button></div>'}
+function rec(){const x=CUR,k=SV/(x.s||1);$('vRec').innerHTML='<h1 style="margin-bottom:4px">'+esc(x.t)+'</h1><div class="hint" style="margin:0">'+esc(x.c)+(x.m?' · '+x.m+' мин':'')+'</div>'+
+  '<div class="stars" id="rs">'+[1,2,3,4,5].map(i=>'<button data-s="'+i+'" class="'+(i<=x.r?'on':'')+'" aria-label="'+i+' ѕвезди">★</button>').join('')+'</div>'+
+  '<div class="step2"><button id="sm" aria-label="Помалку порции">−</button><div style="text-align:center"><b>'+SV+'</b><div class="hint" style="margin:0">'+(SV===1?'порција':'порции')+'</div></div><button id="sp" aria-label="Повеќе порции">+</button></div>'+
+  '<h2>Состојки</h2><div>'+x.i.map((l,i)=>'<label class="ing'+(CK[i]?' done':'')+'"><input type="checkbox" data-ck="'+i+'"'+(CK[i]?' checked':'')+'><span>'+scaled(l,k)+'</span></label>').join('')+'</div>'+
+  '<div class="top2"><button class="btn sm sec" id="toShop">🛒 Во листата за купување</button></div>'+
+  '<h2>Подготовка</h2>'+x.p.map((l,i)=>'<div class="st'+(SD[i]?' done':'')+'" data-sd="'+i+'"><span class="no">'+(i+1)+'</span><div>'+esc(l)+tmBtn(l)+'</div></div>').join('')+
+  (x.n?'<p class="hint" style="margin-top:12px">📝 '+esc(x.n)+'</p>':'')+
+  '<div class="top2"><button class="btn sm" id="cook">'+(document.body.classList.contains('cook')?'Излези од режим за готвење':'👩‍🍳 Режим за готвење')+'</button><button class="btn sm sec" id="fav">'+(x.fav?'★ Омилен':'☆ Омилен')+'</button><button class="btn sm sec" id="shr">Сподели</button><button class="btn sm sec" id="ed">Измени</button><button class="btn sm sec" id="del">Избриши</button></div><p class="hint" id="rmsg"></p>'}
+$('vRec').addEventListener('click',e=>{const t=e.target,x=CUR;if(!x)return;
+  if(t.id==='sm'){SV=Math.max(1,SV-1);rec()}else if(t.id==='sp'){SV++;rec()}
+  else if(t.closest('[data-s]')){x.r=+t.closest('[data-s]').dataset.s;save();rec()}
+  else if(t.closest('[data-tm]')){const b=t.closest('[data-tm]');let Q;try{Q=JSON.parse(localStorage.getItem('tajm-v1'))}catch(_){}Q=Object.assign({t:[],pre:null,wl:0},Q||{});const s=+b.dataset.tm;Q.t.push({id:Date.now()+Math.random(),n:b.dataset.tn,ic:'🍲',dur:s,end:Date.now()+s*1000,p:null,ack:0});try{localStorage.setItem('tajm-v1',JSON.stringify(Q))}catch(_){}
+    $('rmsg').innerHTML='⏱ Тајмерот тече. <a href="tajmeri.html">Отвори тајмери</a>';b.textContent='⏱ тече…';b.disabled=true}
+  else if(t.closest('[data-sd]')){const i=+t.closest('[data-sd]').dataset.sd;SD[i]=!SD[i];rec()}
+  else if(t.id==='cook'){const on=!document.body.classList.contains('cook');document.body.classList.toggle('cook',on);wl(on);rec()}
+  else if(t.id==='fav'){x.fav=x.fav?0:1;save();rec()}
+  else if(t.id==='ed')edit(x);
+  else if(t.id==='del'){if(confirm('Да се избрише „'+x.t+'“?')){R.list=R.list.filter(y=>y!==x);save();list();show('l')}}
+  else if(t.id==='toShop'){let G;try{G=JSON.parse(localStorage.getItem('gym-v1'))}catch(_){}G=G||{};G.shop=Object.assign({days:7,chk:{},hide:0,extra:[]},G.shop||{});const k=SV/(x.s||1);
+    x.i.forEach(l=>{const p=parseQ(l);G.shop.extra.push({n:p?p.rest:l,q:p?fq(p.v*k):'',p:0})});try{localStorage.setItem('gym-v1',JSON.stringify(G))}catch(_){}$('rmsg').textContent='Додадено во Теретана → Мени → Листа за купување („Друго“).'}
+  else if(t.id==='shr'){const k=SV/(x.s||1),txt=x.t+' ('+SV+' порции)\n\nСостојки:\n'+x.i.map(l=>{const p=parseQ(l);return'• '+(p&&k!==1?fq(p.v*k)+' '+p.rest:l)}).join('\n')+'\n\nПодготовка:\n'+x.p.map((l,i)=>(i+1)+'. '+l).join('\n');
+    (navigator.share?navigator.share({text:txt}):navigator.clipboard.writeText(txt)).catch(()=>{})}});
+$('vRec').addEventListener('change',e=>{const i=e.target.dataset.ck;if(i!=null){CK[i]=e.target.checked;e.target.closest('.ing').classList.toggle('done',e.target.checked)}});
+let WL=null;async function wl(on){try{if(on&&navigator.wakeLock&&!WL){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>WL=null)}else if(!on&&WL){WL.release();WL=null}}catch(e){}}
+/* уредување */
+$('ec').innerHTML=CATS.map(c=>'<option>'+c+'</option>').join('');
+function edit(x){EDIT=x||null;$('edT').textContent=x?'Измени рецепт':'Нов рецепт';$('et').value=x?x.t:'';$('ec').value=x?x.c:'Ручек';$('es').value=x?x.s:'';$('em').value=x?x.m||'':'';$('ei').value=x?x.i.join('\n'):'';$('ep').value=x?x.p.join('\n'):'';$('en').value=x?x.n||'':'';$('emsg').textContent='';$('pasteD').open=false;show('e')}
+$('new').onclick=()=>edit(null);
+$('ecan').onclick=()=>{if(EDIT){CUR=EDIT;rec();show('r')}else show('l')};
+const lines=v=>v.split('\n').map(s=>s.replace(/^\s*(?:[-•*▪]|\d+[.)])\s*/,'').trim()).filter(Boolean);
+$('esave').onclick=()=>{const t=$('et').value.trim();if(!t){$('et').focus();return}const o={t,c:$('ec').value,s:Math.max(1,Math.round(n($('es').value))||1),m:Math.round(n($('em').value))||0,i:lines($('ei').value),p:lines($('ep').value),n:$('en').value.trim()};
+  if(!o.i.length){$('emsg').textContent='Внеси барем една состојка.';$('ei').focus();return}
+  if(EDIT)Object.assign(EDIT,o);else R.list.push(Object.assign({id:Date.now(),fav:0,r:0},o));save();list();openR(EDIT?EDIT.id:R.list[R.list.length-1].id)};
+$('parse').onclick=()=>{const T=$('pt').value;if(!T.trim())return;const L=T.split('\n').map(s=>s.trim());let mode='',ti='',ing=[],st=[];
+  L.forEach(l=>{if(!l)return;const lo=l.toLowerCase();if(/^(состојки|потребни состојки|потребно|ingredients|sastojci)(?=[\s:：]|$)/.test(lo)){mode='i';return}if(/^(подготовка|начин на подготовка|постапка|упатство|preparation|instructions|priprema)(?=[\s:：]|$)/.test(lo)){mode='p';return}
+    if(!mode){if(!ti)ti=l;else if(parseQ(l))ing.push(l);return}(mode==='i'?ing:st).push(l)});
+  if(ti&&!$('et').value)$('et').value=ti.replace(/[:：]$/,'');$('ei').value=lines(ing.join('\n')).join('\n');$('ep').value=lines(st.join('\n')).join('\n');
+  $('emsg').textContent=ing.length||st.length?'Поделено: '+ing.length+' состојки, '+st.length+' чекори. Провери и зачувај.':'Не најдов „Состојки“ и „Подготовка“. Подели рачно.';$('pasteD').open=false};
+$('back').onclick=e=>{if(!$('vList').hidden)return;e.preventDefault();list();show('l')};
+save();list();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>
