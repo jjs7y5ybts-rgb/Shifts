@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-02 06:30">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Што гледаме вечерва?</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: couch buddy — no endless scrolling, just pick
+   IDEA: a cinema ticket pulled out of a hat
+   PICTURE: big ticket card with the chosen title, filters above
+   COLOUR+TYPE: deep violet with gold ticket; Rubik
+   LAYOUT: tabs pick / list / watched */
+.hero{background:#5f3dc4}
+.chips .chip[aria-pressed=true]{background:#5f3dc4;color:#fff;border-color:#5f3dc4}
+.ticket{margin-top:14px;border-radius:20px;padding:22px 18px;background:linear-gradient(135deg,#ffd43b,#f59f00);color:#1b1400;text-align:center;position:relative}
+.ticket::before,.ticket::after{content:"";position:absolute;top:50%;width:22px;height:22px;border-radius:50%;background:var(--bg);transform:translateY(-50%)}.ticket::before{left:-11px}.ticket::after{right:-11px}
+.ticket .t{font-size:clamp(26px,8vw,38px);font-weight:800;line-height:1.1}.ticket .m{margin-top:8px;font-size:15px}
+.ticket.spin .t{animation:fl .08s linear infinite}@keyframes fl{50%{opacity:.4}}
+@media (prefers-reduced-motion:reduce){.ticket.spin .t{animation:none}}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.row2 .btn{margin:0}
+.stars{display:flex;gap:4px}.stars button{font-size:26px;background:none;border:0;cursor:pointer;color:#adb5bd;min-width:40px;min-height:44px;padding:0}.stars button.on{color:#f59f00}
+.tg{display:inline-block;font-size:12px;border-radius:99px;padding:1px 8px;background:var(--bg);margin:2px 4px 0 0;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Што гледаме вечерва?</h1>
+<div class="hero" id="hero"></div>
+<div class="tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">Избери</button><button role="tab" data-t="2" aria-selected="false">Листа</button><button role="tab" data-t="3" aria-selected="false">Изгледано</button></div>
+
+<section id="t1">
+  <div class="lab" style="font-size:14px;color:var(--mut)">Колку време имаш?</div>
+  <div class="chips" id="ftime"><button class="chip" data-v="45">до 45 мин</button><button class="chip" data-v="100">до 1:40</button><button class="chip" data-v="150">до 2:30</button><button class="chip" data-v="999">цела вечер</button></div>
+  <div class="lab" style="font-size:14px;color:var(--mut);margin-top:12px">Расположение</div>
+  <div class="chips" id="fmood"></div>
+  <div class="lab" style="font-size:14px;color:var(--mut);margin-top:12px">Со кого?</div>
+  <div class="chips" id="fwho"></div>
+  <div id="pick"></div>
+  <button class="btn" id="go">🎲 Избери наместо мене</button>
+</section>
+
+<section id="t2" hidden>
+  <div class="card">
+    <label class="f">Наслов<input id="nt" placeholder="пр. филм или серија" autocomplete="off"></label>
+    <div class="seg" id="ntype" style="margin-top:10px"><button data-v="f" aria-pressed="true">Филм</button><button data-v="s" aria-pressed="false">Серија</button></div>
+    <div class="g2" style="margin-top:10px"><label class="f" id="nlenL">Траење (мин)<input id="nlen" type="number" inputmode="numeric" placeholder="пр. 110"></label><label class="f">Каде се гледа<input id="nsrc" placeholder="Netflix, HBO Max…" list="srcs"></label></div>
+    <datalist id="srcs"><option>Netflix</option><option>HBO Max</option><option>Disney+</option><option>Prime Video</option><option>Apple TV+</option><option>YouTube</option><option>Кино</option></datalist>
+    <div class="lab" style="font-size:14px;color:var(--mut);margin-top:10px">Расположение (едно или повеќе)</div><div class="chips" id="nmood"></div>
+    <div class="lab" style="font-size:14px;color:var(--mut);margin-top:10px">За гледање</div><div class="chips" id="nwho"></div>
+    <label class="f" style="margin-top:10px">Препорака од / белешка<input id="nnote" placeholder="пр. Ана рече дека е одлично"></label>
+    <button class="btn" id="nadd">Додај во листата</button><p class="hint" id="nmsg"></p>
+  </div>
+  <div class="list" id="wl"></div>
+</section>
+
+<section id="t3" hidden>
+  <div class="kpis" id="wk"></div>
+  <div class="list" id="done"></div>
+</section>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MOODS=['смешно','лесно','акција','напнато','страшно','романтично','драма','мисловно','документарно','анимирано'];
+const WHO=[['me','сам'],['two','во двајца'],['fr','со друштво'],['fam','со фамилија']];
+let F;try{F=JSON.parse(localStorage.getItem('film-v1'))}catch(e){}
+F=Object.assign({list:[],done:[],ft:999,fm:[],fw:''},F||{});
+const save=()=>{try{localStorage.setItem('film-v1',JSON.stringify(F))}catch(e){}};
+let NT='f',NM=[],NW=[];
+const chipsHTML=(arr,sel)=>arr.map(m=>{const v=Array.isArray(m)?m[0]:m,l=Array.isArray(m)?m[1]:m;return'<button class="chip" data-v="'+v+'" aria-pressed="'+sel.includes(v)+'">'+l+'</button>'}).join('');
+const lenOf=x=>x.type==='s'?(+x.len||45):(+x.len||110);
+const meta=x=>(x.type==='s'?'Серија':'Филм')+(x.len?' · '+x.len+' мин':'')+(x.src?' · '+esc(x.src):'');
+function hero(){const n=F.list.length,y=new Date().getFullYear(),dy=F.done.filter(d=>new Date(d.at).getFullYear()===y).length;
+  $('hero').innerHTML='<div class="big" style="font-size:clamp(28px,8vw,40px)">'+n+(n===1?' наслов':' наслови')+' на листата</div><div class="sub">Изгледано оваа година: '+dy+'. Без бесконечно скролање, само избери.</div>'}
+function filters(){$('ftime').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===F.ft));
+  $('fmood').innerHTML=chipsHTML(MOODS,F.fm);$('fwho').innerHTML=chipsHTML(WHO,F.fw?[F.fw]:[])}
+function matches(){return F.list.filter(x=>lenOf(x)<=F.ft&&(!F.fm.length||F.fm.some(m=>(x.mood||[]).includes(m)))&&(!F.fw||!(x.who||[]).length||(x.who||[]).includes(F.fw)))}
+$('ftime').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;F.ft=+b.dataset.v;save();filters()};
+$('fmood').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v,i=F.fm.indexOf(v);if(i>=0)F.fm.splice(i,1);else F.fm.push(v);save();filters()};
+$('fwho').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;F.fw=F.fw===b.dataset.v?'':b.dataset.v;save();filters()};
+let LAST=null;
+$('go').onclick=()=>{const M=matches();if(!M.length){$('pick').innerHTML='<div class="alert warn">'+(F.list.length?'Ништо не одговара на изборот. Пробај помалку филтри.':'Листата е празна. Додај наслови во „Листа“.')+'</div>';return}
+  const pool=M.length>1&&LAST?M.filter(x=>x.id!==LAST):M,pick=pool[Math.floor(Math.random()*pool.length)];
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let k=0;const steps=reduce?0:14;
+  const show=(x,spin)=>{$('pick').innerHTML='<div class="ticket'+(spin?' spin':'')+'"><div style="font-size:13px;letter-spacing:.1em">🎟️ ВЕЧЕРВА ГЛЕДАМЕ</div><div class="t">'+esc(x.t)+'</div><div class="m">'+meta(x)+'</div>'+(!spin&&x.note?'<div class="m">'+esc(x.note)+'</div>':'')+'</div>'+
+    (!spin?'<div class="row2"><button class="btn sec" id="again">Друг</button><button class="btn" id="watch">Ова гледаме ✓</button></div><p class="hint">Одговараат '+M.length+' од '+F.list.length+' наслови.</p>':'')};
+  const tick=()=>{if(k<steps){show(M[Math.floor(Math.random()*M.length)],true);k++;setTimeout(tick,60+k*12)}else{LAST=pick.id;show(pick,false);
+    $('again').onclick=()=>$('go').click();$('watch').onclick=()=>rateDlg(pick)}};tick()};
+function rateDlg(x){let st=0;$('pick').innerHTML='<div class="card"><b>Уживај во „'+esc(x.t)+'“ 🍿</b><p class="hint" style="margin:6px 0">Кога ќе завршиш, оцени го:</p><div class="stars" id="rs">'+[1,2,3,4,5].map(i=>'<button data-s="'+i+'" aria-label="'+i+' ѕвезди">★</button>').join('')+'</div>'+
+  '<input id="rn" placeholder="Кратка белешка (не е задолжително)" style="margin-top:8px"><div class="row2"><button class="btn sec" id="rlater">Подоцна</button><button class="btn" id="rok">Изгледано</button></div>'+(x.type==='s'?'<p class="hint">Серија: „Подоцна“ ја остава на листата за следната епизода.</p>':'')+'</div>';
+  $('rs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;st=+b.dataset.s;$('rs').querySelectorAll('button').forEach(y=>y.classList.toggle('on',+y.dataset.s<=st))};
+  $('rlater').onclick=()=>{$('pick').innerHTML=''};
+  $('rok').onclick=()=>{const i=F.list.findIndex(y=>y.id===x.id);if(i>=0)F.list.splice(i,1);F.done.unshift(Object.assign({},x,{at:Date.now(),r:st,rn:$('rn').value.trim()}));save();$('pick').innerHTML='<div class="alert ok">Зачувано во „Изгледано“.</div>';all()}}
+/* листа */
+$('ntype').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;NT=b.dataset.v;$('ntype').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===b));$('nlenL').firstChild.textContent=NT==='s'?'Епизода (мин)':'Траење (мин)'};
+$('nmood').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v,i=NM.indexOf(v);if(i>=0)NM.splice(i,1);else NM.push(v);$('nmood').innerHTML=chipsHTML(MOODS,NM)};
+$('nwho').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v,i=NW.indexOf(v);if(i>=0)NW.splice(i,1);else NW.push(v);$('nwho').innerHTML=chipsHTML(WHO,NW)};
+$('nadd').onclick=()=>{const t=$('nt').value.trim();if(!t){$('nt').focus();return}
+  F.list.unshift({id:Date.now(),t,type:NT,len:+$('nlen').value||0,src:$('nsrc').value.trim(),mood:NM.slice(),who:NW.slice(),note:$('nnote').value.trim()});save();
+  ['nt','nlen','nsrc','nnote'].forEach(k=>$(k).value='');NM=[];NW=[];$('nmood').innerHTML=chipsHTML(MOODS,NM);$('nwho').innerHTML=chipsHTML(WHO,NW);$('nmsg').textContent='Додадено: '+t;all()};
+function list(){$('wl').innerHTML=F.list.length?F.list.map((x,i)=>'<div class="item"><div class="m"><b>'+esc(x.t)+'</b><small>'+meta(x)+'</small><div>'+(x.mood||[]).map(m=>'<span class="tg">'+m+'</span>').join('')+(x.who||[]).map(w=>'<span class="tg">'+(WHO.find(z=>z[0]===w)||['',''])[1]+'</span>').join('')+'</div>'+(x.note?'<small>'+esc(x.note)+'</small>':'')+'</div><button class="x" data-lx="'+i+'" aria-label="Избриши">✕</button></div>').join(''):'<p class="hint">Листата е празна. Додај што сакаш да гледаш: препораки од другари, трејлери, серии.</p>'}
+$('wl').onclick=e=>{const b=e.target.closest('[data-lx]');if(b&&confirm('Да се избрише „'+F.list[+b.dataset.lx].t+'“?')){F.list.splice(+b.dataset.lx,1);save();all()}};
+function done(){const D=F.done,r=D.filter(x=>x.r),avg=r.length?r.reduce((a,x)=>a+x.r,0)/r.length:0,mins=D.reduce((a,x)=>a+(x.type==='s'?0:(+x.len||0)),0);
+  const mc={};D.forEach(x=>(x.mood||[]).forEach(m=>mc[m]=(mc[m]||0)+1));const top=Object.entries(mc).sort((a,b)=>b[1]-a[1])[0];
+  $('wk').innerHTML='<div class="kpi">Изгледано<b>'+D.length+'</b></div><div class="kpi">Просечна оценка<b>'+(avg?avg.toFixed(1).replace('.',',')+' ★':'—')+'</b></div><div class="kpi">Часови филмови<b>'+Math.round(mins/60)+'</b></div><div class="kpi">Најчесто<b>'+(top?top[0]:'—')+'</b></div>';
+  $('done').innerHTML=D.length?D.map((x,i)=>{const d=new Date(x.at);return'<div class="item"><div class="m"><b>'+esc(x.t)+'</b><small>'+d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()+' · '+meta(x)+(x.rn?' · '+esc(x.rn):'')+'</small></div><span class="v" style="color:#f59f00">'+'★'.repeat(x.r||0)+'</span><button class="x" data-dx="'+i+'" aria-label="Врати на листата">↩</button></div>'}).join(''):'<p class="hint">Уште ништо изгледано.</p>'}
+$('done').onclick=e=>{const b=e.target.closest('[data-dx]');if(!b)return;const x=F.done.splice(+b.dataset.dx,1)[0];delete x.at;delete x.r;delete x.rn;F.list.unshift(x);save();all()};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));[1,2,3].forEach(j=>$('t'+j).hidden=b.dataset.t!=j)};
+function all(){hero();filters();list();done()}
+$('nmood').innerHTML=chipsHTML(MOODS,NM);$('nwho').innerHTML=chipsHTML(WHO,NW);all();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

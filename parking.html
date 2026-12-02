@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-02 06:30">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Каде паркирав?</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: quick, one-thumb — park, go, find it again
+   IDEA: a sticky note on the dashboard
+   PICTURE: big "P" card with distance, photo and the paid-time countdown
+   COLOUR+TYPE: teal like a parking sign; Rubik
+   LAYOUT: current parking on top, save button, zones/SMS, history */
+.hero{background:#0b7285}
+.pbig{display:flex;align-items:center;gap:14px}.pbig .p{flex:none;width:64px;height:64px;border-radius:14px;background:#fff;color:#0b7285;font-size:44px;font-weight:800;display:grid;place-items:center}
+.photo{width:100%;max-height:260px;object-fit:cover;border-radius:16px;margin-top:12px;display:block}
+.cd{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:8px}
+.cd.warn{color:#ffd43b}.cd.over{color:#ff8787}
+.chips .chip[aria-pressed=true]{background:#0b7285;color:#fff;border-color:#0b7285}
+.arrow{display:inline-block;transition:transform .3s}
+.btns2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.btns2 a,.btns2 button{display:block;text-align:center;min-height:48px;line-height:48px;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;text-decoration:none;font:inherit;font-weight:700;border:0;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Каде паркирав?</h1>
+<div class="hero" id="hero"></div>
+<div class="card">
+  <div class="seg" id="veh"><button data-v="car">🚗 Кола</button><button data-v="moto">🏍️ Мотор</button></div>
+  <label class="f" style="margin-top:10px">Белешка (кат, ред, до што)<input id="pnote" placeholder="пр. Рамстор −2, ред Ц, до лифтот"></label>
+  <input type="file" id="pph" accept="image/*" capture="environment" hidden>
+  <div class="g2" style="margin-top:10px"><button class="btn sec" id="phb" style="margin:0;line-height:normal">📷 Слика</button><button class="btn" id="psave" style="margin:0;line-height:normal">🅿️ Паркирав тука</button></div>
+  <p class="hint" id="pmsg" role="status" aria-live="polite"></p>
+</div>
+<h2>Платен паркинг</h2>
+<div class="card">
+  <div class="lab" style="font-size:14px;color:var(--mut)">Платено време</div>
+  <div class="chips" id="tch"><button class="chip" data-m="30">30 мин</button><button class="chip" data-m="60">1 ч</button><button class="chip" data-m="120">2 ч</button><button class="chip" data-m="180">3 ч</button><button class="chip" data-m="0">Без</button></div>
+  <div id="zones" style="margin-top:12px"></div>
+  <details style="margin-top:8px"><summary>Мои зони и регистрација</summary>
+    <label class="f">Регистрација<input id="plate" placeholder="пр. SK1234AB" autocapitalize="characters"></label>
+    <div class="g3" style="margin-top:8px"><input id="zn" placeholder="Зона (пр. A1)"><input id="zs" type="tel" placeholder="SMS број"><button class="btn sm" id="zadd">Додај</button></div>
+    <div class="list" id="zlist"></div>
+    <p class="hint">Бројот за SMS и ознаката на зоната ги пишува на таблата до паркингот. Секогаш провери на таблата и почекај SMS потврда. Копчето само ја отвора пораката со регистрацијата, ти ја праќаш.</p>
+  </details>
+</div>
+<h2>Претходни</h2>
+<div class="list" id="hist"></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let P;try{P=JSON.parse(localStorage.getItem('park-v1'))}catch(e){}
+P=Object.assign({veh:'car',cur:null,hist:[],zones:[],plate:''},P||{});
+const save=()=>{try{localStorage.setItem('park-v1',JSON.stringify(P));return true}catch(e){return false}};
+let HERE=null,HEAD=null,PHOTO=null;
+const hm=t=>new Date(t).toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const dm=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+'.'};
+function dist(a,b){const R=6371e3,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function bearing(a,b){const r=x=>x*Math.PI/180,y=Math.sin(r(b.lon-a.lon))*Math.cos(r(b.lat)),x=Math.cos(r(a.lat))*Math.sin(r(b.lat))-Math.sin(r(a.lat))*Math.cos(r(b.lat))*Math.cos(r(b.lon-a.lon));return(Math.atan2(y,x)*180/Math.PI+360)%360}
+const DIRS=['север','североисток','исток','југоисток','југ','југозапад','запад','северозапад'];
+const fmD=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km';
+function hero(){const c=P.cur;
+  if(!c){$('hero').innerHTML='<div class="pbig"><div class="p">P</div><div><div class="big" style="font-size:26px">Нема зачуван паркинг</div><div class="sub">Кога ќе паркираш, притисни „Паркирав тука“.</div></div></div>';return}
+  let where='';if(c.lat&&HERE){const d=dist(HERE,c),b=bearing(HERE,c);where=d<25?'Тука си, до возилото':fmD(d)+' кон '+DIRS[Math.round(b/45)%8]+(HEAD!=null?' <span class="arrow" style="transform:rotate('+Math.round(b-HEAD)+'deg)">⬆</span>':'')}
+  else if(c.lat)where='Притисни „Каде сум?“ за растојание';else where='Без GPS локација';
+  let cd='';if(c.until){const ms=c.until-Date.now(),m=Math.ceil(ms/60000);cd='<div class="cd '+(ms<0?'over':m<=10?'warn':'')+'">'+(ms<0?'Истече пред '+(-m)+' мин':Math.floor(m/60)+':'+String(m%60).padStart(2,'0'))+'</div><div class="sub">Платено до '+hm(c.until)+'</div>'}
+  const maps=c.lat?'<a href="https://maps.apple.com/?daddr='+c.lat+','+c.lon+'&dirflg=w">🧭 Apple Maps</a><a href="https://www.google.com/maps/dir/?api=1&destination='+c.lat+','+c.lon+'&travelmode=walking">🗺️ Google Maps</a>':'';
+  $('hero').innerHTML='<div class="pbig"><div class="p">'+(c.veh==='moto'?'🏍️':'P')+'</div><div><div class="big" style="font-size:26px">'+(c.note?esc(c.note):(c.veh==='moto'?'Моторот':'Колата'))+'</div><div class="sub">Паркирано '+dm(c.t)+' во '+hm(c.t)+(c.acc?' · точност ±'+Math.round(c.acc)+' m':'')+'</div></div></div>'+
+    '<div class="sub" style="margin-top:10px;font-size:17px">'+where+'</div>'+cd+(c.ph?'<img class="photo" src="'+c.ph+'" alt="Слика од паркингот">':'')+
+    '<div class="btns2">'+maps+'<button id="here">📍 Каде сум?</button><button id="found">✓ Го најдов</button></div>'+
+    (c.until?'<div class="btns2" style="grid-template-columns:1fr 1fr 1fr"><button data-ext="30">+30 мин</button><button data-ext="60">+1 ч</button><button data-ext="-1">Стоп</button></div>':'');
+  $('here').onclick=locate;$('found').onclick=()=>{P.hist.unshift(Object.assign({},P.cur,{ph:null}));P.hist=P.hist.slice(0,15);P.cur=null;save();hero();hist()};
+  $('hero').querySelectorAll('[data-ext]').forEach(b=>b.onclick=()=>{const v=+b.dataset.ext;if(v<0)P.cur.until=null;else P.cur.until=Math.max(P.cur.until,Date.now())+v*60000;P.cur.warned=0;save();hero()})}
+function locate(){if(!navigator.geolocation){$('pmsg').textContent='Овој уред нема GPS.';return}
+  navigator.geolocation.getCurrentPosition(p=>{HERE={lat:p.coords.latitude,lon:p.coords.longitude};hero()},()=>{$('pmsg').textContent='Локацијата не е дозволена.'},{enableHighAccuracy:true,timeout:15000,maximumAge:5000});
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().then(s=>{if(s==='granted')addEventListener('deviceorientation',ori)}).catch(()=>{});else addEventListener('deviceorientationabsolute',ori)}catch(e){}}
+function ori(e){const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?360-e.alpha:null);if(h!=null){const ch=HEAD==null||Math.abs(h-HEAD)>8;HEAD=h;if(ch)hero()}}
+$('veh').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;P.veh=b.dataset.v;save();vehUI()};
+const vehUI=()=>$('veh').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===P.veh));
+$('phb').onclick=()=>$('pph').click();
+$('pph').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+  const M=900,k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  PHOTO=c.toDataURL('image/jpeg',0.7);$('phb').textContent='📷 Сликата е тука ✓';if(P.cur&&!P.cur.ph){P.cur.ph=PHOTO;PHOTO=null;$('phb').textContent='📷 Слика';save();hero()}}catch(x){$('pmsg').textContent='Не можам да ја прочитам сликата.'}finally{URL.revokeObjectURL(u)}};
+let TMIN=null;
+$('tch').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;TMIN=+b.dataset.m;$('tch').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  if(P.cur){P.cur.until=TMIN?Date.now()+TMIN*60000:null;P.cur.warned=0;save();hero()}};
+$('psave').onclick=()=>{const c={t:Date.now(),veh:P.veh,note:$('pnote').value.trim(),ph:PHOTO,until:TMIN?Date.now()+TMIN*60000:null};
+  if(P.cur){P.hist.unshift(Object.assign({},P.cur,{ph:null}));P.hist=P.hist.slice(0,15)}
+  P.cur=c;PHOTO=null;$('phb').textContent='📷 Слика';$('pnote').value='';if(!save()){c.ph=null;save()}hero();hist();
+  $('pmsg').textContent='Се бара GPS…';
+  if(!navigator.geolocation){$('pmsg').textContent='Зачувано без локација.';return}
+  navigator.geolocation.getCurrentPosition(p=>{if(P.cur!==c)return;c.lat=+p.coords.latitude.toFixed(6);c.lon=+p.coords.longitude.toFixed(6);c.acc=p.coords.accuracy;HERE={lat:c.lat,lon:c.lon};save();$('pmsg').textContent='Зачувано ✓ (точност ±'+Math.round(c.acc)+' m). Во гаража под земја GPS е слаб, додај белешка или слика.';hero()},
+    ()=>{$('pmsg').textContent='Зачувано, но без локација (GPS не е дозволен). Белешката и сликата помагаат.'},{enableHighAccuracy:true,timeout:20000,maximumAge:0})};
+function zones(){$('plate').value=P.plate||'';
+  $('zones').innerHTML=P.zones.length?'<div class="lab" style="font-size:14px;color:var(--mut);margin-bottom:6px">Плати со SMS</div><div class="chips">'+P.zones.map(z=>'<a class="chip" href="sms:'+esc(z.s.replace(/\s/g,''))+(/iPhone|iPad|Mac/.test(navigator.userAgent)?'&':'?')+'body='+encodeURIComponent(P.plate||'')+'">'+esc(z.n)+'</a>').join('')+'</div>'+(P.plate?'':'<p class="hint">Внеси ја регистрацијата во „Мои зони“.</p>'):'<p class="hint" style="margin:0">Додај ги зоните каде паркираш најчесто (во „Мои зони и регистрација“), за со еден допир да се отвори SMS порака.</p>';
+  $('zlist').innerHTML=P.zones.map((z,i)=>'<div class="item"><div class="m"><b>'+esc(z.n)+'</b><small>SMS '+esc(z.s)+'</small></div><button class="x" data-zx="'+i+'" aria-label="Избриши">✕</button></div>').join('')}
+$('plate').addEventListener('input',e=>{P.plate=e.target.value.trim().toUpperCase();save();zones()});
+$('zadd').onclick=()=>{const n=$('zn').value.trim(),s=$('zs').value.trim();if(!n||!s){(n?$('zs'):$('zn')).focus();return}P.zones.push({n,s});$('zn').value=$('zs').value='';save();zones()};
+$('zlist').onclick=e=>{const b=e.target.closest('[data-zx]');if(b){P.zones.splice(+b.dataset.zx,1);save();zones()}};
+function hist(){$('hist').innerHTML=P.hist.length?P.hist.map((c,i)=>'<div class="item"><div class="m"><b>'+(c.veh==='moto'?'🏍️ ':'🚗 ')+(c.note?esc(c.note):'Паркинг')+'</b><small>'+dm(c.t)+' '+hm(c.t)+'</small></div>'+(c.lat?'<a class="btn sm sec" href="https://maps.apple.com/?q='+c.lat+','+c.lon+'">Мапа</a>':'')+'<button class="x" data-hx="'+i+'" aria-label="Избриши">✕</button></div>').join(''):'<p class="hint">Нема претходни.</p>'}
+$('hist').onclick=e=>{const b=e.target.closest('[data-hx]');if(b){P.hist.splice(+b.dataset.hx,1);save();hist()}};
+setInterval(()=>{if(document.hidden||!P.cur||!P.cur.until)return;const m=(P.cur.until-Date.now())/60000;if(m<=10&&m>0&&!P.cur.warned){P.cur.warned=1;save();try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}hero()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)hero()});
+vehUI();hero();zones();hist();if(P.cur&&P.cur.lat)locate();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

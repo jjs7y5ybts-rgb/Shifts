@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-02 07:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кој плаќа?</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: the fair friend at the table — quick math, no awkwardness
+   IDEA: the receipt on the café table, split by people
+   PICTURE: big total per person, a spinning "who treats today" wheel
+   COLOUR+TYPE: warm green like banknotes; Rubik
+   LAYOUT: tabs bill / who treats / debts */
+.hero{background:#2b8a3e}
+.pl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pl span{display:inline-flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;padding:6px 6px 6px 12px;font-size:15px}
+.pl button{width:28px;height:28px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+.chips .chip[aria-pressed=true]{background:#2b8a3e;color:#fff;border-color:#2b8a3e}
+.it{background:var(--card);border-radius:14px;padding:10px 12px;margin-top:8px}
+.it .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.per{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:17px}.per b{text-align:right;font-variant-numeric:tabular-nums}
+.wheel{border-radius:24px;min-height:200px;display:grid;place-items:center;text-align:center;background:#2b2f3a;color:#fff;margin-top:12px;padding:20px}
+.wheel .w{font-size:clamp(34px,10vw,54px);font-weight:800}.wheel.spin .w{opacity:.6}
+.debt{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:10px 12px;margin-top:8px}.debt .m{flex:1}.debt small{display:block;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Кој плаќа?</h1>
+<div class="hero" id="hero"></div>
+<div class="card"><b>Друштво</b> <span class="hint" id="pn"></span>
+  <div class="pl" id="pl"></div>
+  <div class="g2" style="margin-top:8px;grid-template-columns:1fr auto"><input id="pname" placeholder="Име (и ти: „Јас“)" autocomplete="off"><button class="btn sm" id="padd">Додај</button></div></div>
+<div class="tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">Сметка</button><button role="tab" data-t="2" aria-selected="false">Кој части?</button><button role="tab" data-t="3" aria-selected="false">Долгови</button></div>
+
+<section id="t1">
+  <div class="seg" id="mode"><button data-v="eq">Подеднакво</button><button data-v="it">По тоа што пиел/јадел</button></div>
+  <div id="eqBox" class="card"><label class="f">Вкупна сметка<input id="tot" type="number" inputmode="decimal" placeholder="пр. 1850"></label>
+    <div class="lab" style="font-size:14px;color:var(--mut);margin-top:10px">Кој дели</div><div class="chips" id="eqWho"></div></div>
+  <div id="itBox" hidden>
+    <div class="card"><div class="g3"><input id="iname" placeholder="пр. пиво" autocomplete="off"><input id="iprice" type="number" inputmode="decimal" placeholder="цена"><input id="iqty" type="number" inputmode="numeric" placeholder="парчиња" value="1"></div>
+      <div class="lab" style="font-size:14px;color:var(--mut);margin-top:8px">Чие е? (повеќе = се дели)</div><div class="chips" id="iwho"></div>
+      <button class="btn sec" id="iadd">Додај ставка</button></div>
+    <div id="items"></div>
+  </div>
+  <div class="lab" style="font-size:14px;color:var(--mut);margin-top:12px">Бакшиш</div>
+  <div class="chips" id="tip"><button class="chip" data-v="0">0%</button><button class="chip" data-v="5">5%</button><button class="chip" data-v="10">10%</button><button class="chip" data-v="15">15%</button></div>
+  <label class="hk" style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="rnd" style="width:22px;height:22px;min-height:0"> Заокружи на 10 по човек</label>
+  <div class="card" id="res"></div>
+  <div class="g2" style="margin-top:10px"><label class="f">Кој ја плати целата сметка?<select id="payer"></select></label><div style="display:flex;align-items:flex-end"><button class="btn" id="book" style="margin:0">Запиши долгови</button></div></div>
+  <div class="g2" style="margin-top:8px"><button class="btn sec" id="share" style="margin:0">Сподели пресметка</button><button class="btn sec" id="clear" style="margin:0">Нова сметка</button></div>
+  <p class="hint" id="bmsg"></p>
+</section>
+
+<section id="t2" hidden>
+  <div class="seg" id="wmode"><button data-v="fair">Фер ред</button><button data-v="rnd">Среќа</button></div>
+  <p class="hint" id="wtxt"></p>
+  <div class="wheel" id="wheel"><div><div class="w">?</div><div>Кој части денес</div></div></div>
+  <button class="btn" id="spin">🎲 Врти</button>
+  <button class="btn sec" id="treat" hidden>Тој/таа части ✓ (запиши)</button>
+  <h2>Кој колку частел</h2><div class="list" id="tlist"></div>
+</section>
+
+<section id="t3" hidden>
+  <div class="card"><div class="g3"><select id="dfrom"></select><select id="dto"></select><input id="damt" type="number" inputmode="decimal" placeholder="износ"></div>
+    <input id="dnote" placeholder="за што (пр. кафе, бензин)" style="margin-top:8px"><button class="btn sec" id="dadd">Додај долг</button>
+    <p class="hint" style="margin-bottom:0">Прво поле: кој должи. Второ: кому.</p></div>
+  <h2>Кој кому должи</h2>
+  <div id="net"></div>
+  <h2>Историја</h2>
+  <div id="dlist"></div>
+</section>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
+const den=v=>Math.round(v).toLocaleString('de-DE')+' ден.';
+let P;try{P=JSON.parse(localStorage.getItem('plaka-v1'))}catch(e){}
+P=Object.assign({pl:[],mode:'eq',tot:'',eq:[],items:[],tip:0,rnd:1,debts:[],treats:[],wmode:'fair'},P||{});
+const save=()=>{try{localStorage.setItem('plaka-v1',JSON.stringify(P))}catch(e){}};
+let IW=[];
+function renderPl(){$('pl').innerHTML=P.pl.map((x,i)=>'<span>'+esc(x)+'<button data-px="'+i+'" aria-label="Отстрани '+esc(x)+'">✕</button></span>').join('');$('pn').textContent=P.pl.length?'('+P.pl.length+')':'';
+  const opts=P.pl.map(x=>'<option>'+esc(x)+'</option>').join('');const pv=$('payer').value;$('payer').innerHTML=opts;if(P.pl.includes(pv))$('payer').value=pv;
+  const f=$('dfrom').value,t=$('dto').value;$('dfrom').innerHTML=opts;$('dto').innerHTML=opts;if(P.pl.includes(f))$('dfrom').value=f;if(P.pl.includes(t))$('dto').value=t;else if(P.pl[1])$('dto').value=P.pl[1]}
+const chips=(arr,sel)=>arr.map(x=>'<button class="chip" data-v="'+esc(x)+'" aria-pressed="'+sel.includes(x)+'">'+esc(x)+'</button>').join('');
+const tog=(arr,v)=>{const i=arr.indexOf(v);if(i>=0)arr.splice(i,1);else arr.push(v)};
+$('padd').onclick=()=>{const v=$('pname').value.trim();if(!v){$('pname').focus();return}if(P.pl.includes(v)){$('pname').select();return}P.pl.push(v);P.eq.push(v);$('pname').value='';save();all();$('pname').focus()};
+$('pname').addEventListener('keydown',e=>{if(e.key==='Enter')$('padd').click()});
+$('pl').onclick=e=>{const b=e.target.closest('[data-px]');if(!b)return;const v=P.pl[+b.dataset.px];P.pl.splice(+b.dataset.px,1);P.eq=P.eq.filter(x=>x!==v);save();all()};
+/* ---- сметка ---- */
+function split(){const tip=1+P.tip/100,sh={};
+  if(P.mode==='eq'){const who=P.eq.filter(x=>P.pl.includes(x));if(!who.length)return{sh,total:0};const each=n(P.tot)*tip/who.length;who.forEach(x=>sh[x]=each);return{sh,total:n(P.tot)*tip}}
+  let tot=0;P.items.forEach(it=>{const v=it.p*it.q,w=it.w.filter(x=>P.pl.includes(x));tot+=v;if(!w.length)return;w.forEach(x=>sh[x]=(sh[x]||0)+v*tip/w.length)});return{sh,total:tot*tip}}
+function res(){const{sh,total}=split(),L=Object.entries(sh);let sum=0;const rows=L.map(([k,v])=>{const r=P.rnd?Math.ceil(v/10)*10:Math.round(v);sum+=r;return'<span>'+esc(k)+'</span><b>'+den(r)+'</b>'}).join('');
+  $('res').innerHTML=L.length?'<div class="per">'+rows+'</div><p class="hint" style="margin:8px 0 0">Сметка '+den(total/(1+P.tip/100))+(P.tip?' + бакшиш '+P.tip+'% = '+den(total):'')+(P.rnd&&sum!==Math.round(total)?' · со заокружување се собира '+den(sum):'')+'</p>':'<p class="hint" style="margin:0">'+(P.pl.length?'Внеси сметка или ставки.':'Прво додај друштво горе.')+'</p>';
+  $('hero').innerHTML='<div class="sub" style="margin:0 0 6px">'+(L.length?(P.mode==='eq'?'По човек':'Сметка'):'Кој плаќа?')+'</div><div class="big" style="font-size:clamp(32px,9vw,46px)">'+(L.length?(P.mode==='eq'?den(P.rnd?Math.ceil(L[0][1]/10)*10:L[0][1]):den(total)+' вкупно'):'Фер делење')+'</div><div class="sub">'+(L.length?L.length+' луѓе'+(P.tip?' · бакшиш '+P.tip+'%':''):'Сметка, рулет за частење и кој кому должи')+'</div>';
+  return{sh,total}}
+function bill(){$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===P.mode));$('eqBox').hidden=P.mode!=='eq';$('itBox').hidden=P.mode!=='it';
+  if(document.activeElement!==$('tot'))$('tot').value=P.tot;$('eqWho').innerHTML=chips(P.pl,P.eq);$('iwho').innerHTML=chips(P.pl,IW);
+  $('tip').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===P.tip));$('rnd').checked=!!P.rnd;
+  $('items').innerHTML=P.items.map((it,i)=>'<div class="it"><div class="h"><b>'+esc(it.n)+(it.q>1?' × '+it.q:'')+'</b><span>'+den(it.p*it.q)+' <button class="x" data-ix="'+i+'" aria-label="Избриши">✕</button></span></div><small class="hint">'+(it.w.length?it.w.map(esc).join(', '):'никој не е избран')+'</small></div>').join('');res()}
+$('mode').onclick=e=>{const b=e.target.closest('[data-v]');if(b){P.mode=b.dataset.v;save();bill()}};
+$('tot').addEventListener('input',e=>{P.tot=e.target.value;save();res()});
+$('eqWho').onclick=e=>{const b=e.target.closest('[data-v]');if(b){tog(P.eq,b.dataset.v);save();bill()}};
+$('iwho').onclick=e=>{const b=e.target.closest('[data-v]');if(b){tog(IW,b.dataset.v);bill()}};
+$('iadd').onclick=()=>{const nm=$('iname').value.trim()||'ставка',p=n($('iprice').value),q=Math.max(1,n($('iqty').value)||1);if(!p){$('iprice').focus();return}if(!IW.length){$('bmsg').textContent='Избери чие е.';return}
+  P.items.push({n:nm,p,q,w:IW.slice()});IW=[];$('iname').value=$('iprice').value='';$('iqty').value=1;$('bmsg').textContent='';save();bill();$('iname').focus()};
+$('items').onclick=e=>{const b=e.target.closest('[data-ix]');if(b){P.items.splice(+b.dataset.ix,1);save();bill()}};
+$('tip').onclick=e=>{const b=e.target.closest('[data-v]');if(b){P.tip=+b.dataset.v;save();bill()}};
+$('rnd').onchange=e=>{P.rnd=e.target.checked?1:0;save();res()};
+$('book').onclick=()=>{const{sh}=split(),payer=$('payer').value;if(!payer||!Object.keys(sh).length){$('bmsg').textContent='Нема што да се запише.';return}let k=0;
+  Object.entries(sh).forEach(([who,v])=>{if(who===payer)return;const a=P.rnd?Math.ceil(v/10)*10:Math.round(v);P.debts.push({f:who,t:payer,a,note:'сметка',d:Date.now()});k++});
+  save();$('bmsg').textContent=k?'Запишани '+k+' долгови кон '+payer+'. Види „Долгови“.':'Само платителот е во сметката.';debts()};
+$('share').onclick=async()=>{const{sh,total}=split();if(!Object.keys(sh).length)return;const txt='Сметка: '+den(total)+(P.tip?' (со '+P.tip+'% бакшиш)':'')+'\n'+Object.entries(sh).map(([k,v])=>k+': '+den(P.rnd?Math.ceil(v/10)*10:v)).join('\n')+($('payer').value?'\nПлати: '+$('payer').value:'');
+  try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}try{await navigator.clipboard.writeText(txt);$('bmsg').textContent='Копирано.'}catch(e){}};
+$('clear').onclick=()=>{P.tot='';P.items=[];IW=[];save();bill()};
+/* ---- кој части ---- */
+function treatCount(){const c={};P.pl.forEach(x=>c[x]=0);P.treats.forEach(t=>{if(c[t.w]!=null)c[t.w]++});return c}
+function lastTreat(x){const L=P.treats.filter(t=>t.w===x);return L.length?L[L.length-1].d:0}
+function wheelUI(){$('wmode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===P.wmode));
+  $('wtxt').textContent=P.wmode==='fair'?'Фер ред: избира кој најмалку частел (и најодамна). Ако се изедначени, по среќа.':'Среќа: секој има иста шанса.';
+  const c=treatCount();$('tlist').innerHTML=P.pl.length?P.pl.map(x=>{const l=lastTreat(x);return'<div class="item"><div class="m"><b>'+esc(x)+'</b><small>'+(l?'последно '+new Date(l).toLocaleDateString('mk-MK'):'уште не частел')+'</small></div><span class="v">'+c[x]+'×</span></div>'}).join('')+'<button class="btn sec" id="treset">Почни од нула</button>':'<p class="hint">Додај друштво горе.</p>';
+  const r=$('treset');if(r)r.onclick=()=>{if(confirm('Да се избрише кој колку частел?')){P.treats=[];save();wheelUI()}}}
+let PICK=null;
+$('wmode').onclick=e=>{const b=e.target.closest('[data-v]');if(b){P.wmode=b.dataset.v;save();wheelUI()}};
+$('spin').onclick=()=>{if(P.pl.length<2){$('wtxt').textContent='Потребни се барем 2 луѓе.';return}let pool=P.pl.slice();
+  if(P.wmode==='fair'){const c=treatCount(),mn=Math.min(...pool.map(x=>c[x]));pool=pool.filter(x=>c[x]===mn);const ol=Math.min(...pool.map(lastTreat));pool=pool.filter(x=>lastTreat(x)===ol)}
+  const win=pool[Math.floor(Math.random()*pool.length)],red=matchMedia('(prefers-reduced-motion: reduce)').matches;let k=0;const steps=red?0:18;$('treat').hidden=true;$('wheel').classList.add('spin');
+  const tick=()=>{if(k<steps){$('wheel').querySelector('.w').textContent=P.pl[k%P.pl.length];k++;setTimeout(tick,50+k*10)}else{$('wheel').classList.remove('spin');$('wheel').innerHTML='<div><div class="w">'+esc(win)+'</div><div>части денес ☕</div></div>';PICK=win;$('treat').hidden=false;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}};tick()};
+$('treat').onclick=()=>{if(!PICK)return;P.treats.push({w:PICK,d:Date.now()});save();$('treat').hidden=true;wheelUI()};
+/* ---- долгови ---- */
+function debts(){const open=P.debts.filter(d=>!d.paid),bal={};open.forEach(d=>{bal[d.f]=(bal[d.f]||0)-d.a;bal[d.t]=(bal[d.t]||0)+d.a});
+  const neg=Object.entries(bal).filter(x=>x[1]<-0.5).map(x=>[x[0],-x[1]]).sort((a,b)=>b[1]-a[1]),pos=Object.entries(bal).filter(x=>x[1]>0.5).sort((a,b)=>b[1]-a[1]),tr=[];
+  let i=0,j=0;while(i<neg.length&&j<pos.length){const m=Math.min(neg[i][1],pos[j][1]);tr.push([neg[i][0],pos[j][0],m]);neg[i][1]-=m;pos[j][1]-=m;if(neg[i][1]<0.5)i++;if(pos[j][1]<0.5)j++}
+  $('net').innerHTML=tr.length?tr.map(([f,t,a],k)=>'<div class="debt"><div class="m"><b>'+esc(f)+' → '+esc(t)+'</b><small>најкраток начин да се израмни</small></div><b>'+den(a)+'</b><button class="btn sm sec" data-rem="'+k+'">Потсети</button><button class="btn sm" data-set="'+k+'">Платено</button></div>').join(''):'<p class="hint">Никој никому не должи. 🎉</p>';
+  $('net').onclick=async e=>{const r=e.target.closest('[data-rem]'),s=e.target.closest('[data-set]');
+    if(r){const[f,t,a]=tr[+r.dataset.rem],txt='Ей '+f+' 🙂 само потсетување: остануваат '+den(a)+' кон '+t+'. Нема гужва!';try{if(navigator.share){await navigator.share({text:txt});return}}catch(x){if(x&&x.name==='AbortError')return}try{await navigator.clipboard.writeText(txt)}catch(x){}}
+    if(s){const[f,t,a]=tr[+s.dataset.set];P.debts.push({f:t,t:f,a,note:'вратено',d:Date.now(),settle:1});
+      // ако сè меѓу нив е израмнето, означи ги како платени
+      const bal2={};P.debts.filter(d=>!d.paid).forEach(d=>{bal2[d.f]=(bal2[d.f]||0)-d.a;bal2[d.t]=(bal2[d.t]||0)+d.a});if(Object.values(bal2).every(v=>Math.abs(v)<0.5))P.debts.forEach(d=>d.paid=1);
+      save();debts()}};
+  $('dlist').innerHTML=P.debts.length?P.debts.slice().reverse().slice(0,40).map(d=>{const i=P.debts.indexOf(d);return'<div class="debt" style="'+(d.paid?'opacity:.5':'')+'"><div class="m"><b>'+esc(d.f)+(d.settle?' ← врати ':' должи ')+esc(d.t)+'</b><small>'+new Date(d.d).toLocaleDateString('mk-MK')+(d.note?' · '+esc(d.note):'')+'</small></div><b>'+den(d.a)+'</b><button class="x" data-dx="'+i+'" aria-label="Избриши">✕</button></div>'}).join(''):'<p class="hint">Нема записи.</p>';
+  $('dlist').onclick=e=>{const b=e.target.closest('[data-dx]');if(b){P.debts.splice(+b.dataset.dx,1);save();debts()}}}
+$('dadd').onclick=()=>{const f=$('dfrom').value,t=$('dto').value,a=n($('damt').value);if(!a){$('damt').focus();return}if(f===t){$('dnote').placeholder='Избери различни луѓе';return}
+  P.debts.push({f,t,a,note:$('dnote').value.trim(),d:Date.now()});$('damt').value=$('dnote').value='';save();debts()};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));[1,2,3].forEach(j=>$('t'+j).hidden=b.dataset.t!=j)};
+function all(){renderPl();bill();wheelUI();debts()}
+all();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>
