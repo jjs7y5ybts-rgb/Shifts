@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-02 04:30">
+<meta name="appv" content="2026-12-02 21:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Трејдинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -46,8 +46,11 @@
   <div class="card">
     <div class="g3"><label class="f">Датум<input id="td" type="date"></label><label class="f">Инструмент<select id="ins"></select></label><label class="f">Договори<input id="qty" type="number" inputmode="numeric" min="1" value="1"></label></div>
     <div class="dir" id="dir" style="margin-top:10px"><button data-v="1" aria-pressed="true">Long</button><button data-v="-1" aria-pressed="false">Short</button></div>
-    <div class="g3" style="margin-top:10px"><label class="f">Влез<input id="en" type="number" inputmode="decimal" step="any"></label><label class="f">Излез<input id="ex" type="number" inputmode="decimal" step="any"></label><label class="f">Ризик ($)<input id="rk" type="number" inputmode="decimal" step="any" placeholder="за R"></label></div>
-    <div class="g2" style="margin-top:10px"><label class="f">P&amp;L ($)<input id="pl" type="number" inputmode="decimal" step="any" placeholder="се пресметува само"></label><label class="f">Сетап<input id="st" list="stl" placeholder="на пр. ORB, VWAP"><datalist id="stl"></datalist></label></div>
+    <div class="seg" id="emode" style="margin-top:10px"><button data-v="usd">Во долари</button><button data-v="px">Со цени влез/излез</button></div>
+    <div class="g3" style="margin-top:10px"><label class="f">Ризик ($)<input id="rk" type="number" inputmode="decimal" step="any" placeholder="пр. 200"></label><label class="f" id="tgL">Цел ($)<input id="tg" type="number" inputmode="decimal" step="any" placeholder="пр. 200"></label><label class="f" id="rsL">Резултат ($)<input id="rs" type="number" inputmode="decimal" step="any" placeholder="пр. 123"></label></div>
+    <div class="chips" id="rsq" style="margin-top:8px"><button class="chip" data-q="tp">✓ Цел</button><button class="chip" data-q="sl">✕ Стоп</button><button class="chip" data-q="be">0 (BE)</button><button class="chip" data-q="neg">±</button></div>
+    <div class="g3" id="pxBox" style="margin-top:10px"><label class="f">Влез<input id="en" type="number" inputmode="decimal" step="any"></label><label class="f">Излез<input id="ex" type="number" inputmode="decimal" step="any"></label><label class="f">P&amp;L ($)<input id="pl" type="number" inputmode="decimal" step="any" placeholder="само"></label></div>
+    <label class="f" style="margin-top:10px">Сетап<input id="st" list="stl" placeholder="на пр. ORB, VWAP"><datalist id="stl"></datalist></label>
     <div class="lab" style="margin:10px 0 4px;font-size:14px;color:var(--mut)">Како се чувствуваше?</div>
     <div class="seg" id="emo"><button data-v="мирен" aria-pressed="true">мирен</button><button data-v="нервозен" aria-pressed="false">нервозен</button><button data-v="лут" aria-pressed="false">лут</button><button data-v="уморен" aria-pressed="false">уморен</button></div>
     <label class="f" style="margin-top:10px">Белешка<input id="nt" placeholder="што научи?"></label>
@@ -134,6 +137,7 @@ const INS={MES:5,MNQ:2,MYM:0.5,M2K:5,ES:50,NQ:20,YM:5,RTY:50,MCL:100,CL:1000,MGC
 let T;try{T=JSON.parse(localStorage.getItem('trade-v1'))}catch(e){}
 T=Object.assign({acct:{start:50000,target:3000,dll:0,mll:2000,maxc:5,fee:0},rules:{maxt:5,streak:2,risk:250,night:'1'},trades:[],ins:'MES',t212:{cur:'€',plan:0,dep:[],hold:[],div:[]}},T||{});
 T.acct=Object.assign({ph:'c',from:'',cons:55,flat:'15:10'},T.acct);T.xfa=Object.assign({wd:150,n:5,pc:50,cap:5000,sp:90},T.xfa||{});
+T.emode=T.emode||'usd';
 const save=()=>{try{localStorage.setItem('trade-v1',JSON.stringify(T))}catch(e){}};
 const dk=k=>{const[y,m,d]=k.split('-');return +d+'.'+ +m+'.'};
 /* состојба на смената за даден датум */
@@ -163,23 +167,33 @@ function hero(){const A=T.acct,a=acct(),pct=(v,m)=>m?Math.max(0,Math.min(100,v/m
 /* дневник */
 let DIR=1,EMO='мирен';
 $('ins').innerHTML=Object.keys(INS).map(k=>'<option'+(k===T.ins?' selected':'')+'>'+k+'</option>').join('');
-function calcPL(){const pv=INS[$('ins').value]||0,q=n($('qty').value)||1,e=n($('en').value),x=n($('ex').value),man=$('pl').value!=='';
-  let pl=man?n($('pl').value):(e&&x?(x-e)*DIR*pv*q-n(T.acct.fee)*q:null),rk=n($('rk').value),msg='';
-  if(pl!==null)msg='P&L: <b class="'+cls(pl)+'">'+sgn(pl)+'</b>'+(rk?' · '+(pl/rk).toFixed(2).replace('.',',')+' R':'')+(man?'':' ('+$('ins').value+': $'+pv+' по поен'+(n(T.acct.fee)?', провизија $'+T.acct.fee+' по договор':'')+')');
+function calcPL(){const pv=INS[$('ins').value]||0,q=n($('qty').value)||1,e=n($('en').value),x=n($('ex').value),U=T.emode==='usd',man=U?($('rs').value!==''&&$('rs').value!=='-'):$('pl').value!=='';
+  let pl=U?(man?n($('rs').value):null):(man?n($('pl').value):(e&&x?(x-e)*DIR*pv*q-n(T.acct.fee)*q:null)),rk=n($('rk').value),tg=n($('tg').value),msg='';
+  if(U&&pl!==null){msg='Резултат: <b class="'+cls(pl)+'">'+sgn(pl)+'</b>'+(rk?' · <b>'+(pl/rk).toFixed(2).replace('.',',')+' R</b>':'')+(rk&&tg?' · план 1:'+(tg/rk).toFixed(1).replace('.',','):'')+(tg&&pl>0?' · '+Math.round(pl/tg*100)+'% од целта':'');
+    if(rk&&pl<-rk*1.05)msg+='<br><span class="neg">Загубата е поголема од планираниот стоп.</span>'}
+  else if(U)msg=rk&&tg?'План: ризик '+usd(rk)+' за '+usd(tg)+' (1:'+(tg/rk).toFixed(1).replace('.',',')+'). Внеси на колку затвори или допри Цел / Стоп.':'';
+  else if(pl!==null)msg='P&L: <b class="'+cls(pl)+'">'+sgn(pl)+'</b>'+(rk?' · '+(pl/rk).toFixed(2).replace('.',',')+' R':'')+(man?'':' ('+$('ins').value+': $'+pv+' по поен'+(n(T.acct.fee)?', провизија $'+T.acct.fee+' по договор':'')+')');
   if(n(T.rules.risk)&&rk>n(T.rules.risk))msg+='<br><span class="neg">Ризикот е поголем од твоето правило ('+usd(n(T.rules.risk))+').</span>';
   if(n(T.acct.maxc)&&q>n(T.acct.maxc))msg+='<br><span class="neg">Повеќе договори од дозволените ('+T.acct.maxc+').</span>';
   $('calc').innerHTML=msg;return pl}
-['ins','qty','en','ex','rk','pl'].forEach(k=>$(k).addEventListener('input',calcPL));
+['ins','qty','en','ex','rk','pl','tg','rs'].forEach(k=>$(k).addEventListener('input',calcPL));
+function emodeUI(){const U=T.emode==='usd';$('emode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===T.emode));$('pxBox').hidden=U;$('tgL').hidden=!U;$('rsL').hidden=!U;$('rsq').hidden=!U;
+  if(U){if(!$('rk').value&&T.lastRk)$('rk').value=T.lastRk;if(!$('tg').value&&T.lastTg)$('tg').value=T.lastTg}calcPL()}
+$('emode').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;T.emode=b.dataset.v;save();emodeUI()};
+$('rsq').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const q=b.dataset.q,rk=n($('rk').value),tg=n($('tg').value);
+  if(q==='tp'){if(!tg){$('tg').focus();return}$('rs').value=tg}else if(q==='sl'){if(!rk){$('rk').focus();return}$('rs').value=-rk}else if(q==='be')$('rs').value=0;else if(q==='neg'){const v=n($('rs').value);if(v)$('rs').value=-v;else{$('rs').value='-';$('rs').focus();return}}calcPL()};
+emodeUI();
 $('dir').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;DIR=+b.dataset.v;$('dir').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));calcPL()};
 $('emo').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;EMO=b.dataset.v;$('emo').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 $('td').value=TK;
-$('add').onclick=()=>{const pl=calcPL();if(pl===null){$('calc').innerHTML='<span class="neg">Внеси влез и излез, или директно P&L.</span>';return}
-  T.ins=$('ins').value;T.trades.push({id:Date.now(),d:$('td').value||TK,ins:$('ins').value,dir:DIR,qty:n($('qty').value)||1,en:n($('en').value),ex:n($('ex').value),pnl:Math.round(pl*100)/100,risk:n($('rk').value),setup:$('st').value.trim(),emo:EMO,note:$('nt').value.trim()});
-  ['en','ex','pl','nt'].forEach(k=>$(k).value='');$('calc').textContent='Зачувано.';save();all()};
+$('add').onclick=()=>{const pl=calcPL();if(pl===null||isNaN(pl)){$('calc').innerHTML='<span class="neg">'+(T.emode==='usd'?'Внеси на колку затвори (или допри Цел / Стоп).':'Внеси влез и излез, или директно P&L.')+'</span>';return}
+  const U=T.emode==='usd';T.ins=$('ins').value;if(U){T.lastRk=$('rk').value;T.lastTg=$('tg').value}
+  T.trades.push({id:Date.now(),d:$('td').value||TK,ins:$('ins').value,dir:DIR,qty:n($('qty').value)||1,en:U?0:n($('en').value),ex:U?0:n($('ex').value),pnl:Math.round(pl*100)/100,risk:n($('rk').value),tgt:U?n($('tg').value):0,setup:$('st').value.trim(),emo:EMO,note:$('nt').value.trim()});
+  ['en','ex','pl','nt','rs'].forEach(k=>$(k).value='');$('calc').textContent='Зачувано.';save();all()};
 function renderList(){const by={};T.trades.forEach(t=>(by[t.d]=by[t.d]||[]).push(t));
   $('stl').innerHTML=[...new Set(T.trades.map(t=>t.setup).filter(Boolean))].map(s=>'<option value="'+esc(s)+'">').join('');
   $('tl').innerHTML=Object.keys(by).sort().reverse().slice(0,30).map(d=>{const L=by[d].sort((a,b)=>b.id-a.id),sum=L.reduce((a,t)=>a+t.pnl,0);
-    return'<div class="dh"><span>'+dk(d)+' · '+shiftState(d)[1]+'</span><span class="'+cls(sum)+'">'+sgn(sum)+'</span></div><div class="list" style="margin-top:4px">'+L.map(t=>'<div class="item"><div class="m"><b>'+(t.dir>0?'Long':'Short')+' '+t.qty+'× '+esc(t.ins)+(t.setup?' · '+esc(t.setup):'')+'</b><small>'+(t.en?t.en+' → '+t.ex+' · ':'')+esc(t.emo)+(t.risk?' · '+(t.pnl/t.risk).toFixed(1).replace('.',',')+' R':'')+(t.note?' · '+esc(t.note):'')+'</small></div><span class="v '+cls(t.pnl)+'">'+sgn(t.pnl)+'</span><button class="x" data-tx="'+t.id+'" aria-label="Избриши">✕</button></div>').join('')+'</div>'}).join('')||'<p class="hint">Сè уште нема трејдови. Внеси го првиот погоре.</p>'}
+    return'<div class="dh"><span>'+dk(d)+' · '+shiftState(d)[1]+'</span><span class="'+cls(sum)+'">'+sgn(sum)+'</span></div><div class="list" style="margin-top:4px">'+L.map(t=>'<div class="item"><div class="m"><b>'+(t.dir>0?'Long':'Short')+' '+t.qty+'× '+esc(t.ins)+(t.setup?' · '+esc(t.setup):'')+'</b><small>'+(t.en?t.en+' → '+t.ex+' · ':'')+(t.risk&&!t.en?'ризик '+usd(t.risk)+(t.tgt?' / цел '+usd(t.tgt):'')+' · ':'')+esc(t.emo)+(t.risk?' · '+(t.pnl/t.risk).toFixed(1).replace('.',',')+' R':'')+(t.note?' · '+esc(t.note):'')+'</small></div><span class="v '+cls(t.pnl)+'">'+sgn(t.pnl)+'</span><button class="x" data-tx="'+t.id+'" aria-label="Избриши">✕</button></div>').join('')+'</div>'}).join('')||'<p class="hint">Сè уште нема трејдови. Внеси го првиот погоре.</p>'}
 /* статистика */
 let PER='m';
 function stats(){const L=T.trades.filter(t=>PER==='a'||t.d.slice(0,7)===TK.slice(0,7)),W=L.filter(t=>t.pnl>0),Ls=L.filter(t=>t.pnl<0),sum=L.reduce((a,t)=>a+t.pnl,0),gw=W.reduce((a,t)=>a+t.pnl,0),gl=-Ls.reduce((a,t)=>a+t.pnl,0),R=L.filter(t=>t.risk);
