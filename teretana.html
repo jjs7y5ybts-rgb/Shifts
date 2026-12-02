@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-02 02:00">
+<meta name="appv" content="2026-12-02 03:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Теретана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -39,6 +39,12 @@ table.t tr.cur td{background:var(--okb);font-weight:700}
 .si input{width:24px;height:24px;min-height:0;flex:none;accent-color:#2f9e44}
 .si .m{flex:1}.si small{display:block;color:var(--mut);font-size:13px}.si .q{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .si.done .m b,.si.done .q{text-decoration:line-through;color:var(--mut)}
+.mday{background:var(--card);border-radius:16px;margin-top:10px;padding:0}
+.mday>summary{padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.mday>summary small{color:var(--mut);font-size:13px;font-weight:400}
+.ml{border-top:1px solid var(--line);padding:10px 14px}.ml .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.ml .h b{flex:1 1 auto;min-width:0}.ml .h span{flex:none;font-size:13px;color:var(--mut);white-space:nowrap}
+.ml p{margin:4px 0 0;font-size:14px;color:var(--mut)}.ml .chip{margin-top:6px}
+.mtot{border-top:1px solid var(--line);padding:10px 14px;font-size:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.mtot b{display:block;font-size:16px}
 .hk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-size:15px}.hk input{width:22px;height:22px;min-height:0}
 </style>
 </head>
@@ -47,7 +53,7 @@ table.t tr.cur td{background:var(--okb);font-weight:700}
 <a class="back" href="./">‹ Почетна</a>
 <h1>Теретана</h1>
 <div class="hero" id="hero"></div>
-<div class="tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">План</button><button role="tab" data-t="2" aria-selected="false">Тренинг</button><button role="tab" data-t="3" aria-selected="false">Исхрана</button><button role="tab" data-t="4" aria-selected="false">Тежина</button><button role="tab" data-t="5" aria-selected="false">Купување</button></div>
+<div class="tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">План</button><button role="tab" data-t="2" aria-selected="false">Тренинг</button><button role="tab" data-t="3" aria-selected="false">Исхрана</button><button role="tab" data-t="4" aria-selected="false">Тежина</button><button role="tab" data-t="5" aria-selected="false">Мени</button></div>
 
 <section id="t1">
   <div id="blkNow"></div>
@@ -97,7 +103,7 @@ table.t tr.cur td{background:var(--okb);font-weight:700}
 
 <section id="t3" hidden>
   <div class="card" id="today"></div>
-  <h2>Оброци од планот</h2>
+  <h2>Денешно мени</h2>
   <div class="chips" id="meals"></div>
   <h2>Брзо додај</h2>
   <div class="chips" id="foods"></div>
@@ -118,13 +124,20 @@ table.t tr.cur td{background:var(--okb);font-weight:700}
 </section>
 
 <section id="t5" hidden>
-  <div class="card"><div class="lab" style="font-size:14px;color:var(--mut);margin-bottom:6px">Листа за колку дена?</div>
-  <div class="seg" id="sdays"><button data-v="3">3 дена</button><button data-v="5">5 дена</button><button data-v="7">7 дена</button><button data-v="14">14 дена</button></div>
-  <p class="hint" id="ssum" style="margin-bottom:0"></p></div>
+  <div class="card"><div class="lab" style="font-size:14px;color:var(--mut);margin-bottom:6px">Период, од денес</div>
+  <div class="seg" id="sdays"><button data-v="3">3 дена</button><button data-v="5">5 дена</button><button data-v="7">7 дена</button><button data-v="14">14 дена</button></div></div>
+  <div class="seg" id="sview" style="margin-top:12px"><button data-v="m" aria-pressed="true">Мени по денови</button><button data-v="s" aria-pressed="false">Листа за купување</button></div>
+  <div id="menuV">
+  <div id="mlist"></div>
+  <p class="hint">Менито се врти на 7 дена: пилешко, мелено, стек, лосос, мисирка, ослич, пастрмка и туна. Секој ден е околу 3.450 kcal и 200 g протеини. Вредностите се приближни, од просечни табели за намирниците. Месо, ориз, тестенини и овес се мерат сурови.</p>
+  </div>
+  <div id="shopV" hidden>
+  <p class="hint" id="ssum"></p>
   <div class="chips"><button class="chip" id="shide"></button><button class="chip" id="sshare">Сподели листа</button><button class="chip" id="sreset">Нова листа</button></div>
   <div id="slist"></div>
   <details><summary>Додај нешто друго</summary><div class="g2"><input id="xn" placeholder="пр. детергент"><input id="xq" placeholder="количина"></div><button class="btn sec" id="xadd" style="margin-top:8px">Додај во листата</button></details>
-  <p class="hint">Количините се од примерниот ден во планот (месо, ориз и овес сурови). Гравот е пресметан сув: 100 g сув дава околу 250 g варен.</p>
+  <p class="hint">Количините се збир од менито за избраниот период. Месо, ориз, тестенини и овес се сурови; гравот е сув (100 g сув ≈ 250 g варен).</p>
+  </div>
 </section>
 
 <section id="t4" hidden>
@@ -185,7 +198,6 @@ const PL={
   ['Skull crushers','2','8–12','1','90 сек','mach']]}};
 const INC={leg:[5,'+5 kg'],mach:[2.5,'+2,5 kg'],db:[2,'следниот пар (+1–2 kg)'],iso:[2.5,'следната плочка']};
 const BLK=[[1,1,'Наоѓање тежини','3 / 2','како во табелите'],[2,2,'Раст','2–3 / 1–2','како во табелите'],[3,4,'Раст','1–2 / 0–1','+1 серија за 2–3 мускули што заостануваат'],[5,5,'Најтешка','1 / 0','+1 серија ако се опоравуваш'],[6,6,'Deload','4 / 3','~50% од сериите'],[7,7,'Нов стимул','3 / 2','замени 1–2 вежби по ден'],[8,10,'Раст','2 → 1 / 1 → 0','+1 серија за мускули што заостануваат'],[11,11,'Најтешка, нови рекорди','1 / 0','+1 серија ако се опоравуваш'],[12,12,'Deload + мерење','3–4','~50% серии; фотографии и обеми']];
-const MEALS=[['1. Појадок','Овес 100 g, млеко 300 ml, whey 30 g, банана, путер од кикирики 20 g',53,915],['2. Ужина','Интегрален леб 120 g, 3 јајца, урда 150 g, домат + краставица',47,685],['3. Ручек','Пилешки гради 200 g, ориз 120 g, маслиново масло 10 g, салата',54,780],['4. Пред/по тренинг','Јогурт 300 g, банана, мед 40 g',11,405],['5. Вечера','Тавче гравче 250 g, леб 80 g, маслиново масло 10 g, салата',29,630]];
 const FOODS=[['Шејк (млеко, овес, банана, кикирики)',26,720],['Whey 30 g',24,120],['Јајце',6,72],['Пилешки гради 200 g',46,240],['Туна, 1 конзерва',25,120],['Урда 150 g',17,150],['Скир / грчки јогурт 250 g',25,175],['Јогурт 300 g',10,190],['Млеко 300 ml',10,190],['Овес 100 g',13,380],['Ориз 120 g (суров)',8,430],['Интегрален леб 120 g',12,300],['Банана',1,105],['Путер од кикирики 20 g',5,120]];
 let G;try{G=JSON.parse(localStorage.getItem('gym-v1'))}catch(e){}
 G=Object.assign({h:197,w:95,age:29,food:{},ses:[],wt:[]},G||{});
@@ -251,7 +263,7 @@ function renderF(){const t=T(),f=G.food[TK]||[],pr=f.reduce((a,x)=>a+x.p,0),kc=f
     '<p class="hint" style="margin:6px 0 0">Цел за масти ~'+t.fat+' g и јаглехидрати ~'+t.carb+' g.</p>';
   $('wp').onclick=()=>{G.wat[TK]=(G.wat[TK]||0)+1;save();renderF()};$('wm').onclick=()=>{G.wat[TK]=Math.max(0,(G.wat[TK]||0)-1);save();renderF()};
   $('crk').onchange=e=>{if(e.target.checked)G.cr[TK]=1;else delete G.cr[TK];save()};
-  $('meals').innerHTML=MEALS.map((x,i)=>'<button class="chip" data-ml="'+i+'" title="'+esc(x[1])+'">'+esc(x[0])+' · '+x[3]+' kcal · '+x[2]+' g</button>').join('');
+  $('meals').innerHTML=dayMenu(TI).map((mk,j)=>{const t=mealTot(mk);return'<button class="chip" data-ml="'+mk+'" title="'+esc(ingTxt(mk))+'">'+MLAB[j]+': '+esc(MEAL[mk][0])+' · '+fmt(t[0])+' kcal · '+fmt(t[1])+' g</button>'}).join('');
   $('foods').innerHTML=FOODS.map((x,i)=>'<button class="chip" data-fd="'+i+'">'+esc(x[0])+' · '+x[1]+' g</button>').join('');
   $('eaten').innerHTML=f.length?f.map((x,i)=>'<div class="item"><div class="m"><b>'+esc(x.n)+'</b><small>'+fmt(x.k)+' kcal</small></div><span class="v">'+f1(x.p)+' g</span><button class="x" data-fx="'+i+'" aria-label="Избриши">✕</button></div>').join(''):'<p class="hint">Денес сè уште ништо не е внесено.</p>';
   let rows='<tr><th>Ден</th><th class="r">Протеини</th><th class="r">kcal</th></tr>';for(let i=TI-6;i<=TI;i++){const k=fromIdx(i),L=G.food[k]||[],[wd,d]=dayLabel(i),p=L.reduce((a,x)=>a+x.p,0),c=L.reduce((a,x)=>a+x.k,0);rows+='<tr><td>'+wd+' '+d+'</td><td class="r '+(p>=t.prot?'pos':'')+'">'+fmt(p)+' g</td><td class="r">'+fmt(c)+'</td></tr>'}
@@ -259,7 +271,7 @@ function renderF(){const t=T(),f=G.food[TK]||[],pr=f.reduce((a,x)=>a+x.p,0),kc=f
   ['tk','tp','tf','tc','tw'].forEach(k=>{if(document.activeElement!==$(k))$(k).value=G[k]});hero()}
 ['tk','tp','tf','tc','tw'].forEach(k=>$(k).addEventListener('input',e=>{G[k]=e.target.value;save();renderF()}));
 const addFood=(nm,p,k)=>{(G.food[TK]=G.food[TK]||[]).push({n:nm,p,k});save();renderF()};
-$('meals').onclick=e=>{const b=e.target.closest('[data-ml]');if(b){const x=MEALS[+b.dataset.ml];addFood(x[0]+': '+x[1],x[2],x[3])}};
+$('meals').onclick=e=>{const b=e.target.closest('[data-ml]');if(b){const mk=b.dataset.ml,t=mealTot(mk);addFood(MEAL[mk][0],Math.round(t[1]),Math.round(t[0]))}};
 $('foods').onclick=e=>{const b=e.target.closest('[data-fd]');if(b){const x=FOODS[+b.dataset.fd];addFood(x[0],x[1],x[2])}};
 $('cadd').onclick=()=>{const nm=$('cn').value.trim()||'Храна';addFood(nm,n($('cp').value),n($('ck').value));$('cn').value=$('cp').value=$('ck').value=''};
 /* тежина */
@@ -282,19 +294,31 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-fx]');if(a
   const b=e.target.closest('[data-sd]');if(b){G.ses.splice(+b.dataset.sd,1);save();renderW();renderPlan();hero()}
   const c=e.target.closest('[data-wx]');if(c){G.wt.splice(+c.dataset.wx,1);save();renderWt();hero()}});
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));[1,2,3,4,5].forEach(j=>$('t'+j).hidden=b.dataset.t!=j);if(b.dataset.t==='4')renderWt()};
-/* купување: [рафт, намирница, количина дневно, единица, пакување, име на пакување, белешка] */
-const SHOP=[
- ['Месо и риба','Пилешки гради',200,'g',0,'',''],
- ['Млечни и јајца','Јајца',3,'ком',10,'кутија од 10',''],['Млечни и јајца','Млеко',300,'ml',1000,'1 L',''],['Млечни и јајца','Јогурт',300,'g',1000,'1 kg',''],['Млечни и јајца','Урда',150,'g',0,'',''],
- ['Пекара','Интегрален леб',200,'g',500,'леб ~500 g',''],
- ['Овошје и зеленчук','Банани',2,'ком',0,'',''],['Овошје и зеленчук','Домати',1,'ком',0,'',''],['Овошје и зеленчук','Краставици',0.5,'ком',0,'',''],['Овошје и зеленчук','Зеленчук за салата',300,'g',0,'','марула, зелка, пиперки…'],['Овошје и зеленчук','Кромид',0.3,'ком',0,'','за тавче гравче'],
- ['Житарици и мешунки','Овесни снегулки',100,'g',500,'500 g',''],['Житарици и мешунки','Ориз',120,'g',1000,'1 kg',''],['Житарици и мешунки','Грав (сув)',100,'g',0,'','за тавче гравче'],
- ['Масла и намази','Маслиново масло',20,'ml',0,'',''],['Масла и намази','Путер од кикирики',20,'g',0,'',''],['Масла и намази','Мед',40,'g',0,'',''],
- ['Додатоци','Whey протеин',30,'g',0,'',''],['Додатоци','Креатин монохидрат',5,'g',0,'','']];
-G.shop=Object.assign({days:7,chk:{},hide:0,extra:[]},G.shop||{});
+/* мени и купување */
+const ING={"cre": ["Креатин монохидрат", "Додатоци", "g", 1, 0, 0, 0, 0, 0, "", "5 g дневно"], "chk": ["Пилешки гради", "Месо и риба", "g", 1, 120, 23, 2.6, 0, 0, "", ""], "tur": ["Мисиркини гради", "Месо и риба", "g", 1, 110, 24, 1, 0, 0, "", ""], "min": ["Говедско мелено (до 10% масно)", "Месо и риба", "g", 1, 176, 20, 10, 0, 0, "", ""], "stk": ["Јунешки стек (посен)", "Месо и риба", "g", 1, 150, 22, 7, 0, 0, "", ""], "sal": ["Лосос (филе)", "Месо и риба", "g", 1, 208, 20, 13, 0, 0, "", ""], "hak": ["Ослич / бела риба (филе)", "Месо и риба", "g", 1, 80, 17, 1, 0, 0, "", "може замрзнат"], "trt": ["Пастрмка", "Месо и риба", "g", 1, 140, 20, 6, 0, 0, "", ""], "tun": ["Туна во сопствен сок", "Месо и риба", "конз", 112, 116, 26, 1, 0, 0, "", "конзерва ~160 g, оцедена ~112 g"], "egg": ["Јајца", "Млечни и јајца", "ком", 55, 143, 12.6, 9.5, 0.7, 10, "кутија од 10", ""], "mlk": ["Млеко 2,8%", "Млечни и јајца", "ml", 1, 60, 3.3, 2.8, 4.8, 1000, "1 L", ""], "yog": ["Јогурт", "Млечни и јајца", "g", 1, 61, 3.5, 3.2, 4.5, 1000, "1 kg", ""], "grk": ["Грчки јогурт / скир", "Млечни и јајца", "g", 1, 70, 10.5, 1.5, 4, 0, "", ""], "urd": ["Урда", "Млечни и јајца", "g", 1, 110, 11, 6, 3, 0, "", ""], "kas": ["Кашкавал", "Млечни и јајца", "g", 1, 350, 25, 27, 1, 0, "", ""], "brd": ["Интегрален леб", "Пекара", "g", 1, 245, 10, 3.5, 41, 500, "леб ~500 g", ""], "oat": ["Овесни снегулки", "Житарици и мешунки", "g", 1, 380, 13, 7, 60, 500, "500 g", ""], "ric": ["Ориз", "Житарици и мешунки", "g", 1, 360, 7, 0.7, 79, 1000, "1 kg", "се мери суров"], "pas": ["Тестенини", "Житарици и мешунки", "g", 1, 355, 12.5, 1.5, 71, 500, "500 g", "се мерат сурови"], "bea": ["Грав (сув)", "Житарици и мешунки", "g", 1, 335, 22, 1.5, 60, 0, "", "100 g сув ≈ 250 g варен"], "pot": ["Компири", "Овошје и зеленчук", "g", 1, 77, 2, 0.1, 17, 0, "", ""], "ban": ["Банани", "Овошје и зеленчук", "ком", 120, 88, 1.1, 0.3, 22.5, 0, "", ""], "apl": ["Јаболка", "Овошје и зеленчук", "ком", 180, 53, 0.3, 0.2, 14, 0, "", ""], "tom": ["Домати", "Овошје и зеленчук", "ком", 150, 18, 0.9, 0.2, 3.9, 0, "", ""], "cuc": ["Краставици", "Овошје и зеленчук", "ком", 300, 15, 0.7, 0.1, 3.6, 0, "", ""], "sld": ["Зеленчук за салата", "Овошје и зеленчук", "g", 1, 25, 1.3, 0.2, 4.5, 0, "", "марула, зелка, пиперки…"], "oni": ["Кромид", "Овошје и зеленчук", "ком", 110, 40, 1.1, 0.1, 9.3, 0, "", ""], "pep": ["Пиперки", "Овошје и зеленчук", "g", 1, 26, 1, 0.3, 6, 0, "", ""], "veg": ["Замрзнат зеленчук (мешавина)", "Замрзнато", "g", 1, 60, 3, 0.5, 10, 0, "", ""], "pas2": ["Пасирани домати (пасата)", "Конзерви и сосови", "g", 1, 30, 1.4, 0.2, 5.5, 500, "500 g", ""], "oil": ["Маслиново масло", "Масла и намази", "ml", 1, 884, 0, 100, 0, 0, "", ""], "pb": ["Путер од кикирики", "Масла и намази", "g", 1, 590, 25, 50, 16, 0, "", ""], "hon": ["Мед", "Масла и намази", "g", 1, 304, 0.3, 0, 82, 0, "", ""], "wal": ["Ореви", "Масла и намази", "g", 1, 654, 15, 65, 14, 0, "", ""], "why": ["Whey протеин", "Додатоци", "g", 1, 400, 80, 5, 10, 0, "", ""]};
+const MEAL={"B1": ["Овесна каша со whey", [["oat", 100], ["mlk", 300], ["why", 30], ["ban", 1], ["pb", 20]]], "B2": ["Омлет со кашкавал и леб", [["egg", 3], ["kas", 30], ["brd", 150], ["tom", 1], ["oil", 5]]], "B3": ["Овес со грчки јогурт и ореви", [["oat", 80], ["grk", 250], ["hon", 20], ["ban", 1], ["wal", 10]]], "S1": ["Леб, јајца и урда", [["brd", 120], ["egg", 3], ["urd", 150], ["tom", 1], ["cuc", 0.5]]], "S2": ["Скир со овес и јаболко", [["grk", 250], ["oat", 60], ["apl", 1], ["hon", 20]]], "S3": ["Сендвич со туна и банана", [["brd", 150], ["tun", 1], ["tom", 1], ["cuc", 0.5], ["ban", 1]]], "L1": ["Пилешко со ориз и салата", [["chk", 200], ["ric", 100], ["oil", 10], ["sld", 150]]], "L2": ["Тестенини болоњезе (мелено)", [["min", 180], ["pas", 120], ["pas2", 200], ["oni", 0.5], ["oil", 5], ["sld", 100]]], "L3": ["Стек со печени компири", [["stk", 200], ["pot", 500], ["oil", 10], ["sld", 150]]], "L4": ["Лосос со ориз и зеленчук", [["sal", 160], ["ric", 110], ["veg", 200]]], "L5": ["Мисирка со тестенини и зеленчук", [["tur", 180], ["pas", 110], ["veg", 200], ["oil", 10]]], "L6": ["Ослич со компири и салата", [["hak", 250], ["pot", 500], ["oil", 15], ["sld", 150], ["brd", 40]]], "P1": ["Јогурт, банана и мед", [["yog", 300], ["ban", 1], ["hon", 40]]], "P2": ["Шејк: млеко, овес, банана, мед", [["mlk", 300], ["oat", 40], ["ban", 1], ["hon", 15]]], "D1": ["Тавче гравче со леб", [["bea", 100], ["oni", 0.5], ["pep", 50], ["oil", 10], ["brd", 80], ["sld", 150]]], "D2": ["Пљескавица (мелено) со леб и салата", [["min", 180], ["brd", 80], ["oni", 0.5], ["sld", 150], ["yog", 150]]], "D3": ["Салата со туна, јајца и компири", [["tun", 1], ["egg", 2], ["pot", 400], ["oil", 10], ["sld", 150]]], "D4": ["Пилешко со ориз и пиперки", [["chk", 180], ["ric", 100], ["pep", 100], ["oil", 10]]], "D5": ["Пастрмка со компири и салата", [["trt", 220], ["pot", 450], ["oil", 10], ["sld", 150]]], "D6": ["Омлет со пиперки и леб", [["egg", 4], ["pep", 100], ["brd", 120], ["oil", 5], ["tom", 1]]]};
+const MDAYS=[["B1", "S1", "L1", "P1", "D1"], ["B2", "S2", "L2", "P2", "D3"], ["B1", "S3", "L3", "P1", "D4"], ["B3", "S1", "L4", "P2", "D2"], ["B1", "S2", "L5", "P1", "D5"], ["B2", "S3", "L6", "P2", "D1"], ["B3", "S1", "L2", "P1", "D6"]];
+G.shop=Object.assign({days:7,chk:{},hide:0,extra:[],v:'m'},G.shop||{});if(!G.shop.v2){G.shop.chk={};G.shop.v2=1}
 const fq=(v,u)=>{if(u==='ком')return Math.ceil(v-0.01)+' ком';if(v>=1000)return f1(v/1000)+(u==='ml'?' L':' kg');return fmt(v<100?Math.ceil(v/5)*5:Math.ceil(v/10)*10)+' '+u};
-function shopItems(){const d=G.shop.days;return SHOP.map(x=>{const tot=x[2]*d;return{k:x[1],sh:x[0],n:x[1],q:fq(tot,x[3]),pk:x[4]?Math.ceil(tot/x[4]-0.01)+' × '+x[5]:'',note:x[6]}}).concat(G.shop.extra.map((e,i)=>({k:'x'+i+':'+e.n,sh:'Друго',n:e.n,q:e.q||'',pk:'',note:'',xi:i})))}
-function renderShop(){$('sdays').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===G.shop.days));
+const MEP=idx('2026-11-30');
+const dayMenu=i=>MDAYS[((i-MEP)%7+7)%7];
+function mealTot(mk){const t=[0,0,0,0];MEAL[mk][1].forEach(([k,a])=>{const x=ING[k],g=a*x[3];for(let j=0;j<4;j++)t[j]+=g*x[4+j]/100});return t}
+const amt=(k,a)=>{const x=ING[k];if(x[2]==='ком')return(a===0.5?'½':f1(a))+' '+(k==='egg'?'јајца':k==='ban'?'банана':k==='apl'?'јаболко':k==='tom'?'домат':k==='cuc'?'краставица':k==='oni'?'кромид':'ком');if(x[2]==='конз')return a+' конз.';return fmt(a)+' '+x[2]};
+const ingTxt=mk=>MEAL[mk][1].map(([k,a])=>{const x=ING[k];return x[2]==='ком'?amt(k,a):x[0].replace(/ \(.*\)$/,'')+' '+amt(k,a)}).join(' · ');
+const MLAB=['Појадок','Ужина','Ручек','Пред/по тренинг','Вечера'];
+function shopItems(){const d=G.shop.days,tot={};for(let i=TI;i<TI+d;i++)dayMenu(i).forEach(mk=>MEAL[mk][1].forEach(([k,a])=>{tot[k]=(tot[k]||0)+a}));
+  tot.cre=5*d;
+  const order=Object.keys(ING).filter(k=>k!=='cre').concat('cre');return order.filter(k=>tot[k]).map(k=>{const x=ING[k],v=tot[k],u=x[2];let q;
+    if(u==='ком')q=Math.ceil(v-0.01)+' ком';else if(u==='конз')q=Math.ceil(v-0.01)+' конзерви';else q=fq(v,u);
+    return{k,sh:x[1],n:x[0],q,pk:x[8]?Math.ceil(v/x[8]-0.01)+' × '+x[9]:'',note:x[10]}}).concat(G.shop.extra.map((e,i)=>({k:'x'+i+':'+e.n,sh:'Друго',n:e.n,q:e.q||'',pk:'',note:'',xi:i})))}
+function renderMenu(){let h='';for(let i=TI;i<TI+G.shop.days;i++){const dm=dayMenu(i),T4=[0,0,0,0];const ts=dm.map(mk=>{const t=mealTot(mk);t.forEach((v,j)=>T4[j]+=v);return t});const[wd,dd]=dayLabel(i),dt=new Date(fromIdx(i)+'T12:00');
+    h+='<details class="mday"'+(i===TI?' open':'')+'><summary><b>'+(i===TI?'Денес':['Недела','Понеделник','Вторник','Среда','Четврток','Петок','Сабота'][dt.getDay()])+' '+dd+'.'+(dt.getMonth()+1)+'</b><small>'+fmt(T4[0])+' kcal · '+fmt(T4[1])+' g протеини</small></summary>'+
+    dm.map((mk,j)=>'<div class="ml"><div class="h"><b>'+MLAB[j]+': '+esc(MEAL[mk][0])+'</b><span>'+fmt(ts[j][0])+' kcal · '+fmt(ts[j][1])+' g</span></div><p>'+esc(ingTxt(mk))+'</p>'+(i===TI?'<button class="chip" data-ma="'+mk+'">+ во исхрана денес</button>':'')+'</div>').join('')+
+    '<div class="mtot"><div>kcal<b>'+fmt(T4[0])+'</b></div><div>Протеини<b>'+fmt(T4[1])+' g</b></div><div>Масти<b>'+fmt(T4[2])+' g</b></div><div>Јаглех.<b>'+fmt(T4[3])+' g</b></div></div></details>'}
+  $('mlist').innerHTML=h}
+$('mlist').addEventListener('click',e=>{const b=e.target.closest('[data-ma]');if(!b)return;e.preventDefault();const mk=b.dataset.ma,t=mealTot(mk);addFood(MEAL[mk][0],Math.round(t[1]),Math.round(t[0]));b.textContent='✓ Додадено';b.disabled=true});
+$('sview').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;G.shop.v=b.dataset.v;save();renderShop()};
+function renderShop(){$('sdays').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===G.shop.days));$('sview').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===G.shop.v));$('menuV').hidden=G.shop.v!=='m';$('shopV').hidden=G.shop.v==='m';renderMenu();
   const L=shopItems(),done=L.filter(x=>G.shop.chk[x.k]).length;$('ssum').textContent=done+' од '+L.length+' во кошничката';
   $('shide').textContent=G.shop.hide?'Покажи ги штиклираните':'Скриј ги штиклираните';
   const by={};L.forEach(x=>(by[x.sh]=by[x.sh]||[]).push(x));
