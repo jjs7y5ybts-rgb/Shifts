@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-02 00:30">
+<meta name="appv" content="2026-12-02 02:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Теретана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -34,6 +34,11 @@
 .blk b{font-size:16px}
 table.t tr.cur td{background:var(--okb);font-weight:700}
 .wat{display:flex;gap:8px;align-items:center;margin-top:10px}.wat .v{flex:1}
+.sh h3{margin:16px 0 6px;font-size:15px;color:var(--mut);font-weight:500}
+.si{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:14px;padding:8px 12px;margin-top:6px;min-height:52px;cursor:pointer}
+.si input{width:24px;height:24px;min-height:0;flex:none;accent-color:#2f9e44}
+.si .m{flex:1}.si small{display:block;color:var(--mut);font-size:13px}.si .q{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.si.done .m b,.si.done .q{text-decoration:line-through;color:var(--mut)}
 .hk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-size:15px}.hk input{width:22px;height:22px;min-height:0}
 </style>
 </head>
@@ -42,7 +47,7 @@ table.t tr.cur td{background:var(--okb);font-weight:700}
 <a class="back" href="./">‹ Почетна</a>
 <h1>Теретана</h1>
 <div class="hero" id="hero"></div>
-<div class="tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">План</button><button role="tab" data-t="2" aria-selected="false">Тренинг</button><button role="tab" data-t="3" aria-selected="false">Исхрана</button><button role="tab" data-t="4" aria-selected="false">Тежина</button></div>
+<div class="tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">План</button><button role="tab" data-t="2" aria-selected="false">Тренинг</button><button role="tab" data-t="3" aria-selected="false">Исхрана</button><button role="tab" data-t="4" aria-selected="false">Тежина</button><button role="tab" data-t="5" aria-selected="false">Купување</button></div>
 
 <section id="t1">
   <div id="blkNow"></div>
@@ -110,6 +115,16 @@ table.t tr.cur td{background:var(--okb);font-weight:700}
     <div class="g2"><label class="f">Калории (kcal)<input id="tk" type="number" inputmode="numeric" step="50"></label><label class="f">Протеини (g)<input id="tp" type="number" inputmode="numeric" step="5"></label><label class="f">Масти (g)<input id="tf" type="number" inputmode="numeric" step="5"></label><label class="f">Јаглехидрати (g)<input id="tc" type="number" inputmode="numeric" step="10"></label><label class="f">Вода (L)<input id="tw" type="number" inputmode="decimal" step="0.25"></label></div>
     <p class="hint">Од планот: ~3.450 kcal и ~190 g протеини (2,0 g/kg) секој ден, и кога не тренираш. Тоа е околу 300 kcal повеќе од што трошиш, доволно за мускул без многу маснотии. На ноќна смена истите оброци само се поместуваат.</p>
   </details>
+</section>
+
+<section id="t5" hidden>
+  <div class="card"><div class="lab" style="font-size:14px;color:var(--mut);margin-bottom:6px">Листа за колку дена?</div>
+  <div class="seg" id="sdays"><button data-v="3">3 дена</button><button data-v="5">5 дена</button><button data-v="7">7 дена</button><button data-v="14">14 дена</button></div>
+  <p class="hint" id="ssum" style="margin-bottom:0"></p></div>
+  <div class="chips"><button class="chip" id="shide"></button><button class="chip" id="sshare">Сподели листа</button><button class="chip" id="sreset">Нова листа</button></div>
+  <div id="slist"></div>
+  <details><summary>Додај нешто друго</summary><div class="g2"><input id="xn" placeholder="пр. детергент"><input id="xq" placeholder="количина"></div><button class="btn sec" id="xadd" style="margin-top:8px">Додај во листата</button></details>
+  <p class="hint">Количините се од примерниот ден во планот (месо, ориз и овес сурови). Гравот е пресметан сув: 100 g сув дава околу 250 g варен.</p>
 </section>
 
 <section id="t4" hidden>
@@ -266,8 +281,36 @@ new ResizeObserver(renderWt).observe(document.querySelector('#t4 .fig'));
 document.addEventListener('click',e=>{const a=e.target.closest('[data-fx]');if(a){G.food[TK].splice(+a.dataset.fx,1);save();renderF()}
   const b=e.target.closest('[data-sd]');if(b){G.ses.splice(+b.dataset.sd,1);save();renderW();renderPlan();hero()}
   const c=e.target.closest('[data-wx]');if(c){G.wt.splice(+c.dataset.wx,1);save();renderWt();hero()}});
-document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));[1,2,3,4].forEach(j=>$('t'+j).hidden=b.dataset.t!=j);if(b.dataset.t==='4')renderWt()};
-renderPlan();renderW();renderF();renderWt();hero();
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));[1,2,3,4,5].forEach(j=>$('t'+j).hidden=b.dataset.t!=j);if(b.dataset.t==='4')renderWt()};
+/* купување: [рафт, намирница, количина дневно, единица, пакување, име на пакување, белешка] */
+const SHOP=[
+ ['Месо и риба','Пилешки гради',200,'g',0,'',''],
+ ['Млечни и јајца','Јајца',3,'ком',10,'кутија од 10',''],['Млечни и јајца','Млеко',300,'ml',1000,'1 L',''],['Млечни и јајца','Јогурт',300,'g',1000,'1 kg',''],['Млечни и јајца','Урда',150,'g',0,'',''],
+ ['Пекара','Интегрален леб',200,'g',500,'леб ~500 g',''],
+ ['Овошје и зеленчук','Банани',2,'ком',0,'',''],['Овошје и зеленчук','Домати',1,'ком',0,'',''],['Овошје и зеленчук','Краставици',0.5,'ком',0,'',''],['Овошје и зеленчук','Зеленчук за салата',300,'g',0,'','марула, зелка, пиперки…'],['Овошје и зеленчук','Кромид',0.3,'ком',0,'','за тавче гравче'],
+ ['Житарици и мешунки','Овесни снегулки',100,'g',500,'500 g',''],['Житарици и мешунки','Ориз',120,'g',1000,'1 kg',''],['Житарици и мешунки','Грав (сув)',100,'g',0,'','за тавче гравче'],
+ ['Масла и намази','Маслиново масло',20,'ml',0,'',''],['Масла и намази','Путер од кикирики',20,'g',0,'',''],['Масла и намази','Мед',40,'g',0,'',''],
+ ['Додатоци','Whey протеин',30,'g',0,'',''],['Додатоци','Креатин монохидрат',5,'g',0,'','']];
+G.shop=Object.assign({days:7,chk:{},hide:0,extra:[]},G.shop||{});
+const fq=(v,u)=>{if(u==='ком')return Math.ceil(v-0.01)+' ком';if(v>=1000)return f1(v/1000)+(u==='ml'?' L':' kg');return fmt(v<100?Math.ceil(v/5)*5:Math.ceil(v/10)*10)+' '+u};
+function shopItems(){const d=G.shop.days;return SHOP.map(x=>{const tot=x[2]*d;return{k:x[1],sh:x[0],n:x[1],q:fq(tot,x[3]),pk:x[4]?Math.ceil(tot/x[4]-0.01)+' × '+x[5]:'',note:x[6]}}).concat(G.shop.extra.map((e,i)=>({k:'x'+i+':'+e.n,sh:'Друго',n:e.n,q:e.q||'',pk:'',note:'',xi:i})))}
+function renderShop(){$('sdays').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===G.shop.days));
+  const L=shopItems(),done=L.filter(x=>G.shop.chk[x.k]).length;$('ssum').textContent=done+' од '+L.length+' во кошничката';
+  $('shide').textContent=G.shop.hide?'Покажи ги штиклираните':'Скриј ги штиклираните';
+  const by={};L.forEach(x=>(by[x.sh]=by[x.sh]||[]).push(x));
+  $('slist').innerHTML=Object.entries(by).map(([sh,xs])=>{const vis=xs.filter(x=>!(G.shop.hide&&G.shop.chk[x.k]));if(!vis.length)return'';
+    return'<div class="sh"><h3>'+esc(sh)+'</h3>'+vis.map(x=>'<label class="si'+(G.shop.chk[x.k]?' done':'')+'"><input type="checkbox" data-sk="'+esc(x.k)+'"'+(G.shop.chk[x.k]?' checked':'')+'><div class="m"><b>'+esc(x.n)+'</b>'+((x.pk||x.note)?'<small>'+esc([x.pk&&'≈ '+x.pk,x.note].filter(Boolean).join(' · '))+'</small>':'')+'</div><span class="q">'+esc(x.q)+'</span>'+(x.xi!=null?'<button class="x" data-xd="'+x.xi+'" aria-label="Отстрани">✕</button>':'')+'</label>').join('')+'</div>'}).join('')||'<p class="hint">Сè е во кошничката. 🛒</p>'}
+$('sdays').onclick=e=>{const b=e.target.closest('[data-v]');if(b){G.shop.days=+b.dataset.v;save();renderShop()}};
+$('slist').addEventListener('change',e=>{const k=e.target.dataset.sk;if(k==null)return;if(e.target.checked)G.shop.chk[k]=1;else delete G.shop.chk[k];save();renderShop()});
+$('slist').addEventListener('click',e=>{const b=e.target.closest('[data-xd]');if(b){e.preventDefault();const i=+b.dataset.xd,x=G.shop.extra[i];G.shop.extra.splice(i,1);G.shop.chk={};save();renderShop()}});
+$('shide').onclick=()=>{G.shop.hide=G.shop.hide?0:1;save();renderShop()};
+$('sreset').onclick=()=>{if(!Object.keys(G.shop.chk).length||confirm('Да се тргнат сите штиклирања?')){G.shop.chk={};save();renderShop()}};
+$('xadd').onclick=()=>{const nm=$('xn').value.trim();if(!nm){$('xn').focus();return}G.shop.extra.push({n:nm,q:$('xq').value.trim()});$('xn').value=$('xq').value='';save();renderShop()};
+$('sshare').onclick=async()=>{const L=shopItems().filter(x=>!G.shop.chk[x.k]),by={};L.forEach(x=>(by[x.sh]=by[x.sh]||[]).push(x));
+  const txt='Купување за '+G.shop.days+' дена\n'+Object.entries(by).map(([sh,xs])=>'\n'+sh+'\n'+xs.map(x=>'☐ '+x.n+(x.q?' – '+x.q:'')).join('\n')).join('\n');
+  try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt);$('ssum').textContent='Листата е копирана.'}catch(e){}};
+renderPlan();renderW();renderF();renderWt();renderShop();hero();
 }
 </script>
 <script src="upd.js"></script>

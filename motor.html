@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 22:30">
+<meta name="appv" content="2026-12-02 02:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мотор</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -20,6 +20,17 @@
 .st{flex:none;width:12px;height:12px;border-radius:50%}
 .st.ok{background:var(--ok)}.st.warn{background:#f59f00}.st.no{background:var(--no)}
 .item .v small{text-align:right}
+.rs{display:flex;align-items:baseline;gap:10px}.rs .sc{font-size:clamp(44px,13vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.rs .sc small{font-size:.4em;font-weight:500;opacity:.8}
+.rcard{border-radius:20px;padding:16px;margin-top:12px;color:#fff}
+.rcard .t1{font-size:15px;opacity:.9}.rcard .t2{font-size:19px;font-weight:700;margin-top:6px;line-height:1.25}.rcard .t3{font-size:14px;opacity:.92;margin-top:4px}
+.c0{background:#c92a2a}.c1{background:#d9480f}.c2{background:#e67700}.c3{background:#2b8a3e}.c4{background:#087f5b}.cx{background:#495057}
+.hrs{display:flex;gap:3px;margin-top:14px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.hrs::-webkit-scrollbar{display:none}
+.hrs div{flex:0 0 30px;display:grid;justify-items:center;gap:3px;font-size:11px}
+.hrs i{display:block;width:100%;border-radius:5px;background:rgba(255,255,255,.85)}
+.hrs .bx{height:56px;width:100%;display:flex;align-items:flex-end;background:rgba(0,0,0,.15);border-radius:6px}
+.bdg{flex:none;min-width:48px;text-align:center;font-weight:800;border-radius:10px;padding:5px 8px;color:#fff;font-variant-numeric:tabular-nums}
+.loc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.loc b{flex:1}
+.gs{display:grid;gap:6px;margin-top:8px}.gs button{text-align:left;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:8px 12px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -27,9 +38,19 @@
 <a class="back" href="./">‹ Почетна</a>
 <h1>Мотор</h1>
 <div class="hero" id="hero"></div>
-<div class="tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">Сервис</button><button role="tab" data-t="2" aria-selected="false">Возења и гориво</button></div>
+<div class="tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="0" aria-selected="true">Возење денес?</button><button role="tab" data-t="1" aria-selected="false">Сервис</button><button role="tab" data-t="2" aria-selected="false">Возења и гориво</button></div>
 
-<section id="t1">
+<section id="t0">
+  <div class="card loc"><b id="locN">Локација не е избрана</b><button class="btn sm" id="locG">📍 Моја локација</button></div>
+  <div class="card" id="locS" hidden><label class="f">Или пребарај град<input id="locQ" placeholder="пр. Скопје, Битола…" autocomplete="off"></label><div class="gs" id="locR"></div></div>
+  <div id="rmsg" class="hint" role="status" aria-live="polite"></div>
+  <div id="rToday"></div><div id="rTom"></div>
+  <h2>Следните 7 дена</h2>
+  <div class="list" id="rWeek"></div>
+  <p class="hint" id="rUpd"></p>
+  <details><summary>Како се пресметува оценката</summary><p class="hint" style="margin:0">Секој час почнува од 10 и се одзема за: дожд и веројатност за дожд, мокар пат после дожд, ветер и удари на ветер, студено (под 12 °C, многу под 8 °C и опасност од мраз под 3 °C), ладен асфалт (температура на површината под 10 °C), темно, магла, снег и грмотевици. Слободните часови се земаат од твојот распоред: по дневна 19–21 ч, на ден со ноќна 9–17 ч, прв ден по ноќна од 13 ч, слободен ден 8–21 ч. Прогнозата е од Open-Meteo. Оценката е помош, секогаш погледни го и небото.</p></details>
+</section>
+<section id="t1" hidden>
   <div class="card"><div class="g2"><label class="f">Модел<input id="model" placeholder="на пр. Yamaha MT-07"></label><label class="f">Километража сега<input id="km" type="number" inputmode="numeric" min="0"></label></div></div>
   <h2>Одржување</h2>
   <div class="list" id="items"></div>
@@ -57,6 +78,7 @@
   <div class="list" id="log"></div>
 </section>
 </div>
+<script src="core.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -108,7 +130,79 @@ $('lt').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$('lt').qu
 $('fd').value=$('rd').value=today();
 $('fadd').onclick=()=>{const km=num($('fo').value),l=num($('fl').value);if(!l){$('fl').focus();return}S.log.push({t:'f',d:$('fd').value||today(),km:km||num(S.km),l,p:num($('fp').value)});if(km>num(S.km))S.km=km;$('fl').value='';$('fo').value='';save();render()};
 $('radd').onclick=()=>{const k=num($('rk').value);if(!k){$('rk').focus();return}S.log.push({t:'r',d:$('rd').value||today(),k,n:$('rn').value.trim()});S.km=num(S.km)+k;$('rk').value=$('rn').value='';save();render()};
-document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));$('t1').hidden=b.dataset.t!=='1';$('t2').hidden=b.dataset.t!=='2'};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));['0','1','2'].forEach(k=>$('t'+k).hidden=b.dataset.t!==k)};
+/* ===== Возење денес? ===== */
+const WD=['недела','понеделник','вторник','среда','четврток','петок','сабота'];
+function hourScore(h,prev3){let s=10;const why=[];const pen=(v,w)=>{if(v>0){s-=v;why.push([v,w])}};
+  const t=h.t,c=h.wc;
+  if(c>=71&&c<=77||c===85||c===86){pen(8,'снег')}
+  if(c>=95){pen(6,'грмотевици')}
+  if(c===45||c===48)pen(2,'магла');
+  if(h.pr>0.2)pen(4,'дожд');else if(h.pp>70)pen(4,'дожд');else if(h.pp>40)pen(2.5,'можен дожд');else if(h.pp>20)pen(1,'можен дожд');
+  if(h.pr<=0.2&&prev3>0.5)pen(2,'мокар пат');
+  if(t<3)pen(6,'опасност од мраз');else if(t<5)pen(5,'студено');else if(t<8)pen(3.5,'студено');else if(t<12)pen(2,'студено');else if(t<15)pen(0.5,'свежо');else if(t>33)pen(1.5,'жешко');
+  if(h.st!=null){if(h.st<5)pen(1.5,'ладен асфалт');else if(h.st<10)pen(0.75,'ладен асфалт')}
+  if(h.g>60)pen(4,'силен ветер');else if(h.g>45)pen(2.5,'ветер');else if(h.g>35||h.w>25)pen(1,'ветер');
+  if(!h.day)pen(2,'темно');
+  return{s:Math.max(0,Math.min(10,s)),why:why.sort((a,b)=>b[0]-a[0]).map(x=>x[1])}}
+function freeHours(k){const i=idx(k),c=code(i),b=base(i);
+  if(c==='B')return null;if(c==='D')return[19,21,'по дневна'];if(c==='N')return[9,17,'пред ноќна'];
+  if(c==='R'&&b.t==='R'&&b.r===1)return[13,21,'прв ден по ноќна'];return[8,21,'слободен ден']}
+let WX=null;
+function hoursOf(k){if(!WX)return[];const H=WX.hourly,out=[];H.time.forEach((tm,j)=>{if(tm.slice(0,10)!==k)return;
+  const prev3=[1,2,3].reduce((a,d)=>a+(H.precipitation[j-d]||0),0);
+  const h={hr:+tm.slice(11,13),t:H.temperature_2m[j],pp:H.precipitation_probability[j]??0,pr:H.precipitation[j]||0,w:H.wind_speed_10m[j]||0,g:H.wind_gusts_10m[j]||0,wc:H.weather_code[j]||0,day:H.is_day[j],st:H.soil_temperature_0cm?H.soil_temperature_0cm[j]:null};
+  Object.assign(h,hourScore(h,prev3));out.push(h)});return out}
+const part=h=>h<11?'наутро':h<14?'напладне':h<18?'попладне':'навечер';
+function bestWindow(hs,a,b){const L=hs.filter(h=>h.hr>=a&&h.hr<=b);if(!L.length)return null;let best=null;
+  for(let i=0;i<L.length;i++)for(let j=i;j<L.length;j++){const seg=L.slice(i,j+1),avg=seg.reduce((x,h)=>x+h.s,0)/seg.length,mn=Math.min(...seg.map(h=>h.s));if(mn<avg-2)continue;
+    const val=avg+Math.min(seg.length,4)*0.15;if(!best||val>best.val)best={val,avg,a:seg[0].hr,b:seg[seg.length-1].hr+1,seg}}
+  return best}
+const cls=s=>s>=8.5?'c4':s>=7?'c3':s>=5?'c2':s>=3?'c1':'c0';
+function dayText(k,hs){const fr=freeHours(k);if(!fr)return{s:null,t2:'Боледување: без возење',t3:''};
+  if(!hs.length)return{s:null,t2:'Нема прогноза',t3:''};
+  const now=new Date(),isT=k===todayK(),a=Math.max(fr[0],isT?now.getHours()+(now.getMinutes()>30?1:0):0),b=fr[1];
+  if(a>b)return{s:null,t2:'За денес слободните часови поминаа',t3:'Погледни го утре.'};
+  const w=bestWindow(hs,a,b);if(!w)return{s:null,t2:'Нема прогноза за слободните часови',t3:''};
+  const sc=Math.round(w.avg);let t2,t3='';
+  if(sc>=5){t2=sc+'/10 за возење '+part(w.a)+' ('+w.a+'–'+w.b+' ч)';const after=hs.find(h=>h.hr>=w.b&&h.hr<=b+1&&h.s<=w.avg-2);if(after)t3='После '+after.hr+' ч '+(after.why[0]||'полошо');
+    const tmin=Math.min(...w.seg.map(h=>h.t)),tmax=Math.max(...w.seg.map(h=>h.t));t3=(t3?t3+' · ':'')+(Math.round(tmin)===Math.round(tmax)?Math.round(tmin):Math.round(tmin)+'–'+Math.round(tmax))+' °C'}
+  else{const why=[...new Set(w.seg.flatMap(h=>h.why))].slice(0,2).join(', ');t2=sc+'/10: подобро без мотор';t3=why?'Причина: '+why:''}
+  return{s:sc,t2,t3,w,fr}}
+function gear(w){if(!w)return'';const t=Math.min(...w.seg.map(h=>h.t)),rain=w.seg.some(h=>h.pp>30||h.pr>0.2);const g=[];
+  if(t<10)g.push('зимски ракавици и топол слој');else if(t<16)g.push('јакна со постава');if(rain)g.push('кишна опрема');if(w.seg.some(h=>!h.day))g.push('рефлектирачки елек');if(w.seg.some(h=>h.st!=null&&h.st<10))g.push('гумите се ладни, првите km полека');
+  return g.length?'Опрема: '+g.join(', ')+'.':''}
+function hourStrip(hs,fr){const L=hs.filter(h=>h.hr>=6&&h.hr<=23);return'<div class="hrs" aria-hidden="true">'+L.map(h=>{const fre=fr&&h.hr>=fr[0]&&h.hr<=fr[1];return'<div style="opacity:'+(fre?1:.45)+'"><span>'+Math.round(h.t)+'°</span><span class="bx"><i style="height:'+Math.max(4,h.s*10)+'%"></i></span><span>'+h.hr+'</span></div>'}).join('')+'</div>'}
+function renderRide(){const L=S.loc;$('locN').textContent=L?'📍 '+L.n:'Локација не е избрана';$('locS').hidden=!!L&&!$('locS').dataset.open;
+  if(!WX){$('rToday').innerHTML=$('rTom').innerHTML=$('rWeek').innerHTML='';$('rUpd').textContent='';return}
+  const t0=idx(todayK());
+  [[t0,'rToday','Денес'],[t0+1,'rTom','Утре']].forEach(([i,id,lab])=>{const k=fromIdx(i),hs=hoursOf(k),d=dayText(k,hs),fr=freeHours(k);
+    $(id).innerHTML='<div class="rcard '+(d.s==null?'cx':cls(d.s))+'"><div class="t1">'+lab+', '+WD[new Date(k+'T12:00').getDay()]+(fr?' · '+fr[2]+' ('+fr[0]+'–'+(fr[1]+1)+' ч)':'')+'</div>'+
+      (d.s!=null?'<div class="rs"><span class="sc">'+d.s+'<small>/10</small></span></div>':'')+'<div class="t2">'+esc(d.s!=null?d.t2.replace(/^\d+\/10:? ?/,'').replace(/^./,c=>c.toUpperCase()):d.t2)+'</div>'+(d.t3?'<div class="t3">'+esc(d.t3)+'</div>':'')+(d.s>=5?'<div class="t3">'+esc(gear(d.w))+'</div>':'')+(hs.length?hourStrip(hs,fr):'')+'</div>';const st=$(id).querySelector('.hrs');if(st&&fr){const tgt=Math.max(6,(d.w?d.w.a:fr[0])-2);st.scrollLeft=(tgt-6)*33}});
+  const wk=[];for(let i=t0;i<t0+7;i++){const k=fromIdx(i),hs=hoursOf(k);if(!hs.length)continue;wk.push({i,k,d:dayText(k,hs)})}
+  const best=wk.filter(x=>x.d.s!=null&&x.d.w).sort((a,b)=>b.d.w.avg-a.d.w.avg)[0];
+  $('rWeek').innerHTML=wk.map(x=>{const dt=new Date(x.k+'T12:00'),c=code(x.i);return'<div class="item"><span class="bdg '+(x.d.s==null?'cx':cls(x.d.s))+'">'+(x.d.s==null?'–':x.d.s+'/10')+'</span><div class="m"><b>'+WD[dt.getDay()]+' '+dt.getDate()+'.'+(dt.getMonth()+1)+(best&&best.k===x.k?' · најдобар ден ★':'')+'</b><small>'+esc(TY[c]?TY[c].n:'')+' · '+esc(x.d.t2.replace(/^\d+\/10:? ?/,''))+'</small></div></div>'}).join('');
+  $('rUpd').textContent='Прогноза од Open-Meteo, обновена '+new Date(WX.at).toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' ч.';
+  const d=dayText(todayK(),hoursOf(todayK()));S.ride={d:todayK(),s:d.s,t:d.t2};save()}
+async function loadWx(force){if(!S.loc)return;const c=S.wx;if(!force&&c&&c.lat===S.loc.lat&&c.lon===S.loc.lon&&Date.now()-c.at<36e5){WX=c;renderRide();return}
+  $('rmsg').textContent='Се вчитува прогнозата…';
+  try{const u='https://api.open-meteo.com/v1/forecast?latitude='+S.loc.lat+'&longitude='+S.loc.lon+'&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m,weather_code,is_day,soil_temperature_0cm&timezone=auto&forecast_days=8';
+    const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();WX={at:Date.now(),lat:S.loc.lat,lon:S.loc.lon,hourly:j.hourly};S.wx=WX;save();$('rmsg').textContent=''}
+  catch(e){if(c){WX=c;$('rmsg').textContent='Нема интернет, се прикажува последната прогноза.'}else $('rmsg').textContent='Не можам да ја вчитам прогнозата. Провери го интернетот.'}
+  renderRide()}
+$('locG').onclick=()=>{if(!navigator.geolocation){$('locS').hidden=false;return}$('rmsg').textContent='Се бара локацијата…';
+  navigator.geolocation.getCurrentPosition(async p=>{const lat=+p.coords.latitude.toFixed(3),lon=+p.coords.longitude.toFixed(3);let nm='Моја локација';
+      S.loc={lat,lon,n:nm+' ('+lat.toFixed(2)+', '+lon.toFixed(2)+')'};save();$('locS').dataset.open='';loadWx(true)},
+    ()=>{$('rmsg').textContent='Локацијата не е дозволена. Пребарај го градот.';$('locS').hidden=false;$('locS').dataset.open='1'},{timeout:15000,maximumAge:6e5})};
+$('locN').onclick=()=>{$('locS').dataset.open='1';$('locS').hidden=false};
+let qT;$('locQ').addEventListener('input',e=>{clearTimeout(qT);const q=e.target.value.trim();if(q.length<2){$('locR').innerHTML='';return}
+  qT=setTimeout(async()=>{try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name='+encodeURIComponent(q));const j=await r.json();const R=j.results||[];
+    $('locR').innerHTML=R.length?R.map((x,i)=>'<button data-gi="'+i+'">'+esc(x.name)+(x.admin1?', '+esc(x.admin1):'')+(x.country?', '+esc(x.country):'')+'</button>').join(''):'<p class="hint">Нема резултати.</p>';
+    $('locR').onclick=ev=>{const b=ev.target.closest('[data-gi]');if(!b)return;const x=R[+b.dataset.gi];S.loc={lat:+x.latitude.toFixed(3),lon:+x.longitude.toFixed(3),n:x.name};save();$('locQ').value='';$('locR').innerHTML='';$('locS').dataset.open='';loadWx(true)}}
+  catch(err){$('locR').innerHTML='<p class="hint">Нема врска.</p>'}},400)});
+if(!S.loc){$('locS').hidden=false;$('locS').dataset.open='1';$('rmsg').textContent='Избери локација за прогнозата.'}
+renderRide();loadWx(false);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.loc)loadWx(false)});
 render();
 }
 </script>

@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 22:45">
+<meta name="appv" content="2026-12-02 02:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -163,7 +163,7 @@ $('upd').onclick=async()=>{$('upd').textContent='Се освежува…';try{c
 /* лично */
 try{const T=JSON.parse(localStorage.getItem('trade-v1'));if(T&&T.trades){const tk=todayK(),p=T.trades.filter(t=>t.d===tk).reduce((a,t)=>a+t.pnl,0),nt=T.trades.filter(t=>t.d===tk).length;$('trv').textContent=(p>0?'+':p<0?'−':'')+'$'+Math.abs(Math.round(p));$('trs').textContent='денес · '+nt+(nt===1?' трејд':' трејдови')}}catch(e){}
 try{const G=JSON.parse(localStorage.getItem('gym-v1'));if(G){const f=(G.food||{})[todayK()]||[],pr=f.reduce((a,x)=>a+x.p,0),w=(G.wt||[]).slice().sort((a,b)=>a.d<b.d?-1:1).pop();$('gyv').textContent=Math.round(pr)+' g';$('gys').textContent='протеини денес'+(w?' · '+String(w.k).replace('.',',')+' kg':'')}}catch(e){}
-try{const M=JSON.parse(localStorage.getItem('motor-v1'));if(M&&M.km){$('mov').textContent=Math.round(M.km).toLocaleString('de-DE')+' km';$('mos').textContent=M.model||''}}catch(e){}
+try{const M=JSON.parse(localStorage.getItem('motor-v1'));if(M){if(M.km)$('mov').textContent=Math.round(M.km).toLocaleString('de-DE')+' km';const rd=M.ride&&M.ride.d===todayK()&&M.ride.s!=null;$('mos').textContent=rd?'Возење денес: '+M.ride.s+'/10':(M.model||'')}}catch(e){}
 /* фамилија */
 try{const n=(window.TESTOVI||[]).length,m=(window.CASOVI||[]).length;$('fs').textContent=n+' тестови · '+m+' подготовки за час · PDF'}catch(e){}
 /* испит */
