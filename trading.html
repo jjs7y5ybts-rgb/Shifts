@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 22:30">
+<meta name="appv" content="2026-12-02 04:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Трејдинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -16,6 +16,7 @@
    COLOUR+TYPE: near-black navy hero, green/red P&L, amber warnings; Rubik with tabular numbers
    LAYOUT: tabs journal / stats / rules / sessions / Trading 212 */
 .hero{background:#0f1b2d}
+.tabs.t6{flex-wrap:wrap}.tabs.t6 button{flex:1 0 30%}
 .meter{margin-top:10px;font-size:14px}.meter .bar{background:rgba(255,255,255,.18)}.meter .bar i{background:#51cf66}
 .meter.dng .bar i{background:#ff6b6b}.meter.wrn .bar i{background:#fcc419}
 .dir{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -39,7 +40,7 @@
 <h1>Трејдинг</h1>
 <div class="hero" id="hero"></div>
 <div id="guard"></div>
-<div class="tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">Дневник</button><button role="tab" data-t="2" aria-selected="false">Статистика</button><button role="tab" data-t="3" aria-selected="false">Правила</button><button role="tab" data-t="4" aria-selected="false">Сесии</button><button role="tab" data-t="5" aria-selected="false">T212</button></div>
+<div class="tabs t6" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">Дневник</button><button role="tab" data-t="6" aria-selected="false">Topstep</button><button role="tab" data-t="2" aria-selected="false">Статистика</button><button role="tab" data-t="3" aria-selected="false">Правила</button><button role="tab" data-t="4" aria-selected="false">Сесии</button><button role="tab" data-t="5" aria-selected="false">T212</button></div>
 
 <section id="t1">
   <div class="card">
@@ -54,6 +55,22 @@
     <button class="btn" id="add">Зачувај трејд</button>
   </div>
   <div id="tl"></div>
+</section>
+
+<section id="t6" hidden>
+  <div class="seg" id="tsph"><button data-v="c">Combine</button><button data-v="x">Express Funded</button></div>
+  <div class="chips" id="tssz" style="margin-top:8px"><button class="chip" data-v="50">50K</button><button class="chip" data-v="100">100K</button><button class="chip" data-v="150">150K</button></div>
+  <div id="tsout"></div>
+  <h2>Колку договори?</h2>
+  <div class="card"><div class="g3"><label class="f">Инструмент<select id="psi"><option>MES</option><option>MNQ</option><option>ES</option><option>NQ</option></select></label><label class="f">Стоп (поени)<input id="pss" type="number" inputmode="decimal" step="0.25" placeholder="пр. 4"></label><label class="f">Ризик ($)<input id="psr" type="number" inputmode="numeric"></label></div><div id="psout" style="margin-top:10px"></div></div>
+  <h2>Шанса да поминеш</h2>
+  <div class="card"><div id="mcout"></div><button class="btn sec" id="mcgo">Пресметај од мојот дневник</button></div>
+  <details><summary>Поставки на сметката</summary>
+    <label class="f">Сметката почна на (трејдовите пред тоа не се бројат)<input id="a_from" type="date"></label>
+    <div class="g2" style="margin-top:8px"><label class="f">Консистентност (%)<input id="a_cons" type="number" inputmode="numeric"></label><label class="f">Затвори до (CT)<input id="a_flat" type="time"></label></div>
+    <div id="xfaSet"><b style="display:block;margin-top:12px">Express Funded исплата</b><div class="g2" style="margin-top:8px"><label class="f">Добитен ден = барем ($)<input id="x_wd" type="number" inputmode="numeric"></label><label class="f">Потребни добитни денови<input id="x_n" type="number" inputmode="numeric"></label><label class="f">Макс. исплата (% од профитот)<input id="x_pc" type="number" inputmode="numeric"></label><label class="f">Макс. исплата ($)<input id="x_cap" type="number" inputmode="numeric"></label><label class="f">Твој дел (%)<input id="x_sp" type="number" inputmode="numeric"></label></div></div>
+    <p class="hint">Почетните бројки се од Topstep Help Center (декември 2026): Combine 50K/100K/150K, цел $3.000/$6.000/$9.000, максимален пад $2.000/$3.000/$4.500, макс. 5/10/15 договори (10 микро = 1 мини), консистентност 55%, затворање до 15:10 CT. Правилата се менуваат, провери ги во твојот Topstep профил. Ова не е финансиски совет.</p>
+  </details>
 </section>
 
 <section id="t2" hidden>
@@ -115,7 +132,8 @@ const cls=v=>v>0?'pos':v<0?'neg':'';
 const TK=todayK();
 const INS={MES:5,MNQ:2,MYM:0.5,M2K:5,ES:50,NQ:20,YM:5,RTY:50,MCL:100,CL:1000,MGC:10,GC:100};
 let T;try{T=JSON.parse(localStorage.getItem('trade-v1'))}catch(e){}
-T=Object.assign({acct:{start:50000,target:3000,dll:1000,mll:2000,maxc:5,fee:0},rules:{maxt:5,streak:2,risk:250,night:'1'},trades:[],ins:'MES',t212:{cur:'€',plan:0,dep:[],hold:[],div:[]}},T||{});
+T=Object.assign({acct:{start:50000,target:3000,dll:0,mll:2000,maxc:5,fee:0},rules:{maxt:5,streak:2,risk:250,night:'1'},trades:[],ins:'MES',t212:{cur:'€',plan:0,dep:[],hold:[],div:[]}},T||{});
+T.acct=Object.assign({ph:'c',from:'',cons:55,flat:'15:10'},T.acct);T.xfa=Object.assign({wd:150,n:5,pc:50,cap:5000,sp:90},T.xfa||{});
 const save=()=>{try{localStorage.setItem('trade-v1',JSON.stringify(T))}catch(e){}};
 const dk=k=>{const[y,m,d]=k.split('-');return +d+'.'+ +m+'.'};
 /* состојба на смената за даден датум */
@@ -123,7 +141,7 @@ function shiftState(k){const i=idx(k),c=code(i),b=base(i);
   if(c==='D')return['D','дневна смена 07–19'];if(c==='N')return['N','ноќна смена од 19'];
   if(c==='R'&&b.t==='R'&&b.r===1)return['A','прв ден по ноќна'];return['F','слободен ден']}
 /* сметка */
-function acct(){const A=T.acct,tr=T.trades.slice().sort((a,b)=>(a.d+a.id)<(b.d+b.id)?-1:1);let bal=n(A.start),hi=bal;const days={};
+function acct(){const A=T.acct,tr=T.trades.filter(t=>!A.from||t.d>=A.from).slice().sort((a,b)=>(a.d+a.id)<(b.d+b.id)?-1:1);let bal=n(A.start),hi=bal;const days={};
   tr.forEach(t=>{days[t.d]=(days[t.d]||0)+t.pnl});
   Object.keys(days).sort().forEach(d=>{bal+=days[d];if(d<TK)hi=Math.max(hi,bal)});
   const today=days[TK]||0,thr=Math.min(hi-n(A.mll),n(A.start));
@@ -214,8 +232,55 @@ $('hadd').onclick=()=>{const k=$('hk').value.trim().toUpperCase();if(!k){$('hk')
 $('vadd').onclick=()=>{const a=n($('va').value);if(!a){$('va').focus();return}T.t212.div.push({d:$('vd').value||TK,k:$('vk').value.trim().toUpperCase(),a});$('va').value=$('vk').value='';save();t212()};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tx]');if(t){T.trades=T.trades.filter(x=>x.id!==+t.dataset.tx);save();all()}
   const d=e.target.closest('[data-dx]');if(d){T.t212.dep.splice(+d.dataset.dx,1);save();t212()}const h=e.target.closest('[data-hx]');if(h){T.t212.hold.splice(+h.dataset.hx,1);save();t212()}const v=e.target.closest('[data-vx]');if(v){T.t212.div.splice(+v.dataset.vx,1);save();t212()}});
-document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));[1,2,3,4,5].forEach(j=>$('t'+j).hidden=b.dataset.t!=j);if(b.dataset.t==='2')stats();if(b.dataset.t==='4')sessions()};
-function all(){hero();renderList();stats();t212();fillRules()}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));[1,2,3,4,5,6].forEach(j=>$('t'+j).hidden=b.dataset.t!=j);if(b.dataset.t==='6')topstep();if(b.dataset.t==='2')stats();if(b.dataset.t==='4')sessions()};
+
+/* ===== Topstep тракер ===== */
+const PV={MES:5,MNQ:2,ES:50,NQ:20},MICRO={MES:1,MNQ:1,ES:0,NQ:0};
+const SZ={50:[50000,3000,2000,5],100:[100000,6000,3000,10],150:[150000,9000,4500,15]};
+function ctToLocal(hm){const[h,m]=hm.split(':').map(Number),now=new Date(),y=now.getFullYear(),mo=now.getMonth(),d=now.getDate();
+  // најди UTC момент кога во Чикаго е h:m денес
+  const guess=Date.UTC(y,mo,d,h+6,m);const f=t=>{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(t));return +p.find(x=>x.type==='hour').value*60+ +p.find(x=>x.type==='minute').value};
+  let t=guess;t+=((h*60+m)-f(t))*60000;return new Date(t)}
+const hm=d=>d.toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Skopje'});
+function topstep(){const A=T.acct,X=T.xfa,a=acct(),ph=A.ph;
+  $('tsph').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===ph));
+  $('tssz').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',SZ[b.dataset.v][0]===n(A.start)));$('xfaSet').hidden=ph!=='x';
+  const days=Object.entries(a.days).sort(),prof=a.prog,best=days.reduce((m,[d,v])=>Math.max(m,v),0),cons=(n(A.cons)||55)/100,ins=$('psi').value||'MES',q=Math.max(1,n($('qty').value)||1);
+  let h='';const dist=a.dist,ptsMES=dist/5,ptsMNQ=dist/2;
+  h+='<div class="card"><b>До максималниот пад (MLL)</b><div class="kpis"><div class="kpi">Остануваат<b class="'+(dist<n(A.mll)*0.3?'neg':'')+'">'+usd(dist)+'</b></div><div class="kpi">Граница<b>'+usd(a.thr)+'</b></div><div class="kpi">MES (1 дог.)<b>'+f2(ptsMES)+' пое.</b></div><div class="kpi">MNQ (1 дог.)<b>'+f2(ptsMNQ)+' пое.</b></div></div>'+
+    '<p class="hint" style="margin:8px 0 0">Со '+q+' '+esc($('ins').value)+' договори: '+f2(dist/((INS[$('ins').value]||5)*q))+' поени до границата. Границата ја следи највисокиот баланс на крајот на ден и застанува на почетниот баланс'+(a.thr>=n(A.start)?' (веќе застана)':'')+'. Се брои и отворената (нереализирана) загуба.</p></div>';
+  if(ph==='c'){const effT=Math.max(n(A.target),best/cons),left=Math.max(0,effT-prof),safe=n(A.target)*cons;
+    h+='<div class="card"><b>Цел и консистентност</b><div class="kpis"><div class="kpi">Профит<b class="'+cls(prof)+'">'+sgn(prof)+'</b></div><div class="kpi">Вистинска цел<b>'+usd(effT)+'</b></div><div class="kpi">Уште до целта<b>'+usd(left)+'</b></div><div class="kpi">Најдобар ден<b>'+usd(best)+'</b></div></div>'+
+    (effT>n(A.target)?'<div class="alert warn">Најдобриот ден ('+usd(best)+') е над '+Math.round(cons*100)+'% од целта, па целта е зголемена на '+usd(effT)+' (најдобар ден ÷ '+cons+').</div>':'')+
+    '<p class="hint" style="margin:8px 0 0">За целта да остане '+usd(n(A.target))+', ниеден ден да не е над <b>'+usd(safe)+'</b>.'+(a.today>0?' Денес имаш '+usd(a.today)+(a.today<safe?', можеш уште '+usd(safe-a.today)+'.':', над границата си.'):'')+' Трејдинг денови: '+days.length+'.</p>'+
+    (left<=0&&prof>0?'<div class="alert ok">Целта е постигната. Провери во Topstep дали се исполнети сите услови.</div>':'')+'</div>'}
+  else{const wins=days.filter(([d,v])=>v>=n(X.wd)).length,cap=Math.min(Math.max(0,prof)*n(X.pc)/100,n(X.cap));
+    h+='<div class="card"><b>Исплата (Express Funded)</b><div class="kpis"><div class="kpi">Добитни денови<b>'+wins+' / '+X.n+'</b></div><div class="kpi">Профит<b class="'+cls(prof)+'">'+sgn(prof)+'</b></div><div class="kpi">Макс. исплата<b>'+usd(cap)+'</b></div><div class="kpi">Твој дел ('+X.sp+'%)<b>'+usd(cap*n(X.sp)/100)+'</b></div></div>'+
+    '<p class="hint" style="margin:8px 0 0">Добитен ден = '+usd(n(X.wd))+' или повеќе. '+(wins>=n(X.n)?'Условот за денови е исполнет.':'Фалат уште '+(n(X.n)-wins)+' добитни денови.')+' Провери ги условите за исплата во Topstep.</p></div>'}
+  const fl=ctToLocal(A.flat||'15:10'),now=new Date(),mins=Math.round((fl-now)/60000);
+  h+='<div class="card"><b>Затвори ги позициите до '+hm(fl)+' ч</b> (наше време)<p class="hint" style="margin:4px 0 0">'+esc(A.flat||'15:10')+' во Чикаго. '+(mins>0&&mins<24*60?'Уште '+Math.floor(mins/60)+' ч '+(mins%60)+' мин.':'')+' Пазарот не смее да те најде отворен после тоа.</p></div>';
+  $('tsout').innerHTML=h;posSize()}
+const f2=v=>(Math.round(v*100)/100).toLocaleString('de-DE',{maximumFractionDigits:2});
+function posSize(){const ins=$('psi').value,pv=PV[ins],st=n($('pss').value),rk=n($('psr').value)||n(T.rules.risk),fee=n(T.acct.fee),mx=n(T.acct.maxc)*(MICRO[ins]?10:1);
+  if(!$('psr').value&&document.activeElement!==$('psr'))$('psr').placeholder=String(n(T.rules.risk)||250);
+  if(!st){$('psout').innerHTML='<p class="hint" style="margin:0">Внеси колку поени е стопот.</p>';return}
+  const per=st*pv+fee,c=Math.floor(rk/per),cc=Math.min(c,mx||c);
+  $('psout').innerHTML=cc<1?'<div class="alert no">Ни 1 договор не собира во ризик од '+usd(rk)+' (1 '+ins+' со стоп '+f2(st)+' = '+usd(per)+'). Помал стоп или микро договор.</div>':
+    '<div class="alert ok"><b>'+cc+' × '+ins+'</b> · ризик '+usd(cc*per)+' ('+f2(st*4)+' тикови по '+usd(pv/4)+')</div>'+(c>cc?'<p class="hint">Ограничено на '+mx+' '+(MICRO[ins]?'микро ':'')+'договори според сметката.</p>':'')+(per*cc>a_dist()*0.5?'<p class="hint neg">Внимание: тоа е повеќе од половина од она што ти останува до MLL.</p>':'')}
+const a_dist=()=>acct().dist;
+function monte(){const A=T.acct,a=acct(),dv=Object.values(a.days);if(dv.length<10){$('mcout').innerHTML='<p class="hint" style="margin:0">Потребни се барем 10 трејдинг денови во дневникот. Сега имаш '+dv.length+'.</p>';return}
+  const N=4000,MAXD=60,tgt=n(A.target),mll=n(A.mll),start=n(A.start);let pass=0,fail=0,dsum=0;
+  for(let s=0;s<N;s++){let bal=start,hi=start,thr=start-mll,prof=0;for(let d=0;d<MAXD;d++){const v=dv[Math.floor(Math.random()*dv.length)];bal+=v;prof=bal-start;
+      if(bal<=thr){fail++;break}if(prof>=tgt){pass++;dsum+=d+1;break}hi=Math.max(hi,bal);thr=Math.min(hi-mll,start)}}
+  const p=pass/N*100,f=fail/N*100;
+  $('mcout').innerHTML='<div class="kpis"><div class="kpi">Ја стигнуваш целта<b class="pos">'+Math.round(p)+'%</b></div><div class="kpi">Паѓаш на MLL<b class="neg">'+Math.round(f)+'%</b></div><div class="kpi">Просечно денови<b>'+(pass?Math.round(dsum/pass):'—')+'</b></div></div><p class="hint">'+N+' симулации од твоите '+dv.length+' трејдинг денови (по случаен редослед, до '+MAXD+' денови). Ако минатото е како иднината. Не го зема правилото за консистентност.</p>'}
+$('mcgo').onclick=monte;
+$('tsph').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;T.acct.ph=b.dataset.v;save();topstep()};
+$('tssz').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const z=SZ[b.dataset.v];Object.assign(T.acct,{start:z[0],target:z[1],mll:z[2],maxc:z[3]});save();fillRules();hero();topstep()};
+['psi','pss','psr'].forEach(k=>$(k).addEventListener('input',posSize));
+[['a_from','from'],['a_cons','cons'],['a_flat','flat']].forEach(([id,k])=>{$(id).value=T.acct[k]||'';$(id).addEventListener('change',e=>{T.acct[k]=e.target.value;save();all()})});
+['wd','n','pc','cap','sp'].forEach(k=>{$('x_'+k).value=T.xfa[k];$('x_'+k).addEventListener('input',e=>{T.xfa[k]=e.target.value;save();topstep()})});
+function all(){hero();renderList();stats();t212();fillRules();topstep()}
 all();sessions();
 }
 </script>
