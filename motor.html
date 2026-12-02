@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-02 05:30">
+<meta name="appv" content="2026-12-02 06:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мотор</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -20,13 +20,6 @@
 .st{flex:none;width:12px;height:12px;border-radius:50%}
 .st.ok{background:var(--ok)}.st.warn{background:#f59f00}.st.no{background:var(--no)}
 .item .v small{text-align:right}
-.fit{border:2px solid var(--line)}.fit[open]{border-color:#4b4ee0}
-.kss{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:6px}.kss button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;padding:0}
-.kss button[aria-pressed=true]{background:#4b4ee0;color:#fff;border-color:#4b4ee0}
-.pvt{height:180px;border-radius:16px;display:grid;place-items:center;text-align:center;font-size:18px;font-weight:700;color:#fff;background:#495057;margin-top:10px;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
-.pvt.go{background:#e03131;font-size:30px}.pvt.wait{background:#343a40}
-.res{border-radius:16px;padding:14px;margin-top:12px;color:#fff}.res b{font-size:22px;display:block}.res.g{background:#2b8a3e}.res.a{background:#e67700}.res.r{background:#c92a2a}
-.acts{display:grid;gap:8px;margin-top:10px}.acts a,.acts button{display:block;text-align:center;min-height:48px;line-height:48px;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;text-decoration:none;font:inherit;font-weight:700;border:0;cursor:pointer}
 .rs{display:flex;align-items:baseline;gap:10px}.rs .sc{font-size:clamp(44px,13vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.rs .sc small{font-size:.4em;font-weight:500;opacity:.8}
 .rcard{border-radius:20px;padding:16px;margin-top:12px;color:#fff}
 .rcard .t1{font-size:15px;opacity:.9}.rcard .t2{font-size:19px;font-weight:700;margin-top:6px;line-height:1.25}.rcard .t3{font-size:14px;opacity:.92;margin-top:4px}
@@ -48,20 +41,6 @@
 <div class="tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="0" aria-selected="true">Возење денес?</button><button role="tab" data-t="1" aria-selected="false">Сервис</button><button role="tab" data-t="2" aria-selected="false">Возења и гориво</button></div>
 
 <section id="t0">
-  <details class="card fit" id="fitD"><summary><b>Спремен за возење?</b> <span id="fitTag"></span></summary>
-    <p class="hint" id="fitIntro" style="margin-top:6px"></p>
-    <div class="lab" style="font-size:14px;color:var(--mut)">1. Колку си поспан сега? (1 = многу буден, 9 = едвај се држам)</div>
-    <div class="kss" id="kss"></div><p class="hint" id="kssL" style="margin:4px 0 0"></p>
-    <div class="g2" style="margin-top:10px"><label class="f">2. Стана последен пат во<input id="fwk" type="time"></label><label class="f">Сон во последните 24 ч (ч)<input id="fsl" type="number" inputmode="decimal" step="0.5"></label></div>
-    <div class="lab" style="font-size:14px;color:var(--mut);margin-top:10px">3. Тест на реакција (1 мин): допри веднаш штом полето стане црвено</div>
-    <div class="pvt" id="pvt" role="button" tabindex="0">Допри за почеток</div>
-    <div id="fitRes"></div>
-    <details style="margin-top:10px"><summary>Контакти и историја</summary>
-      <div class="g3"><label class="f">Кој да те земе<input id="fcn" placeholder="име"></label><label class="f">Телефон<input id="fcp" type="tel" placeholder="07x xxx xxx"></label><label class="f">Такси<input id="ftx" type="tel" placeholder="број"></label></div>
-      <div class="list" id="fitH"></div>
-      <p class="hint">Праговите се груба проценка (не се медицински): црвено ако поспаноста е 7 или повеќе, 3 или повеќе бавни реакции (над 0,5 с), будност над 20 ч или помалку од 5 ч сон. Основа за брзина е твојот просек кога си одморен (поспаност до 4). По ноќна смена ризикот е поголем: во една студија 37,5% од возачите имале скоро-несреќа по ноќна, наспроти 0% по наспан сон. Кафе (~200 mg) со кратка дремка до 15–20 мин најмногу помага.</p>
-    </details>
-  </details>
   <div class="card loc"><b id="locN">Локација не е избрана</b><button class="btn sm" id="locG">📍 Моја локација</button></div>
   <div class="card" id="locS" hidden><label class="f">Или пребарај град<input id="locQ" placeholder="пр. Скопје, Битола…" autocomplete="off"></label><div class="gs" id="locR"></div></div>
   <div id="rmsg" class="hint" role="status" aria-live="polite"></div>
@@ -223,60 +202,6 @@ let qT;$('locQ').addEventListener('input',e=>{clearTimeout(qT);const q=e.target.
   catch(err){$('locR').innerHTML='<p class="hint">Нема врска.</p>'}},400)});
 if(!S.loc){$('locS').hidden=false;$('locS').dataset.open='1';$('rmsg').textContent='Избери локација за прогнозата.'}
 
-/* ===== Спремен за возење? ===== */
-S.fit=S.fit||[];S.fs=Object.assign({cn:'',cp:'',tx:''},S.fs||{});
-const KSSL=['','многу буден','буден','буден','повеќе буден','ни буден ни поспан','малку поспан','поспан, но без мака да останам буден','поспан, мака ми е да останам буден','многу поспан, се борам со сонот'];
-let KSS=0,PV=null;
-const nowM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
-const postNight=()=>{try{const i=idx(todayK()),b=base(i);return code(i)==='R'&&b.t==='R'&&b.r===1&&nowM()<12*60}catch(e){return false}};
-function fitInit(){const pn=postNight();$('fitD').open=pn||!!$('fitD').dataset.o;
-  $('fitIntro').textContent=pn?'Се враќаш од ноќна смена. Пред да седнеш на мотор, одговори на 3-те прашања.':'Брза проверка пред возење, особено по ноќна смена или кратко спиење.';
-  if(pn&&!$('fwk').value)$('fwk').value='17:30';if(pn&&!$('fsl').value)$('fsl').value='1.5';
-  $('kss').innerHTML=[1,2,3,4,5,6,7,8,9].map(k=>'<button data-k="'+k+'" aria-pressed="'+(k===KSS)+'" aria-label="Поспаност '+k+': '+KSSL[k]+'">'+k+'</button>').join('');
-  $('kssL').textContent=KSS?KSSL[KSS]:'';
-  ['cn','cp','tx'].forEach(k=>{if(document.activeElement!==$('f'+k))$('f'+k).value=S.fs[k]||''});fitHist();fitEval()}
-function awakeH(){const w=$('fwk').value;if(!w)return null;const[h,m]=w.split(':').map(Number);let d=nowM()-(h*60+m);if(d<0)d+=1440;return d/60}
-function baseline(){const L=S.fit.filter(x=>x.kss&&x.kss<=4&&x.med).map(x=>x.med).sort((a,b)=>a-b);return L.length>=3?L[Math.floor(L.length/2)]:null}
-function fitEval(){const aw=awakeH(),sl=num($('fsl').value),bl=baseline(),pn=postNight(),why=[];let lvl=0;
-  const up=(l,t)=>{if(l>lvl)lvl=l;why.push([l,t])};
-  if(!KSS&&!PV){$('fitRes').innerHTML='';$('fitTag').textContent='';return}
-  if(KSS>=7)up(2,'поспаност '+KSS);else if(KSS>=5)up(1,'поспаност '+KSS);
-  if(aw!=null){if(aw>20)up(2,'будан си '+Math.round(aw)+' ч');else if(aw>16)up(1,'будан си '+Math.round(aw)+' ч')}
-  if($('fsl').value!==''){if(sl<5)up(2,'само '+String(sl).replace('.',',')+' ч сон');else if(sl<6.5)up(1,String(sl).replace('.',',')+' ч сон')}
-  if(PV){if(PV.lap>=3)up(2,PV.lap+' бавни реакции');else if(PV.lap>=1)up(1,PV.lap+' бавна реакција');
-    if(bl&&PV.med>bl*1.2)up(1,'реакција '+Math.round((PV.med/bl-1)*100)+'% побавна од твојата основа');else if(!bl&&PV.med>330)up(1,'реакција '+PV.med+' ms');
-    if(PV.fs>=3)up(1,PV.fs+' прерани допири')}
-  if(pn)up(1,'утро по ноќна смена');
-  const cl=['g','a','r'][lvl],ttl=['Може, но внимавај','Подобро не со мотор','Не со мотор'][lvl];
-  const txt=[ 'Изгледаш спремно. Вози внимателно.',
-    'Направи кафе-дремка: испиј кафе, легни 15–20 мин, па направи го тестот повторно. Ако мора да тргнеш, подобро со кола или со превоз.',
-    'Остави го моторот. Кафе-дремка и одмор, или нека некој те земе.' ][lvl];
-  let acts='';if(lvl>=1){acts+='<button id="cnap">☕ Кафе-дремка 20 мин</button>';if(S.fs.cp)acts+='<a href="tel:'+esc(S.fs.cp.replace(/\s/g,''))+'">📞 Јави се на '+esc(S.fs.cn||'контакт')+'</a>';if(S.fs.tx)acts+='<a href="tel:'+esc(S.fs.tx.replace(/\s/g,''))+'">🚕 Такси</a>'}
-  const nap=S.fitNap&&S.fitNap>Date.now()?'<p style="margin:8px 0 0">⏳ Дремката завршува во '+new Date(S.fitNap).toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+'. Потоа направи го тестот пак.</p>':'';
-  $('fitRes').innerHTML='<div class="res '+cl+'"><b>'+ttl+'</b>'+txt+(why.length?'<p style="margin:6px 0 0;opacity:.9">Зошто: '+why.sort((a,b)=>b[0]-a[0]).map(x=>x[1]).join(', ')+'.</p>':'')+(PV?'':'<p style="margin:6px 0 0;opacity:.9">За посигурна оценка направи го тестот на реакција.</p>')+nap+(acts?'<div class="acts">'+acts+'</div>':'')+'</div>';
-  $('fitTag').innerHTML='<span class="bdg '+['c3','c2','c0'][lvl]+'" style="font-size:12px;padding:2px 8px">'+['зелено','жолто','црвено'][lvl]+'</span>';
-  const cn=$('cnap');if(cn)cn.onclick=()=>{S.fitNap=Date.now()+20*60000;save();fitEval();try{navigator.vibrate&&navigator.vibrate(50)}catch(e){}};
-  return lvl}
-function fitHist(){const L=S.fit.slice(-8).reverse(),bl=baseline();$('fitH').innerHTML=(bl?'<p class="hint" style="margin:0">Твоја основа (одморен): '+bl+' ms</p>':'<p class="hint" style="margin:0">Направи го тестот 3 пати кога си одморен, за да се пресмета твоја основа.</p>')+L.map(x=>{const d=new Date(x.t);return'<div class="item"><span class="bdg '+['c3','c2','c0'][x.l||0]+'" style="font-size:12px">'+(x.med?x.med+' ms':'–')+'</span><div class="m"><b>'+d.getDate()+'.'+(d.getMonth()+1)+' '+d.toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+'</b><small>поспаност '+(x.kss||'–')+(x.lap!=null?' · бавни '+x.lap:'')+'</small></div></div>'}).join('')}
-$('kss').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;KSS=+b.dataset.k;$('kss').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('kssL').textContent=KSSL[KSS];fitEval()};
-['fwk','fsl'].forEach(k=>$(k).addEventListener('input',fitEval));
-[['fcn','cn'],['fcp','cp'],['ftx','tx']].forEach(([id,k])=>$(id).addEventListener('input',e=>{S.fs[k]=e.target.value.trim();save();fitEval()}));
-$('fitD').addEventListener('toggle',()=>{$('fitD').dataset.o=$('fitD').open?'1':''});
-/* тест на реакција: до 12 дразби или 60 секунди */
-let PT=null;
-function pvtStart(){PT={rts:[],fs:0,t0:performance.now(),state:'wait',tmo:null,shown:0};pvtNext()}
-function pvtNext(){const el=$('pvt');if(PT.rts.length>=12||performance.now()-PT.t0>60000)return pvtEnd();
-  PT.state='wait';el.className='pvt wait';el.textContent='Чекај… ('+PT.rts.length+'/12)';
-  clearTimeout(PT.tmo);PT.tmo=setTimeout(()=>{PT.state='go';PT.shown=performance.now();el.className='pvt go';el.textContent='ДОПРИ!';
-    PT.tmo=setTimeout(()=>{if(PT&&PT.state==='go'){PT.rts.push(3000);pvtNext()}},3000)},2000+Math.random()*4000)}
-function pvtEnd(){clearTimeout(PT.tmo);const r=PT.rts.slice().sort((a,b)=>a-b),med=Math.round(r[Math.floor(r.length/2)]||0),lap=PT.rts.filter(x=>x>500).length;
-  PV={med,lap,fs:PT.fs};PT=null;const el=$('pvt');el.className='pvt';el.innerHTML='Средна реакција '+med+' ms<br><small style="font-weight:500">бавни: '+lap+' · прерани: '+PV.fs+' · допри за нов тест</small>';
-  const l=fitEval();S.fit.push({t:Date.now(),kss:KSS||null,med,lap,l});if(S.fit.length>60)S.fit.splice(0,S.fit.length-60);save();fitHist()}
-$('pvt').addEventListener('pointerdown',e=>{e.preventDefault();if(!PT){pvtStart();return}
-  if(PT.state==='go'){const rt=performance.now()-PT.shown;clearTimeout(PT.tmo);PT.rts.push(Math.round(rt));pvtNext()}
-  else if(PT.state==='wait'){PT.fs++;$('pvt').textContent='Прерано! Чекај црвено.';pvtNext()}});
-$('pvt').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();$('pvt').dispatchEvent(new PointerEvent('pointerdown'))}});
-fitInit();
 renderRide();loadWx(false);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.loc)loadWx(false)});
 render();

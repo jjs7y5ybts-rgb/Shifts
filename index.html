@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-02 05:30">
+<meta name="appv" content="2026-12-02 06:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -38,7 +38,7 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
 .tile .s{font-size:14px;opacity:.92;margin-top:4px}
 .tile svg{position:absolute;right:-14px;top:-14px;width:92px;height:92px;opacity:.22}
 .wide{grid-column:1/-1;min-height:150px}
-.t1{background:#4b4ee0}.t10{background:#232a5c}.t6{background:#1f3a5f}.t7{background:#0f1b2d}.t8{background:#1b4332}.t9{background:#3a3f47}.t5{background:#d9480f}.t4{background:#2b2f3a}.t2{background:#e0453a}.t3{background:#119c94}
+.t1{background:#4b4ee0}.t6{background:#1f3a5f}.t7{background:#0f1b2d}.t8{background:#1b4332}.t9{background:#3a3f47}.t5{background:#d9480f}.t4{background:#2b2f3a}.t2{background:#e0453a}.t3{background:#119c94}
 .dk{color:#1b1400}
 .soon{border:2px dashed var(--line);color:var(--mut);background:none;justify-content:center;align-items:center;text-align:center;font-size:15px}
 .soon b{display:block;font-size:30px;font-weight:400;line-height:1}
@@ -69,10 +69,6 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
 
 </div>
 <div class="grid" style="margin-top:12px">
-  <a class="tile t10 wide" href="ritam.html" style="min-height:120px">
-    <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
-    <span class="n">Ритам на смената</span><span class="v" id="rtv" style="font-size:21px">Сон, кафе, светло</span><span class="s" id="rts"></span>
-  </a>
   <a class="tile t6 wide" href="ccpp.html" style="min-height:120px">
     <svg viewBox="0 0 24 24" fill="#fff"><path d="M3 20l6-8 4 4 8-12v16z"/></svg>
     <span class="n">CCPP алатки</span><span class="v" style="font-size:22px">Рампа на снага · конвертор</span>
@@ -113,7 +109,6 @@ h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
 <script src="core.js"></script>
 <script src="testovi.js"></script>
 <script src="casovi.js"></script>
-<script src="ritam.js"></script>
 <script>
 {
 const T=todayK(),TI=idx(T),[y,m,d]=T.split('-').map(Number);
@@ -136,8 +131,8 @@ const left=num(V.ent)+num(V.car)-u*P-V.man.reduce((a,x)=>a+num(x.n),0),L=+left.t
 if($('ov'))$('ov').textContent=fmtk(L)+(Math.abs(L)===1?' ден':' дена');
 if($('os'))$('os').textContent=L<0?'преминато':'остануваат во '+y;
 /* резервна копија */
-{const KEYS=['smeni-v2','ispit-v1','familija-v1','familija-gen','familija-gs','ccpp-v1','motor-v1','gym-v1','trade-v1','ritam-v1'],
-  NAMES={'smeni-v2':'Смени, плата, одмор','ispit-v1':'Испит','familija-v1':'Фамилија','familija-gen':'Генерирани тестови','familija-gs':'Фамилија (поставки)','ccpp-v1':'CCPP','motor-v1':'Мотор','gym-v1':'Теретана','trade-v1':'Трејдинг','ritam-v1':'Ритам на смената'};
+{const KEYS=['smeni-v2','ispit-v1','familija-v1','familija-gen','familija-gs','ccpp-v1','motor-v1','gym-v1','trade-v1'],
+  NAMES={'smeni-v2':'Смени, плата, одмор','ispit-v1':'Испит','familija-v1':'Фамилија','familija-gen':'Генерирани тестови','familija-gs':'Фамилија (поставки)','ccpp-v1':'CCPP','motor-v1':'Мотор','gym-v1':'Теретана','trade-v1':'Трејдинг'};
   const M=$('bkM'),msg=(t,c)=>{M.textContent=t;M.className='bmsg'+(c?' '+c:'')};
   const fd=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('mk-MK')+' '+d.toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})};
   const showLast=()=>{let l='';try{l=localStorage.getItem('backup-last')||''}catch(e){}
@@ -169,8 +164,6 @@ $('upd').onclick=async()=>{$('upd').textContent='Се освежува…';try{c
 try{const T=JSON.parse(localStorage.getItem('trade-v1'));if(T&&T.trades){const tk=todayK(),p=T.trades.filter(t=>t.d===tk).reduce((a,t)=>a+t.pnl,0),nt=T.trades.filter(t=>t.d===tk).length;$('trv').textContent=(p>0?'+':p<0?'−':'')+'$'+Math.abs(Math.round(p));$('trs').textContent='денес · '+nt+(nt===1?' трејд':' трејдови')}}catch(e){}
 try{const G=JSON.parse(localStorage.getItem('gym-v1'));if(G){const f=(G.food||{})[todayK()]||[],pr=f.reduce((a,x)=>a+x.p,0),w=(G.wt||[]).slice().sort((a,b)=>a.d<b.d?-1:1).pop();$('gyv').textContent=Math.round(pr)+' g';$('gys').textContent='протеини денес'+(w?' · '+String(w.k).replace('.',',')+' kg':'')}}catch(e){}
 try{const M=JSON.parse(localStorage.getItem('motor-v1'));if(M){if(M.km)$('mov').textContent=Math.round(M.km).toLocaleString('de-DE')+' km';const rd=M.ride&&M.ride.d===todayK()&&M.ride.s!=null;$('mos').textContent=rd?'Возење денес: '+M.ride.s+'/10':(M.model||'')}}catch(e){}
-/* ритам */
-try{const t=RITAM.nowTip();if(t.next)$('rtv').textContent=t.next;$('rts').textContent=t.cur?'Сега: '+t.cur:''}catch(e){}
 /* фамилија */
 try{const n=(window.TESTOVI||[]).length,m=(window.CASOVI||[]).length;$('fs').textContent=n+' тестови · '+m+' подготовки за час · PDF'}catch(e){}
 /* испит */
