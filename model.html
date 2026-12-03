@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 18:00">
+<meta name="appv" content="2026-12-03 20:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Трејдинг модел</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -85,8 +85,9 @@ function svg(sp){const W=340,H=sp.h||200,L=8,R=sp.r||70,Tp=14,B=16,c=sp.c,n=c.le
   const pad=(hi-lo)*.06;lo-=pad;hi+=pad;
   const y=v=>Tp+(hi-v)/(hi-lo)*(H-Tp-B),st=(W-L-R)/n,x=i=>L+st*(i+.5),bw=Math.max(2,Math.min(12,st*.62));
   let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(sp.al||'графикон')+'" font-family="Rubik,system-ui,sans-serif">';
-  (sp.o||[]).filter(o=>o.t==='box').forEach(o=>{const x1=o.i1!=null?x(o.i1)-st/2:L,x2=o.i2!=null?x(o.i2)+st/2:W-R;s+='<rect x="'+x1+'" y="'+y(o.v2)+'" width="'+(x2-x1)+'" height="'+(y(o.v)-y(o.v2))+'" fill="'+COL[o.col||'a']+'" opacity="'+(o.op||.13)+'" rx="4"/>';if(o.s)s+='<text x="'+(x1+4)+'" y="'+(y(o.v2)+12)+'" font-size="10.5" font-weight="700" fill="'+COL[o.col||'a']+'">'+esc(o.s)+'</text>'});
+  (sp.o||[]).filter(o=>o.t==='box').forEach(o=>{const x1=o.i1!=null?x(o.i1)-st/2:L,x2=o.i2!=null?x(o.i2)+st/2:W-R;s+='<rect x="'+x1+'" y="'+y(o.v2)+'" width="'+(x2-x1)+'" height="'+(y(o.v)-y(o.v2))+'" fill="'+COL[o.col||'a']+'" opacity="'+(o.op||.13)+'" rx="4"/>'});
   c.forEach((k,i)=>{const[o,cl,h,l]=k,up=cl>=o,col=up?COL.g:COL.r;s+='<line x1="'+x(i)+'" x2="'+x(i)+'" y1="'+y(h)+'" y2="'+y(l)+'" stroke="'+col+'" stroke-width="1.4"/><rect x="'+(x(i)-bw/2)+'" y="'+y(Math.max(o,cl))+'" width="'+bw+'" height="'+Math.max(1.2,Math.abs(y(o)-y(cl)))+'" fill="'+col+'" rx="1"/>'});
+  (sp.o||[]).filter(o=>o.t==='box'&&o.s).forEach(o=>{const x1=o.i1!=null?x(o.i1)-st/2:L;s+='<text x="'+(x1+4)+'" y="'+(y(o.v2)+12)+'" font-size="10.5" font-weight="700" fill="'+COL[o.col||'a']+'" stroke="var(--card)" stroke-width="3" paint-order="stroke">'+esc(o.s)+'</text>'});
   (sp.o||[]).forEach(o=>{const cc=COL[o.col||'m'];
     if(o.t==='h'){const x1=o.i1!=null?x(o.i1)-st/2:L,x2=o.i2!=null?x(o.i2)+st/2:W-R;s+='<line x1="'+x1+'" x2="'+x2+'" y1="'+y(o.v)+'" y2="'+y(o.v)+'" stroke="'+cc+'" stroke-width="1.5"'+(o.d?' stroke-dasharray="5 4"':'')+'/>';if(o.s)s+='<text x="'+(x2+4)+'" y="'+(y(o.v)+4)+'" font-size="11" font-weight="700" fill="'+cc+'">'+esc(o.s)+'</text>'}
     if(o.t==='c'){s+='<circle cx="'+x(o.i)+'" cy="'+y(o.v)+'" r="'+(o.rr||8)+'" fill="none" stroke="'+cc+'" stroke-width="2"/>'}
@@ -122,7 +123,7 @@ F.exec=()=>{const p=path([62,76,50,76,42],3);const c=[...p.c,[42,46,48,33],[46,5
 
 /* ---------- СОДРЖИНА ---------- */
 const fig=(id,cap,b)=>({fig:id,cap,b});
-const S=[
+const C1S=[
 {id:'osnovi',ic:'🧭',t:'Основи на моделот',sub:'Што тргуваме, кога и кое е златното правило',
  body:[
  '<p>Моделот е за <span class="term">NQ</span> (Nasdaq 100 фјучерси, топ 100 американски компании). Покрај него секогаш гледаме и <span class="term">ES</span> (S&P 500, топ 500) — двата се движат речиси исто, а малите разлики меѓу нив се сигнал (етапа 7, SMT).</p>',
@@ -212,47 +213,207 @@ const S=[
  '<h3>Важни детали</h3><ul><li>Кај SMT: ако влегуваш на NQ, а NQ продолжи малку подолу — во ред е. SMT паѓа дури кога <b>ES</b> (protected парот) го земе low-от.</li><li>Добар трејд на NQ обично е во профит веднаш и стигнува TP за 20–30 минути.</li><li><b>Еден трејд дневно.</b> Ако изгубиш — готово за денес. Многу трејдови = така се пукаат сметки.</li><li>Ако пропуштиш — пропуштиш. Секогаш има утре. <b>Без FOMO.</b></li><li>Учи да препознаваш лош ден (choppy, нема манипулација до 10:00, празник) — и не тргувај тогаш.</li></ul>'],
  key:['Range → манипулација → потврда → влез → SL зад protected → TP на liquidity.','Не бркај цена. Чекај rebalance.','Еден трејд. Изгубен = крај за денес.'],
  hw:[['Примери: range на 9:30 + манипулација + влез/SL/TP',10]],hwn:'5–10 примери. Користи replay и не гледај однапред — инаку само се лажеш себеси.'},
-{id:'ck',ic:'✅',t:'Чек-листа пред влез',sub:'Штиклирај сè пред да кликнеш Buy/Sell',ck:1},
-{id:'gl',ic:'📖',t:'Речник',sub:'Сите термини на едно место',gl:1}
 ];
 const GL=[['NQ / ES','Фјучерси на Nasdaq 100 / S&P 500. Корелирани — се движат речиси исто.'],['Timeframe (TF)','Колку време трае една свеќа: 1m, 5m, 15m, 1h…'],['Свеќа: тело / фитил (body / wick)','Телото е меѓу отворање и затворање; фитилот е до највисоката/најниската цена. „Телата прават штета, фитилите ја раскажуваат приказната.“'],['Bias','Насоката што ја очекуваш (bullish = нагоре, bearish = надолу).'],['Long / Short','Купуваш (очекуваш раст) / продаваш (очекуваш пад).'],['SL / TP / R:R','Stop-loss, take-profit и односот ризик:награда (пр. 1:4 = ризикуваш 1, добиваш 4).'],['Displacement','Агресивно движење со повеќе свеќи во една насока. Потврда.'],['Accumulation / chop','Цената оди горе-доле без насока, мали свеќи. Генерира liquidity.'],['Distribution','Вистинското движење по манипулацијата (= displacement).'],['AMD','Accumulation → Manipulation → Distribution.'],['Liquidity','Налози што стојат (најчесто туѓи стопови) кај значајни highs/lows.'],['Swing high / low','Точка каде цената се свртела — „prominent“ high/low.'],['Internal / External','Swing-ови во средината на range / врвот и дното на range.'],['Manipulation','Пазарот зема liquidity и ги лаже трејдерите (fake out), па оди спротивно.'],['TS (Turtle Soup)','Sweep на high/low: фитил над/под нивото, тело затворено назад.'],['SMT','Еден пар (NQ/ES) зема high/low, другиот не (protected).'],['Protected high/low','Нивото што по манипулацијата не смее да се земе. SL оди зад него.'],['Range: T / M / B','Врв, средина, дно. Манипулација работи само на T или B.'],['Rebalance','Кратко враќање на цената — место за подобар влез.'],['Continuation / Reversal','Продолжување на трендот / свртување (најчесто во range).'],['Stacked / equal highs/lows','Неколку highs/lows на исто ниво — силна liquidity, ќе се земат.'],['Drawdown','Кога цената оди против тебе, но SL уште не е удрен.'],['FOMO','Страв да не пропуштиш → влегуваш доцна и без сетап. Најчеста грешка.']];
-const CK=[
+const CK1=[
  ['Пред отворањето',[['r','Го нацртав range-от (T / M / B) на NQ и ES','Без стари пробиени range-ови и без continuation потези'],['p','Знам каде е цената: врв, средина или дно','Во средина → помал таргет, следи од каде дошла'],['d','Денот изгледа нормален','Не е празник, не е голем chop, нема важни вести што не ги знам']]],
  ['Манипулација',[['m','Има манипулација во 9:30–10:00 NY','Ако нема до 10:00 → најверојатно лош ден, не тргувај'],['tb','Манипулацијата е на ВРВ или ДНО на range-от','Не во средина'],['ty','Тип: TS (тело затворено назад) и/или SMT (другиот пар protected)','SMT + TS = најдобро'],['sw','Е на значаен swing point (internal/external high/low)','']]],
  ['Потврда и влез',[['dp','Има displacement од манипулацијата','Повеќе силни свеќи во мојата насока'],['nf','Не бркам цена — влегувам при rebalance, близу protected','Ако веќе отишло → пропуштам, без FOMO'],['sl','SL е зад protected high/low (зад фитилот)',''],['tp','TP е на прва значајна liquidity (stacked highs/lows)','Против bias → помал таргет / trail']]],
  ['Дисциплина',[['one','Ова ми е единствениот трејд денес','Ако изгубам → готово за денес'],['rk','Ризикот е во рамките на дневниот лимит (Topstep)','']]]
 ];
 
+
+/* ---------- ЦРТЕЖИ за курс 2 и 3 ---------- */
+F.fvg=()=>{const c=[[40,42,44,38],[42,55,56,41],[55,60,62,53],[60,64,66,58],[64,57,65,56],[57,50,58,48],[50,60,61,49],[60,68,69,59],[68,74,75,67]];
+  return{al:'FVG',c,o:[{t:'box',i1:0,v:44,v2:53,col:'g',s:'bullish FVG'},{t:'s',i:1,v:56,dy:-8,s:'свеќа 2',col:'x',fs:10},{t:'c',i:5,v:48,col:'g'},{t:'s',i:5,v:48,dy:17,s:'респект ✓',col:'g',fs:10.5}]}};
+F.ifvg=()=>{const c=[[72,70,73,66],[70,57,71,56],[57,53,58,51],[53,50,54,46],[50,58,59,49],[58,69,70,57],[69,75,76,68],[75,80,81,74]];
+  return{al:'IFVG',c,o:[{t:'box',i1:0,v:58,v2:66,col:'r',s:'bearish FVG'},{t:'c',i:5,v:69,col:'g',rr:7},{t:'s',i:5,v:46,s:'тело затвора НАД → IFVG ✓',col:'g',fs:10.5,a:'middle'}]}};
+F.lrl=()=>{const p=path([50,70,41,73,40.6,76,60],3);const o=[{t:'h',v:40.8,i1:5,s:'LRL',col:'b',d:1},{t:'s',i:9,v:40.8,dy:15,s:'relative equal lows — стоповите стојат',col:'b',fs:10}];
+  p.sw.forEach((w,j)=>{if(w.hi&&j<4)o.push({t:'s',i:w.i,v:p.c[w.i][2],dy:-6,s:'✓ земен',col:'x',fs:10})});o.push({t:'s',i:12,v:76,dy:-18,s:'HRL: highs постојано се земаат',col:'r',fs:10});
+  return{al:'LRL HRL',c:p.c,r:40,o}};
+F.judas=()=>{const c=[[70,68,71,65],[68,58,69,57],[58,56,60,54],[56,52,57,50],[52,55,56,51],[55,61,62,54],[61,63,64,60],[63,58,64,57],[58,53,59,52],[53,47,54,46],[47,42,48,41]];
+  return{al:'Judas swing',c,o:[{t:'box',i1:0,v:60,v2:65,col:'r',s:'bearish FVG (key level)'},{t:'s',i:5,v:54,dy:16,s:'9:30',col:'a',fs:11},{t:'s',i:6,v:64,dy:-8,s:'Judas ↑',col:'r',fs:10.5},{t:'pos',i:7,e:58,sl:65,tp:43}]}};
+F.cisd=()=>{const c=[[71,67,72,66],[67,62,68,61],[62,57,63,52],[57,60,61,56],[60,73,74,59],[73,70,74,69],[70,79,80,69],[79,84,85,78]];
+  return{al:'CISD',c,o:[{t:'box',i1:0,v:50,v2:56,col:'g',s:'FVG'},{t:'h',v:71,i1:0,s:'отворање',col:'a',d:1},{t:'s',i:4,v:74,dy:-8,s:'CISD ✓',col:'g',fs:11},{t:'s',i:5,v:69,dy:16,s:'ретест',col:'x',fs:10}]}};
+F.rej=()=>{const c=[[56,60,61,55],[60,64,65,59],[64,67,77,63],[67,62,68,61],[62,57,63,56],[57,62,63,56],[62,68,72,61],[68,61,69,60],[61,53,62,52]];
+  return{al:'rejection block',c,o:[{t:'box',i1:0,v:70,v2:79,col:'r',s:'bearish FVG'},{t:'box',i1:2,v:67,v2:77,col:'r',op:.25},{t:'h',v:72,i1:2,s:'EQ',col:'r',d:1},{t:'s',i:6,v:72,dy:-8,s:'ретест',col:'x',fs:10}]}};
+F.leg=()=>{const c=[[60,70,71,59],[70,66,71,64],[66,60,67,59],[60,55,61,54],[55,49,56,48],[49,45,50,43],[45,41,46,38],[41,46,47,40],[46,54,55,45],[54,62,63,53],[62,68,69,61]];
+  return{al:'manipulation leg',c,o:[{t:'box',i1:5,v:35,v2:42,col:'g',s:'key level'},{t:'box',i1:2,i2:9,v:56,v2:59,col:'r',s:'највисок TF ✓'},{t:'box',i1:4,i2:7,v:46,v2:48,col:'x',op:.25},{t:'s',i:3,v:46,dy:9,s:'1m',col:'x',fs:9.5},{t:'h',v:71,i1:0,i2:6,s:'swing high',col:'x',d:1},{t:'s',i:7,v:62,dy:-14,s:'IFVG → влез',col:'g',fs:10}]}};
+
+/* ---------- КУРС 2: JUDAS SWING ---------- */
+const C2S=[
+{id:'j1',ic:'🗡️',t:'Што е Judas swing',sub:'Лажен потег на отворањето',
+ body:[
+ '<p>Името доаѓа од Јуда — изгледа како пријател, па те предава. Така прави пазарот на отворањето: цената тргнува во една насока, сите влегуваат (на пр. long), а потоа <b>нагло се свртува</b> во спротивна насока.</p>',
+ '<p>Авторот вели дека ова му е најбрзиот и најлесен сетап и дека повеќето вакви трејдови ги затвора за <b>помалку од 5 минути</b>. Против вообичаениот совет „не тргувај првите 15 минути“ — токму тие 15 минути по [[9:30]] се прозорецот.</p>',
+ '<h3>Три дела</h3><ol><li><b>Bias</b> — каде сака пазарот да оди денес.</li><li><b>Manipulation</b> — лажниот потег на отворањето во key level.</li><li><b>Entry</b> — модел за влез на многу мал timeframe.</li></ol>',
+ '<p>Се случува на секое отворање на сесија: [[9:30]] (New York), [[20:00]] (Азија), [[2:00]] (Лондон). Фокусот е New York.</p>',
+ '<p><b>Не се појавува секој ден</b> — според авторот околу 1–3 пати неделно. Без сетап — без трејд.</p>'],
+ key:['Judas = лажен потег на отворање што ги заробува трејдерите.','Прозорец: првите ~15 мин по [[9:30]].','Bias → manipulation → entry.','1–3 пати неделно, не секој ден.']},
+{id:'j2',ic:'🧲',t:'Bias: low vs high resistance liquidity',sub:'Каде стојат налозите',
+ body:[
+ '<p>Bias-от се одредува гледајќи го пазарот како <b>налози</b>: каде сè уште стојат стопови, а каде веќе се „исчистени“.</p>',
+ '<ul><li><span class="term">Low resistance liquidity (LRL)</span> — страна каде стоповите <b>сè уште стојат</b>: relative equal highs/lows, failure swing, trendline liquidity, незамени lows/highs. Пазарот лесно оди таму.</li><li><span class="term">High resistance liquidity (HRL)</span> — страна каде highs/lows <b>постојано се земаат</b>. Таму нема многу налози, тешко се оди.</li></ul>',
+ fig('lrl','Highs постојано се земаат (HRL), а под цената стојат relative equal lows (LRL) → bias надолу, иако изгледа како uptrend.'),
+ '<p>Bias = <b>кон low resistance liquidity</b>. Внимавај: пазарот може да изгледа во uptrend, а налозите да стојат долу — тогаш си bearish.</p>',
+ '<h3>Timeframe и тренд</h3><ul><li>Концептот најмногу на <b>15m и 1h</b>, понекогаш 4h (на пр. претходен дневен low).</li><li>Секогаш биди <b>на страната на повисокиот тренд</b> (daily). Во uptrend: плитки retrace-и долу, па големи експанзии горе.</li><li>Добар знак кога и пониските TF (5m) покажуваат LRL на истата страна.</li><li>Order flow: bearish = се почитуваат bearish FVG, се пробиваат bullish FVG (и обратно).</li></ul>'],
+ key:['LRL = стопови што стојат → пазарот оди таму.','HRL = веќе земено → тешко.','Bias кон LRL, во насока на daily трендот.'],
+ hw:[['Денови со означени LRL/HRL и bias',5]],hwn:'На 15m/1h пред 9:30. Потоа пушти replay и провери дали цената отишла кон LRL.'},
+{id:'j3',ic:'🎭',t:'Manipulation во key level',sub:'Лажниот потег мора да удри во FVG',
+ body:[
+ '<p>Ако си <b>bullish</b>, сакаш на [[9:30]] цената да тргне <b>надолу</b> (fake out): трејдерите влегуваат short, стоповите под lows се земаат — па цената оди горе. Ако си <b>bearish</b> — обратно, лажен потег нагоре.</p>',
+ '<p>Зошто да се чека тоа? Најдобар R:R, највисока веројатност и <b>protected SL</b>. Да, понекогаш 9:30 само продолжува без манипулација — тие денови не се за овој сетап.</p>',
+ '<h3>Key level</h3><ul><li>Манипулацијата <b>мора да удри во fair value gap (FVG)</b> на <b>5m или повисок</b> TF.</li><li>Ако во FVG-от <b>веќе има high/low</b> (порано е тестиран), цената мора <b>прво да го земе</b> тој high/low (stop raid). Ако само направи relative equal highs таму — <b>не е валидно</b> (тоа е LRL на твојот SL).</li><li>Ако FVG-от е <b>неполнет (unfilled)</b> — доволно е само да влезе во него.</li><li>Нацртај range (на пр. hourly swing high → swing low) и неговата <span class="term">EQ</span> (50%). Барај PD array (FVG) околу EQ или во premium (за short) / discount (за long).</li></ul>',
+ fig('judas','Bearish bias: на 9:30 цената лажно оди нагоре во bearish FVG, потоа се врти надолу. SL над protected high.'),
+ '<p>Потврда на bearish order flow: се почитуваат bearish FVG, се пробиваат bullish FVG, 15m CISD.</p>'],
+ key:['Bullish → чекај лажен потег надолу; bearish → нагоре.','Мора во FVG (5m+). Ако веќе има high/low во него — прво да се земе.','Нема манипулација → нема Judas трејд.'],
+ hw:[['Judas манипулации во 5m+ FVG',5]],hwn:'Само 9:30 NY. Означи го key level-от пред отворањето, па провери.'},
+{id:'j4',ic:'⚡',t:'Влез: една FVG на секунден/минутен TF',sub:'Различно од неговиот обичен модел',
+ body:[
+ '<p>Вообичаено авторот чека инверзија на FVG на <b>највисокиот TF</b> во legот. Кај Judas <b>не</b> — првите 15 минути се премногу волатилни и нема да добиеш влез.</p>',
+ '<h3>Правило</h3><ul><li>Гледај <b>15s, 30s и 1m</b> (seconds графикон — препорачува да го имаш).</li><li>Најди го TF-от на кој манипулацискиот leg има <b>една единствена FVG</b>.</li><li>Чекај <b>тело да се затвори низ неа</b> (inversion / IFVG) → влез.</li><li>Ако ниеден TF нема единствена FVG → чекај <b>сите</b> FVG во legот да се затворат низ.</li><li>Не ги чекај повисоките 2m/3m/5m gaps — нема да добиеш влез.</li></ul>',
+ fig('ifvg','Inversion (IFVG): bearish FVG, тело се затвора над неа → таа станува поддршка, сигнал за long.'),
+ '<h3>SL, TP, break-even</h3><ul><li>Влез на затворање или limit на мал retrace (подобар R:R).</li><li>SL на protected high/low (или на swing-от за најсигурен SL).</li><li>TP: најчесто ~<b>1:2</b>; таргети се LRL и неполнети FVG (може и повеќе ако е јасно).</li><li>Ако ти го земе break-even (мал internal high) — <b>не паничи</b>: кај Judas тоа е честo и дури потврда (CISD). Важно е само ако е значајно ниво (на пр. hourly FVG).</li></ul>'],
+ key:['15s/30s/1m: TF со <b>една</b> FVG во legот → тело низ неа → влез.','SL на protected; TP ~1:2 кон LRL.','Земен BE на мал swing не ја поништува идејата.']},
+{id:'j5',ic:'🎯',t:'Цел процес и вежба',sub:'Од bias до TP за 5 минути',
+ body:[
+ '<ol><li><b>Пред [[9:30]]:</b> на 1h/4h и 15m одреди LRL/HRL → bias. Провери дека и 5m се согласува.</li><li>Означи го <b>key level</b>: FVG (5m+), по можност околу EQ на hourly range; дали има внатрешен high/low што мора да се земе.</li><li><b>На отворањето:</b> чекај лажен потег спротивно од bias во key level-от.</li><li>На 15s/30s/1m најди ја <b>единствената FVG</b> во legот → тело низ неа → влез.</li><li>SL на protected high/low, TP ~1:2 кон LRL / неполнет gap.</li><li>Готово. Една шанса — „one and done“.</li></ol>',
+ '<p><b>Пример 1 (bearish):</b> 1h/4h налози долу, 5m исто LRL долу. На 9:30 манипулација нагоре во 30m bearish FVG, 30s FVG инвертирана → влез на мал retrace, SL на high, TP 1:2 (можело и многу повеќе).</p>',
+ '<p><b>Пример 2 (bullish):</b> uptrend кон неполнет 4h gap. На 9:30 цената го зема 30m internal low во bullish FVG → 30s FVG инвертирана → long, SL на swing low, TP на swing high.</p>',
+ '<p><b>Пример 3 (bullish):</b> цената веќе во discount на hourly range и во 15m gap; на 9:30 мала манипулација надолу во bullish breaker, 1m FVG инвертирана → long, ова станало low на денот.</p>',
+ '<p class="hint">Бројките за заработка во видеото се тврдења на авторот — не се проверени.</p>'],
+ key:['Не секој ден. Чекај го сетапот.','Прво backtest, па paper trading, па вистински пари.'],
+ hw:[['Backtest-нати Judas сетапи (9:30 NY)',10],['Paper трејдови',5]],hwn:'Во Trading дневникот запиши ги со таг „Judas“.'}
+];
+const CK2=[
+ ['Bias',[['jb','LRL е на страната на мојот bias (налозите стојат таму)','HRL на спротивната страна'],['jt','Bias е во насока на daily трендот',''],['j5','5m покажува исто LRL на истата страна','']]],
+ ['Key level и манипулација',[['jk','Имам FVG на 5m+ како key level','По можност околу EQ / во premium-discount'],['jm','На 9:30 цената лажно тргна СПРОТИВНО од bias во key level-от','Без ова — нема Judas трејд'],['jr','Ако во FVG имаше high/low — тој е земен (не equal highs/lows)','']]],
+ ['Влез',[['jf','На 15s/30s/1m најдов TF со ЕДНА FVG во legот',''],['ji','Тело се затвори низ неа (IFVG)',''],['js','SL на protected high/low',''],['jp','TP ~1:2 кон LRL или неполнет gap','']]],
+ ['Дисциплина',[['jo','Ова е мојот единствен трејд (one and done)','']]]
+];
+
+/* ---------- КУРС 3: СТРАТЕГИЈА 2026 ---------- */
+const C3S=[
+{id:'n1',ic:'🧭',t:'Чекор 1: Bias и draw on liquidity',sub:'Две прашања секое утро',
+ body:[
+ '<p>Пред да помислиш на влез — каде сака пазарот да оди денес? Авторот вели дека ова поправа win rate повеќе од сè друго: луѓето скокаат на 1m, цртаат FVG и се „сецкаат“ 5 минути по отворањето.</p>',
+ '<h3>Две прашања</h3><ol><li><b>Кои FVG се почитуваат, а кои се пробиваат?</b> Bullish = се почитуваат bullish FVG, се пробиваат bearish. Bearish = обратно.</li><li><b>Кон кој swing high/low одиме?</b> Најочигледниот → тоа е <span class="term">draw on liquidity</span> за денес.</li></ol>',
+ '<h3>Timeframe</h3><ul><li>Најмногу <b>daily, 4h и 1h</b> — најјасна слика.</li><li>На отворањето <b>15m</b> за проверка (на пр. совршени equal lows можат да го сменат bias-от).</li><li>Провери дали и <b>ES</b> го прави истото.</li></ul>',
+ '<p><b>Тргувај со трендот.</b> На all-time highs — главно само long; short само ако bias-от е многу очигледно bearish.</p>'],
+ key:['Respect vs disrespect на FVG = order flow.','Draw = најочигледниот swing кон кој одиме.','Daily/4h/1h, па 15m на отворање. Провери ES.'],
+ hw:[['Денови со bias + draw означени пред 9:30',5]],hwn:'Потоа провери дали цената стигнала до draw-от.'},
+{id:'n2',ic:'🎯',t:'Чекор 2: Валиден key level',sub:'FVG, CISD, rejection block — само 2–3 нивоа',
+ body:[
+ '<p>Не 20 линии и 30 индикатори. <b>2–3 квалитетни нивоа</b> од кои цената или ќе се сврти — или твојот bias е погрешен. TF: <b>3m до 4h</b>, со HTF наратив од чекор 1.</p>',
+ '<h3>1. Fair value gap (FVG)</h3><ul><li><b>Неполнет (unmitigated)</b> FVG — валиден key level.</li><li>Ако FVG-от веќе е тестиран (на пр. во pre-market) — <b>не</b> е валиден сам по себе. Чекај <b>intermediate low/high внатре во gap-от да се земе</b> — тогаш е валиден.</li></ul>',
+ fig('fvg','Bullish FVG: празнина меѓу high на свеќа 1 и low на свеќа 3. Цената се враќа во неа и ја почитува.'),
+ '<h3>2. CISD (change in state of delivery)</h3><p><b>Bullish:</b> тело се затвора <b>над отворањето</b> на свеќата / серијата down-close свеќи што удрија во FVG или intermediate low. <b>Bearish:</b> тело под отворањето на up-close серијата што удри во bearish FVG/intermediate high.</p>',
+ fig('cisd','Серија црвени свеќи удира во FVG, потоа тело се затвора над нивното отворање → CISD. Цената се враќа и го почитува.'),
+ '<p>CISD е најјак <b>заедно со FVG</b>, но може и сам.</p>',
+ '<h3>3. Rejection block</h3><p>Фитил што удрил во FVG или intermediate high/low. Означи го фитилот како кутија и неговата <b>EQ</b> (50%) — често цената оди точно таму.</p>',
+ fig('rej','Bearish rejection block: долг горен фитил во bearish FVG. Цената подоцна се враќа до EQ на фитилот и паѓа.'),
+ '<p><b>Не влегуваш на нивото.</b> Key level е само место каде чекаш потврда (чекор 3).</p>'],
+ key:['Само 2–3 нивоа.','FVG (неполнет или со земен intermediate), CISD, rejection block.','Комбинација (FVG + CISD) = најјако.'],
+ hw:[['Key levels означени пред отворање (FVG/CISD/rejection)',10]],hwn:'На 15m–1h. Запиши кое ниво држело.'},
+{id:'n3',ic:'🔁',t:'Чекор 3: Потврда со IFVG',sub:'Инверзија на највисокиот TF во legот',
+ body:[
+ '<p>Многумина влегуваат веднаш штом цената ќе дојде на нивото — низок win rate. Чекај <span class="term">IFVG</span> (inversion FVG) за да потврди дека order flow-от се свртел.</p>',
+ '<h3>Manipulation leg</h3><p>Leg = од <b>swing high до swing low</b> (или обратно) што <b>удрил во key level-от</b>. Гледај само FVG <b>внатре во тој leg</b>. Gaps над/под legот не се важни — тоа е честа грешка.</p>',
+ fig('leg','Leg од swing high до low што удрил во key level. Во него има 1m и поголема FVG; се чека тело низ НАЈВИСОКИОТ TF внатре во legот.'),
+ '<h3>Правило</h3><ul><li>TF за потврда: <b>1m, 2m, 3m, 4m, 5m</b>.</li><li>Во legот најди ја FVG на <b>највисокиот TF</b> (ако има 2m а нема 3m → 2m).</li><li>Чекај <b>тело да се затвори низ неа</b> на истиот TF → потврда.</li><li>30s графикон — само ако си понапреден; има и многу лоши 30s сетапи. Почетници: минутни графикони.</li></ul>',
+ fig('ifvg','IFVG: bearish FVG станува поддршка кога тело ќе се затвори над неа.'),
+ '<p>Чекањето на највисокиот TF дава полош R:R, но <b>подобар win rate</b> — тоа е важно особено за prop firms.</p>'],
+ key:['Leg = swing до swing што удрил во key level.','Највисокиот TF FVG во legот (1–5m) → тело низ неа.','Gaps надвор од legот — игнорирај.']},
+{id:'n4',ic:'🛡️',t:'Чекор 4: Извршување и ризик',sub:'Без импровизирање',
+ body:[
+ '<p>Конзистентноста доаѓа од <b>повторување, не од предвидување</b>. Штом почнеш да ги поместуваш стоповите, да додаваш на губитници или веднаш пак да влегуваш по стоп — стратегијата пропаѓа.</p>',
+ '<ol><li><b>Влез</b> на затворањето на IFVG свеќата. Ако е затворила предалеку (лош R:R) → limit на IFVG или на CISD.</li><li><b>Таргет 1:1 до 1:3</b> — „low-hanging fruit“: најочигледниот high/low на помал TF во насока на draw-от. Не држи до all-time high ако е 300 поени подалеку (и prop правилата за конзистентност не дозволуваат огромни трејдови).</li><li><b>SL:</b> најсигурно на <b>swing low/high</b>. Понапредно: на телото, на FVG, на order block — само по backtest.</li><li><b>Максимум 1–2 трејда:</b> една победа = готово; еден губиток = најверојатно готово; втор трејд само ако е A+ и во ново ниво. <b>Два губитоци = крај за денес.</b></li><li><b>Само [[9:30]] – [[11:00]]</b>. По 11 многу ретко.</li></ol>',
+ '<h3>Break-even</h3><p>Најчесто на swing-от на манипулацискиот leg; кога има многу stacked LRL понекогаш подалеку. Ако SL е преголем (во примерот 124 поени) — во ред е да чекаш дополнителна потврда.</p>',
+ '<h3>Примери од видеото</h3><ul><li><b>Bullish:</b> 4h bullish FVG, draw = swing high; на отворање bullish SMT (ES зема, NQ не) на intermediate low → 4m IFVG; подоцна 5m FVG → 30s, па 1m IFVG.</li><li><b>Bearish:</b> 1h bearish FVG + 1h rejection block + 15m CISD; удар во rejection фитилот → 1m IFVG → short, TP 1:3.</li><li><b>Bullish:</b> неполнет 15m FVG, 1m IFVG, TP 1:1. ES подоцна направил bearish SMT на swing high.</li></ul>',
+ '<p class="hint">„70% win rate“ и заработките се тврдења на авторот без објавени податоци. Провери сам со backtest.</p>'],
+ key:['Влез на IFVG close; лош R:R → limit на IFVG/CISD.','TP 1:1–1:3, low-hanging fruit.','Макс 1–2 трејда; 2 губитоци = крај.','Само 9:30–11:00 NY.'],
+ hw:[['Денови backtest (по една недела податоци)',5],['Трејдови во дневник',20]],hwn:'Авторот препорачува секој ден backtest на една недела податоци.'}
+];
+const CK3=[
+ ['Чекор 1 — Bias',[['nb','Daily/4h/1h: знам кои FVG се почитуваат, а кои се пробиваат',''],['nd','Знам го draw on liquidity (најочигледниот swing)',''],['ne','ES го прави истото; 15m нема изненадувачки equal highs/lows','']]],
+ ['Чекор 2 — Key level',[['nk','Цената дојде во валиден key level','Неполнет FVG / земен intermediate во FVG / CISD / rejection block'],['n2','Имам само 2–3 нивоа, не 20','']]],
+ ['Чекор 3 — Потврда',[['nl','Го означив manipulation leg-от (swing → swing што удри во нивото)',''],['ni','Тело се затвори низ FVG на НАЈВИСОКИОТ TF во legот (1–5m)','']]],
+ ['Чекор 4 — Извршување',[['nr','R:R е 1:1–1:3, TP на low-hanging fruit',''],['ns','SL на swing (или тестирана алтернатива) и НЕМА да го поместувам',''],['nt','Време е 9:30–11:00 NY',''],['nc','Ова е 1-ви или 2-ри трејд, немам 2 губитоци денес','']]]
+];
+
+const GL2=[['FVG (fair value gap)','Празнина во три свеќи: меѓу high на 1-вата и low на 3-тата (bullish) или обратно (bearish). Цената често се враќа во неа.'],['IFVG / IFG (inversion FVG)','Кога тело ќе се затвори низ FVG — таа ја менува улогата (bearish станува поддршка, bullish отпор). Сигнал за влез.'],['Unmitigated / mitigated','Неполнет / веќе тестиран FVG.'],['Intermediate high/low','Swing внатре во FVG или range — liquidity што често мора прво да се земе.'],['CISD','Change in state of delivery: тело над отворањето на down-close серијата (bullish) или под up-close серијата (bearish).'],['Rejection block','Долг фитил што удрил во FVG/ниво. Неговата EQ (50%) е прецизна зона.'],['LRL / HRL','Low / high resistance liquidity — каде стоповите сè уште стојат / каде постојано се земаат.'],['Draw on liquidity','Нивото кон кое пазарот оди денес (најочигледниот high/low).'],['PD array','Premium/discount array — FVG, order block, breaker и сл. како key level.'],['EQ / premium / discount','50% на range-от / горна половина (скапо, за short) / долна половина (евтино, за long).'],['Breaker block','Пробиена зона (swing) што потоа служи како поддршка/отпор.'],['Order flow','Насока на налозите: кои FVG се почитуваат, а кои се пробиваат.'],['Stop raid','Земање на стопови над/под ниво (= sweep, TS).'],['Relative equal highs/lows','Скоро исти highs/lows — LRL, магнет за цената.'],['Break-even (BE)','Поместување на SL на влезот откако цената ќе отиде доволно.'],['Low-hanging fruit','Најблискиот очигледен таргет — сигурен 1:1–1:3.']];
+
+const COURSES=[
+ {id:'c1',t:'Курс 1',n:'Range модел',by:'10 лекции: displacement → ranges',S:C1S,CK:CK1,must:'m',mustTxt:'⛔ Нема манипулација = нема влез'},
+ {id:'c2',t:'Курс 2',n:'Judas Swing',by:'PB Blake · сетап на 9:30 отворање',S:C2S,CK:CK2,must:'jm',mustTxt:'⛔ Нема лажен потег во key level = нема Judas трејд'},
+ {id:'c3',t:'Курс 3',n:'Стратегија 2026',by:'PB Blake · 4 чекори',S:C3S,CK:CK3,must:'nk',mustTxt:'⛔ Цената не е во валиден key level = нема трејд'}
+];
+
+const CMP='<h2 style="margin-top:6px">🔁 Што се повторува во сите три</h2><div class="card"><ul style="margin:0;padding-left:18px">'+
+ '<li><b>9:30 NY е главниот момент</b> — сите три бараат лажен потег (манипулација) на отворањето пред вистинското движење.</li>'+
+ '<li><b>Liquidity = стопови</b> кај swing highs/lows и <b>equal highs/lows</b>; пазарот оди од liquidity до liquidity.</li>'+
+ '<li><b>Заштитен (protected) SL</b>: влегуваш по манипулацијата, SL зад high/low-от што таа го направила.</li>'+
+ '<li><b>Потврда пред влез</b> — никогаш влез само затоа што цената дошла на ниво (displacement / IFVG).</li>'+
+ '<li><b>Тело наспроти фитил</b>: затворањето на телото одлучува (TS правило, IFVG, CISD).</li>'+
+ '<li><b>SMT меѓу NQ и ES</b> — главен дел во курс 1, се појавува во пример во курс 3.</li>'+
+ '<li><b>AMD</b> (accumulation → manipulation → distribution) — во курс 1 и курс 2.</li>'+
+ '<li><b>Трејдувај со bias-от / трендот</b>, против bias само мал таргет.</li>'+
+ '<li><b>Малку трејдови</b> (1, макс 2), без FOMO, без бркање цена.</li></ul></div>'+
+ '<h2>⚖️ Каде се разликуваат</h2>'+
+ [['Bias','Каде е цената во range-от (T/M/B) и од каде дошла','LRL наспроти HRL (каде стојат налозите)','Кои FVG се почитуваат / пробиваат + draw'],
+  ['Каде мора да е манипулацијата','Врв или дно на range-от','Во FVG на 5m+ (околу EQ / premium-discount)','Key level: FVG, CISD или rejection block'],
+  ['Тип манипулација','TS (тело назад) и SMT','Лажен потег на отворање (stop raid)','Удар во key level (често и SMT)'],
+  ['Потврда / влез','Displacement, влез при rebalance','IFVG на 15s/30s/1m — TF со една FVG','IFVG на највисокиот TF во legот (1–5m)'],
+  ['Прозорец','Манипулација 9:30–10:00, влез до ~10:15–11:00','Првите ~15 мин (и други сесии)','9:30–11:00'],
+  ['Трејдови на ден','1','1 (one and done)','1–2; 2 губитоци = крај'],
+  ['Таргет','Прва значајна liquidity; од средина кон врв/дно','~1:2 кон LRL / неполнет gap','1:1–1:3 low-hanging fruit'],
+  ['Break-even','Ќе дојде во следна лекција','Земен мал BE не е проблем','На swing-от на legот']]
+ .map(r=>'<div class="card"><b>'+r[0]+'</b><div class="hwr" style="border:0;padding-top:6px"><span class="chip0">К1</span><span style="flex:1">'+r[1]+'</span></div><div class="hwr"><span class="chip0">К2</span><span style="flex:1">'+r[2]+'</span></div><div class="hwr"><span class="chip0">К3</span><span style="flex:1">'+r[3]+'</span></div></div>').join('')+
+ '<h2>⚠️ Каде си противречат</h2><div class="card"><ul style="margin:0;padding-left:18px">'+
+ '<li><b>Кој TF за влез:</b> курс 2 вели „не чекај највисок TF, земи ја единствената FVG на 15s–1m“, курс 3 (истиот автор) вели „чекај највисок TF во legот“. Објаснување: на самото отворање (Judas) нема време; во остатокот од прозорецот — чекај највисок TF.</li>'+
+ '<li><b>Средина на range:</b> курс 1 вели „манипулација во средина ретко држи“, а курс 2 бара key level околу <b>EQ (средината)</b> на hourly range. Компромис: курс 2 ја гледа EQ како граница premium/discount и сака уште подобро во premium/discount — во пракса барај го нивото во горна/долна половина.</li>'+
+ '<li><b>Првите 15 минути:</b> курс 2 тргува токму тогаш; курс 1 и 3 чекаат манипулацијата да заврши и потврда — повеќе време.</li></ul></div>'+
+ '<h2>🗂️ Исто, различни имиња</h2><div class="card"><ul style="margin:0;padding-left:18px">'+
+ '<li>TS = liquidity sweep = stop raid = Judas потег</li><li>Distribution = displacement = expansion</li><li>Rebalance = retrace во FVG / limit на IFVG</li><li>Equal highs/lows = stacked highs/lows = LRL</li><li>Protected high/low — ист поим во сите три</li></ul></div>'+
+ '<p class="hint" style="margin-top:12px">Предлог: прво совладај го курс 1 (основите), па курс 3 (чекори), а Judas (курс 2) како посебен сетап само кога ќе се појави.</p>';
+
 /* ---------- СОСТОЈБА ---------- */
 let ST;try{ST=JSON.parse(localStorage.getItem('model-v1'))}catch(e){}
-ST=Object.assign({done:{},hw:{},ck:{}},ST||{});
+ST=Object.assign({done:{},hw:{},ck:{},course:'c1'},ST||{});
+if(Object.values(ST.ck).some(v=>typeof v==='boolean'))ST.ck={c1:ST.ck};
 const save=()=>{try{localStorage.setItem('model-v1',JSON.stringify(ST))}catch(e){}};
-let cur=null;
+let cur=null,S=[],CK=[],CO=null;
+const CKS=()=>(ST.ck[CO.id]=ST.ck[CO.id]||{});
+function setCourse(id){CO=COURSES.find(c=>c.id===id)||COURSES[0];S=[...CO.S,{id:CO.id+'_ck',ic:'✅',t:'Чек-листа пред влез',sub:'Штиклирај сè пред да кликнеш Buy/Sell',ck:1},{id:'gl',ic:'📖',t:'Речник',sub:'Сите термини од сите курсеви',gl:1}];CK=CO.CK}
+setCourse(ST.course==='cmp'?'c1':ST.course);
 
-function home(){cur=null;const lessons=S.filter(s=>!s.ck&&!s.gl),nd=lessons.filter(s=>ST.done[s.id]).length;
-  const next=lessons.find(s=>!ST.done[s.id]);
-  $('app').innerHTML='<a class="back" href="./">‹ Почетна</a><h1>Трејдинг модел</h1>'+
-  '<div class="hero"><div style="opacity:.9">Од основи до извршување на трејд</div><div class="big" style="font-size:40px">'+nd+' / '+lessons.length+'</div><div class="sub">етапи завршени</div><div class="pg"><i style="width:'+(nd/lessons.length*100)+'%"></i></div>'+
+function home(){cur=null;const cmp=ST.course==='cmp';
+  let h='<a class="back" href="./">‹ Почетна</a><h1>Трејдинг модел</h1>'+
+  '<div class="seg" id="cs" style="grid-template-columns:repeat(4,1fr)">'+COURSES.map(c=>'<button data-c="'+c.id+'" aria-pressed="'+(!cmp&&CO.id===c.id)+'">'+c.t+'</button>').join('')+'<button data-c="cmp" aria-pressed="'+cmp+'">Споредба</button></div>';
+  if(cmp){$('app').innerHTML=h+CMP;bindCs();window.scrollTo(0,0);return}
+  const lessons=S.filter(s=>!s.ck&&!s.gl),nd=lessons.filter(s=>ST.done[s.id]).length,next=lessons.find(s=>!ST.done[s.id]);
+  h+='<div class="hero" style="margin-top:12px"><div style="opacity:.9">'+esc(CO.t)+' · '+esc(CO.by)+'</div><div class="big" style="font-size:30px;margin-top:2px">'+esc(CO.n)+'</div><div class="sub">'+nd+' / '+lessons.length+' етапи завршени</div><div class="pg"><i style="width:'+(nd/lessons.length*100)+'%"></i></div>'+
   '<div class="clock"><div>Сега во NY<b id="nyc">—</b></div><div>9:30 NY кај тебе<b>'+loc(9,30)+'</b></div><div id="cdl">До отворање<b id="cd">—</b></div></div></div>'+
-  (next?'<button class="btn" data-go="'+next.id+'">▶ '+(nd?'Продолжи':'Почни')+': '+esc(next.t)+'</button>':'<button class="btn" data-go="ck">✅ Отвори чек-листа пред влез</button>')+
+  (next?'<button class="btn" data-go="'+next.id+'">▶ '+(nd?'Продолжи':'Почни')+': '+esc(next.t)+'</button>':'<button class="btn" data-go="'+CO.id+'_ck">✅ Отвори чек-листа пред влез</button>')+
   '<h2>Етапи</h2>'+S.map((s,i)=>{const dn=ST.done[s.id],hw=s.hw?s.hw.reduce((a,h,k)=>a+Math.min(h[1],(ST.hw[s.id+k]||0)),0):0,ht=s.hw?s.hw.reduce((a,h)=>a+h[1],0):0;
     return'<button class="stg'+(dn?' done':'')+'" data-go="'+s.id+'"><span class="n">'+(dn?'✓':(s.ck||s.gl?s.ic:i+1))+'</span><span><b>'+esc(s.t)+'</b><small>'+esc(s.sub)+(ht?' · вежби '+hw+'/'+ht:'')+'</small></span><span class="ar">›</span></button>'}).join('')+
-  '<div class="card soon" style="margin-top:16px"><b>Уште не е опфатено во лекциите</b><ul style="margin:6px 0 0;padding-left:18px"><li>Continuation денови (влез во тренд)</li><li>Сесии и подетални тајминзи</li><li>Internal манипулација</li><li>Break-even правила и таргетирање</li><li>Останатите два дела од „триаголникот“</li></ul><p class="hint">Кога ќе ги имаш тие транскрипти, додади ги и ќе ги ставам како нови етапи.</p></div>'+
-  '<p class="hint" style="margin-top:14px">Ова е резиме на твоите лекции за учење. Не е финансиски совет — секој сетап прво вежбај го на replay и симулација.</p>';
-  tick();window.scrollTo(0,0)}
+  (CO.id==='c1'?'<div class="card soon" style="margin-top:16px"><b>Уште не е опфатено во лекциите</b><ul style="margin:6px 0 0;padding-left:18px"><li>Continuation денови (влез во тренд)</li><li>Сесии и подетални тајминзи</li><li>Internal манипулација</li><li>Break-even правила и таргетирање</li><li>Останатите два дела од „триаголникот“</li></ul><p class="hint">Кога ќе ги имаш тие транскрипти, додади ги и ќе ги ставам како нови етапи.</p></div>':'')+
+  '<p class="hint" style="margin-top:14px">Ова е резиме на лекции за учење. Не е финансиски совет — секој сетап прво вежбај го на replay и симулација.</p>';
+  $('app').innerHTML=h;bindCs();tick();window.scrollTo(0,0)}
+function bindCs(){$('cs').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;ST.course=b.dataset.c;if(ST.course!=='cmp')setCourse(ST.course);save();home()}}
 function tick(){const n=nyNow(),el=$('nyc');if(!el)return;el.textContent=n.getUTCHours()+':'+String(n.getUTCMinutes()).padStart(2,'0');
-  const wd=n.getUTCDay(),mins=n.getUTCHours()*60+n.getUTCMinutes();let add=0,d=wd,t=570-mins;
+  const wd=n.getUTCDay(),mins=n.getUTCHours()*60+n.getUTCMinutes();let d=wd,t=570-mins;
   if(t<=0||d===0||d===6){t+=1440;d=(d+1)%7;while(d===0||d===6){t+=1440;d=(d+1)%7}}
-  const open=wd>0&&wd<6&&mins>=570&&mins<615;
+  const open=wd>0&&wd<6&&mins>=570&&mins<660;
   $('cd').textContent=open?'ВО ТЕК':(t>=1440?Math.floor(t/1440)+'д '+Math.floor(t%1440/60)+'ч':Math.floor(t/60)+'ч '+(t%60)+'м')}
 setInterval(tick,20000);
 
 function figHtml(id){if(id==='smt')return'<div class="two"><div><h4>NQ</h4>'+svg(F.smtNQ())+'</div><div><h4>ES</h4>'+svg(F.smtES())+'</div></div>';
   if(id==='tsBull')return svg(mir(F.tsOk()));return svg(F[id]())}
 function lesson(id){const i=S.findIndex(s=>s.id===id),s=S[i];cur=id;
-  let h='<button class="back" id="bk">‹ Етапи</button><div><span class="chip0">Етапа '+(i+1)+' / '+S.length+'</span></div><h1 style="margin-top:6px">'+s.ic+' '+esc(s.t)+'</h1>';
+  let h='<button class="back" id="bk">‹ '+esc(CO.t)+'</button><div><span class="chip0">'+esc(CO.n)+' · етапа '+(i+1)+' / '+S.length+'</span></div><h1 style="margin-top:6px">'+s.ic+' '+esc(s.t)+'</h1>';
   if(s.ck)h+=ckHtml();
-  else if(s.gl)h+='<dl class="gl">'+GL.map(g=>'<dt>'+esc(g[0])+'</dt><dd>'+esc(g[1])+'</dd>').join('')+'</dl>';
+  else if(s.gl)h+='<dl class="gl">'+GL.concat(GL2).map(g=>'<dt>'+esc(g[0])+'</dt><dd>'+esc(g[1])+'</dd>').join('')+'</dl>';
   else{h+='<div class="body">'+s.body.map((b,k)=>typeof b==='string'?T(b):'<button class="figb" aria-expanded="false" data-f="'+b.fig+'" data-k="'+k+'">🖼 Прикажи слика</button><div class="figx" id="f'+k+'" hidden></div>').join('')+'</div>';
     h+='<div class="key"><h3>📌 Запомни</h3><ul>'+s.key.map(x=>'<li>'+T(x)+'</li>').join('')+'</ul></div>';
     if(s.hw)h+='<div class="card hw"><b>📝 Вежба на графикон</b><p class="hint" style="margin:4px 0 6px">'+T(s.hwn||'')+'</p>'+s.hw.map((w,k)=>{const v=ST.hw[s.id+k]||0;return'<div class="hwr"><span>'+esc(w[0])+'</span><span class="st3"><button data-hw="'+s.id+k+'" data-d="-1" aria-label="Помалку">−</button><b>'+v+'/'+w[1]+'</b><button data-hw="'+s.id+k+'" data-d="1" aria-label="Повеќе">+</button></span></div>'}).join('')+'</div>';
@@ -263,18 +424,18 @@ function lesson(id){const i=S.findIndex(s=>s.id===id),s=S[i];cur=id;
   if($('dn'))$('dn').onclick=()=>{ST.done[s.id]=!ST.done[s.id];save();if(ST.done[s.id]&&i<S.length-1)lesson(S[i+1].id);else lesson(id)};
   if(s.ck)ckBind();
   window.scrollTo(0,0)}
-function ckHtml(){return'<p class="hint" style="margin-top:0">Пред секој трејд. Ако нешто не можеш да штиклираш искрено — нема трејд.</p><div class="card">'+CK.map(g=>'<div class="ckh">'+g[0]+'</div>'+g[1].map(([k,t,sm])=>'<label class="ck"><input type="checkbox" data-ck="'+k+'"'+(ST.ck[k]?' checked':'')+'><span>'+esc(t)+(sm?'<small>'+esc(sm)+'</small>':'')+'</span></label>').join('')).join('')+'</div>'+
-  '<div class="card"><b>R:R калкулатор</b><div class="g3" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px"><label class="f">Влез<input id="ce" inputmode="decimal"></label><label class="f">SL<input id="cs" inputmode="decimal"></label><label class="f">TP<input id="ct" inputmode="decimal"></label></div><div id="rr" class="hint" style="font-size:15px"></div></div>'+
+function ckHtml(){const K=CKS();return'<p class="hint" style="margin-top:0">Пред секој трејд по '+esc(CO.n)+'. Ако нешто не можеш да штиклираш искрено — нема трејд.</p><div class="card">'+CK.map(g=>'<div class="ckh">'+g[0]+'</div>'+g[1].map(([k,t,sm])=>'<label class="ck"><input type="checkbox" data-ck="'+k+'"'+(K[k]?' checked':'')+'><span>'+esc(t)+(sm?'<small>'+esc(sm)+'</small>':'')+'</span></label>').join('')).join('')+'</div>'+
+  '<div class="card"><b>R:R калкулатор</b><div class="g3" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px"><label class="f">Влез<input id="ce" inputmode="decimal"></label><label class="f">SL<input id="cs2" inputmode="decimal"></label><label class="f">TP<input id="ct" inputmode="decimal"></label></div><div id="rr" class="hint" style="font-size:15px"></div></div>'+
   '<div id="vd"></div><div class="g2" style="margin-top:10px"><button class="btn sec" style="margin:0" id="ckr">Исчисти</button><a class="btn" style="margin:0;display:grid;place-items:center;text-decoration:none" href="trading.html">📒 Запиши трејд</a></div>'}
 function ckBind(){const all=CK.flatMap(g=>g[1].map(x=>x[0]));
-  ckUpd=()=>{const n=all.filter(k=>ST.ck[k]).length,miss=all.length-n;
-    $('vd').innerHTML='<div class="verdict '+(miss===0?'ok':ST.ck.m?'wait':'no')+'">'+(miss===0?'✅ Сетапот е валиден — следи го планот':!ST.ck.m?'⛔ Нема манипулација = нема влез':'⏳ Уште '+miss+' од '+all.length+' — не влегувај уште')+'</div>'};
-  const rr=()=>{const e=parseFloat($('ce').value),s=parseFloat($('cs').value),t=parseFloat($('ct').value);if([e,s,t].some(isNaN)||e===s){$('rr').textContent='Внеси цени за да видиш R:R.';return}
-    const r=Math.abs(t-e)/Math.abs(e-s),ok=(t-e)*(e-s)>0;$('rr').innerHTML=ok?'Ризик <b>'+Math.abs(e-s).toFixed(2)+'</b> поени · Награда <b>'+Math.abs(t-e).toFixed(2)+'</b> · R:R <b style="color:'+(r>=2?'var(--ok)':'var(--no)')+'">1:'+r.toFixed(1)+'</b>'+(r<2?' — слабо, бирај подобар влез или таргет':''):'<span style="color:var(--no)">SL и TP се на иста страна од влезот.</span>'};
-  ['ce','cs','ct'].forEach(k=>$(k).addEventListener('input',rr));rr();
-  $('ckr').onclick=()=>{ST.ck={};save();lesson('ck')};ckUpd()}
+  ckUpd=()=>{const K=CKS(),n=all.filter(k=>K[k]).length,miss=all.length-n;
+    $('vd').innerHTML='<div class="verdict '+(miss===0?'ok':K[CO.must]?'wait':'no')+'">'+(miss===0?'✅ Сетапот е валиден — следи го планот':!K[CO.must]?CO.mustTxt:'⏳ Уште '+miss+' од '+all.length+' — не влегувај уште')+'</div>'};
+  const rr=()=>{const e=parseFloat($('ce').value),s=parseFloat($('cs2').value),t=parseFloat($('ct').value);if([e,s,t].some(isNaN)||e===s){$('rr').textContent='Внеси цени за да видиш R:R.';return}
+    const r=Math.abs(t-e)/Math.abs(e-s),ok=(t-e)*(e-s)>0,min=CO.id==='c3'?1:2;$('rr').innerHTML=ok?'Ризик <b>'+Math.abs(e-s).toFixed(2)+'</b> поени · Награда <b>'+Math.abs(t-e).toFixed(2)+'</b> · R:R <b style="color:'+(r>=min?'var(--ok)':'var(--no)')+'">1:'+r.toFixed(1)+'</b>'+(r<min?' — под 1:'+min+', бирај подобар влез или таргет':''):'<span style="color:var(--no)">SL и TP се на иста страна од влезот.</span>'};
+  ['ce','cs2','ct'].forEach(k=>$(k).addEventListener('input',rr));rr();
+  $('ckr').onclick=()=>{ST.ck[CO.id]={};save();lesson(CO.id+'_ck')};ckUpd()}
 let ckUpd=()=>{};
-$('app').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(c){ST.ck[c.dataset.ck]=c.checked;save();ckUpd()}});
+$('app').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(c){CKS()[c.dataset.ck]=c.checked;save();ckUpd()}});
 
 $('app').addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){lesson(g.dataset.go);return}
