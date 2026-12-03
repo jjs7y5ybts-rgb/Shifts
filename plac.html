@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 23:00">
+<meta name="appv" content="2026-12-03 23:40">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14213d">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Плац">
@@ -147,15 +147,22 @@ function go(t){tab=t;open=null;document.querySelectorAll('#nav button').forEach(
 $('nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
 function render(){$('v').onclick=null;$('v').onchange=null;if(open)return carView();({cars,today:todayV,post:postV,money,set:setV})[tab]();badges()}
 
-function cars(){const L=D.cars.filter(c=>flt==='all'||(flt==='active'?c.st!=='sold':c.st===flt)).sort((a,b)=>(a.st==='sold')-(b.st==='sold')||(b.added||'').localeCompare(a.added||''));
+let q='';
+const norm=x=>String(x||'').toLowerCase().replace(/\s+/g,' ');
+function carList(){const qq=norm(q).trim(),words=qq.split(' ').filter(Boolean);
+  const L=D.cars.filter(c=>(qq?true:(flt==='all'||(flt==='active'?c.st!=='sold':c.st===flt)))&&words.every(w=>norm([c.mk,c.md,c.yr,c.plate,c.col,c.fuel,c.gear,c.note,(c.feat||[]).join(' '),ST_[c.st],c.price].join(' ')).includes(w))).sort((a,b)=>(a.st==='sold')-(b.st==='sold')||(b.added||'').localeCompare(a.added||''));
+  $('cl').innerHTML=(qq?'<p class="hint">'+L.length+' резултати за „'+esc(q.trim())+'“ (сите статуси)</p>':'')+(L.length?L.map(c=>{const ot=(c.tasks||[]).filter(t=>!t.done).length;return'<button class="car" data-c="'+c.id+'"><span class="th" '+(c.ph&&c.ph[0]?'data-th="'+c.ph[0]+'"':'')+'>🚗</span><span><b>'+esc(title(c))+(c.yr?' · '+esc(c.yr):'')+'</b><small><span class="tag t-'+c.st+'">'+ST_[c.st]+'</span>'+(c.km?Math.round(num(c.km)/1000)+'k km · ':'')+(c.st==='sold'?'продадена за '+eur(c.soldPrice):days(c.added)+' дена на плац')+'</small><div class="pr">'+eur(c.price)+(ot?' <span class="tag t-prep">'+ot+' задачи</span>':'')+'</div></span></button>'}).join(''):(qq?'<div class="empty">Ништо не најдов за „'+esc(q.trim())+'“.</div>':'<div class="empty">Нема коли тука.<br>Додади ја првата со „＋ Нова кола“.</div>'));
+  $('cl').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{open=b.dataset.c;edit=false;render();window.scrollTo(0,0)});fillThumbs()}
+function cars(){
   const cnt=k=>D.cars.filter(c=>k==='active'?c.st!=='sold':c.st===k).length;
   $('v').innerHTML='<a class="back" href="./" style="text-decoration:none;display:inline-block">‹ Почетна</a><div class="top"><h1>🚗 '+esc(D.set.name||'Плац')+'</h1><small>'+cnt('active')+' на плац</small></div>'+
+  '<input type="search" id="q" placeholder="🔍 Барај: марка, модел, таблица, година, боја…" value="'+esc(q)+'" autocomplete="off" style="margin-top:4px">'+
   '<div class="chips" id="fl">'+[['active','Активни'],['prep','Подготовка'],['sale','На продажба'],['res','Резервирани'],['sold','Продадени']].map(([k,t])=>'<button data-f="'+k+'" aria-pressed="'+(flt===k)+'">'+t+' '+cnt(k)+'</button>').join('')+'</div>'+
-  '<button class="btn y" id="add">＋ Нова кола</button>'+
-  (L.length?L.map(c=>{const ot=(c.tasks||[]).filter(t=>!t.done).length;return'<button class="car" data-c="'+c.id+'"><span class="th" '+(c.ph&&c.ph[0]?'data-th="'+c.ph[0]+'"':'')+'>🚗</span><span><b>'+esc(title(c))+(c.yr?' · '+esc(c.yr):'')+'</b><small><span class="tag t-'+c.st+'">'+ST_[c.st]+'</span>'+(c.km?Math.round(num(c.km)/1000)+'k km · ':'')+(c.st==='sold'?'продадена за '+eur(c.soldPrice):days(c.added)+' дена на плац')+'</small><div class="pr">'+eur(c.price)+(ot?' <span class="tag t-prep">'+ot+' задачи</span>':'')+'</div></span></button>'}).join(''):'<div class="empty">Нема коли тука.<br>Додади ја првата со „＋ Нова кола“.</div>');
-  $('fl').onclick=e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;cars()}};
+  '<button class="btn y" id="add">＋ Нова кола</button><div id="cl"></div>';
+  $('q').oninput=()=>{q=$('q').value;carList()};
+  $('fl').onclick=e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;q='';cars()}};
   $('add').onclick=()=>{const c={id:uid(),st:'prep',added:today(),tasks:[],posts:{},feat:[],ph:[],fuel:'Дизел',gear:'Мануелен'};D.cars.unshift(c);save();open=c.id;edit=true;render()};
-  $('v').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{open=b.dataset.c;edit=false;render();window.scrollTo(0,0)});fillThumbs()}
+  carList()}
 
 let edit=false;
 function carView(){const c=car(open);if(!c){open=null;return render()}
@@ -172,7 +179,7 @@ function carView(){const c=car(open);if(!c){open=null;return render()}
    '<label class="f">Опрема (допри)</label><div class="chips" id="ft">'+FEATS.map(f=>'<button data-ft="'+esc(f)+'" aria-pressed="'+(c.feat||[]).includes(f)+'">'+esc(f)+'</button>').join('')+'</div>'+
    '<label class="f">Опис за огласот<textarea id="e_note" placeholder="пр. Одржувана, сервисирана, без вложување…">'+esc(c.note)+'</textarea></label>'+
    '<button class="btn sec" id="del" style="color:var(--no)">🗑 Избриши ја колата</button></div>';
-  else h+='<div class="kpis"><div class="kpi">Вложено<b>'+eur(ex)+'</b>набавка '+eur(c.buy)+'</div><div class="kpi">'+(c.st==='sold'?'Заработка':'Очекувана заработка')+'<b style="color:'+(((c.st==='sold'?num(c.soldPrice):pr)||0)-ex>=0?'var(--ok)':'var(--no)')+'">'+((c.st==='sold'?num(c.soldPrice):pr)?eur((c.st==='sold'?num(c.soldPrice):pr)-ex):'—')+'</b>'+(c.st==='sold'?'за '+days(c.added,c.soldAt)+' дена':days(c.added)+' дена на плац')+'</div></div>';
+  h+='<div id="kp">'+kpis(c)+'</div>';
   const tk=c.tasks||[];
   h+='<h2>🔧 Што треба да се направи <small style="color:var(--mut);font-weight:400">'+tk.filter(t=>t.done).length+'/'+tk.length+'</small></h2><div class="chips" id="qt">'+TASKS.map(([i,t])=>'<button data-q="'+esc(t)+'">'+i+' '+esc(t)+'</button>').join('')+'</div>'+
   '<div class="card" id="tl">'+(tk.length?tk.map(t=>'<div class="row'+(t.done?' done':'')+'"><input type="checkbox" data-td="'+t.id+'"'+(t.done?' checked':'')+' aria-label="Готово"><div class="m"><b>'+esc(t.t)+'</b><small>'+[t.who&&'👤 '+esc(t.who),num(t.cost)!=null&&'💶 '+eur(t.cost),t.due&&'📅 '+dmy(t.due)].filter(Boolean).join(' · ')+'</small><div class="tg"><input data-tc="'+t.id+'" placeholder="€" inputmode="decimal" value="'+esc(t.cost)+'" aria-label="Цена"><input data-tw="'+t.id+'" placeholder="кај кого" value="'+esc(t.who)+'" list="whol" aria-label="Мајстор"><input type="date" data-tdu="'+t.id+'" value="'+esc(t.due)+'" aria-label="Рок"></div></div><button class="x" data-tx="'+t.id+'" aria-label="Избриши">✕</button></div>').join(''):'<div class="hint" style="margin:0">Допри погоре што треба да се направи — фарбање, масло, гуми…</div>')+'</div>'+
@@ -189,15 +196,22 @@ function carView(){const c=car(open);if(!c){open=null;return render()}
   const s2=document.querySelector('[data-s2]');if(s2)s2.onclick=()=>setSt(c,'sale');
   $('phi').onchange=async e=>{if(edit)readForm(c);const fs=[...e.target.files];toast('Ги додавам сликите…');for(const f of fs){const b=await shrink(f),k=uid();await phPut(k,b);(c.ph=c.ph||[]).push(k)}save();carView()};
   $('ph').onclick=async e=>{const b=e.target.closest('[data-rp]');if(!b||!confirm('Да се избрише сликата?'))return;await phDel(b.dataset.rp);c.ph=c.ph.filter(k=>k!==b.dataset.rp);up()};
-  $('qt').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;if(edit)readForm(c);(c.tasks=c.tasks||[]).push({id:uid(),t:b.dataset.q==='Друго'?(prompt('Што треба?')||'').trim()||'Друго':b.dataset.q,done:false});up()};
+  $('qt').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;if(edit)readForm(c);const nid=uid();(c.tasks=c.tasks||[]).push({id:nid,t:b.dataset.q==='Друго'?(prompt('Што треба?')||'').trim()||'Друго':b.dataset.q,done:false});up();
+    const el=document.querySelector('[data-tc="'+nid+'"]');if(el){el.closest('.row').scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>el.focus({preventScroll:true}),350);el.closest('.row').style.background='rgba(252,163,17,.14)';setTimeout(()=>{const r=el.closest('.row');if(r)r.style.background=''},1500)}};
+  $('tl').oninput=e=>{const el=e.target;if(!el.dataset.tc)return;const t=c.tasks.find(y=>y.id===el.dataset.tc);t.cost=el.value;save();kpUp(c);
+    const sm=el.closest('.m').querySelector('small');if(sm)sm.innerHTML=[t.who&&'👤 '+esc(t.who),num(t.cost)!=null&&'💶 '+eur(t.cost),t.due&&'📅 '+dmy(t.due)].filter(Boolean).join(' · ')};
   $('tl').onchange=e=>{const t=x=>c.tasks.find(y=>y.id===x),el=e.target;
     if(el.dataset.td){const k=t(el.dataset.td);k.done=el.checked;k.doneAt=el.checked?today():null;up()}
     if(el.dataset.tc){t(el.dataset.tc).cost=el.value;save()}if(el.dataset.tw){t(el.dataset.tw).who=el.value.trim();save()}if(el.dataset.tdu){t(el.dataset.tdu).due=el.value;up()}};
   $('tl').onclick=e=>{const b=e.target.closest('[data-tx]');if(b){c.tasks=c.tasks.filter(t=>t.id!==b.dataset.tx);up()}};
-  if(edit){$('ft').onclick=e=>{const b=e.target.closest('[data-ft]');if(!b)return;const f=b.dataset.ft;c.feat=(c.feat||[]).includes(f)?c.feat.filter(x=>x!==f):[...(c.feat||[]),f];b.setAttribute('aria-pressed',c.feat.includes(f))};
+  if(edit){['e_buy','e_price'].forEach(k=>$(k).addEventListener('input',()=>{c[k.slice(2)]=$(k).value.trim();save();kpUp(c)}));
+    $('ft').onclick=e=>{const b=e.target.closest('[data-ft]');if(!b)return;const f=b.dataset.ft;c.feat=(c.feat||[]).includes(f)?c.feat.filter(x=>x!==f):[...(c.feat||[]),f];b.setAttribute('aria-pressed',c.feat.includes(f))};
     $('del').onclick=async()=>{if(!confirm('Да се избрише '+title(c)+' со сите задачи и слики?'))return;for(const k of c.ph||[])await phDel(k);D.cars=D.cars.filter(x=>x!==c);open=null;save();render()}}
   if($('cp')){$('cp').onclick=()=>copy(adText(c));$('sh').onclick=()=>share(c);
     document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const p=D.set.plats[+b.dataset.pp];(c.posts=c.posts||{})[p.n]=today();up();toast(p.n+' ✓')})}}
+function kpis(c){const ex=cost(c),wk=ex-(num(c.buy)||0),sold=c.st==='sold',sp=sold?num(c.soldPrice):num(c.price),pf=sp?sp-ex:null;
+  return'<div class="kpis"><div class="kpi">Вложено<b>'+eur(ex)+'</b>набавка '+eur(c.buy)+(wk?' + работи '+eur(wk):'')+'</div><div class="kpi">'+(sold?'Заработка':'Очекувана заработка')+'<b style="color:'+((pf||0)>=0?'var(--ok)':'var(--no)')+'">'+(pf==null?'—':eur(pf))+'</b>'+(sold?'за '+days(c.added,c.soldAt)+' дена':(sp?'продажна '+eur(sp)+' · ':'')+days(c.added)+' дена')+'</div></div>'}
+const kpUp=c=>{const k=$('kp');if(k)k.innerHTML=kpis(c)};
 function readForm(c){['mk','md','yr','km','kw','fuel','gear','col','reg','plate','buy','price','note'].forEach(k=>{const el=$('e_'+k);if(el)c[k]=el.value.trim()})}
 function setSt(c,s){if(edit){readForm(c);edit=false}
   if(s==='sold'){const v=prompt('За колку е продадена (€)?',c.price||'');if(v===null)return;c.soldPrice=num(v);c.soldAt=today()}
