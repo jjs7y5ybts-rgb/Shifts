@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-03 23:59">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Возач — совети за почетници</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+:root{--ac:#1971c2}
+/* VOICE: смирен инструктор до тебе — „полека“, „погледни“, „сега волан“
+   PICTURE: поглед одозгора: твојата кола сина, другите сиви, патеката испрекината
+   COLOUR+TYPE: сина (инструктор), жолт ивичник/линии; големи нумерирани чекори */
+.hero{background:#1864ab}
+.step{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+.step .n{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ac);color:#fff;font-weight:800;font-size:18px}
+.step p{margin:2px 0 0;font-size:16.5px;line-height:1.5}
+.stepper svg,.figv svg{display:block;width:100%;height:auto;border-radius:14px}
+.sbar{display:flex;gap:6px;justify-content:center;margin:10px 0 4px}.sbar i{width:9px;height:9px;border-radius:50%;background:var(--line)}.sbar i.on{background:var(--ac);width:22px;border-radius:5px}
+.nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.figb{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;border:1px dashed var(--ac);border-radius:14px;background:none;color:var(--ac);font:inherit;font-weight:500;font-size:15px;padding:8px 14px;margin:10px 0 4px;cursor:pointer}
+.figv{margin:4px 0 8px}
+.figv .cap{font-size:13.5px;color:var(--mut);margin:6px 2px 0;line-height:1.4}
+.tip{background:color-mix(in srgb,var(--ac) 10%,var(--card));border-radius:16px;padding:12px 14px;margin-top:12px;line-height:1.5}
+.tip b:first-child{display:block;margin-bottom:2px}
+.body p{margin:10px 0;line-height:1.55}.body ul,.body ol{padding-left:20px}.body li{margin:6px 0;line-height:1.5}
+.ck{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);font-size:15.5px;cursor:pointer}
+.ck:first-child{border-top:0}.ck input{width:24px;height:24px;min-height:0;margin:0}
+.lst{display:grid;gap:8px;margin-top:10px}
+.lst button{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;font:inherit;color:var(--ink);cursor:pointer;min-height:66px}
+.lst button span:first-child{font-size:28px;text-align:center}.lst b{display:block}.lst small{color:var(--mut);font-size:13px}
+.lst .ar{color:var(--mut);font-size:20px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ST;try{ST=JSON.parse(localStorage.getItem('vozac-v1'))}catch(e){}
+ST=Object.assign({done:{},me:{},ck:{}},ST||{});
+const save=()=>{try{localStorage.setItem('vozac-v1',JSON.stringify(ST))}catch(e){}};
+
+/* ---------- ЦРТЕЖИ (поглед одозгора) ---------- */
+const W=340,H=210;
+const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+const C={road:dark?'#2b2f36':'#d9dde3',curb:'#f2c94c',side:dark?'#3a3f47':'#b9c0c9',other:dark?'#5c6470':'#8a94a3',me:'#1971c2',txt:dark?'#e9ecef':'#1f2328',path:'#e8590c',ok:'#2f9e44',no:'#e03131',line:dark?'#cfd4da':'#ffffff'};
+function car(cx,cy,rot,col,lab,ghost){const L=70,Wd=32;return'<g transform="translate('+cx+' '+cy+') rotate('+rot+')" opacity="'+(ghost?.35:1)+'">'+
+  '<rect x="'+(-L/2)+'" y="'+(-Wd/2)+'" width="'+L+'" height="'+Wd+'" rx="9" fill="'+col+'"/>'+
+  '<rect x="'+(L/2-26)+'" y="'+(-Wd/2+4)+'" width="12" height="'+(Wd-8)+'" rx="3" fill="#fff" opacity=".55"/>'+
+  '<rect x="'+(-L/2+6)+'" y="'+(-Wd/2+5)+'" width="9" height="'+(Wd-10)+'" rx="3" fill="#fff" opacity=".35"/>'+
+  '<rect x="'+(L/2-3)+'" y="'+(-Wd/2+3)+'" width="3" height="6" fill="#ffd43b"/><rect x="'+(L/2-3)+'" y="'+(Wd/2-9)+'" width="3" height="6" fill="#ffd43b"/>'+
+  '<rect x="'+(-L/2)+'" y="'+(-Wd/2+3)+'" width="3" height="6" fill="#fa5252"/><rect x="'+(-L/2)+'" y="'+(Wd/2-9)+'" width="3" height="6" fill="#fa5252"/>'+
+  (lab?'<text x="0" y="4" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" transform="rotate('+(-rot)+')">'+lab+'</text>':'')+'</g>'}
+const txt=(x,y,s,col,fs,a)=>'<text x="'+x+'" y="'+y+'" font-size="'+(fs||11)+'" font-weight="700" text-anchor="'+(a||'middle')+'" fill="'+(col||C.txt)+'" paint-order="stroke" stroke="'+C.road+'" stroke-width="3">'+esc(s)+'</text>';
+const path=(d,col)=>'<path d="'+d+'" fill="none" stroke="'+(col||C.path)+'" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#ar)"/>';
+const line=(x1,y1,x2,y2,col,dash,w)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+(col||C.txt)+'" stroke-width="'+(w||1.8)+'"'+(dash?' stroke-dasharray="4 4"':'')+'/>';
+const wrap=b=>'<svg viewBox="0 0 '+W+' '+H+'" role="img" font-family="Rubik,system-ui,sans-serif"><defs><marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+C.path+'"/></marker></defs><rect width="'+W+'" height="'+H+'" fill="'+C.road+'"/>'+b+'</svg>';
+/* паралелно: улица, тротоар долу */
+const street=()=>'<rect y="178" width="'+W+'" height="32" fill="'+C.side+'"/><rect y="175" width="'+W+'" height="4" fill="'+C.curb+'"/>'+line(0,62,W,62,C.line,1,2)+txt(W-8,196,'тротоар',C.txt,10,'end');
+const PAR=[
+ [car(70,158,0,C.other,'позади'),car(240,158,0,C.other,'напред'),car(240,108,0,C.me,'ти'),'<rect x="105" y="141" width="100" height="34" fill="none" stroke="'+C.ok+'" stroke-width="2" stroke-dasharray="5 4" rx="6"/>',txt(155,136,'≥ 1.5 × должина',C.ok,10.5),line(205,85,205,180,C.path,1,1.5),txt(205,80,'задни браници порамнети',C.path,10)],
+ [car(70,158,0,C.other),car(240,158,0,C.other),car(240,108,0,C.me,'',1),car(212,118,-28,C.me,'ти'),path('M240 108 Q225 108 212 118'),txt(270,72,'волан ЦЕЛОСНО десно',C.path,11)],
+ [car(70,158,0,C.other),car(240,158,0,C.other),car(240,108,0,C.me,'',1),car(186,130,-45,C.me,'ти'),path('M240 108 Q205 110 188 128'),txt(118,92,'стоп на ~45°: во левото огледало',C.path,10.5),txt(118,106,'ги гледаш двата фара од задната кола',C.path,10.5)],
+ [car(70,158,0,C.other),car(240,158,0,C.other),car(186,130,-45,C.me,'',1),car(160,148,-45,C.me,'ти'),path('M186 130 L162 146'),txt(250,95,'волан ПРАВО, назад',C.path,11),txt(250,110,'додека предниот агол не го',C.path,10),txt(250,123,'помине задниот браник напред',C.path,10)],
+ [car(70,158,0,C.other),car(240,158,0,C.other),car(160,148,-45,C.me,'',1),car(150,158,0,C.me,'ти'),path('M160 148 Q150 158 140 158'),txt(155,110,'волан ЦЕЛОСНО лево',C.path,11),txt(155,124,'полека назад до паралелно',C.path,10)],
+ [car(70,158,0,C.other),car(240,158,0,C.other),car(155,158,0,C.me,'ти'),line(118,175,118,186,C.ok,0,2),txt(118,170,'',C.ok),txt(155,128,'исправи, малку напред',C.ok,11),txt(155,198,'~20–30 cm од ивичник',C.ok,10.5)]
+].map(a=>()=>wrap(street()+a.join('')));
+/* паркинг места горе */
+const lot=(hi)=>{let s='<rect y="0" width="'+W+'" height="92" fill="'+C.side+'" opacity=".45"/>';for(let i=0;i<=8;i++)s+=line(10+i*44,6,10+i*44,92,C.line,0,2.5);
+  s+=car(32,48,90,C.other)+car(76,48,90,C.other)+car(208,48,90,C.other)+car(252,48,-90,C.other);if(hi!=null)s+='<rect x="'+(10+hi*44+3)+'" y="8" width="38" height="82" rx="4" fill="none" stroke="'+C.ok+'" stroke-width="2" stroke-dasharray="5 4"/>';return s};
+const REV=[
+ [lot(3),car(220,140,0,C.me,'ти'),line(230,92,230,170,C.path,1,1.5),txt(196,186,'огледалото кај втората линија по местото',C.path,10)],
+ [lot(3),car(220,140,0,C.me,'',1),car(196,116,35,C.me,'ти'),path('M218 140 Q205 136 198 120'),txt(250,180,'волан ЦЕЛОСНО кон местото',C.path,11),txt(250,195,'полека, гледај ги огледалата',C.path,10)],
+ [lot(3),car(196,116,35,C.me,'',1),car(164,72,90,C.me,'ти'),path('M196 116 Q172 105 166 92'),txt(240,150,'права меѓу линиите?',C.path,10.5),txt(240,165,'волан ПРАВО, назад до крај',C.path,11)],
+ [lot(3),car(164,52,90,C.me,'ти'),txt(170,135,'запри кога браникот е порамнет',C.ok,11),txt(170,150,'со почетокот на линиите (или сензор)',C.ok,10.5),line(146,92,186,92,C.ok,0,3)]
+].map(a=>()=>wrap(a.join('')));
+const FWD=[
+ [lot(3),car(90,145,0,C.me,'ти'),line(142,92,142,170,C.path,1,1.5),txt(150,186,'1.5–2 m од редот; кога линијата е кај огледалото',C.path,10)],
+ [lot(3),car(90,145,0,C.me,'',1),car(150,112,-50,C.me,'ти'),path('M92 145 Q140 140 152 115'),txt(250,150,'волан ЦЕЛОСНО кон местото',C.path,11),txt(250,165,'внимавај на задниот агол',C.path,10)],
+ [lot(3),car(164,52,-90,C.me,'ти'),txt(170,140,'исправи кога си паралелен со линиите',C.ok,11),txt(170,155,'запри пред тротоарот/ѕидот',C.ok,10.5)]
+].map(a=>()=>wrap(a.join('')));
+/* поглед од страна: мртва зона */
+const side=(back)=>()=>{const g=C.side;let s='<rect y="150" width="'+W+'" height="60" fill="'+g+'"/>';
+  s+='<path d="M'+(back?'230 150 L230 120 Q232 100 250 96 L280 92 L300 80 L325 80 L330 150 Z':'110 150 L110 120 Q108 100 90 96 L60 92 L40 80 L15 80 L10 150 Z')+'" fill="'+C.me+'"/>';
+  s+=back?'<path d="M230 150 L230 120 L170 118 Q160 120 158 150 Z" fill="'+C.me+'" opacity=".85"/>':'<path d="M110 150 L110 120 L180 118 Q190 120 192 150 Z" fill="'+C.me+'" opacity=".85"/>';
+  const ex=back?270:70,ey=100;s+='<circle cx="'+ex+'" cy="'+ey+'" r="5" fill="#ffd43b"/>';
+  if(!back){s+=line(ex,ey,330,150+0,C.path,1,2);s+='<path d="M192 150 L330 150 L192 150" stroke="'+C.no+'" stroke-width="6"/>';s+=txt(260,175,'не го гледаш ова (~1–2 m)',C.no,11);s+=txt(140,60,'линија на поглед преку хаубата',C.path,10.5)}
+  else{s+=line(ex,ey,10,150,C.path,1,2);s+='<path d="M10 150 L158 150" stroke="'+C.no+'" stroke-width="6"/>';s+=txt(110,175,'низок објект позади — не се гледа',C.no,11);s+=txt(200,60,'поглед низ задното стакло',C.path,10.5)}
+  return wrap(s)};
+const mirrors=()=>{let s=car(170,105,0,C.me,'ти');
+  s+='<path d="M170 89 L40 40 L40 75 Z" fill="'+C.ok+'" opacity=".22"/><path d="M170 121 L40 170 L40 135 Z" fill="'+C.ok+'" opacity=".22"/><path d="M140 105 L20 80 L20 130 Z" fill="'+C.path+'" opacity=".15"/>';
+  s+='<path d="M150 80 L110 30 L60 40 Z" fill="'+C.no+'" opacity=".28"/><path d="M150 130 L110 180 L60 170 Z" fill="'+C.no+'" opacity=".28"/>';
+  s+=txt(95,28,'мртов агол',C.no,11)+txt(95,196,'мртов агол',C.no,11)+txt(52,108,'внатрешно',C.path,10)+txt(255,108,'→ напред',C.txt,11)+txt(260,40,'погледни преку рамо',C.no,11)+txt(260,55,'пред секое менување лента',C.no,10);
+  return wrap(s)};
+const twosec=()=>{let s=line(0,105,W,105,C.line,1,2)+car(250,80,0,C.other)+car(110,80,0,C.me,'ти')+'<rect x="0" y="125" width="'+W+'" height="18" fill="'+C.side+'"/>'+'<rect x="215" y="40" width="5" height="85" fill="#868e96"/>'+txt(218,34,'ориентир',C.txt,10.5);
+  s+=line(146,150,215,150,C.ok,0,2.5)+txt(180,168,'„илјада-и-еден, илјада-и-два“',C.ok,11)+txt(180,186,'дојдеш до ориентирот пред „два“ → премногу блиску',C.no,10);return wrap(s)};
+
+/* ---------- СОДРЖИНА ---------- */
+const FIGS={side0:[side(0),'Од седиштето не го гледаш патот непосредно пред хаубата — кај повеќето коли тоа е околу 1–2 m. Затоа се калибрира (подолу).'],side1:[side(1),'Позади е уште полошо: ниски столпчиња, ивичници и деца не се гледаат. Огледала + свртување + сензори/камера.'],mir:[mirrors,'Зелено = што покриваат страничните огледала, портокалово = внатрешното, црвено = мртви агли.'],two:[twosec,'Правило 2 секунди: кога колата пред тебе ќе помине ориентир, броиш до два. На дожд — 4 секунди.']};
+const L=[
+{id:'par',ic:'🅿️',t:'Паралелно паркирање',sub:'Чекор по чекор со слики',steps:PAR,tx:[
+ 'Најди место барем <b>1,5 пати подолго од твојата кола</b> (за почеток побарај и подолго). Вклучи трепкач десно. Застани паралелно со колата пред местото, на <b>50 cm – 1 m</b> странично, со <b>задните браници порамнети</b>.',
+ 'Провери огледала и наоколу. <b>Многу полека</b> назад (само на квачило/кочница) и <b>волан целосно десно</b>. Задниот дел ќе почне да влегува кон ивичникот.',
+ 'Застани кога колата е под околу <b>45°</b>. Ориентир: во <b>левото огледало</b> ги гледаш <b>двата фара</b> од колата позади (или десното задно тркало е близу до ивичникот).',
+ '<b>Исправи го воланот</b> (околу 1,5 круг) и продолжи <b>право назад</b> додека твојот преден десен агол не го помине задниот браник на колата напред.',
+ '<b>Волан целосно лево</b> и полека назад. Предниот дел влегува, колата се исправа паралелно со ивичникот. Гледај го растојанието до колата позади.',
+ '<b>Исправи</b> го воланот и малку напред да се центрираш. Идеално: <b>20–30 cm</b> од ивичникот, со простор напред и назад.'],
+ tips:['Ако не успее — нема срам: излези и почни одново. Тоа е подобро од 5 мали корекции.','Брзината е тајната: колата се движи полека, воланот брзо.','Ориентирите зависат од колата. Вежбај на празен паркинг со две шишиња/конуси.']},
+{id:'rev',ic:'↩️',t:'Паркирање во рикверц (во место)',sub:'Најлесно за излегување подоцна',steps:REV,tx:[
+ 'Вози паралелно со редот на <b>1,5–2 m</b> оддалеченост. Помини го местото и застани кога <b>страничното огледало</b> е кај <b>втората линија по празното место</b>.',
+ 'Вклучи рикверц, <b>волан целосно кон местото</b> и многу полека назад. Гледај ги <b>двете странични огледала</b> — растојанието до линиите/колите од двете страни.',
+ 'Кога колата ќе застане права меѓу линиите (во огледалата линиите се паралелни со колата) — <b>исправи го воланот</b> и продолжи право назад.',
+ 'Запри кога предниот браник е порамнет со почетокот на линиите, или кога сензорот ќе почне непрекинато да пишти. Позади често има ѕид или ниско столпче — <b>не брзај</b>.'],
+ tips:['Огледалата наведни ги малку надолу при паркирање (многу коли тоа го прават сами во рикверц) — ги гледаш линиите.','Ако си искосен: малку напред со исправање, па пак назад. Мали корекции, не голем круг.','Рикверц паркирањето е побезбедно за излегување — гледаш напред наместо да вадиш наназад во сообраќај.']},
+{id:'fwd',ic:'⬆️',t:'Паркирање напред (во место)',sub:'Брзо, но внимавај на задниот агол',steps:FWD,tx:[
+ 'Вози на <b>1,5–2 m</b> од редот. Кога <b>блиската линија</b> на местото ќе дојде до твоето <b>странично огледало</b> — тоа е моментот.',
+ '<b>Волан целосно кон местото</b>, многу полека. Гледај го <b>задниот агол</b> од внатрешната страна — тој сече покрај соседната кола.',
+ 'Кога си паралелен со линиите — <b>исправи</b> и вози право. Запри пред тротоарот/ѕидот (тука помага калибрацијата за простор напред).'],
+ tips:['Ако соседната кола е многу блиску — почни да вртиш малку подоцна или од пошироко.','Излегувањето во рикверц од вакво место бара многу полека и поглед преку рамо.']},
+{id:'space',ic:'📏',t:'Колку простор има напред / назад / странично',sub:'Ориентири и калибрација',body:[
+ '<p>Најголем страв кај почетниците: „колку уште имам?“. Одговорот зависи од колата и од висината на седиштето — затоа <b>сам ги одредуваш ориентирите</b> еднаш, на празен паркинг.</p>',
+ {f:'side0'},
+ '<h3>Напред</h3><ol><li>Стави шише/конус на земја. Вози полека кон него додека не <b>исчезне под хаубата</b> — запри.</li><li>Излези и измери колку има од браникот до шишето. Тоа е твојата „мртва зона“ напред (често 1–2 m).</li><li>Ориентир: кога браникот/тркалата на колата пред тебе исчезнуваат под хаубата — уште имаш приближно толку.</li></ol>',
+ {f:'side1'},
+ '<h3>Назад</h3><ul><li>Сензорите: кога почнат <b>непрекинато</b> да пиштат — обично има уште ~30 cm.</li><li>Без сензори: во страничните огледала, кога <b>фаровите на колата позади почнат да исчезнуваат</b>, си блиску. Калибрирај со шише исто како напред.</li><li>Секогаш и поглед преку рамо — камерата не гледа сè.</li></ul>',
+ '<h3>Десна страна (ивичник)</h3><ul><li>Наведни го десното огледало надолу: кога ивичникот ја допира <b>долната ивица</b> на огледалото, си на околу 20–30 cm (провери кај твојата кола).</li><li>Во возење: десниот раб на патот да изгледа дека поминува отприлика низ <b>средината на хаубата</b> — тогаш си убаво во средина на лентата. Ако е кај десниот раб на хаубата — премногу си десно.</li></ul>',
+ '<h3>Лева страна</h3><p>Кај повеќето коли: <b>левиот раб на хаубата</b> е многу блиску до левиот раб на колата. Ако средната линија изгледа дека е кај левото тркало/раб на хаубата — тоа е речиси самата граница.</p>'],
+ tips:['Запиши ги твоите ориентири во „Мои мерки“ — по 2–3 вежби ќе ти станат природни.']},
+{id:'back',ic:'🔙',t:'Возење во рикверц',sub:'Право и со вртење',body:[
+ '<ul><li>Брзина: <b>само на квачило</b> (без гас) или многу малку гас. Сè полека.</li><li>Право назад: лева рака на врвот на воланот (12 часот), свртен преку <b>десното рамо</b>, гледај низ задното стакло. Корекции <b>мали</b>.</li><li>Правило: воланот го вртиш <b>на страната каде сакаш да оди задниот дел</b>. Сакаш задникот десно → волан десно.</li><li>Пред тргнување: поглед наоколу (деца, велосипеди), сите огледала.</li><li>Предниот дел оди на <b>спротивната</b> страна — внимавај да не закачиш со предниот агол додека вртиш.</li></ul>'],
+ tips:['Ако се збуниш со насоката — запри, исправи го воланот, па почни пак. Полека е побезбедно од брзо поправање.']},
+{id:'mir',ic:'🪞',t:'Огледала и мртви агли',sub:'Подеси пред секое возење',body:[
+ '<ol><li><b>Седиште</b>: рацете малку свиени на воланот, нозете ја стигнуваат целосно кочницата/квачилото, глава до наслонот.</li><li><b>Внатрешно огледало</b>: го гледаш целото задно стакло без да ја мрдаш главата.</li><li><b>Странични</b>: хоризонтот на средина; гледаш само <b>мал дел од твојата кола</b> (околу 1/4 или помалку) — сè друго е патот покрај тебе.</li></ol>',
+ {f:'mir'},
+ '<p><b>Мртов агол</b> има секогаш. Пред секое менување лента: огледало → трепкач → <b>поглед преку рамо</b> → дури тогаш се префрлаш.</p>']},
+{id:'drive',ic:'🛣️',t:'Растојание, угорнина, кружен тек',sub:'Тргнување и безбедно возење',body:[
+ {f:'two'},
+ '<h3>Растојание</h3><ul><li><b>2 секунди</b> зад колата напред на сув пат, <b>4+</b> на дожд, уште повеќе на снег/мраз.</li><li>На 50 km/h за 1 секунда реакција поминуваш околу <b>14 m</b> — пред воопшто да почнеш да кочиш.</li></ul>',
+ '<h3>Тргнување на угорнина (мануелен)</h3><ol><li>Рачна кочница горе, прва брзина.</li><li>Квачилото полека до <b>точката на фаќање</b> (вртежите малку паѓаат, колата „сака“ да тргне).</li><li>Малку гас, па спушти ја рачната — колата тргнува без да се врати.</li></ol><p>Многу коли имаат <b>hill assist</b> — ја држи колата 1–2 секунди.</p>',
+ '<h3>Кружен тек</h3><ul><li>Гледај ги знаците пред кругот: знак за давање првенство значи — <b>предност имаат возилата во кругот</b>.</li><li>Влегувај кога има доволен простор; не застанувај во кругот без потреба.</li><li>Трепкач <b>десно</b> пред излезот што го сакаш.</li></ul>',
+ '<h3>Чести грешки на почетници</h3><ul><li>Гледаш во хаубата наместо далеку напред — гледај каде сакаш да одиш.</li><li>Премногу силно стискање на воланот — опушти раменици.</li><li>Брзање при паркирање поради кола што чека позади — нека чека.</li><li>Заборавен трепкач или заборавено исклучување на трепкачот.</li></ul>']},
+{id:'me',ic:'📝',t:'Мои мерки и чек-листа',sub:'Твоите ориентири за твојата кола',me:1}
+];
+const ME=[['m_car','Кола','пр. Golf 7'],['m_front','Напред: кога ___ исчезнува под хаубата, има ___ cm',''],['m_back','Назад: ориентир / сензор',''],['m_right','Десно (ивичник во огледало)',''],['m_par','Паралелно: каде вртам волан',''],['m_bay','Во место: кога вртам волан','']];
+const CKL=['Седиште и наслон подесени','Внатрешно и странични огледала','Појас (и сите патници)','Телефон на тивко / во држач','Светла (дење кратки) и чисти стакла','Рачна спуштена пред тргнување'];
+
+/* ---------- ПРИКАЗ ---------- */
+function home(){const n=L.filter(x=>ST.done[x.id]).length;
+  $('app').innerHTML='<a class="back" href="./">‹ Почетна</a><h1>Возач</h1><div class="hero"><div style="opacity:.9">Паркирање, простор и сигурно возење</div><div class="big" style="font-size:38px">'+n+' / '+L.length+'</div><div class="sub">совладани</div></div>'+
+  '<div class="lst">'+L.map(x=>'<button data-l="'+x.id+'"><span>'+x.ic+'</span><span><b>'+esc(x.t)+(ST.done[x.id]?' ✓':'')+'</b><small>'+esc(x.sub)+'</small></span><span class="ar">›</span></button>').join('')+'</div>'+
+  '<p class="hint" style="margin-top:14px">Ориентирите се приближни и зависат од колата. Секогаш прво вежбај на празен паркинг, а во автошкола следи ги упатствата на инструкторот.</p>';
+  window.scrollTo(0,0)}
+let si=0;
+function lesson(id){const x=L.find(y=>y.id===id);let h='<button class="back" id="bk">‹ Назад</button><h1>'+x.ic+' '+esc(x.t)+'</h1>';
+  if(x.steps){h+='<div class="stepper card" style="padding:10px"><div id="sv"></div><div class="sbar" id="sb"></div><div class="step" style="margin-top:8px"><span class="n" id="sn"></span><p id="st"></p></div><div class="nav2"><button class="btn sec" style="margin:0" id="sp">‹ Назад</button><button class="btn" style="margin:0" id="sx">Следно ›</button></div></div>'}
+  if(x.body)h+='<div class="body">'+x.body.map((b,k)=>typeof b==='string'?b:'<button class="figb" data-f="'+b.f+'" data-k="'+k+'" aria-expanded="false">🖼 Прикажи слика</button><div class="figv" id="fv'+k+'" hidden></div>').join('')+'</div>';
+  if(x.me)h+='<div class="card"><b>Мои ориентири</b>'+ME.map(([k,t,p])=>'<label class="f">'+esc(t)+'<input data-me="'+k+'" value="'+esc(ST.me[k]||'')+'" placeholder="'+esc(p)+'"></label>').join('')+'<p class="hint">Се зачувува автоматски.</p></div><div class="card"><b>Пред тргнување</b><div style="margin-top:6px">'+CKL.map((t,i)=>'<label class="ck"><input type="checkbox" data-ck="'+i+'"'+(ST.ck[i]?' checked':'')+'><span>'+esc(t)+'</span></label>').join('')+'</div><button class="btn sec" id="ckr">Исчисти</button></div>';
+  if(x.tips)h+=x.tips.map((t,i)=>'<div class="tip">'+(i?'':'<b>💡 Совети</b>')+esc(t)+'</div>').join('');
+  if(!x.me)h+='<button class="btn'+(ST.done[x.id]?' sec':'')+'" id="dn">'+(ST.done[x.id]?'✓ Совладано (допри за врати)':'✓ Го совладав ова')+'</button>';
+  $('app').innerHTML=h;$('bk').onclick=home;
+  if(x.steps){si=0;const show=()=>{$('sv').innerHTML=x.steps[si]();$('sn').textContent=si+1;$('st').innerHTML=x.tx[si];$('sb').innerHTML=x.steps.map((_,k)=>'<i class="'+(k===si?'on':'')+'"></i>').join('');$('sp').disabled=!si;$('sx').textContent=si<x.steps.length-1?'Следно ›':'↻ Одново'};
+    $('sp').onclick=()=>{if(si){si--;show()}};$('sx').onclick=()=>{si=si<x.steps.length-1?si+1:0;show()};show()}
+  if($('dn'))$('dn').onclick=()=>{ST.done[x.id]=!ST.done[x.id];save();lesson(id)};
+  if(x.me){$('app').addEventListener('input',e=>{const el=e.target.closest('[data-me]');if(el){ST.me[el.dataset.me]=el.value;save()}});
+    $('app').addEventListener('change',e=>{const el=e.target.closest('[data-ck]');if(el){ST.ck[el.dataset.ck]=el.checked;save()}});
+    $('ckr').onclick=()=>{ST.ck={};save();lesson(id)}}
+  $('app').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const box=$('fv'+b.dataset.k),open=box.hidden;if(open&&!box.innerHTML){const[fn,cap]=FIGS[b.dataset.f];box.innerHTML=fn()+'<div class="cap">'+esc(cap)+'</div>'}box.hidden=!open;b.setAttribute('aria-expanded',open);b.textContent=open?'🖼 Скриј слика':'🖼 Прикажи слика'});
+  window.scrollTo(0,0)}
+$('app').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)lesson(b.dataset.l)});
+home();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>
