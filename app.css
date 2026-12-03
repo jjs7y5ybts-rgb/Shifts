@@ -50,3 +50,24 @@ table.t td,table.t th{padding:8px 4px;border-bottom:1px solid var(--line);text-a
 table.t td.r,table.t th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- дотерување 2026-12 ---- */
+.back{min-height:40px;padding:0 14px 0 10px;border-radius:99px;background:var(--card);font-size:15px;margin-bottom:6px}
+h1{letter-spacing:-.02em}
+h2{letter-spacing:-.01em}
+.hero{position:relative;overflow:hidden;isolation:isolate;box-shadow:0 16px 32px -20px rgba(0,0,0,.7)}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.18),rgba(255,255,255,0) 55%),linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.16))}
+.tabs button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--ac);background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 78%,#fff),var(--ac));box-shadow:0 4px 12px -4px color-mix(in srgb,var(--ac) 70%,transparent)}
+.btn{background:var(--ac);background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 82%,#fff),var(--ac));box-shadow:0 8px 18px -10px color-mix(in srgb,var(--ac) 80%,transparent);transition:transform .12s,filter .12s}
+.btn:active{transform:scale(.98);filter:brightness(.95)}
+.btn.sec{background:var(--card);box-shadow:none}
+.btn:disabled{opacity:.5;box-shadow:none}
+.card,.item,details{border:1px solid light-dark(#eceef1,#25282e)}
+.kpi{border:1px solid light-dark(#eceef1,#25282e)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)}
+input::placeholder,textarea::placeholder{color:var(--mut);opacity:.7}
+.chip:active,.x:active{transform:scale(.95)}
+.alert{border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 20%,transparent)}
+section:not([hidden]),[role=tabpanel]:not([hidden]){animation:fi .22s ease-out}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){section,[role=tabpanel]{animation:none!important}}

@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 14:00">
+<meta name="appv" content="2026-12-03 15:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -28,20 +28,22 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-u
 .wrap{max-width:640px;margin:0 auto;padding:22px 16px 48px}
 .day{color:var(--mut);font-size:16px}
 h1{font-size:34px;line-height:1.05;margin:2px 0 20px;font-weight:800}
-.grp{font-size:15px;font-weight:500;color:var(--mut);margin:22px 0 8px}h1+.grp{margin-top:0}
+.grp{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:26px 2px 10px}h1+.grp{margin-top:0}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:168px;border-radius:24px;padding:18px;color:#fff;text-decoration:none;position:relative;overflow:hidden;transition:transform .15s}
-.tile:active{transform:scale(.97)}
+.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:150px;border-radius:24px;padding:16px 18px;color:#fff;text-decoration:none;position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s;box-shadow:0 8px 20px -12px rgba(0,0,0,.55)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(150deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 45%,rgba(0,0,0,.14) 100%);pointer-events:none;border-radius:inherit}
+.tile:active{transform:scale(.97);box-shadow:0 4px 10px -8px rgba(0,0,0,.5)}
 .tile:focus-visible{outline:3px solid #4b4ee0;outline-offset:3px}
-.tile .n{font-size:19px;font-weight:700;line-height:1.15}
-.tile .v{font-size:26px;font-weight:800;line-height:1.05;margin-top:auto}
-.tile .s{font-size:14px;opacity:.92;margin-top:4px}
-.tile svg{position:absolute;right:-14px;top:-14px;width:92px;height:92px;opacity:.22}
-.wide{grid-column:1/-1;min-height:150px}
+.tile .n{font-size:18px;font-weight:700;line-height:1.15;position:relative;z-index:1}
+.tile .v{font-size:26px;font-weight:800;line-height:1.05;margin-top:auto;position:relative;z-index:1}
+.tile .s{font-size:13.5px;opacity:.9;margin-top:4px;position:relative;z-index:1}
+.tile svg{position:absolute;right:-12px;top:-12px;width:96px;height:96px;opacity:.2}
+.wide{grid-column:1/-1;min-height:122px}
+.wide svg{width:110px;height:110px;right:-8px;top:-18px}
 .t1{background:#4b4ee0}.t11{background:#2b8a3e}.t12{background:#5f3dc4}.t13{background:#0b7285}.t14{background:#e8590c}.t15{background:#1864ab}.t16{background:#343a40}.t17{background:#c92a2a}.t18{background:#5c7a1f}.t19{background:#1971c2}.t20{background:#364fc7}.t21{background:#a61e4d}.t22{background:#087f5b}.t23{background:#8f5b00}.t6{background:#1f3a5f}.t7{background:#0f1b2d}.t8{background:#1b4332}.t9{background:#3a3f47}.t5{background:#d9480f}.t4{background:#2b2f3a}.t2{background:#e0453a}.t3{background:#119c94}
 .dk{color:#1b1400}
-.soon{border:2px dashed var(--line);color:var(--mut);background:none;justify-content:center;align-items:center;text-align:center;font-size:15px}
-.soon b{display:block;font-size:30px;font-weight:400;line-height:1}
+.soon{box-shadow:none;border:2px dashed var(--line);min-height:76px!important;color:var(--mut);background:none;justify-content:center;align-items:center;text-align:center;font-size:15px}
+.soon::after{display:none}.soon b{display:block;font-size:30px;font-weight:400;line-height:1}
 .foot{margin-top:28px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mut);font-size:14px}
 .foot button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
@@ -80,21 +82,22 @@ body.v-big .tile{min-height:150px}
 <div class="bk"><button id="bkE" type="button" aria-label="Извези резервна копија"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Извези</button><button id="bkI" type="button" aria-label="Увези резервна копија"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Увези</button></div></div>
 <input type="file" id="bkF" accept=".json,application/json,text/plain" hidden>
 <div class="bmsg" id="bkM" role="status" aria-live="polite"></div>
-<div class="grp">Работа</div>
+<div class="grp">💼 Работа</div>
 <div class="grid">
   <a class="tile t1 wide" id="ts" href="smeni.html">
     <svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="5" width="18" height="16" rx="3"/><rect x="7" y="2" width="2" height="5" rx="1"/><rect x="15" y="2" width="2" height="5" rx="1"/></svg>
     <span class="n">Смени</span><span class="v" id="sv"></span><span class="s" id="ss"></span>
   </a>
-
-</div>
-<div class="grid" style="margin-top:12px">
-  <a class="tile t6 wide" href="ccpp.html" style="min-height:120px">
+  <a class="tile t6" href="ccpp.html">
     <svg viewBox="0 0 24 24" fill="#fff"><path d="M3 20l6-8 4 4 8-12v16z"/></svg>
-    <span class="n">CCPP алатки</span><span class="v" style="font-size:22px">Рампа на снага · конвертор</span>
+    <span class="n">CCPP алатки</span><span class="v" style="font-size:20px">Рампа · конвертор</span>
+  </a>
+  <a class="tile t4" href="ispit.html">
+    <svg viewBox="0 0 24 24" fill="#fff"><path d="M3 4h12l6 6v10H3z"/></svg>
+    <span class="n">Испит</span><span class="v" id="iv" style="font-size:20px">Гасни турбини</span><span class="s" id="is"></span>
   </a>
 </div>
-<div class="grp">Лично</div>
+<div class="grp">🙋 Лично</div>
 <div class="grid">
   <a class="tile t7" href="trading.html">
     <svg viewBox="0 0 24 24" fill="#fff"><path d="M3 17l5-5 4 3 8-9v15H3z"/></svg>
@@ -104,19 +107,19 @@ body.v-big .tile{min-height:150px}
     <svg viewBox="0 0 24 24" fill="#fff"><rect x="2" y="9" width="4" height="6" rx="1"/><rect x="18" y="9" width="4" height="6" rx="1"/><rect x="6" y="11" width="12" height="2"/></svg>
     <span class="n">Теретана</span><span class="v" id="gyv">План</span><span class="s" id="gys"></span>
   </a>
-  <a class="tile t9 wide" href="motor.html" style="min-height:120px">
+  <a class="tile t9 wide" href="motor.html">
     <svg viewBox="0 0 24 24" fill="#fff"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/></svg>
     <span class="n">Мотор</span><span class="v" id="mov" style="font-size:22px">Сервис и гориво</span><span class="s" id="mos"></span>
   </a>
 </div>
-<div class="grp">Фамилија</div>
+<div class="grp">👩‍🏫 Фамилија</div>
 <div class="grid">
   <a class="tile t5 wide" href="familija.html">
     <svg viewBox="0 0 24 24" fill="#fff"><path d="M4 3h11l5 5v13H4z"/></svg>
     <span class="n">Училиште</span><span class="v" id="fv">Креирај и печати</span><span class="s" id="fs"></span>
   </a>
 </div>
-<div class="grp">Дом</div>
+<div class="grp">🏠 Дом и кујна</div>
 <div class="grid">
   <a class="tile t15" href="smetki.html">
     <svg viewBox="0 0 24 24" fill="#fff"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/></svg>
@@ -126,18 +129,18 @@ body.v-big .tile{min-height:150px}
     <svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
     <span class="n">Документи</span><span class="v" id="dkv" style="font-size:20px">Рокови</span><span class="s" id="dks"></span>
   </a>
-  <a class="tile t17" href="tajmeri.html">
-    <svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="13" r="8"/><rect x="10" y="2" width="4" height="3"/></svg>
-    <span class="n">Тајмери</span><span class="v" id="tmv" style="font-size:20px">Рерна, перална…</span><span class="s" id="tms"></span>
-  </a>
   <a class="tile t18" href="recepti.html">
     <svg viewBox="0 0 24 24" fill="#fff"><path d="M4 3h12a4 4 0 0 1 4 4v14H8a4 4 0 0 1-4-4z"/></svg>
     <span class="n">Рецепти</span><span class="v" id="rcv" style="font-size:20px">Мои рецепти</span><span class="s">+ кујнски конвертор</span>
   </a>
+  <a class="tile t17" href="tajmeri.html">
+    <svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="13" r="8"/><rect x="10" y="2" width="4" height="3"/></svg>
+    <span class="n">Тајмери</span><span class="v" id="tmv" style="font-size:20px">Рерна, перална…</span><span class="s" id="tms"></span>
+  </a>
 </div>
-<div class="grp">Секојдневие</div>
+<div class="grp">☀️ Секојдневие</div>
 <div class="grid">
-  <a class="tile t19 wide" href="vreme.html" style="min-height:110px">
+  <a class="tile t19 wide" href="vreme.html">
     <svg viewBox="0 0 24 24" fill="#fff"><circle cx="9" cy="9" r="5"/><path d="M8 20h10a4 4 0 0 0 0-8 6 6 0 0 0-11 2 3 3 0 0 0 1 6z"/></svg>
     <span class="n">Време: 3 прогнози</span><span class="v" id="vrv" style="font-size:22px">ECMWF · ICON · GFS</span><span class="s" id="vrs"></span>
   </a>
@@ -145,16 +148,16 @@ body.v-big .tile{min-height:150px}
     <svg viewBox="0 0 24 24" fill="#fff"><path d="M8 3l4 2 4-2 5 4-3 3-2-1v12H8V9L6 10 3 7z"/></svg>
     <span class="n">Што да облечам?</span><span class="v" style="font-size:20px">Според времето</span>
   </a>
-  <a class="tile t21" href="prvapomos.html">
-    <svg viewBox="0 0 24 24" fill="#fff"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
-    <span class="n">Прва помош</span><span class="v" style="font-size:20px">112 · КПР · водич</span>
+  <a class="tile t13" href="parking.html">
+    <svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="10"/></svg>
+    <span class="n">Каде паркирав?</span><span class="v" id="pkv" style="font-size:20px">Зачувај паркинг</span><span class="s" id="pks"></span>
   </a>
-  <a class="tile t22" href="brzina.html">
-    <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 4a10 10 0 0 0-10 10h3a7 7 0 0 1 14 0h3A10 10 0 0 0 12 4zm-1 10l5-6-3 7z"/></svg>
-    <span class="n">Брзина на интернет</span><span class="v" id="bzv" style="font-size:20px">Тест</span><span class="s" id="bzs"></span>
+  <a class="tile t21 wide" href="prvapomos.html">
+    <svg viewBox="0 0 24 24" fill="#fff"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
+    <span class="n">Прва помош</span><span class="v" style="font-size:22px">112 · КПР · водич</span><span class="s">Итни броеви, „каде сум“, мои податоци</span>
   </a>
 </div>
-<div class="grp">Забава</div>
+<div class="grp">🎉 Забава</div>
 <div class="grid">
   <a class="tile t11" href="plaka.html">
     <svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="9"/></svg>
@@ -164,22 +167,11 @@ body.v-big .tile{min-height:150px}
     <svg viewBox="0 0 24 24" fill="#fff"><path d="M4 5h16v14H4z"/></svg>
     <span class="n">Што гледаме?</span><span class="v" id="flv" style="font-size:22px">Избери филм</span><span class="s" id="fs2"></span>
   </a>
-  <a class="tile t13 wide" href="parking.html" style="min-height:110px">
-    <svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="12" r="10"/></svg>
-    <span class="n">Каде паркирав?</span><span class="v" id="pkv" style="font-size:22px">Зачувај паркинг</span><span class="s" id="pks"></span>
-  </a>
-  <a class="tile t14 wide" href="prodaj.html" style="min-height:110px">
+  <a class="tile t14 wide" href="prodaj.html">
     <svg viewBox="0 0 24 24" fill="#fff"><path d="M3 12l9-9h9v9l-9 9z"/></svg>
     <span class="n">Продај брзо</span><span class="v" id="prv" style="font-size:22px">Цена и оглас</span><span class="s" id="prs"></span>
   </a>
-</div>
-<div class="grp">Друго</div>
-<div class="grid">
-  <a class="tile t4 wide" href="ispit.html">
-    <svg viewBox="0 0 24 24" fill="#fff"><path d="M3 4h12l6 6v10H3z"/></svg>
-    <span class="n">Испит: гасни турбини</span><span class="v" id="iv">Учи и тестирај се</span><span class="s" id="is"></span>
-  </a>
-  <div class="tile soon wide" id="soon" style="min-height:84px"><div><b>+</b>Следен модул</div></div>
+  <div class="tile soon wide" id="soon"><div><b>+</b>Следен модул</div></div>
 </div>
 <div class="foot"><span id="ver"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="edb">✏️ Уреди изглед</button><button id="upd">Освежи апликација</button></span></div>
 <div class="ed" id="ed" hidden><div class="in"><div class="hd"><h2>Уреди изглед</h2><button class="eb" id="edx">Готово</button></div>
@@ -219,7 +211,8 @@ if($('os'))$('os').textContent=L<0?'преминато':'остануваат в
   const anchor=W.querySelector('.grp');const home=document.createElement('div');home.id='home';W.insertBefore(home,anchor);W.querySelectorAll('[data-old]').forEach(e=>e.remove());
   let L;try{L=JSON.parse(localStorage.getItem('home-v1'))}catch(e){}
   const fresh=()=>({view:'grid',groups:DEF.map(g=>({g:g.g,t:g.t.slice()})),hide:[],wide:{}});
-  L=Object.assign(fresh(),L||{});
+  if(L&&L.lv!==2)L={view:L.view||'grid',hide:(L.hide||[]).filter(x=>x!=='brzina'),lv:2};
+  L=Object.assign(fresh(),L||{},{lv:2});
   const known=new Set(L.groups.flatMap(g=>g.t));DEF.forEach(dg=>dg.t.forEach(id=>{if(known.has(id))return;let g=L.groups.find(x=>x.g===dg.g);if(!g){g={g:dg.g,t:[]};L.groups.push(g)}g.t.push(id)}));
   L.groups.forEach(g=>g.t=g.t.filter(id=>tiles[id]));
   const saveL=()=>{try{localStorage.setItem('home-v1',JSON.stringify(L))}catch(e){}};
@@ -251,8 +244,8 @@ if($('os'))$('os').textContent=L<0?'преминато':'остануваат в
   $('edr').onclick=()=>{if(!confirm('Да се врати стандардниот изглед?'))return;L=fresh();ch()};
   apply()}
 /* резервна копија */
-{const KEYS=['smeni-v2','ispit-v1','familija-v1','familija-gen','familija-gs','ccpp-v1','motor-v1','gym-v1','trade-v1','plaka-v1','film-v1','park-v1','prodaj-v1','smetki-v1','dok-v1','tajm-v1','recepti-v1','vreme-v1','garderoba-v1','pp-v1','brzina-v1','home-v1'],
-  NAMES={'smeni-v2':'Смени, плата, одмор','ispit-v1':'Испит','familija-v1':'Фамилија','familija-gen':'Генерирани тестови','familija-gs':'Фамилија (поставки)','ccpp-v1':'CCPP','motor-v1':'Мотор','gym-v1':'Теретана','trade-v1':'Трејдинг','plaka-v1':'Кој плаќа','film-v1':'Што гледаме','park-v1':'Паркинг','prodaj-v1':'Продај брзо','smetki-v1':'Сметки','dok-v1':'Документи','tajm-v1':'Тајмери','recepti-v1':'Рецепти','vreme-v1':'Време','garderoba-v1':'Гардероб','pp-v1':'Прва помош (мои податоци)','brzina-v1':'Брзина на интернет','home-v1':'Изглед на почетната'};
+{const KEYS=['smeni-v2','ispit-v1','familija-v1','familija-gen','familija-gs','ccpp-v1','motor-v1','gym-v1','trade-v1','plaka-v1','film-v1','park-v1','prodaj-v1','smetki-v1','dok-v1','tajm-v1','recepti-v1','vreme-v1','garderoba-v1','pp-v1','home-v1'],
+  NAMES={'smeni-v2':'Смени, плата, одмор','ispit-v1':'Испит','familija-v1':'Фамилија','familija-gen':'Генерирани тестови','familija-gs':'Фамилија (поставки)','ccpp-v1':'CCPP','motor-v1':'Мотор','gym-v1':'Теретана','trade-v1':'Трејдинг','plaka-v1':'Кој плаќа','film-v1':'Што гледаме','park-v1':'Паркинг','prodaj-v1':'Продај брзо','smetki-v1':'Сметки','dok-v1':'Документи','tajm-v1':'Тајмери','recepti-v1':'Рецепти','vreme-v1':'Време','garderoba-v1':'Гардероб','pp-v1':'Прва помош (мои податоци)','home-v1':'Изглед на почетната'};
   const M=$('bkM'),msg=(t,c)=>{M.textContent=t;M.className='bmsg'+(c?' '+c:'')};
   const fd=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('mk-MK')+' '+d.toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})};
   const showLast=()=>{let l='';try{l=localStorage.getItem('backup-last')||''}catch(e){}
@@ -292,7 +285,6 @@ try{const D=JSON.parse(localStorage.getItem('dok-v1'));if(D&&D.docs&&D.docs.leng
 try{const Q=JSON.parse(localStorage.getItem('tajm-v1'));if(Q&&Q.t&&Q.t.length){const a=Q.t.filter(t=>t.p==null&&t.end>Date.now()),d=Q.t.filter(t=>t.p==null&&t.end<=Date.now());$('tmv').textContent=d.length?'⏰ Готово: '+d[0].n:a.length+(a.length===1?' тече':' течат');$('tms').textContent=a.length?a.sort((x,y)=>x.end-y.end)[0].n:''}}catch(e){}
 try{const Rr=JSON.parse(localStorage.getItem('recepti-v1'));if(Rr&&Rr.list){$('rcv').textContent=Rr.list.length+' рецепти'}}catch(e){}
 /* секојдневие */
-try{const B=JSON.parse(localStorage.getItem('brzina-v1'));const r=B&&B.h&&B.h.find(x=>x.d!=null);if(r){$('bzv').textContent='⬇ '+(r.d>=10?Math.round(r.d):r.d.toFixed(1))+' Mbps';$('bzs').textContent='пинг '+Math.round(r.p)+' ms · '+r.n}}catch(e){}
 try{const V=JSON.parse(localStorage.getItem('vreme-v1'));if(V&&V.cache){const D=V.cache.d.filter(Boolean),k=new Date().toISOString().slice(0,10);const mx=D.map(d=>{const j=d.daily.time.indexOf(k);return j>=0?d.daily.temperature_2m_max[j]:null}).filter(v=>v!=null);if(mx.length){$('vrv').textContent='Денес до '+Math.round(mx.reduce((a,b)=>a+b)/mx.length)+'°';$('vrs').textContent='разлика меѓу моделите '+Math.round(Math.max(...mx)-Math.min(...mx))+'°'}}}catch(e){}
 /* забава */
 try{const Q=JSON.parse(localStorage.getItem('prodaj-v1'));if(Q&&Q.ads&&Q.ads.length){const a=Q.ads.filter(x=>x.st===1||x.st===2).length,sd=Q.ads.filter(x=>x.st===3);$('prv').textContent=a?a+(a===1?' активен оглас':' активни огласи'):'Цена и оглас';if(sd.length)$('prs').textContent='продадено: '+sd.length}}catch(e){}
