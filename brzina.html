@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-03 14:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Брзина на интернет</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: plain verdicts — "Netflix 4K: да", not just numbers
+   PICTURE: big live gauge number, three result tiles, history with best/worst hour
+   COLOUR+TYPE: deep teal; tabular digits; Rubik */
+.hero{background:#087f5b;text-align:center}
+.hero .big{font-size:clamp(56px,18vw,88px);font-variant-numeric:tabular-nums}
+.hero .ph{font-size:15px;opacity:.9;min-height:22px}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.res .kpi{font-size:12px;padding:10px 8px}.res .kpi b{font-size:24px}.res .kpi small{font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:#087f5b;color:#fff;border-color:#087f5b;font-weight:700}
+.vd{display:grid;gap:6px;margin-top:8px}
+.vd div{display:flex;justify-content:space-between;gap:8px;font-size:15px;padding:6px 0;border-top:1px solid var(--line)}
+.vd div:first-child{border-top:0}
+.hb{display:grid;grid-template-columns:70px 1fr 64px;gap:8px;align-items:center;font-size:14px;margin-top:6px}
+.hb .tr{height:14px;border-radius:7px;background:var(--bg);overflow:hidden}.hb .tr i{display:block;height:100%;background:#087f5b;border-radius:7px}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+.hint{color:var(--mut);font-size:13.5px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Брзина на интернет</h1>
+<div class="hero">
+  <div class="ph" id="ph">Подготвено</div>
+  <div class="big" id="big">—</div>
+  <div class="sub" id="unit">Mbps</div>
+  <div class="bar"><i id="pb"></i></div>
+</div>
+<div class="res">
+  <div class="kpi">⬇ Симнување<b id="rd">—</b><small>Mbps</small></div>
+  <div class="kpi">⬆ Качување<b id="ru">—</b><small>Mbps</small></div>
+  <div class="kpi">Пинг<b id="rp">—</b><small id="rj">ms</small></div>
+</div>
+<div class="card">
+  <b>Каде си поврзан?</b>
+  <div class="chips" id="net"></div>
+  <div class="seg" id="sz" style="margin-top:12px"><button data-z="l" aria-pressed="true">Лесен (~25 MB)</button><button data-z="f" aria-pressed="false">Целосен (~100 MB)</button></div>
+  <button class="btn" id="go">▶ Почни тест</button>
+  <p class="hint" id="nt">На мобилни податоци користи „Лесен“ — тестот троши интернет.</p>
+</div>
+<div id="vdc"></div>
+<h2>Историја</h2>
+<div id="st"></div>
+<div class="list" id="hist"></div>
+<button class="btn sec" id="clr" hidden>Избриши историја</button>
+<p class="hint" style="margin-top:18px">Мерењето оди преку серверите на Cloudflare (најблискиот е обично во регионот). Резултатот може да се разликува од speedtest.net. За најточно: затвори други апликации и симнувања.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BASE='https://speed.cloudflare.com';
+let H;try{H=JSON.parse(localStorage.getItem('brzina-v1'))}catch(e){}
+H=Object.assign({h:[],net:'Wi-Fi дома',nets:['Wi-Fi дома','Мобилни','Работа'],z:'l'},H||{});
+const save=()=>{try{localStorage.setItem('brzina-v1',JSON.stringify(H))}catch(e){}};
+const f1=v=>v==null?'—':v>=100?Math.round(v):v>=10?v.toFixed(1):v.toFixed(2);
+/* мрежа */
+try{const c=navigator.connection;if(c&&c.type&&!H.touched){if(c.type==='cellular')H.net='Мобилни';else if(c.type==='wifi'&&H.net==='Мобилни')H.net='Wi-Fi дома'}}catch(e){}
+function chips(){$('net').innerHTML=H.nets.map(n=>'<button data-n="'+esc(n)+'" aria-pressed="'+(n===H.net)+'">'+esc(n)+'</button>').join('')+'<button data-add="1">+ Ново место</button>'}
+$('net').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add){const n=(prompt('Име на местото (пр. Кафе, Електрана, Викендица):')||'').trim();if(!n)return;if(!H.nets.includes(n))H.nets.push(n);H.net=n}else H.net=b.dataset.n;H.touched=1;save();chips()};
+$('sz').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===H.z));
+$('sz').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;H.z=b.dataset.z;save();$('sz').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+/* мерење */
+const ui=(ph,v,p,u)=>{if(ph!=null)$('ph').textContent=ph;if(v!=null)$('big').textContent=v;if(p!=null)$('pb').style.width=Math.min(100,p)+'%';if(u)$('unit').textContent=u};
+const med=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+let ABORT=null;
+async function ping(){const t=[];for(let i=0;i<10;i++){const t0=performance.now();const r=await fetch(BASE+'/__down?bytes=0&r='+Math.random(),{cache:'no-store',signal:ABORT.signal});await r.arrayBuffer();t.push(performance.now()-t0);ui(null,Math.round(med(t)),i*10,'ms пинг')}
+  t.shift();const p=med(t);let j=0;for(let i=1;i<t.length;i++)j+=Math.abs(t[i]-t[i-1]);return{p,j:j/(t.length-1),lat:p}}
+async function down(sizes,lat,budget){const sp=[];const T0=performance.now();
+  for(const b of sizes){if(performance.now()-T0>budget)break;
+    const t0=performance.now();const r=await fetch(BASE+'/__down?bytes='+b+'&r='+Math.random(),{cache:'no-store',signal:ABORT.signal});
+    if(!r.ok)throw new Error('http '+r.status);let got=0;
+    if(r.body&&r.body.getReader){const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;got+=value.length;const dt=(performance.now()-t0)/1000;if(dt>0.15)ui(null,f1(got*8/dt/1e6),30+((performance.now()-T0)/budget)*35)}}
+    else got=(await r.arrayBuffer()).byteLength;
+    const dt=Math.max(0.001,(performance.now()-t0-lat*0.5)/1000);const v=got*8/dt/1e6;sp.push({v,dt});ui(null,f1(v));
+    if(dt>2.5)break}
+  return best(sp)}
+async function up(sizes,lat,budget){const sp=[];const T0=performance.now();
+  for(const b of sizes){if(performance.now()-T0>budget)break;
+    const body=new Uint8Array(b);const t0=performance.now();
+    const r=await fetch(BASE+'/__up?r='+Math.random(),{method:'POST',body,cache:'no-store',signal:ABORT.signal});await r.text();
+    const dt=Math.max(0.001,(performance.now()-t0-lat*0.5)/1000);const v=b*8/dt/1e6;sp.push({v,dt});ui(null,f1(v),70+((performance.now()-T0)/budget)*30);
+    if(dt>2.5)break}
+  return best(sp)}
+/* земи ги најдолгите (најточни) мерења, 90-ти перцентил */
+const best=sp=>{if(!sp.length)return null;const L=sp.filter(s=>s.dt>0.3);const a=(L.length?L:sp).map(s=>s.v).sort((x,y)=>x-y);return a[Math.min(a.length-1,Math.floor(a.length*0.9))]};
+$('go').onclick=async()=>{
+  if(ABORT){ABORT.abort();return}
+  ABORT=new AbortController();$('go').textContent='■ Стоп';$('vdc').innerHTML='';['rd','ru','rp'].forEach(i=>$(i).textContent='—');$('rj').textContent='ms';
+  const full=H.z==='f';
+  const DS=full?[1e5,1e6,1e7,25e6,25e6,25e6]:[1e5,1e6,5e6,1e7,1e7];
+  const US=full?[1e5,1e6,5e6,1e7,1e7]:[1e5,1e6,2e6,5e6];
+  try{
+    ui('Пинг…','…',0,'ms пинг');const P=await ping();$('rp').textContent=Math.round(P.p);$('rj').textContent='ms · џитер '+Math.round(P.j);
+    ui('⬇ Симнување…','…',30,'Mbps');const D=await down(DS,P.lat,full?12000:7000);$('rd').textContent=f1(D);
+    ui('⬆ Качување…','…',70,'Mbps');const U=await up(US,P.lat,full?10000:6000);$('ru').textContent=f1(U);
+    ui('Готово · '+H.net,f1(D),100,'Mbps симнување');
+    const rec={t:Date.now(),d:D,u:U,p:P.p,j:P.j,n:H.net};H.h.unshift(rec);H.h=H.h.slice(0,300);save();verdict(rec);hist()
+  }catch(e){
+    if(e.name==='AbortError')ui('Прекинато','—',0,'Mbps');
+    else{ui('Грешка','✕',0,'');$('vdc').innerHTML='<div class="alert no">'+(navigator.onLine===false?'Немаш интернет врска.':'Не можам да стигнам до серверот за мерење. Провери ја врската и пробај пак (некои мрежи на работа го блокираат).')+'</div>'}
+  }
+  ABORT=null;$('go').textContent='▶ Почни тест'};
+/* што значи */
+function verdict(r){const ok=(c,t)=>'<span class="'+(c?'pos':'neg')+'">'+(c?'✓ ':'✕ ')+t+'</span>';
+  const L=[['Пораки, мејл, мапи',r.d>=1],['YouTube / Netflix HD',r.d>=5],['Netflix 4K',r.d>=25],['Видео повик (Zoom, Viber)',r.d>=3&&r.u>=3&&r.p<150],['Онлајн игри',r.p<50&&r.j<20],['Трејдинг платформа (брзи налози)',r.p<60&&r.j<25&&r.d>=5],['Качување видео / бекап',r.u>=10]];
+  const g=r.d>=100?'Одличен':r.d>=30?'Многу добар':r.d>=10?'Солиден':r.d>=3?'Слаб':'Многу слаб';
+  $('vdc').innerHTML='<div class="card"><b>'+g+' интернет</b><div class="vd">'+L.map(x=>'<div><span>'+x[0]+'</span>'+ok(x[1],x[1]?'да':'не')+'</div>').join('')+'</div></div>'}
+/* историја */
+const SL=[['Ноќ',0,6],['Утро',6,12],['Попладне',12,18],['Вечер',18,24]];
+function hist(){const A=H.h.filter(r=>r.d!=null);$('clr').hidden=!A.length;
+  const nets=[...new Set(A.map(r=>r.n))];
+  let s='';
+  if(A.length>=3){const by=n=>A.filter(r=>r.n===n);
+    s+='<div class="card"><b>Кога ми е најбавен?</b>';
+    nets.forEach(n=>{const R=by(n);if(R.length<3)return;const sl=SL.map(([l,a,b])=>{const x=R.filter(r=>{const h=new Date(r.t).getHours();return h>=a&&h<b});return{l,c:x.length,v:x.length?x.reduce((q,r)=>q+r.d,0)/x.length:null}});
+      const mx=Math.max(...sl.map(x=>x.v||0));const has=sl.filter(x=>x.v!=null);
+      s+='<div style="margin-top:10px;font-weight:500">'+esc(n)+' <small class="hint">· '+R.length+' мерења · просек '+f1(R.reduce((q,r)=>q+r.d,0)/R.length)+' Mbps</small></div>'+sl.map(x=>'<div class="hb"><span>'+x.l+'</span><div class="tr"><i style="width:'+(x.v?x.v/mx*100:0)+'%"></i></div><b>'+(x.v!=null?f1(x.v):'—')+'</b></div>').join('');
+      if(has.length>=2){const lo=has.reduce((a,b)=>a.v<b.v?a:b),hi=has.reduce((a,b)=>a.v>b.v?a:b);if(hi.v>lo.v*1.25)s+='<p class="hint">Најбавно: <b>'+lo.l.toLowerCase()+'</b> ('+Math.round((1-lo.v/hi.v)*100)+'% побавно од '+hi.l.toLowerCase()+').</p>'}});
+    s+='<p class="hint">Мери во различно време од денот — по неколку мерења во секој дел се гледа кога мрежата е преоптоварена.</p></div>'}
+  $('st').innerHTML=s;
+  $('hist').innerHTML=A.slice(0,40).map((r,i)=>{const d=new Date(r.t);return'<div class="item"><div class="m"><b>⬇ '+f1(r.d)+' · ⬆ '+f1(r.u)+'</b> <small>Mbps · пинг '+Math.round(r.p)+' ms · '+esc(r.n)+' · '+d.toLocaleDateString('mk-MK',{day:'numeric',month:'short'})+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</small></div><button class="x" data-i="'+i+'" aria-label="Избриши">✕</button></div>'}).join('')||'<p class="hint">Уште нема мерења.</p>'}
+$('hist').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const A=H.h.filter(r=>r.d!=null);H.h.splice(H.h.indexOf(A[+b.dataset.i]),1);save();hist()};
+$('clr').onclick=()=>{if(confirm('Да се избришат сите мерења?')){H.h=[];save();hist()}};
+chips();hist();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-03 14:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Прва помош</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: calm, short commands — readable with shaking hands
+   PICTURE: big red call buttons, then one card per emergency
+   COLOUR+TYPE: emergency red; large numbered steps; Rubik */
+.hero{background:#c92a2a}
+.calls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.calls a{display:grid;place-items:center;text-align:center;min-height:74px;border-radius:16px;background:var(--card);color:var(--ink);text-decoration:none;line-height:1.15;padding:6px;border:1px solid var(--line)}
+.calls a b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.calls a small{font-size:12px;color:var(--mut)}
+.calls a.main{grid-column:1/-1;background:#c92a2a;color:#fff;border:0;min-height:84px}
+.calls a.main b{font-size:40px}.calls a.main small{color:#fff;opacity:.9;font-size:14px}
+.tg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.tg button{display:flex;align-items:center;gap:10px;min-height:58px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:500;text-align:left;padding:8px 12px;cursor:pointer;line-height:1.2}
+.tg button span{font-size:24px;flex:none}
+.tg button.crit{border-color:#c92a2a;border-width:2px}
+.st{counter-reset:s;list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.st li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;font-size:17px;line-height:1.4}
+.st li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#c92a2a;color:#fff;font-weight:800;font-size:16px}
+.no{margin:12px 0 0;padding:10px 14px;border-radius:14px;background:var(--nob);color:var(--no);font-size:15px}
+.no ul{margin:4px 0 0;padding-left:18px}
+.callbar{margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--warnb);color:var(--warn);font-weight:500;font-size:15px}
+.cpr{display:grid;place-items:center;margin:14px auto 4px;width:220px;height:220px;border-radius:50%;background:#c92a2a;color:#fff;font-size:72px;font-weight:800;font-variant-numeric:tabular-nums;user-select:none;transition:transform .08s}
+.cpr.beat{transform:scale(.9)}
+.cpr.br{background:#1971c2;font-size:28px;text-align:center;line-height:1.15}
+@media (prefers-reduced-motion:reduce){.cpr{transition:none}.cpr.beat{transform:none;outline:6px solid #fff}}
+.ice{background:#fff;color:#111;border-radius:18px;padding:16px;margin-top:12px;border:3px solid #c92a2a}
+.ice h3{margin:0 0 6px;color:#c92a2a;font-size:22px}
+.ice .r{display:grid;grid-template-columns:120px 1fr;gap:6px;padding:6px 0;border-top:1px solid #eee;font-size:17px}.ice .r span{color:#666;font-size:14px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.ck input{width:22px;height:22px;min-height:0}
+#q{margin-top:12px}
+.hint{color:var(--mut);font-size:13.5px;margin:8px 0 0}
+.mono{font-variant-numeric:tabular-nums;font-size:22px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Прва помош</h1>
+<div class="tabs" role="tablist" id="tabs">
+  <button role="tab" data-t="sos" aria-selected="true">🆘 Итно</button>
+  <button role="tab" data-t="vod" aria-selected="false">📖 Водич</button>
+  <button role="tab" data-t="cpr" aria-selected="false">❤️ КПР</button>
+  <button role="tab" data-t="ice" aria-selected="false">🪪 Мои податоци</button>
+</div>
+
+<section id="p-sos">
+  <div class="calls">
+    <a class="main" href="tel:112"><b>112</b><small>Итен број — полиција, брза помош, пожарникари</small></a>
+    <a href="tel:194"><b>194</b><small>Брза помош</small></a>
+    <a href="tel:193"><b>193</b><small>Пожарникари</small></a>
+    <a href="tel:192"><b>192</b><small>Полиција</small></a>
+    <a href="tel:196"><b>196</b><small>Помош на пат (АМСМ)</small></a>
+    <a href="tel:195"><b>195</b><small>Центар за управување со кризи</small></a>
+    <a href="tel:13112"><b>13-112</b><small>Горска служба за спасување</small></a>
+  </div>
+  <div class="card" id="icec" hidden></div>
+  <h2>📍 Каде сум?</h2>
+  <div class="card">
+    <div id="loc" class="hint" style="margin:0">Допри за да ги добиеш координатите што ќе му ги прочиташ на диспечерот.</div>
+    <div class="g2" style="margin-top:8px"><button class="btn" id="gloc" style="margin:0">Најди ме</button><button class="btn sec" id="sloc" style="margin:0" disabled>Сподели локација</button></div>
+  </div>
+  <h2>Што да кажеш кога ќе се јавиш</h2>
+  <div class="card">
+    <ol class="st">
+      <li>Каде си: град, улица, број, ориентир (или координатите погоре).</li>
+      <li>Што се случило и колку луѓе се повредени.</li>
+      <li>Дали лицето е свесно и дали дише нормално.</li>
+      <li><span>Твое име и број. <b>Не прекинувај прв</b> — диспечерот ќе ти каже што да правиш.</span></li>
+    </ol>
+    <p class="hint">Стави го телефонот на звучник за да имаш слободни раце.</p>
+  </div>
+  <h2>Брз избор</h2>
+  <div class="tg" id="quick"></div>
+</section>
+
+<section id="p-vod" hidden>
+  <input id="q" type="search" placeholder="Барај: изгореница, гушење, змија…">
+  <div class="tg" id="tl"></div>
+  <div id="td"></div>
+</section>
+
+<section id="p-cpr" hidden>
+  <div class="alert no" style="margin-top:0">Не реагира и не дише нормално? Прво <a href="tel:112" style="color:inherit;font-weight:800">јави се на 112</a> на звучник, па почни.</div>
+  <div class="seg" id="cmode" style="margin-top:12px"><button data-m="h" aria-pressed="true">Само компресии</button><button data-m="b" aria-pressed="false">30 : 2 со вдишувања</button></div>
+  <div class="cpr" id="cc" aria-live="off">▶</div>
+  <div class="kpis"><div class="kpi">Време<b id="ct">0:00</b></div><div class="kpi">Компресии<b id="cn">0</b></div><div class="kpi">Циклуси<b id="cy">0</b></div></div>
+  <button class="btn" id="cgo">Почни (110 удари/мин)</button>
+  <label class="ck"><input type="checkbox" id="csnd" checked> Звук на секој удар</label>
+  <div class="card">
+    <ol class="st">
+      <li><span>Клекни до лицето. Средината на дланката на <b>средина на градите</b> (долната половина од градната коска), другата рака врз неа.</span></li>
+      <li><span>Прави раце, рамења над градите. Притискај <b>5–6 cm длабоко</b>, по ритамот на кругот.</span></li>
+      <li>Пушти градите целосно да се вратат меѓу притисоците.</li>
+      <li>Ако си обучен: по 30 притисоци, 2 вдишувања (отвори дишни патишта — глава назад, брада горе).</li>
+      <li>Не прекинувај додека не стигне помош, лицето не почне нормално да дише или не можеш повеќе. Ако има друг човек — менувајте се на 2 минути.</li>
+      <li><span>Ако има <b>дефибрилатор (АЕД)</b> — нека некој го донесе, вклучи го и следи ги гласовните упатства.</span></li>
+    </ol>
+    <p class="hint">Деца: со една или две раце, околу 5 cm длабоко. Бебиња: со два прста, околу 4 cm. Ако си сам со дете — 1 минута КПР, па јави се.</p>
+  </div>
+</section>
+
+<section id="p-ice" hidden>
+  <p class="hint" style="margin-top:0">Податоците стојат само на твојот телефон. Ќе се прикажат на страницата „Итно“ за да може некој да ги прочита ако ти се случи нешто.</p>
+  <div class="card">
+    <label class="f">Име и презиме<input id="i_n"></label>
+    <div class="g2" style="margin-top:8px">
+      <label class="f">Крвна група<select id="i_b"><option value="">Не знам</option><option>0+</option><option>0−</option><option>A+</option><option>A−</option><option>B+</option><option>B−</option><option>AB+</option><option>AB−</option></select></label>
+      <label class="f">Година на раѓање<input id="i_y" inputmode="numeric"></label>
+    </div>
+    <label class="f" style="margin-top:8px">Алергии<input id="i_a" placeholder="пр. пеницилин, ореви — или „нема“"></label>
+    <label class="f" style="margin-top:8px">Лекови што ги пиеш<input id="i_m" placeholder="или „нема“"></label>
+    <label class="f" style="margin-top:8px">Болести / состојби<input id="i_c" placeholder="пр. астма, дијабетес — или „нема“"></label>
+    <div class="g2" style="margin-top:8px">
+      <label class="f">Контакт за итно (име)<input id="i_kn" placeholder="пр. Мама"></label>
+      <label class="f">Телефон<input id="i_kp" type="tel" placeholder="07x xxx xxx"></label>
+    </div>
+    <label class="f" style="margin-top:8px">Втор контакт (име и телефон)<input id="i_k2" placeholder="пр. Брат 07x xxx xxx"></label>
+    <button class="btn" id="isave">Зачувај</button>
+  </div>
+  <div id="iprev"></div>
+  <p class="hint">Совет: направи скриншот од картичката и стави ја како позадина на заклучен екран, или пополни ги и „Medical ID“ (iPhone) / „Итни информации“ (Android) — тие се гледаат без да се отклучи телефонот.</p>
+</section>
+
+<p class="hint" style="margin-top:22px">Ова е потсетник, не замена за обука. Курс за прва помош има кај Црвениот крст (два дена, а се бара и за возачка). Кога не си сигурен — јави се на 112 и следи ги упатствата на диспечерот.</p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- ВОДИЧ ---------- */
+const T=[
+ {id:'nesv',ic:'😶',n:'Не реагира, но дише',k:'несвест онесвестен бочна положба кома',crit:1,call:'Јави се на 112.',
+  s:['Провери: допри го по рамото и гласно прашај „Дали ме слушате?“.','Отвори ги дишните патишта: глава малку назад, брада горе.','Гледај, слушај и чувствувај дишење до 10 секунди.','Ако дише нормално — сврти го во <b>бочна (стабилна) положба</b>: подалечната нога свиткана, раката под образот, главата малку назад за да истекува.','Покриј го да не се лади и проверувај дишење постојано.','Ако престане нормално да дише — почни КПР (табот ❤️ КПР).'],
+  ne:['Не давај ништо да пие или јаде.','Не го оставај сам.']},
+ {id:'gus',ic:'🫁',n:'Гушење (заглавено парче)',k:'гушење задавување храна залак хајмлих',crit:1,call:'Ако престане да реагира — 112 и КПР.',
+  s:['Ако може да кашла — охрабри го да кашла силно, ништо друго.','Ако не може да кашла, зборува или дише: наведни го напред и дај <b>5 силни удари меѓу лопатките</b> со долниот дел на дланката.','Ако не помогне: <b>5 притисоци на стомакот</b> — застани зад него, тупаница над папокот, другата рака врз неа, нагло навнатре и нагоре.','Менувај 5 удари и 5 притисоци додека не излезе парчето.','Ако се онесвести: спушти го на земја, 112, почни КПР.','По притисоци на стомакот секогаш треба да го види лекар.'],
+  ne:['Бебе до 1 год.: НЕ притисоци на стомак — 5 удари по грбот (бебето со лице надолу на подлактица) и 5 притисоци на градите со два прста.','Не барај со прст „на слепо“ во устата.']},
+ {id:'krv',ic:'🩸',n:'Силно крвавење',k:'крвавење рана исечено крв турникет повеска',crit:1,call:'Силно крвавење — 112 веднаш.',
+  s:['Заштити се (ракавици или кеса ако имаш).','<b>Силно притисни директно на раната</b> со чиста газа/крпа и не попуштај најмалку 10 минути.','Ако прокрвави — додади уште материјал одозгора, не ја вади првата.','Легни го лицето, подигни ги нозете ако нема повреда на нив.','Ако крвавењето од рака/нога не застанува со притисок и е животозагрозувачко: <b>турникет</b> 5–7 cm над раната (не на зглоб), стегни додека не престане, запиши го времето.'],
+  ne:['Не вади заглавен предмет (нож, стакло) — притискај околу него.','Не олабавувај турникет откако е ставен.']},
+ {id:'izg',ic:'🔥',n:'Изгореница',k:'изгореница изгорено вриела вода оган пареа',call:'112 за големи изгореници, на лице, раце, гениталии, кај деца, или од хемикалии/струја.',
+  s:['Отстрани го лицето од изворот на топлина.','<b>Лади под млака/ладна течечка вода 20 минути</b> — и подоцна да е, сеуште помага.','Извади прстени, часовник и облека околу изгореницата (освен ако е залепена).','Покриј лабаво со проѕирна фолија за храна или чиста кеса.','Чувај го лицето топло — ладење на изгореницата, не на целото тело.'],
+  ne:['Без мраз, путер, масло, паста за заби, јогурт.','Не ги дупи плускавците.','Не лепи памук на раната.']},
+ {id:'str',ic:'⚡',n:'Струен удар',k:'струја електричен удар напон електрана висок напон',crit:1,call:'Јави се на 112 — секој струен удар оди на преглед.',
+  s:['<b>Прво исклучи го напонот</b> (осигурувач, главен прекинувач). Не допирај го лицето додека е под напон.','Висок напон (далекувод, разводно, трафо): држи се барем 20 m подалеку и јави се на 112 и на одговорниот за постројката — пристап само откако е исклучено и заземјено.','Кога е безбедно: провери свест и дишење. Ако не дише нормално — КПР.','Лади ги изгорениците (влез/излез на струјата) 20 минути под вода.','Дури и да изгледа добро — мора на лекар (срцев ритам).'],
+  ne:['Не го влечи со гола рака, метал или влажен предмет.','Кај нисконапонска инсталација, ако не може да се исклучи: само со сув дрвен/пластичен предмет, стоејќи на сува подлога.']},
+ {id:'src',ic:'💔',n:'Срцев удар',k:'срце срцев удар инфаркт болка во гради стегање',crit:1,call:'Јави се на 112 веднаш.',
+  s:['Знаци: притисок/стегање во градите што се шири кон рака, вилица, грб; потење, гадење, недостиг на воздух.','Седни го удобно (полуседечки, со потпрени колена), олабави тесна облека.','Ако не е алергичен и диспечерот се согласува: <b>аспирин 300 mg да се цвака</b> (возрасни).','Ако пие свои лекови за срце (спреј под јазик) — помогни му да ги земе.','Остани со него. Ако се онесвести и не дише нормално — КПР, и испрати некој по АЕД.'],
+  ne:['Не го пуштај да вози сам до болница.']},
+ {id:'mozok',ic:'🧠',n:'Мозочен удар (БРЗО)',k:'мозочен удар шлог инсулт лице рака говор',crit:1,call:'Јави се на 112 — секоја минута е важна.',
+  s:['<b>Б</b>ришење/опуштање на лицето: замоли го да се насмее — паѓа ли едната страна?','<b>Р</b>ака: нека ги подигне двете раце — паѓа ли едната?','<b>З</b>бор: дали говори нејасно или чудно?','<b>О</b>дмах (време): запиши кога почнале знаците и јави се на 112.','Држи го во удобна положба, ако повраќа — на страна.'],
+  ne:['Не давај храна, пијалок ни лекови.']},
+ {id:'kost',ic:'🦴',n:'Скршеница / исчашување',k:'скршеница кршење коска исчашување изврнато зглоб',call:'112 ако е отворена (се гледа коска), бутна коска, карлица, кичма, или тече крв.',
+  s:['Не ја мрдај повредената рака/нога — потпри ја во положбата во која е.','Отворена скршеница: покриј ја раната со чиста газа, притисни околу, не врз коската.','Лед завиткан во крпа 20 минути за оток.','Рака: имобилизирај со марама (триаголна), нога: потпри со ќебе/перници.'],
+  ne:['Не ја исправувај и не „враќај“ коска или зглоб.']},
+ {id:'glav',ic:'🤕',n:'Удар во глава',k:'глава удар потрес мозок пад',call:'112 ако се онесвестил, повраќа повеќе пати, збунет е, тече бистра течност од нос/уво, или зема лекови за разредување крв.',
+  s:['Седни го/легни го, лед завиткан во крпа на повредата.','Набљудувај 24 часа: поспаност, силна главоболка, повраќање, збунетост, различни зеници → итно на лекар.','Ако се сомневаш на повреда на вратот — не мрдај ја главата, држи ја во права линија.'],
+  ne:['Не го оставај сам првата ноќ.','Без алкохол.']},
+ {id:'moto',ic:'🏍️',n:'Сообраќајка / мотор',k:'сообраќајка мотор несреќа кацига пад автомобил',crit:1,call:'Јави се на 112 (повредени) или 196 АМСМ (само дефект).',
+  s:['Обезбеди место: трепкачи, светлосен триаголник 50–100 m позади, елек. Твојата безбедност е прва.','Исклучи го моторот/возилото ако можеш.','Провери свест и дишење без да ја мрдаш главата и вратот.','Мотоциклист: <b>кацигата остава се</b> — освен ако не дише или повраќа и мора да се отворат дишните патишта/КПР. Тогаш двајца: еден ги држи главата и вратот во линија, другиот внимателно ја вади.','Запри силни крвавења со притисок, покриј го да не се лади, зборувај со него.'],
+  ne:['Не го вади од возило ако не гори или нема друга непосредна опасност.','Не му давај да пие.']},
+ {id:'anaf',ic:'🐝',n:'Тешка алергија (анафилакса)',k:'алергија анафилакса оток пчела оса епипен шок',crit:1,call:'Јави се на 112 веднаш.',
+  s:['Знаци: оток на лице/јазик/грло, тешко дишење, свирење, осип, вртоглавица — брзо по убод/храна/лек.','Ако има <b>адреналин пенкало (EpiPen)</b>: во надворешната страна на бутот, може и низ облека, држи 10 секунди.','Тешко дише → нека седи. Слаб/вртоглав → легни го со подигнати нозе.','Ако нема подобрување по 5 минути и има второ пенкало — втора доза.','Убод од пчела: изгребај го жилото со нокот/картичка.'],
+  ne:['Не го исправај да стои или оди нагло.']},
+ {id:'nap',ic:'⚡',n:'Напад (епилепсија, грчеви)',k:'епилепсија напад грчеви тресење',call:'112 ако трае над 5 минути, е прв напад, се повреди, во вода е, или не се буди после.',
+  s:['Тргни ги предметите околу него, стави нешто меко под главата.','Запиши го времето кога почна.','Кога ќе престанат грчевите — <b>бочна положба</b> и провери дишење.','Остани со него и зборувај смирено додека не се разбуди целосно.'],
+  ne:['Ништо во устата (јазикот не се „голта“).','Не го држи со сила.']},
+ {id:'nesv2',ic:'😵',n:'Несвестица (кратка)',k:'несвестица несвест вртоглавица паѓање',call:'112 ако не се разбуди за 1–2 минути, ако има болка во гради, или е повреден при пад.',
+  s:['Легни го на грб и подигни му ги нозете околу 30 cm.','Отвори прозорец, олабави тесна облека.','Кога ќе се разбуди — нека седи неколку минути пред да стане.'],
+  ne:['Без вода во лице и без шлаканици.']},
+ {id:'seker',ic:'🍬',n:'Низок шеќер (дијабетичар)',k:'шеќер дијабетес хипогликемија инсулин треперење потење',call:'112 ако не може да голта или е без свест.',
+  s:['Знаци: потење, треперење, бледило, збунетост, нервоза, глад.','Ако е свесен и може да голта: <b>15–20 g брз шеќер</b> — чаша сок, 4–5 коцки шеќер, шеќерни бонбони.','По 15 минути, ако не е подобро — повтори.','Кога ќе се подобри: нешто со сложени јаглехидрати (сендвич, бисквити).'],
+  ne:['Ништо во уста ако е без свест — бочна положба и 112.']},
+ {id:'topl',ic:'🥵',n:'Топлотен удар',k:'топлина сонце топлотен удар жештина прегреан',crit:1,call:'112 ако е збунет, жешка сува кожа, или губи свест.',
+  s:['Пренеси го во сенка/ладно, соблечи вишок облека.','Лади брзо: влажни крпи, прскање со вода и ветер, мраз во пазуви и препони.','Ако е целосно свесен — да пие вода на мали голтки.'],
+  ne:['Без алкохол и кофеин.']},
+ {id:'stud',ic:'🥶',n:'Потладување / смрзнатини',k:'студ потладување хипотермија смрзнато снег',call:'112 ако е поспан, збунет, или престанува да трепери.',
+  s:['Внеси го на топло, извади мокра облека.','Завиткај го во ќебиња, покриј ја и главата. Топли (не жешки) пијалоци ако е свесен.','Смрзнати прсти: стопли ги во пазуви или во млака вода (околу 37–39 °C).'],
+  ne:['Не триј ги смрзнатите делови.','Без алкохол.','Не загревај ги смрзнатите делови ако постои опасност пак да се смрзнат.']},
+ {id:'otr',ic:'☠️',n:'Труење',k:'труење отров хемикалија таблети лекови гас јаглероден моноксид',crit:1,call:'Јави се на 112. Земи ја амбалажата со тебе.',
+  s:['Дознај што, колку и кога зел/вдишал.','Гас/чад (јаглероден моноксид): изнеси го на свеж воздух, отвори прозорци — само ако е безбедно за тебе.','Хемикалија на кожа/очи: испирај со многу вода 15–20 минути.','Ако не реагира но дише — бочна положба.'],
+  ne:['<b>Не предизвикувај повраќање.</b>','Не давај млеко или „противотров“ на своја рака.']},
+ {id:'zmija',ic:'🐍',n:'Каснување од змија',k:'змија поскок каснување отров',call:'Јави се на 112 / оди веднаш во болница.',
+  s:['Смири го и <b>држи го мирен</b> — движењето го шири отровот.','Извади прстени и часовник (ќе отече).','Имобилизирај ја раката/ногата и држи ја на ниво на срцето.','Запамети како изгледала змијата (или слика од безбедно растојание).'],
+  ne:['Не сечи, не цицај, без турникет, без мраз, без алкохол.']},
+ {id:'krlez',ic:'🕷️',n:'Крлеж',k:'крлеж крлежи шума',call:'Лекар ако по денови има црвен круг што се шири, треска или болки.',
+  s:['Со тенки пинцети фати го што поблиску до кожата.','Влечи полека и рамномерно нагоре, без вртење.','Измиј и дезинфицирај, запиши го датумот.'],
+  ne:['Без масло, лак, запалка — го тераат да повраќа во раната.']},
+ {id:'oko',ic:'👁️',n:'Нешто во око / хемикалија',k:'око очи хемикалија прав стакло',call:'112 / ургентно ако е хемикалија или заглавен предмет.',
+  s:['Хемикалија: <b>испирај со многу млака вода 15–20 минути</b>, од внатрешниот агол кон надвор.','Прашина: трепкај, испирај со вода.','Заглавен предмет: не го вади — покриј го окото (на пр. чаша) и оди на ургентно.'],
+  ne:['Не го триј окото.']},
+ {id:'nos',ic:'👃',n:'Крвавење од нос',k:'нос крвавење',call:'Лекар ако трае над 20 минути или е по удар во глава.',
+  s:['Седни, <b>наведни се напред</b>.','Стисни го мекиот дел од носот 10–15 минути без пуштање.','Ладна облога на носот/вратот.'],
+  ne:['Не ја навалувај главата назад.']}
+];
+const tdet=t=>'<div class="card" id="d-'+t.id+'"><h2 style="margin:0">'+t.ic+' '+esc(t.n)+'</h2>'+(t.call?'<div class="callbar">📞 '+t.call+'</div>':'')+'<ol class="st">'+t.s.map(x=>'<li><span>'+x+'</span></li>').join('')+'</ol>'+(t.ne&&t.ne.length?'<div class="no"><b>Немој:</b><ul>'+t.ne.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>':'')+(t.crit&&/КПР/.test(t.s.join(''))?'<button class="btn sec" data-go="cpr">❤️ Отвори КПР</button>':'')+'</div>';
+let sel=null;
+function list(){const q=$('q').value.trim().toLowerCase();const L=T.filter(t=>!q||(t.n+' '+t.k).toLowerCase().includes(q));
+  $('tl').innerHTML=L.map(t=>'<button data-id="'+t.id+'"'+(t.crit?' class="crit"':'')+'><span>'+t.ic+'</span>'+esc(t.n)+'</button>').join('')||'<p class="hint">Нема ништо за „'+esc(q)+'“.</p>';
+  $('td').innerHTML=sel?tdet(T.find(t=>t.id===sel)):''}
+$('q').oninput=()=>{sel=null;list()};
+const openT=id=>{sel=id;tab('vod');list();const d=$('d-'+id);if(d)d.scrollIntoView({behavior:'smooth',block:'start'})};
+$('tl').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openT(b.dataset.id)};
+$('quick').innerHTML=['nesv','gus','krv','src','mozok','izg','str','moto'].map(id=>{const t=T.find(x=>x.id===id);return'<button data-id="'+id+'" class="crit"><span>'+t.ic+'</span>'+esc(t.n)+'</button>'}).join('')+'<button data-cpr="1" class="crit"><span>❤️</span>Не дише → КПР</button>';
+$('quick').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.cpr)tab('cpr');else openT(b.dataset.id)};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)tab(g.dataset.go)});
+/* ---------- ТАБОВИ ---------- */
+function tab(t){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['sos','vod','cpr','ice'].forEach(x=>$('p-'+x).hidden=x!==t);window.scrollTo(0,0)}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){if(b.dataset.t==='vod')sel=null,list();tab(b.dataset.t)}};
+/* ---------- ЛОКАЦИЈА ---------- */
+let pos=null;
+const dms=(v,p,n)=>{const a=Math.abs(v),d=Math.floor(a),m=Math.floor((a-d)*60),s=((a-d)*60-m)*60;return d+'° '+m+'′ '+s.toFixed(1)+'″ '+(v>=0?p:n)};
+$('gloc').onclick=()=>{if(!navigator.geolocation){$('loc').textContent='Телефонот не дозволува локација.';return}
+  $('loc').textContent='Барам GPS…';
+  navigator.geolocation.getCurrentPosition(p=>{pos=p.coords;$('loc').innerHTML='<div class="mono">'+pos.latitude.toFixed(5)+', '+pos.longitude.toFixed(5)+'</div><div style="margin-top:4px">'+dms(pos.latitude,'С','Ј')+' · '+dms(pos.longitude,'И','З')+'</div><div>Точност: ±'+Math.round(pos.accuracy)+' m</div>';$('sloc').disabled=false},
+   e=>{$('loc').textContent=e.code===1?'Дозволата за локација е одбиена. Вклучи ја во поставките на прелистувачот.':'Не можам да најдам локација. Пробај надвор или со вклучен GPS.'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
+$('sloc').onclick=async()=>{if(!pos)return;const u='https://maps.google.com/?q='+pos.latitude.toFixed(5)+','+pos.longitude.toFixed(5),txt='Итно! Тука сум: '+pos.latitude.toFixed(5)+', '+pos.longitude.toFixed(5)+' '+u;
+  try{if(navigator.share){await navigator.share({text:txt});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(txt);$('sloc').textContent='Копирано ✓'}catch(e){prompt('Копирај:',txt)}};
+/* ---------- КПР ---------- */
+let CM='h',CT=null,c0=0,cnt=0,cyc=0,br=0,AC=null,WL=null;
+$('cmode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;CM=b.dataset.m;$('cmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+const click=(f,d)=>{if(!AC||!$('csnd').checked)return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.005);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.02)}catch(e){}};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function beat(){const cc=$('cc');
+  if(br>0){br--;if(br===0)cc.classList.remove('br');else return}
+  cnt++;const k=CM==='b'?((cnt-1)%30)+1:cnt;cc.textContent=k;cc.classList.add('beat');setTimeout(()=>cc.classList.remove('beat'),90);
+  click(k===30&&CM==='b'?1320:880,0.05);if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}
+  if(CM==='b'&&cnt%30===0){cyc++;br=10;setTimeout(()=>{cc.classList.add('br');cc.innerHTML='2<br>вдишувања'},300)}
+  if(CM==='h'&&cnt%220===0)cyc++;
+  $('cn').textContent=cnt;$('cy').textContent=cyc}
+let tickT=null;
+$('cgo').onclick=async()=>{if(CT){clearInterval(CT);clearInterval(tickT);CT=null;$('cgo').textContent='Почни пак (110 удари/мин)';$('cc').classList.remove('br');$('cc').textContent='▶';try{WL&&WL.release();WL=null}catch(e){}return}
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}
+  cnt=0;cyc=0;br=0;c0=Date.now();$('cn').textContent=0;$('cy').textContent=0;$('ct').textContent='0:00';
+  CT=setInterval(beat,60000/110);tickT=setInterval(()=>$('ct').textContent=fmt((Date.now()-c0)/1000),500);beat();$('cgo').textContent='■ Стоп';
+  try{if(navigator.wakeLock)WL=await navigator.wakeLock.request('screen')}catch(e){}};
+$('cc').onclick=()=>$('cgo').click();
+/* ---------- ICE ---------- */
+const F=['n','b','y','a','m','c','kn','kp','k2'];
+let I;try{I=JSON.parse(localStorage.getItem('pp-v1'))}catch(e){}I=I||{};
+F.forEach(f=>{if(I[f])$('i_'+f).value=I[f]});
+function card(){const has=F.some(f=>I[f]);if(!has){$('iprev').innerHTML='';$('icec').hidden=true;return}
+  const r=(l,v)=>v?'<div class="r"><span>'+l+'</span><b>'+esc(v)+'</b></div>':'';
+  const tel=I.kp?'<a href="tel:'+esc(I.kp.replace(/[^\d+]/g,''))+'" style="color:#c92a2a;font-weight:800">'+esc(I.kp)+'</a>':'';
+  const h='<div class="ice"><h3>🪪 Итни податоци</h3>'+r('Име',I.n)+r('Крвна група',I.b)+r('Роден/а',I.y)+r('Алергии',I.a)+r('Лекови',I.m)+r('Состојби',I.c)+(I.kn||I.kp?'<div class="r"><span>Јави се на</span><b>'+esc(I.kn||'')+' '+tel+'</b></div>':'')+r('Втор контакт',I.k2)+'</div>';
+  $('iprev').innerHTML=h;$('icec').hidden=false;$('icec').style.padding='0';$('icec').style.background='none';$('icec').innerHTML=h}
+$('isave').onclick=()=>{F.forEach(f=>I[f]=$('i_'+f).value.trim());try{localStorage.setItem('pp-v1',JSON.stringify(I))}catch(e){}card();$('isave').textContent='Зачувано ✓';setTimeout(()=>$('isave').textContent='Зачувај',1500)};
+card();list();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>
