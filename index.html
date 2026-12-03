@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 20:00">
+<meta name="appv" content="2026-12-03 21:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -293,7 +293,7 @@ try{const D=JSON.parse(localStorage.getItem('dok-v1'));if(D&&D.docs&&D.docs.leng
 try{const Q=JSON.parse(localStorage.getItem('tajm-v1'));if(Q&&Q.t&&Q.t.length){const a=Q.t.filter(t=>t.p==null&&t.end>Date.now()),d=Q.t.filter(t=>t.p==null&&t.end<=Date.now());$('tmv').textContent=d.length?'⏰ Готово: '+d[0].n:a.length+(a.length===1?' тече':' течат');$('tms').textContent=a.length?a.sort((x,y)=>x.end-y.end)[0].n:''}}catch(e){}
 try{const Rr=JSON.parse(localStorage.getItem('recepti-v1'));if(Rr&&Rr.list){$('rcv').textContent=Rr.list.length+' рецепти'}}catch(e){}
 /* секојдневие */
-try{const M=JSON.parse(localStorage.getItem('model-v1'));const n=M?Object.values(M.done||{}).filter(Boolean).length:0;if(n){$('mdv').textContent=n+' етапи ✓'}$('mds').textContent='3 курса'}catch(e){}
+try{const M=JSON.parse(localStorage.getItem('model-v1'));const n=M?Object.values(M.done||{}).filter(Boolean).length:0;if(n){$('mdv').textContent=n+' етапи ✓'}$('mds').textContent='4 курса'}catch(e){}
 try{const V=JSON.parse(localStorage.getItem('vreme-v1'));if(V&&V.cache){const D=V.cache.d.filter(Boolean),k=new Date().toISOString().slice(0,10);const mx=D.map(d=>{const j=d.daily.time.indexOf(k);return j>=0?d.daily.temperature_2m_max[j]:null}).filter(v=>v!=null);if(mx.length){$('vrv').textContent='Денес до '+Math.round(mx.reduce((a,b)=>a+b)/mx.length)+'°';$('vrs').textContent='разлика меѓу моделите '+Math.round(Math.max(...mx)-Math.min(...mx))+'°'}}}catch(e){}
 /* забава */
 try{const Q=JSON.parse(localStorage.getItem('prodaj-v1'));if(Q&&Q.ads&&Q.ads.length){const a=Q.ads.filter(x=>x.st===1||x.st===2).length,sd=Q.ads.filter(x=>x.st===3);$('prv').textContent=a?a+(a===1?' активен оглас':' активни огласи'):'Цена и оглас';if(sd.length)$('prs').textContent='продадено: '+sd.length}}catch(e){}
