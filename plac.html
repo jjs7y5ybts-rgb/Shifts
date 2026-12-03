@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-03 22:30">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Плац">
+<title>Плац — коли, задачи, објави</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2314213d'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle'%3E🚗%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: како белешка на шефот на плацот — кратко, глаголи: „Објави“, „Однеси“, „Продадена“
+   PICTURE: секоја кола = картичка со слика, цена и колку задачи фалат; утрото почнува од „Денес“
+   COLOUR+TYPE: темно морско сино + жолто (табла на плац); Rubik; големи копчиња за една рака */
+:root{--bg:#f3f4f7;--card:#fff;--ink:#14161a;--mut:#6b7280;--line:#e4e6eb;--ac:#14213d;--y:#fca311;--ok:#1b8a4b;--okb:#e3f5ea;--no:#c92a2a;--nob:#fdecec;--warn:#9a5b00;--warnb:#fff3d6}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1014;--card:#181b21;--ink:#eceef2;--mut:#9aa1ad;--line:#2a2e36;--ac:#e9eefc;--okb:#123522;--nob:#3a1717;--warnb:#3a2a0c;--ok:#5fd08c;--no:#ff8a8a;--warn:#f2b552}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:12px 14px calc(96px + env(safe-area-inset-bottom))}
+h1{font-size:26px;margin:4px 0 10px;letter-spacing:-.02em}h2{font-size:18px;margin:20px 0 8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top small{color:var(--mut)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.nav button{background:none;border:0;color:var(--mut);font:inherit;font-size:11.5px;display:grid;place-items:center;gap:1px;min-height:52px;border-radius:12px;cursor:pointer;position:relative}
+.nav button span{font-size:21px}.nav button[aria-current=true]{color:var(--ink);background:var(--bg);font-weight:700}
+.nav .bd{position:absolute;top:3px;right:calc(50% - 22px);background:var(--y);color:#14213d;font-size:10.5px;font-weight:800;border-radius:9px;padding:0 5px;min-width:17px}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-top:10px;border:1px solid var(--line)}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--ac);color:var(--bg);font:inherit;font-weight:700;font-size:16px;cursor:pointer;margin-top:10px;text-decoration:none}
+@media(prefers-color-scheme:dark){.btn{color:#0e1014}}
+.btn.y{background:var(--y);color:#14213d}.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line)}.btn.sm{min-height:40px;font-size:14px;width:auto;padding:0 14px;margin:0}
+.btn:active{transform:scale(.98)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+label.f{display:grid;gap:3px;font-size:13px;color:var(--mut);margin-top:8px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--y);box-shadow:0 0 0 3px rgba(252,163,17,.25)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:38px;padding:4px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:700}
+@media(prefers-color-scheme:dark){.chips button[aria-pressed=true]{color:#0e1014}}
+.car{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;margin-top:10px;font:inherit;color:var(--ink);cursor:pointer}
+.th{width:96px;height:72px;border-radius:12px;background:var(--bg) center/cover;display:grid;place-items:center;font-size:30px}
+.car b{display:block;font-size:16.5px;line-height:1.2}.car small{color:var(--mut);font-size:13px;display:block;margin-top:2px}
+.pr{font-weight:800;font-size:17px;margin-top:4px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:9px;margin-right:4px;vertical-align:middle}
+.t-prep{background:var(--warnb);color:var(--warn)}.t-sale{background:var(--okb);color:var(--ok)}.t-res{background:#e7ecff;color:#3b5bdb}.t-sold{background:var(--line);color:var(--mut)}
+@media(prefers-color-scheme:dark){.t-res{background:#1c2547;color:#9db0ff}}
+.row{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row input[type=checkbox]{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--ok)}
+.row .m b{font-weight:500}.row .m small{display:block;color:var(--mut);font-size:13px}
+.done .m b{text-decoration:line-through;color:var(--mut)}
+.tg{display:grid;grid-template-columns:90px 1fr;gap:6px;margin-top:6px}.tg input[type=date]{grid-column:1/-1}
+.x{background:none;border:0;color:var(--mut);font-size:18px;min-width:40px;min-height:40px;cursor:pointer}
+.ph{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.ph div{flex:none;width:150px;height:112px;border-radius:12px;background:var(--bg) center/cover;position:relative;scroll-snap-align:start}
+.ph div button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:15px;cursor:pointer}
+.ph label{flex:none;width:112px;height:112px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mut);cursor:pointer}
+.ph label span{font-size:28px;display:block}
+.ad{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;font-size:14.5px;margin-top:8px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;font-size:13px;color:var(--mut)}
+.kpi b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.hero{background:#14213d;color:#fff;border-radius:22px;padding:16px;margin-top:6px}
+.hero b{font-size:30px;display:block}.hero .yb{color:var(--y)}
+.hint{color:var(--mut);font-size:13.5px;margin:8px 0 0}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.back{background:none;border:0;color:var(--ink);font:inherit;font-size:16px;padding:8px 0;cursor:pointer;font-weight:500}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--bg);border-radius:14px;padding:4px;margin-top:10px}
+.seg button{min-height:42px;border:0;border-radius:10px;background:none;color:var(--mut);font:inherit;font-size:13px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.plat{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.plat:first-child{border-top:0}
+.plat small{display:block;color:var(--mut);font-size:12.5px}
+.due{color:var(--warn);font-weight:700}.ok2{color:var(--ok)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14213d;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap" id="v"></div>
+<nav class="nav" id="nav">
+  <button data-t="cars" aria-current="true"><span>🚗</span>Коли</button>
+  <button data-t="today"><span>📋</span>Денес<i class="bd" id="bd1" hidden></i></button>
+  <button data-t="post"><span>📣</span>Објави<i class="bd" id="bd2" hidden></i></button>
+  <button data-t="money"><span>💶</span>Пари</button>
+  <button data-t="set"><span>⚙️</span>Поставки</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const days=(a,b)=>Math.round((new Date(b||today())-new Date(a))/864e5);
+const eur=n=>(n==null||n===''||isNaN(n))?'—':Math.round(+n).toLocaleString('de-DE')+' €';
+const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isNaN(n)?null:n};
+const dmy=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d+'.'+m+'.'+y};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)};
+
+/* ---------- ПОДАТОЦИ ---------- */
+const TASKS=[['🎨','Фарбање'],['🔨','Лимарија'],['🛢️','Масло + филтри'],['🛞','Гуми'],['💡','Фар / светла'],['🧽','Детејлинг'],['✨','Полирање'],['🔧','Сервис'],['🛑','Кочници'],['🔋','Акумулатор'],['❄️','Клима'],['📋','Технички'],['🪪','Регистрација'],['📸','Слики за оглас'],['🔑','Втор клуч'],['➕','Друго']];
+const FEATS=['Клима','Дигитална клима','Навигација','Парктроник','Камера','Алу фелни','Кожа','Подгрев седишта','Темпомат','LED','Xenon','Панорама','Сервисна книшка','Прв сопственик','Увоз','Нерегистриран','Регистриран','Без вложување','4x4','Автоматик','Кука'];
+const ST_={prep:'Подготовка',sale:'На продажба',res:'Резервирана',sold:'Продадена'};
+let D;try{D=JSON.parse(localStorage.getItem('plac-v1'))}catch(e){}
+D=D||{cars:[],set:{name:'',phone:'',loc:'Скопје',neg:true,tags:true,plats:[{n:'Pazar3',u:'https://www.pazar3.mk',d:3},{n:'Reklama5',u:'https://www.reklama5.mk',d:3},{n:'Facebook Marketplace',u:'https://www.facebook.com/marketplace',d:2},{n:'FB групи',u:'https://www.facebook.com/groups',d:2},{n:'Instagram',u:'https://www.instagram.com',d:4}]}};
+const save=()=>{try{localStorage.setItem('plac-v1',JSON.stringify(D))}catch(e){toast('⚠️ Нема место за зачувување')}badges()};
+const car=id=>D.cars.find(c=>c.id===id);
+const cost=c=>(num(c.buy)||0)+(c.tasks||[]).reduce((a,t)=>a+(num(t.cost)||0),0);
+const title=c=>[c.mk,c.md].filter(Boolean).join(' ')||'Нова кола';
+
+/* ---------- СЛИКИ (IndexedDB) ---------- */
+let dbp=null;const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('plac-db',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const idb=(mode,fn)=>db().then(d=>new Promise((res,rej)=>{const tx=d.transaction('ph',mode),st=tx.objectStore('ph'),r=fn(st);tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)}));
+const phPut=(k,b)=>idb('readwrite',s=>s.put(b,k));const phGet=k=>idb('readonly',s=>s.get(k));const phDel=k=>idb('readwrite',s=>s.delete(k));
+const urls={};const phUrl=async k=>{if(urls[k])return urls[k];const b=await phGet(k);if(!b)return null;return urls[k]=URL.createObjectURL(b)};
+function shrink(file){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const M=1600,s=Math.min(1,M/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*s);cv.height=Math.round(img.height*s);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(b=>res(b||file),'image/jpeg',.82)};img.onerror=()=>{URL.revokeObjectURL(u);res(file)};img.src=u})}
+async function fillThumbs(){for(const el of document.querySelectorAll('[data-th]')){const u=await phUrl(el.dataset.th);if(u){el.style.backgroundImage='url('+u+')';el.textContent=''}}}
+
+/* ---------- ОГЛАС ---------- */
+function adText(c){const s=D.set,L=[];
+  L.push('🚗 '+title(c)+(c.yr?' '+c.yr:''));
+  const a=[];if(c.km)a.push('🛣️ '+Math.round(num(c.km)).toLocaleString('de-DE')+' km');if(c.fuel)a.push('⛽ '+c.fuel);if(c.gear)a.push('⚙️ '+c.gear);if(num(c.kw))a.push(num(c.kw)+' kW ('+Math.round(num(c.kw)*1.36)+' КС)');if(a.length)L.push(a.join(' · '));
+  const b=[];if(c.col)b.push('🎨 '+c.col);if(c.reg)b.push('📄 Регистриран до '+c.reg.slice(5,7)+'/'+c.reg.slice(0,4));if(b.length)L.push(b.join(' · '));
+  if((c.feat||[]).length)L.push('✅ '+c.feat.join(' · '));
+  if(c.note)L.push('',c.note);
+  L.push('','💶 Цена: '+(num(c.price)?eur(c.price):'по договор')+(s.neg&&num(c.price)?' (може договор)':''));
+  if(s.phone)L.push('📞 '+s.phone+' (Viber / WhatsApp)');
+  if(s.name||s.loc)L.push('📍 '+[s.name,s.loc].filter(Boolean).join(', '));
+  if(s.tags)L.push('','#'+[c.mk,(c.md||'').split(' ')[0],'автомобили','продажба',s.loc].filter(Boolean).map(x=>String(x).replace(/\s+/g,'')).join(' #'));
+  return L.join('\n')}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Копирано ✓')}catch(e){prompt('Копирај:',t)}}
+async function share(c){const t=adText(c);let files=[];
+  try{for(const k of (c.ph||[]).slice(0,10)){const b=await phGet(k);if(b)files.push(new File([b],'kola-'+files.length+'.jpg',{type:'image/jpeg'}))}}catch(e){}
+  try{if(files.length&&navigator.canShare&&navigator.canShare({files})){await navigator.share({files,text:t});return}if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}
+  copy(t)}
+
+/* ---------- ПРИКАЗИ ---------- */
+let tab='cars',flt='active',open=null;
+function badges(){const n=openTasks().filter(x=>x.t.due&&x.t.due<=today()).length,p=dueposts().length;
+  $('bd1').hidden=!n;$('bd1').textContent=n;$('bd2').hidden=!p;$('bd2').textContent=p}
+function go(t){tab=t;open=null;document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));render();window.scrollTo(0,0)}
+$('nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
+function render(){$('v').onclick=null;$('v').onchange=null;if(open)return carView();({cars,today:todayV,post:postV,money,set:setV})[tab]();badges()}
+
+function cars(){const L=D.cars.filter(c=>flt==='all'||(flt==='active'?c.st!=='sold':c.st===flt)).sort((a,b)=>(a.st==='sold')-(b.st==='sold')||(b.added||'').localeCompare(a.added||''));
+  const cnt=k=>D.cars.filter(c=>k==='active'?c.st!=='sold':c.st===k).length;
+  $('v').innerHTML='<a class="back" href="./" style="text-decoration:none;display:inline-block">‹ Почетна</a><div class="top"><h1>🚗 '+esc(D.set.name||'Плац')+'</h1><small>'+cnt('active')+' на плац</small></div>'+
+  '<div class="chips" id="fl">'+[['active','Активни'],['prep','Подготовка'],['sale','На продажба'],['res','Резервирани'],['sold','Продадени']].map(([k,t])=>'<button data-f="'+k+'" aria-pressed="'+(flt===k)+'">'+t+' '+cnt(k)+'</button>').join('')+'</div>'+
+  '<button class="btn y" id="add">＋ Нова кола</button>'+
+  (L.length?L.map(c=>{const ot=(c.tasks||[]).filter(t=>!t.done).length;return'<button class="car" data-c="'+c.id+'"><span class="th" '+(c.ph&&c.ph[0]?'data-th="'+c.ph[0]+'"':'')+'>🚗</span><span><b>'+esc(title(c))+(c.yr?' · '+esc(c.yr):'')+'</b><small><span class="tag t-'+c.st+'">'+ST_[c.st]+'</span>'+(c.km?Math.round(num(c.km)/1000)+'k km · ':'')+(c.st==='sold'?'продадена за '+eur(c.soldPrice):days(c.added)+' дена на плац')+'</small><div class="pr">'+eur(c.price)+(ot?' <span class="tag t-prep">'+ot+' задачи</span>':'')+'</div></span></button>'}).join(''):'<div class="empty">Нема коли тука.<br>Додади ја првата со „＋ Нова кола“.</div>');
+  $('fl').onclick=e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;cars()}};
+  $('add').onclick=()=>{const c={id:uid(),st:'prep',added:today(),tasks:[],posts:{},feat:[],ph:[],fuel:'Дизел',gear:'Мануелен'};D.cars.unshift(c);save();open=c.id;edit=true;render()};
+  $('v').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{open=b.dataset.c;edit=false;render();window.scrollTo(0,0)});fillThumbs()}
+
+let edit=false;
+function carView(){const c=car(open);if(!c){open=null;return render()}
+  const ex=cost(c),pr=num(c.price);
+  let h='<button class="back" id="bk">‹ Назад</button><div class="top"><h1 style="margin:0">'+esc(title(c))+(c.yr?' '+esc(c.yr):'')+'</h1><button class="btn sec sm" id="ed">'+(edit?'✓ Готово':'✏️ Уреди')+'</button></div>'+
+  '<div class="seg" id="st">'+Object.entries(ST_).map(([k,t])=>'<button data-s="'+k+'" aria-pressed="'+(c.st===k)+'">'+t+'</button>').join('')+'</div>'+
+  '<div class="card"><div class="ph" id="ph"><label><input type="file" accept="image/*" multiple hidden id="phi"><span>📷</span>Додади слики</label>'+(c.ph||[]).map(k=>'<div data-th="'+k+'"><button data-rp="'+k+'" aria-label="Избриши слика">✕</button></div>').join('')+'</div>'+((c.ph||[]).length?'<p class="hint">'+c.ph.length+' слики · првата е насловна</p>':'')+'</div>';
+  if(edit)h+='<div class="card"><b>Податоци</b><div class="g2"><label class="f">Марка<input id="e_mk" value="'+esc(c.mk)+'" placeholder="VW" list="mkl"></label><label class="f">Модел<input id="e_md" value="'+esc(c.md)+'" placeholder="Golf 7 1.6 TDI"></label></div>'+
+   '<datalist id="mkl">'+['Volkswagen','Audi','BMW','Mercedes-Benz','Opel','Ford','Renault','Peugeot','Citroën','Škoda','Seat','Toyota','Hyundai','Kia','Fiat','Dacia','Volvo','Mazda','Nissan','Honda'].map(x=>'<option value="'+x+'">').join('')+'</datalist>'+
+   '<div class="g3"><label class="f">Година<input id="e_yr" inputmode="numeric" value="'+esc(c.yr)+'"></label><label class="f">Километри<input id="e_km" inputmode="numeric" value="'+esc(c.km)+'"></label><label class="f">kW<input id="e_kw" inputmode="decimal" value="'+esc(c.kw)+'"></label></div>'+
+   '<div class="g3"><label class="f">Гориво<select id="e_fuel">'+['Дизел','Бензин','Бензин + ТНГ','Хибрид','Електричен'].map(x=>'<option'+(c.fuel===x?' selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="f">Менувач<select id="e_gear">'+['Мануелен','Автоматик'].map(x=>'<option'+(c.gear===x?' selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="f">Боја<input id="e_col" value="'+esc(c.col)+'"></label></div>'+
+   '<div class="g2"><label class="f">Регистрирана до<input type="date" id="e_reg" value="'+esc(c.reg)+'"></label><label class="f">Таблица / шасија<input id="e_plate" value="'+esc(c.plate)+'"></label></div>'+
+   '<div class="g2"><label class="f">Набавна цена €<input id="e_buy" inputmode="decimal" value="'+esc(c.buy)+'"></label><label class="f">Продажна цена €<input id="e_price" inputmode="decimal" value="'+esc(c.price)+'"></label></div>'+
+   '<label class="f">Опрема (допри)</label><div class="chips" id="ft">'+FEATS.map(f=>'<button data-ft="'+esc(f)+'" aria-pressed="'+(c.feat||[]).includes(f)+'">'+esc(f)+'</button>').join('')+'</div>'+
+   '<label class="f">Опис за огласот<textarea id="e_note" placeholder="пр. Одржувана, сервисирана, без вложување…">'+esc(c.note)+'</textarea></label>'+
+   '<button class="btn sec" id="del" style="color:var(--no)">🗑 Избриши ја колата</button></div>';
+  else h+='<div class="kpis"><div class="kpi">Вложено<b>'+eur(ex)+'</b>набавка '+eur(c.buy)+'</div><div class="kpi">'+(c.st==='sold'?'Заработка':'Очекувана заработка')+'<b style="color:'+(((c.st==='sold'?num(c.soldPrice):pr)||0)-ex>=0?'var(--ok)':'var(--no)')+'">'+((c.st==='sold'?num(c.soldPrice):pr)?eur((c.st==='sold'?num(c.soldPrice):pr)-ex):'—')+'</b>'+(c.st==='sold'?'за '+days(c.added,c.soldAt)+' дена':days(c.added)+' дена на плац')+'</div></div>';
+  const tk=c.tasks||[];
+  h+='<h2>🔧 Што треба да се направи <small style="color:var(--mut);font-weight:400">'+tk.filter(t=>t.done).length+'/'+tk.length+'</small></h2><div class="chips" id="qt">'+TASKS.map(([i,t])=>'<button data-q="'+esc(t)+'">'+i+' '+esc(t)+'</button>').join('')+'</div>'+
+  '<div class="card" id="tl">'+(tk.length?tk.map(t=>'<div class="row'+(t.done?' done':'')+'"><input type="checkbox" data-td="'+t.id+'"'+(t.done?' checked':'')+' aria-label="Готово"><div class="m"><b>'+esc(t.t)+'</b><small>'+[t.who&&'👤 '+esc(t.who),num(t.cost)!=null&&'💶 '+eur(t.cost),t.due&&'📅 '+dmy(t.due)].filter(Boolean).join(' · ')+'</small><div class="tg"><input data-tc="'+t.id+'" placeholder="€" inputmode="decimal" value="'+esc(t.cost)+'" aria-label="Цена"><input data-tw="'+t.id+'" placeholder="кај кого" value="'+esc(t.who)+'" list="whol" aria-label="Мајстор"><input type="date" data-tdu="'+t.id+'" value="'+esc(t.due)+'" aria-label="Рок"></div></div><button class="x" data-tx="'+t.id+'" aria-label="Избриши">✕</button></div>').join(''):'<div class="hint" style="margin:0">Допри погоре што треба да се направи — фарбање, масло, гуми…</div>')+'</div>'+
+  '<datalist id="whol">'+[...new Set(D.cars.flatMap(x=>(x.tasks||[]).map(t=>t.who)).filter(Boolean))].map(w=>'<option value="'+esc(w)+'">').join('')+'</datalist>';
+  if(c.st==='prep'&&tk.length&&tk.every(t=>t.done))h+='<button class="btn y" data-s2="sale">✅ Сè е готово — стави ја на продажба</button>';
+  if(c.st!=='sold'){h+='<h2>📣 Оглас</h2><div class="card"><div class="ad" id="adt">'+esc(adText(c))+'</div><div class="g2"><button class="btn sec" id="cp">📋 Копирај текст</button><button class="btn y" id="sh">📤 Сподели со слики</button></div><p class="hint">„Сподели“ на телефон ги праќа сликите и текстот директно во Facebook, Instagram, Viber…</p>'+
+   '<div style="margin-top:10px">'+D.set.plats.map((p,i)=>{const last=(c.posts||{})[p.n],dd=last?days(last):null,due=c.st==='sale'&&(dd==null||dd>=p.d);return'<div class="plat"><span><b>'+esc(p.n)+'</b><small class="'+(due?'due':'ok2')+'">'+(last?'објавено '+(dd===0?'денес':'пред '+dd+' д.'):'не е објавено')+(due&&c.st==='sale'?' · треба':'')+'</small></span><a class="btn sec sm" href="'+esc(p.u)+'" target="_blank" rel="noopener">Отвори</a><button class="btn sm'+(dd===0?' sec':'')+'" data-pp="'+i+'">'+(dd===0?'✓':'Објавив')+'</button></div>'}).join('')+'</div></div>'}
+  if(c.st==='sold')h+='<div class="card">Продадена на <b>'+dmy(c.soldAt)+'</b> за <b>'+eur(c.soldPrice)+'</b></div>';
+  $('v').innerHTML=h;fillThumbs();
+  const up=()=>{if(edit)readForm(c);save();carView()};
+  $('bk').onclick=()=>{open=null;render()};
+  $('ed').onclick=()=>{if(edit)readForm(c);edit=!edit;up()};
+  $('st').onclick=e=>{const b=e.target.closest('[data-s]');if(b)setSt(c,b.dataset.s)};
+  const s2=document.querySelector('[data-s2]');if(s2)s2.onclick=()=>setSt(c,'sale');
+  $('phi').onchange=async e=>{if(edit)readForm(c);const fs=[...e.target.files];toast('Ги додавам сликите…');for(const f of fs){const b=await shrink(f),k=uid();await phPut(k,b);(c.ph=c.ph||[]).push(k)}save();carView()};
+  $('ph').onclick=async e=>{const b=e.target.closest('[data-rp]');if(!b||!confirm('Да се избрише сликата?'))return;await phDel(b.dataset.rp);c.ph=c.ph.filter(k=>k!==b.dataset.rp);up()};
+  $('qt').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;if(edit)readForm(c);(c.tasks=c.tasks||[]).push({id:uid(),t:b.dataset.q==='Друго'?(prompt('Што треба?')||'').trim()||'Друго':b.dataset.q,done:false});up()};
+  $('tl').onchange=e=>{const t=x=>c.tasks.find(y=>y.id===x),el=e.target;
+    if(el.dataset.td){const k=t(el.dataset.td);k.done=el.checked;k.doneAt=el.checked?today():null;up()}
+    if(el.dataset.tc){t(el.dataset.tc).cost=el.value;save()}if(el.dataset.tw){t(el.dataset.tw).who=el.value.trim();save()}if(el.dataset.tdu){t(el.dataset.tdu).due=el.value;up()}};
+  $('tl').onclick=e=>{const b=e.target.closest('[data-tx]');if(b){c.tasks=c.tasks.filter(t=>t.id!==b.dataset.tx);up()}};
+  if(edit){$('ft').onclick=e=>{const b=e.target.closest('[data-ft]');if(!b)return;const f=b.dataset.ft;c.feat=(c.feat||[]).includes(f)?c.feat.filter(x=>x!==f):[...(c.feat||[]),f];b.setAttribute('aria-pressed',c.feat.includes(f))};
+    $('del').onclick=async()=>{if(!confirm('Да се избрише '+title(c)+' со сите задачи и слики?'))return;for(const k of c.ph||[])await phDel(k);D.cars=D.cars.filter(x=>x!==c);open=null;save();render()}}
+  if($('cp')){$('cp').onclick=()=>copy(adText(c));$('sh').onclick=()=>share(c);
+    document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const p=D.set.plats[+b.dataset.pp];(c.posts=c.posts||{})[p.n]=today();up();toast(p.n+' ✓')})}}
+function readForm(c){['mk','md','yr','km','kw','fuel','gear','col','reg','plate','buy','price','note'].forEach(k=>{const el=$('e_'+k);if(el)c[k]=el.value.trim()})}
+function setSt(c,s){if(edit){readForm(c);edit=false}
+  if(s==='sold'){const v=prompt('За колку е продадена (€)?',c.price||'');if(v===null)return;c.soldPrice=num(v);c.soldAt=today()}
+  if(s==='sale'&&!num(c.price)){const v=prompt('Продажна цена (€)?','');if(v)c.price=num(v)}
+  c.st=s;save();carView();toast(ST_[s])}
+
+/* ---------- ДЕНЕС: сите задачи ---------- */
+function openTasks(){return D.cars.filter(c=>c.st!=='sold').flatMap(c=>(c.tasks||[]).filter(t=>!t.done).map(t=>({c,t})))}
+let grp='due';
+function todayV(){const L=openTasks(),td=today();
+  let h='<h1>📋 Денес</h1><div class="hero"><span>Отворени задачи</span><b>'+L.length+'</b><span class="yb">'+L.filter(x=>x.t.due&&x.t.due<td).length+' задоцнети · '+L.filter(x=>x.t.due===td).length+' за денес</span></div>'+
+  '<div class="seg" style="grid-template-columns:repeat(3,1fr)" id="gp"><button data-g="due" aria-pressed="'+(grp==='due')+'">По рок</button><button data-g="who" aria-pressed="'+(grp==='who')+'">По мајстор</button><button data-g="car" aria-pressed="'+(grp==='car')+'">По кола</button></div>';
+  const groups={};const key=x=>grp==='who'?(x.t.who||'Не е доделено'):grp==='car'?title(x.c)+(x.c.plate?' ('+x.c.plate+')':''):(!x.t.due?'Без рок':x.t.due<td?'⚠️ Задоцнети':x.t.due===td?'📅 Денес':'Следно');
+  L.sort((a,b)=>(a.t.due||'9').localeCompare(b.t.due||'9')).forEach(x=>(groups[key(x)]=groups[key(x)]||[]).push(x));
+  const order=grp==='due'?['⚠️ Задоцнети','📅 Денес','Следно','Без рок']:Object.keys(groups).sort();
+  h+=order.filter(k=>groups[k]).map(k=>'<h2>'+esc(k)+(grp==='who'&&k!=='Не е доделено'?' <button class="btn sec sm" data-sw="'+esc(k)+'" style="float:right">📤 Прати листа</button>':'')+'</h2><div class="card">'+groups[k].map(x=>'<div class="row"><input type="checkbox" data-d="'+x.c.id+'|'+x.t.id+'" aria-label="Готово"><div class="m"><b>'+esc(x.t.t)+'</b><small>'+[grp!=='car'&&esc(title(x.c))+(x.c.plate?' · '+esc(x.c.plate):''),grp!=='who'&&x.t.who&&'👤 '+esc(x.t.who),x.t.due&&'📅 '+dmy(x.t.due),num(x.t.cost)!=null&&eur(x.t.cost)].filter(Boolean).join(' · ')+'</small></div><button class="x" data-oc="'+x.c.id+'" aria-label="Отвори кола">›</button></div>').join('')+'</div>').join('')||'<div class="empty">Нема отворени задачи 🎉</div>';
+  $('v').innerHTML=h;
+  $('gp').onclick=e=>{const b=e.target.closest('[data-g]');if(b){grp=b.dataset.g;todayV()}};
+  $('v').onchange=e=>{const el=e.target;if(!el.dataset.d)return;const[ci,ti]=el.dataset.d.split('|'),t=car(ci).tasks.find(x=>x.id===ti);t.done=true;t.doneAt=today();save();toast('✓ '+t.t);setTimeout(todayV,250)};
+  $('v').onclick=e=>{const o=e.target.closest('[data-oc]');if(o){open=o.dataset.oc;edit=false;render();window.scrollTo(0,0);return}
+    const s=e.target.closest('[data-sw]');if(s){const w=s.dataset.sw,txt='Здраво '+w+', листа за работа:\n'+(groups[w]||[]).map((x,i)=>(i+1)+'. '+title(x.c)+(x.c.plate?' ('+x.c.plate+')':'')+' — '+x.t.t+(x.t.due?' до '+dmy(x.t.due):'')).join('\n')+'\n'+(D.set.name||'');if(navigator.share)navigator.share({text:txt}).catch(()=>{});else copy(txt)}}}
+
+/* ---------- ОБЈАВИ ---------- */
+function dueposts(){return D.cars.filter(c=>c.st==='sale').flatMap(c=>D.set.plats.map((p,i)=>{const l=(c.posts||{})[p.n],dd=l?days(l):null;return(dd==null||dd>=p.d)?{c,p,i,dd}:null}).filter(Boolean))}
+function postV(){const L=dueposts(),sale=D.cars.filter(c=>c.st==='sale'),tot=sale.length*D.set.plats.length;
+  let h='<h1>📣 Објави</h1><div class="hero"><span>За објавување / обновување денес</span><b>'+L.length+'</b><span class="yb">'+(tot-L.length)+' од '+tot+' се ажурни</span></div>';
+  if(!sale.length)h+='<div class="empty">Нема коли „На продажба“.<br>Отвори кола и смени го статусот.</div>';
+  const by={};L.forEach(x=>(by[x.c.id]=by[x.c.id]||[]).push(x));
+  h+=Object.values(by).map(xs=>{const c=xs[0].c;return'<div class="card"><div class="car" style="margin:0;border:0;padding:0" data-oc="'+c.id+'"><span class="th" '+(c.ph&&c.ph[0]?'data-th="'+c.ph[0]+'"':'')+'>🚗</span><span><b>'+esc(title(c))+(c.yr?' · '+esc(c.yr):'')+'</b><div class="pr">'+eur(c.price)+'</div></span></div><div class="g2"><button class="btn sec" data-cp="'+c.id+'">📋 Текст</button><button class="btn y" data-sh="'+c.id+'">📤 Слики + текст</button></div><div style="margin-top:8px">'+
+   xs.map(x=>'<div class="plat"><span><b>'+esc(x.p.n)+'</b><small class="due">'+(x.dd==null?'не е објавено':'пред '+x.dd+' д. · обнови')+'</small></span><a class="btn sec sm" href="'+esc(x.p.u)+'" target="_blank" rel="noopener">Отвори</a><button class="btn sm" data-pp="'+c.id+'|'+x.i+'">Објавив</button></div>').join('')+'</div></div>'}).join('');
+  if(sale.length&&!L.length)h+='<div class="empty">Сè е објавено ✓<br>Следните обновувања доаѓаат според деновите во Поставки.</div>';
+  $('v').innerHTML=h;fillThumbs();
+  $('v').onclick=e=>{const t=e.target.closest('[data-cp],[data-sh],[data-pp],[data-oc]');if(!t)return;
+    if(t.dataset.cp)copy(adText(car(t.dataset.cp)));else if(t.dataset.sh)share(car(t.dataset.sh));
+    else if(t.dataset.pp){const[ci,pi]=t.dataset.pp.split('|'),c=car(ci),p=D.set.plats[+pi];(c.posts=c.posts||{})[p.n]=today();save();toast(p.n+' ✓');postV()}
+    else if(t.dataset.oc){open=t.dataset.oc;edit=false;render();window.scrollTo(0,0)}}}
+
+/* ---------- ПАРИ ---------- */
+function money(){const on=D.cars.filter(c=>c.st!=='sold'),sold=D.cars.filter(c=>c.st==='sold'),m=today().slice(0,7),sm=sold.filter(c=>(c.soldAt||'').startsWith(m));
+  const inv=on.reduce((a,c)=>a+cost(c),0),exp=on.reduce((a,c)=>a+((num(c.price)||0)-cost(c)),0),pm=sm.reduce((a,c)=>a+((num(c.soldPrice)||0)-cost(c)),0),pt=sold.reduce((a,c)=>a+((num(c.soldPrice)||0)-cost(c)),0);
+  const avg=sold.length?Math.round(sold.reduce((a,c)=>a+days(c.added,c.soldAt),0)/sold.length):null;
+  const old=on.filter(c=>c.st==='sale').sort((a,b)=>days(b.added)-days(a.added)).slice(0,5);
+  const wk={};D.cars.forEach(c=>(c.tasks||[]).forEach(t=>{if(num(t.cost)){const k=t.t;wk[k]=(wk[k]||0)+num(t.cost)}}));
+  $('v').innerHTML='<h1>💶 Пари</h1><div class="hero"><span>Заработка овој месец</span><b>'+eur(pm)+'</b><span class="yb">'+sm.length+' продадени коли · вкупно досега '+eur(pt)+'</span></div>'+
+  '<div class="kpis"><div class="kpi">Вложено во плацот<b>'+eur(inv)+'</b>'+on.length+' коли</div><div class="kpi">Очекувана заработка<b>'+eur(exp)+'</b>по огласните цени</div><div class="kpi">Просечно до продажба<b>'+(avg==null?'—':avg+' дена')+'</b>&nbsp;</div><div class="kpi">Продадени вкупно<b>'+sold.length+'</b>&nbsp;</div></div>'+
+  (old.length?'<h2>⏳ Најдолго стојат</h2><div class="card">'+old.map(c=>'<div class="row" style="grid-template-columns:1fr auto"><div class="m"><b>'+esc(title(c))+'</b><small>'+days(c.added)+' дена · '+eur(c.price)+'</small></div><button class="x" data-oc="'+c.id+'">›</button></div>').join('')+'<p class="hint">Ако некоја стои долго — размисли за намалување на цената или нови слики.</p></div>':'')+
+  (Object.keys(wk).length?'<h2>🔧 Каде одат парите за подготовка</h2><div class="card">'+Object.entries(wk).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<div class="row" style="grid-template-columns:1fr auto"><div class="m"><b>'+esc(k)+'</b></div><b>'+eur(v)+'</b></div>').join('')+'</div>':'');
+  $('v').onclick=e=>{const o=e.target.closest('[data-oc]');if(o){open=o.dataset.oc;edit=false;render();window.scrollTo(0,0)}}}
+
+/* ---------- ПОСТАВКИ ---------- */
+function setV(){const s=D.set;
+  $('v').innerHTML='<h1>⚙️ Поставки</h1><div class="card"><b>За огласот</b><label class="f">Име на плацот<input id="s_name" value="'+esc(s.name)+'" placeholder="Авто Плац …"></label><div class="g2"><label class="f">Телефон<input id="s_phone" type="tel" value="'+esc(s.phone)+'" placeholder="07x xxx xxx"></label><label class="f">Град<input id="s_loc" value="'+esc(s.loc)+'"></label></div>'+
+  '<label class="f" style="display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)"><input type="checkbox" id="s_neg" style="width:22px;min-height:0"'+(s.neg?' checked':'')+'> Додај „може договор“</label><label class="f" style="display:flex;align-items:center;gap:10px;font-size:15px;color:var(--ink)"><input type="checkbox" id="s_tags" style="width:22px;min-height:0"'+(s.tags?' checked':'')+'> Додај #хаштагови</label></div>'+
+  '<div class="card"><b>Каде објавуваш</b><p class="hint" style="margin-top:2px">„Секои X дена“ = колку често огласот да се обнови/објави пак. Тоа го одредува списокот „Објави“.</p><div id="pl">'+s.plats.map((p,i)=>'<div class="g3" style="grid-template-columns:1.3fr 1.6fr .7fr auto;align-items:end"><label class="f">Име<input data-pn="'+i+'" value="'+esc(p.n)+'"></label><label class="f">Линк<input data-pu="'+i+'" value="'+esc(p.u)+'"></label><label class="f">дена<input data-pd="'+i+'" inputmode="numeric" value="'+p.d+'"></label><button class="x" data-px="'+i+'" aria-label="Избриши">✕</button></div>').join('')+'</div><button class="btn sec" id="pa">＋ Додади место</button></div>'+
+  '<div class="card"><b>Резервна копија</b><p class="hint" style="margin-top:2px">Сè стои само на овој телефон. Извези повремено и чувај го фајлот (Viber/Drive).</p><div class="g2"><button class="btn sec" id="ex">⬇️ Извези</button><label class="btn sec" style="cursor:pointer">⬆️ Увези<input type="file" id="im" accept="application/json" hidden></label></div><button class="btn sec" id="exp">⬇️ Извези со слики (поголем фајл)</button></div>'+
+  '<p class="hint">Совет: додади ја страницата на почетниот екран (Share → Add to Home Screen) за да се отвора како апликација.</p>';
+  const sv=()=>{s.name=$('s_name').value.trim();s.phone=$('s_phone').value.trim();s.loc=$('s_loc').value.trim();s.neg=$('s_neg').checked;s.tags=$('s_tags').checked;save()};
+  ['s_name','s_phone','s_loc','s_neg','s_tags'].forEach(k=>$(k).addEventListener('change',sv));
+  $('pl').onchange=e=>{const el=e.target;if(el.dataset.pn){const i=+el.dataset.pn,old=s.plats[i].n,nw=el.value.trim()||old;D.cars.forEach(c=>{if(c.posts&&c.posts[old]){c.posts[nw]=c.posts[old];if(nw!==old)delete c.posts[old]}});s.plats[i].n=nw}if(el.dataset.pu)s.plats[+el.dataset.pu].u=el.value.trim();if(el.dataset.pd)s.plats[+el.dataset.pd].d=Math.max(1,parseInt(el.value)||1);save()};
+  $('pl').onclick=e=>{const b=e.target.closest('[data-px]');if(b&&confirm('Да се отстрани?')){s.plats.splice(+b.dataset.px,1);save();setV()}};
+  $('pa').onclick=()=>{s.plats.push({n:'Ново место',u:'https://',d:3});save();setV()};
+  const dl=(obj,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+  const stamp=today();
+  $('ex').onclick=()=>dl({plac:1,D},'plac-'+stamp+'.json');
+  $('exp').onclick=async()=>{toast('Ги пакувам сликите…');const ph={};for(const c of D.cars)for(const k of c.ph||[]){const b=await phGet(k);if(b)ph[k]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}dl({plac:1,D,ph},'plac-so-sliki-'+stamp+'.json')};
+  $('im').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(!o.plac||!o.D)throw 0;if(!confirm('Да се заменат сегашните податоци со копијата?'))return;D=o.D;if(o.ph)for(const[k,u]of Object.entries(o.ph)){const b=await (await fetch(u)).blob();await phPut(k,b)}save();toast('Увезено ✓');go('cars')}catch(err){alert('Ова не е валидна копија од Плац.')}}}
+
+go('cars');
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

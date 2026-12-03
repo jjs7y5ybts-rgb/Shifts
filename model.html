@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 21:30">
+<meta name="appv" content="2026-12-03 22:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Трејдинг модел</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -426,6 +426,46 @@ const C4S=[
  key:['Разликата меѓу A++ и B не е насоката, туку колку слоеви се сложуваат.','A++ = локација + TS + SMT + displacement + CISD/IFVG + R:R.','Пропуштен трејд не е губиток.']}
 ];
 
+const QZ=[
+['Кој е правилниот редослед на секој трејд?',['Контекст → Локација → Тригер → Потврда → Влез','Тригер → Контекст → Влез → Потврда','Локација → Влез → Потврда → Тригер','Потврда → Тригер → Контекст → Влез'],'Пет слоја по ред: прво каде оди пазарот, па каде смее манипулацијата, па тригерот, потврдата и на крај влезот.','s1'],
+['Што од ова е ТРИГЕР?',['Liquidity sweep / TS','Order block','Fair value gap','Breaker block'],'Тригер е манипулацијата: sweep/TS, SMT, Judas потег. OB, FVG и breaker се key levels (локација).','s1'],
+['Што мора да остави displacement-от за да биде добра потврда?',['Fair value gap (FVG)','Долг фитил','Equal highs','Doji свеќа'],'Силен displacement остава FVG — тоа е знакот дека потегот е вистински.','s1'],
+['Кои се улогите на FVG?',['Сите три: key level, зона за влез, таргет','Само таргет','Само key level','Само за SL'],'FVG на 5m+ е key level, новата FVG по displacement е зона за влез, а неполнет FVG е таргет.','s1'],
+['Што е bullish order block?',['Последната down-close свеќа пред displacement нагоре','Првата зелена свеќа по 9:30','Највисокиот high на денот','Секоја црвена свеќа во тренд'],'Bullish OB = последната спротивна (down-close) свеќа пред силниот потег нагоре, идеално со FVG.','s2'],
+['Што е breaker block?',['OB што пропаднал по sweep и пробив, па служи во новата насока','Секој FVG што е пробиен','Ниво на break-even','Свеќа со долг фитил'],'Sweep → пробив на OB → тој станува поддршка/отпор во новата насока.','s2'],
+['Кога е валиден bearish TS?',['Фитилот оди над high-от, а телото се затвора ПОД него','Телото се затвора НАД high-от','Цената само стигнува до high-от','Свеќата е зелена'],'Свеќата што го зема high-от мора да го врати телото под нивото.','s1'],
+['NQ го зема high-от, ES не. Кој пар го тргуваш?',['ES — protected парот','NQ — парот што зел','Ниеден','Двата со иста големина'],'SL ти е најзаштитен на парот што НЕ го зел нивото (protected).','s1'],
+['Bullish CISD е кога…',['Тело се затвора над отворањето на down-серијата што удри во нивото','Цената прави нов low','Фитил над претходниот high','Две зелени свеќи по ред'],'CISD = тело преку отворањето на серијата свеќи што ја направија манипулацијата.','s1'],
+['Надвор од Judas отворањето, на која FVG чекаш IFVG?',['На највисокиот TF внатре во manipulation legот','На најмалиот TF','На 1h FVG над legот','На која било FVG'],'Највисокиот TF (1–5m) во legот кој удрил во key level. Gaps надвор од legот не се важни.','s3'],
+['Limit на ретест во новата FVG/OB е…',['Конзервативен влез','Агресивен влез','Break-even','Нема таков влез'],'Агресивно = на close на IFVG/CISD; конзервативно = limit на ретест (подобар R:R, ризик да не те наполни).','s3'],
+['Каде оди SL?',['Зад protected high/low — фитилот на sweep-от','На средина на свеќата','На 10 поени фиксно','Каде и да е, ќе го поместам'],'Целата манипулација е зад грб; ако се земе, идејата е погрешна.','s3'],
+['Sweep на low во средината на range-от на 9:30. Што правиш?',['Не е силен тригер — најмногу A со мал ризик, често пропушти','Полн ризик, A++','Влегувам short','Влегувам веднаш long без потврда'],'Манипулација во средина ретко држи; локацијата е слаба.','s4'],
+['Сè е совршено, но нема SMT. Оценка?',['A+','A++','B','Нема трејд'],'Едно засилување фали → A+ (~0.75R).','s4'],
+['На 9:30 цената само полета горе, без sweep. Оценка?',['B — не тргувај','A++','A+','A'],'Нема манипулација = недостасува задолжителен услов.','s4'],
+['Кои три услови се задолжителни?',['Bias, манипулација, потврда','SMT, OB, R:R 1:5','Вести, тренд, RSI','Само време 9:30'],'Без кој било од нив — нема трејд, без разлика на бодовите.','s4'],
+['Кај rejection block, каде е прецизниот влез?',['Околу EQ (50%) на фитилот','На врвот на телото','Над целата свеќа','Под претходниот low'],'Фитилот се означува како кутија, а EQ е прецизната зона.','s2'],
+['Кога е најдобро времето за манипулација?',['9:30–10:00 NY','По 11:00 NY','Во полноќ','Не е битно'],'Најсилните манипулации се на отворањето.','s3'],
+['Колку ризик за „A“ сетап?',['~0.5R, мал таргет','Полн 1R','2R за да се надомести','0.75R'],'A++ = 1R, A+ ≈ 0.75R, A ≈ 0.5R, B = 0.','s4'],
+['Имаш 2 губитоци денес. Што правиш?',['Крај за денес','Уште еден со двоен ризик','Менувам пар','Чекам 11:00 и продолжувам'],'Дисциплината е дел од моделот — два губитоци = крај.','s4']
+];
+let QS=null;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function qzStart(){QS={o:shuf(QZ.map((_,i)=>i)),i:0,ok:0,wrong:[],ans:null,opt:null}}
+function qzHtml(){if(!QS)qzStart();const best=(ST.qz||{}).best;
+  if(QS.i>=QS.o.length){const p=Math.round(QS.ok/QS.o.length*100);ST.qz=ST.qz||{};if(best==null||p>best)ST.qz.best=p;(ST.qz.h=ST.qz.h||[]).unshift({t:Date.now(),p});ST.qz.h=ST.qz.h.slice(0,10);save();
+    const st=[...new Set(QS.wrong.map(i=>QZ[i][3]))].map(id=>C4S.find(x=>x.id===id)).filter(Boolean);
+    return'<div class="verdict '+(p>=85?'ok':p>=60?'wait':'no')+'"><div style="font-size:34px">'+QS.ok+' / '+QS.o.length+'</div><div style="font-size:15px;font-weight:500">'+p+'% · '+(p>=85?'Го знаеш моделот 💪':p>=60?'Добро, повтори ги слабите делови':'Врати се на етапите')+'</div></div>'+
+    (st.length?'<div class="card"><b>Повтори:</b>'+st.map(x=>'<button class="stg" data-go="'+x.id+'"><span class="n">'+x.ic+'</span><span><b>'+esc(x.t)+'</b></span><span class="ar">›</span></button>').join('')+'</div>':'')+
+    '<button class="btn" id="qzr">↻ Пак</button><p class="hint">Најдобар резултат: '+ST.qz.best+'%</p>'}
+  const q=QZ[QS.o[QS.i]];if(!QS.opt)QS.opt=shuf(q[1].map((_,k)=>k));
+  return'<div class="chip0">Прашање '+(QS.i+1)+' / '+QS.o.length+' · точни '+QS.ok+(best!=null?' · рекорд '+best+'%':'')+'</div><h2 style="margin-top:10px">'+esc(q[0])+'</h2>'+
+   QS.opt.map(k=>{let st='';if(QS.ans!=null){if(k===0)st='background:var(--okb);border-color:var(--ok);color:var(--ok)';else if(k===QS.ans)st='background:var(--nob);border-color:var(--no);color:var(--no)'}
+     return'<button class="stg" data-qa="'+k+'" style="grid-template-columns:1fr;'+st+'"'+(QS.ans!=null?' disabled':'')+'><span><b style="font-weight:500">'+esc(q[1][k])+'</b></span></button>'}).join('')+
+   (QS.ans!=null?'<div class="key"><b>'+(QS.ans===0?'✓ Точно.':'✕ Не баш.')+'</b> '+esc(q[2])+'</div><button class="btn" id="qzn">'+(QS.i+1<QS.o.length?'Следно ›':'Резултат')+'</button>':'')}
+function qzBind(){const r=()=>{$('qzb').innerHTML=qzHtml();qzBind()};
+  $('qzb').querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>{QS.ans=+b.dataset.qa;if(QS.ans===0)QS.ok++;else QS.wrong.push(QS.o[QS.i]);r()});
+  if($('qzn'))$('qzn').onclick=()=>{QS.i++;QS.ans=null;QS.opt=null;r();window.scrollTo(0,0)};
+  if($('qzr'))$('qzr').onclick=()=>{qzStart();r()}}
 const GR=[
  ['Задолжително',[['g1','Јасен HTF bias (daily/4h/1h се согласуваат)',0,1],['g2','Манипулација: sweep / TS / Judas во key level',0,1],['g3','Потврда: displacement + CISD или IFVG',0,1]]],
  ['Контекст и локација',[['l1','Bias на сите TF + јасен draw on liquidity (LRL)',2],['l2','Манипулацијата е на ВРВ/ДНО на range (premium/discount)',2],['l3','Key level е HTF PD array (5m+ FVG / OB / breaker / rejection)',1],['l4','Конфлуенција: 2+ нивоа на исто место (пр. FVG + OB)',1]]],
@@ -480,19 +520,19 @@ if(Object.values(ST.ck).some(v=>typeof v==='boolean'))ST.ck={c1:ST.ck};
 const save=()=>{try{localStorage.setItem('model-v1',JSON.stringify(ST))}catch(e){}};
 let cur=null,S=[],CK=[],CO=null;
 const CKS=()=>(ST.ck[CO.id]=ST.ck[CO.id]||{});
-function setCourse(id){CO=COURSES.find(c=>c.id===id)||COURSES[0];S=[...CO.S,CO.gr?{id:CO.id+'_gr',ic:'🏅',t:'Оценувач на сетап',sub:'A++ / A+ / A / B и колку ризик',gr:1}:{id:CO.id+'_ck',ic:'✅',t:'Чек-листа пред влез',sub:'Штиклирај сè пред да кликнеш Buy/Sell',ck:1},{id:'gl',ic:'📖',t:'Речник',sub:'Сите термини од сите курсеви',gl:1}];CK=CO.CK}
+function setCourse(id){CO=COURSES.find(c=>c.id===id)||COURSES[0];S=[...CO.S,...(CO.gr?[{id:'c4_qz',ic:'🧠',t:'Тест',sub:'20 прашања со објаснување',qz:1}]:[]),CO.gr?{id:CO.id+'_gr',ic:'🏅',t:'Оценувач на сетап',sub:'A++ / A+ / A / B и колку ризик',gr:1}:{id:CO.id+'_ck',ic:'✅',t:'Чек-листа пред влез',sub:'Штиклирај сè пред да кликнеш Buy/Sell',ck:1},{id:'gl',ic:'📖',t:'Речник',sub:'Сите термини од сите курсеви',gl:1}];CK=CO.CK}
 setCourse(ST.course==='cmp'?'c1':ST.course);
 
 function home(){cur=null;const cmp=ST.course==='cmp';
   let h='<a class="back" href="./">‹ Почетна</a><h1>Трејдинг модел</h1>'+
   '<div class="seg" id="cs" style="grid-template-columns:repeat(4,1fr) 1.5fr">'+COURSES.map(c=>'<button data-c="'+c.id+'" aria-pressed="'+(!cmp&&CO.id===c.id)+'">'+c.sh+'</button>').join('')+'<button data-c="cmp" aria-pressed="'+cmp+'">Споредба</button></div>';
   if(cmp){$('app').innerHTML=h+CMP;bindCs();window.scrollTo(0,0);return}
-  const lessons=S.filter(s=>!s.ck&&!s.gl),nd=lessons.filter(s=>ST.done[s.id]).length,next=lessons.find(s=>!ST.done[s.id]);
+  const lessons=S.filter(s=>!s.ck&&!s.gl&&!s.gr&&!s.qz),nd=lessons.filter(s=>ST.done[s.id]).length,next=lessons.find(s=>!ST.done[s.id]);
   h+='<div class="hero" style="margin-top:12px"><div style="opacity:.9">'+esc(CO.t)+' · '+esc(CO.by)+'</div><div class="big" style="font-size:30px;margin-top:2px">'+esc(CO.n)+'</div><div class="sub">'+nd+' / '+lessons.length+' етапи завршени</div><div class="pg"><i style="width:'+(nd/lessons.length*100)+'%"></i></div>'+
   '<div class="clock"><div>Сега во NY<b id="nyc">—</b></div><div>9:30 NY кај тебе<b>'+loc(9,30)+'</b></div><div id="cdl">До отворање<b id="cd">—</b></div></div></div>'+
   (next?'<button class="btn" data-go="'+next.id+'">▶ '+(nd?'Продолжи':'Почни')+': '+esc(next.t)+'</button>':'<button class="btn" data-go="'+S[S.length-2].id+'">'+S[S.length-2].ic+' '+esc(S[S.length-2].t)+'</button>')+
   '<h2>Етапи</h2>'+S.map((s,i)=>{const dn=ST.done[s.id],hw=s.hw?s.hw.reduce((a,h,k)=>a+Math.min(h[1],(ST.hw[s.id+k]||0)),0):0,ht=s.hw?s.hw.reduce((a,h)=>a+h[1],0):0;
-    return'<button class="stg'+(dn?' done':'')+'" data-go="'+s.id+'"><span class="n">'+(dn?'✓':(s.ck||s.gl?s.ic:i+1))+'</span><span><b>'+esc(s.t)+'</b><small>'+esc(s.sub)+(ht?' · вежби '+hw+'/'+ht:'')+'</small></span><span class="ar">›</span></button>'}).join('')+
+    return'<button class="stg'+(dn?' done':'')+'" data-go="'+s.id+'"><span class="n">'+(dn?'✓':(s.ck||s.gl||s.gr||s.qz?s.ic:i+1))+'</span><span><b>'+esc(s.t)+'</b><small>'+esc(s.sub)+(ht?' · вежби '+hw+'/'+ht:'')+'</small></span><span class="ar">›</span></button>'}).join('')+
   (CO.id==='c1'?'<div class="card soon" style="margin-top:16px"><b>Уште не е опфатено во лекциите</b><ul style="margin:6px 0 0;padding-left:18px"><li>Continuation денови (влез во тренд)</li><li>Сесии и подетални тајминзи</li><li>Internal манипулација</li><li>Break-even правила и таргетирање</li><li>Останатите два дела од „триаголникот“</li></ul><p class="hint">Кога ќе ги имаш тие транскрипти, додади ги и ќе ги ставам како нови етапи.</p></div>':'')+
   '<p class="hint" style="margin-top:14px">Ова е резиме на лекции за учење. Не е финансиски совет — секој сетап прво вежбај го на replay и симулација.</p>';
   $('app').innerHTML=h;bindCs();tick();window.scrollTo(0,0)}
@@ -510,6 +550,7 @@ function lesson(id){const i=S.findIndex(s=>s.id===id),s=S[i];cur=id;
   let h='<button class="back" id="bk">‹ '+esc(CO.t)+'</button><div><span class="chip0">'+esc(CO.n)+' · етапа '+(i+1)+' / '+S.length+'</span></div><h1 style="margin-top:6px">'+s.ic+' '+esc(s.t)+'</h1>';
   if(s.ck)h+=ckHtml();
   else if(s.gr)h+=grHtml();
+  else if(s.qz){if(QS&&QS.i>=QS.o.length)qzStart();h+='<div id="qzb">'+qzHtml()+'</div>'}
   else if(s.gl)h+='<dl class="gl">'+GL.concat(GL2).map(g=>'<dt>'+esc(g[0])+'</dt><dd>'+esc(g[1])+'</dd>').join('')+'</dl>';
   else{h+='<div class="body">'+s.body.map((b,k)=>typeof b==='string'?T(b):'<button class="figb" aria-expanded="false" data-f="'+b.fig+'" data-k="'+k+'">🖼 Прикажи слика</button><div class="figx" id="f'+k+'" hidden></div>').join('')+'</div>';
     h+='<div class="key"><h3>📌 Запомни</h3><ul>'+s.key.map(x=>'<li>'+T(x)+'</li>').join('')+'</ul></div>';
@@ -520,6 +561,7 @@ function lesson(id){const i=S.findIndex(s=>s.id===id),s=S[i];cur=id;
   $('bk').onclick=home;$('pv').onclick=()=>i&&lesson(S[i-1].id);$('nx').onclick=()=>i<S.length-1&&lesson(S[i+1].id);
   if($('dn'))$('dn').onclick=()=>{ST.done[s.id]=!ST.done[s.id];save();if(ST.done[s.id]&&i<S.length-1)lesson(S[i+1].id);else lesson(id)};
   if(s.ck)ckBind();
+  if(s.qz)qzBind();
   if(s.gr){grUpd();$('grr').onclick=()=>{ST.gr={};save();lesson(id)}}
   window.scrollTo(0,0)}
 function ckHtml(){const K=CKS();return'<p class="hint" style="margin-top:0">Пред секој трејд по '+esc(CO.n)+'. Ако нешто не можеш да штиклираш искрено — нема трејд.</p><div class="card">'+CK.map(g=>'<div class="ckh">'+g[0]+'</div>'+g[1].map(([k,t,sm])=>'<label class="ck"><input type="checkbox" data-ck="'+k+'"'+(K[k]?' checked':'')+'><span>'+esc(t)+(sm?'<small>'+esc(sm)+'</small>':'')+'</span></label>').join('')).join('')+'</div>'+
