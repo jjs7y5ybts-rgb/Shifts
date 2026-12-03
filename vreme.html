@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-03 02:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Време: 3 прогнози</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: honest forecaster — shows where the models agree and where they don't
+   IDEA: three weather stations side by side, plus a referee
+   PICTURE: big consensus temperature, confidence meter, three coloured lines
+   COLOUR+TYPE: sky blue hero; ECMWF blue, ICON orange, GFS green; Rubik
+   LAYOUT: location, today/tomorrow cards, 7-day agreement table, hourly chart */
+.hero{background:#1971c2}
+.c1{color:#1c7ed6}.c2{color:#e8590c}.c3{color:#2f9e44}
+.cf{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;background:rgba(255,255,255,.22)}
+.dcard{background:var(--card);border-radius:16px;padding:12px 14px;margin-top:10px}
+.mrow{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:4px;font-size:14px;margin-top:6px;align-items:center}.mrow b{font-variant-numeric:tabular-nums}
+.mrow.h{font-size:12px;color:var(--mut);font-weight:700}
+.wk{display:grid;grid-template-columns:62px 1fr 64px 60px;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:8px 12px;margin-top:6px;font-size:14px}
+.wk .rg{position:relative;height:10px;border-radius:5px;background:var(--bg)}.wk .rg i{position:absolute;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,#74c0fc,#ffa94d)}
+.wk small{color:var(--mut);font-size:12px}
+.lg{display:flex;gap:14px;font-size:13px;margin-top:6px}.lg span::before{content:"";display:inline-block;width:12px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle;background:currentColor}
+.loc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.loc b{flex:1 1 100%;font-size:17px}
+.gs{display:grid;gap:6px;margin-top:8px}.gs button{text-align:left;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:8px 12px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Време: 3 прогнози</h1>
+<div class="card loc"><b id="locN">Скопје</b><button class="btn sm sec" id="locG">📍 Каде сум</button><button class="btn sm sec" id="locE">Друг град</button></div>
+<div class="card" id="locS" hidden><input id="locQ" placeholder="Пребарај град…" autocomplete="off"><div class="gs" id="locR"></div></div>
+<div class="hero" id="hero"><div class="sub">Се вчитува…</div></div>
+<div id="days2"></div>
+<h2>7 дена: колку се согласуваат</h2>
+<div id="week"></div>
+<h2>Температура по часови</h2>
+<div class="fig"><svg id="ch" aria-label="Температура по часови за трите модели"></svg></div>
+<div class="lg" id="lg"></div>
+<p class="hint" id="upd"></p>
+<details><summary>Кои се трите прогнози</summary><p class="hint" style="margin:0">Трите се различни светски модели за прогноза, сите бесплатно достапни преку Open-Meteo (без клуч, за некомерцијална употреба):</p><ul class="hint" style="padding-left:18px">
+<li><b class="c1">ECMWF</b>, Европски центар за средноочни прогнози, генерално најпрецизен за Европа.</li>
+<li><b class="c2">ICON</b>, Германската метеоролошка служба (DWD), детален за Европа.</li>
+<li><b class="c3">GFS</b>, американската NOAA.</li></ul>
+<p class="hint">Кога трите се согласуваат, прогнозата е сигурна. Кога се разликуваат многу (на пр. еден вели дожд, друг не), времето е неизвесно, па провери пак подоцна.</p></details>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MODELS=[['ECMWF',['ecmwf_ifs025','ecmwf_ifs'],'c1','#1c7ed6'],['ICON',['icon_seamless'],'c2','#e8590c'],['GFS',['gfs_seamless'],'c3','#2f9e44']];
+const WMO={0:'☀️ ведро',1:'🌤️ претежно ведро',2:'⛅ делумно облачно',3:'☁️ облачно',45:'🌫️ магла',48:'🌫️ магла',51:'🌦️ ситен дожд',53:'🌦️ ситен дожд',55:'🌦️ ситен дожд',56:'🌧️ леден дожд',57:'🌧️ леден дожд',61:'🌧️ слаб дожд',63:'🌧️ дожд',65:'🌧️ силен дожд',66:'🌧️ леден дожд',67:'🌧️ леден дожд',71:'🌨️ слаб снег',73:'🌨️ снег',75:'❄️ силен снег',77:'🌨️ снег',80:'🌦️ пороен дожд',81:'🌧️ пороен дожд',82:'⛈️ силен пороен дожд',85:'🌨️ снежни врнежи',86:'❄️ силни снежни врнежи',95:'⛈️ грмотевици',96:'⛈️ грмотевици со град',99:'⛈️ грмотевици со град'};
+let V;try{V=JSON.parse(localStorage.getItem('vreme-v1'))}catch(e){}
+V=Object.assign({loc:null,cache:null},V||{});
+if(!V.loc){try{const M=JSON.parse(localStorage.getItem('motor-v1'));if(M&&M.loc)V.loc={lat:M.loc.lat,lon:M.loc.lon,n:M.loc.n}}catch(e){}}
+if(!V.loc)V.loc={lat:41.996,lon:21.431,n:'Скопје'};
+const save=()=>{try{localStorage.setItem('vreme-v1',JSON.stringify(V))}catch(e){}};
+const r1=v=>v==null||isNaN(v)?'—':Math.round(v);
+const avg=a=>{const b=a.filter(x=>x!=null&&!isNaN(x));return b.length?b.reduce((x,y)=>x+y,0)/b.length:null};
+async function fetchModel(ids){for(const id of ids){try{const u='https://api.open-meteo.com/v1/forecast?latitude='+V.loc.lat+'&longitude='+V.loc.lon+'&models='+id+'&timezone=auto&forecast_days=7'+
+  '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,weather_code,wind_speed_10m_max'+'&hourly=temperature_2m';const r=await fetch(u);if(!r.ok)continue;const j=await r.json();if(j.daily&&j.daily.time)return j}catch(e){}}return null}
+async function load(force){$('locN').textContent='📍 '+V.loc.n;const c=V.cache;
+  if(!force&&c&&c.lat===V.loc.lat&&c.lon===V.loc.lon&&Date.now()-c.at<2*36e5){draw(c.d);return}
+  $('upd').textContent='Се вчитуваат трите прогнози…';const D=await Promise.all(MODELS.map(m=>fetchModel(m[1])));
+  if(!D.some(Boolean)){if(c){draw(c.d);$('upd').textContent='Нема интернет, се прикажува последната прогноза.'}else{$('hero').innerHTML='<div class="sub">Не можам да ги вчитам прогнозите. Провери го интернетот.</div>'}return}
+  V.cache={at:Date.now(),lat:V.loc.lat,lon:V.loc.lon,d:D};save();draw(D)}
+function dayStats(D,k){return MODELS.map((m,i)=>{const d=D[i]&&D[i].daily;if(!d)return null;const j=d.time.indexOf(k);if(j<0)return null;return{mx:d.temperature_2m_max[j],mn:d.temperature_2m_min[j],pr:d.precipitation_sum[j],pp:d.precipitation_probability_max?d.precipitation_probability_max[j]:null,wc:d.weather_code[j],w:d.wind_speed_10m_max?d.wind_speed_10m_max[j]:null}})}
+function conf(S){const ok=S.filter(Boolean);if(ok.length<2)return['само 1 модел',0];const mx=ok.map(s=>s.mx),spread=Math.max(...mx)-Math.min(...mx),rainy=ok.filter(s=>(s.pr||0)>=1).length,mixed=rainy>0&&rainy<ok.length;
+  if(spread<=2&&!mixed)return['висока сигурност',3];if(spread<=4&&(!mixed||ok.length===3&&(rainy===1||rainy===2)&&spread<=3))return['средна сигурност',2];return['ниска сигурност',1]}
+function rainTxt(S){const ok=S.filter(Boolean),r=ok.filter(s=>(s.pr||0)>=1).length;if(!ok.length)return'';if(r===0)return'Сите '+ok.length+' велат: без дожд';if(r===ok.length)return'Сите '+ok.length+' велат: дожд ('+String(Math.round(avg(ok.map(s=>s.pr))*10)/10).replace('.',',')+' mm)';return r+' од '+ok.length+' велат дожд: можеби'}
+function draw(D){const ref=D.find(Boolean),days=ref.daily.time;
+  const S0=dayStats(D,days[0]),[ct,cl]=conf(S0),wc=S0.filter(Boolean).map(s=>s.wc),mode=wc.sort((a,b)=>wc.filter(x=>x===b).length-wc.filter(x=>x===a).length)[0];
+  $('hero').innerHTML='<div class="sub" style="margin:0 0 6px">Денес, просек од 3 модели</div><div class="big" style="font-size:clamp(40px,12vw,60px)">'+r1(avg(S0.map(s=>s&&s.mx)))+'° <span style="font-size:.45em;opacity:.85">/ '+r1(avg(S0.map(s=>s&&s.mn)))+'°</span></div><div class="sub">'+(WMO[mode]||'')+' · '+rainTxt(S0)+'</div><div style="margin-top:8px"><span class="cf">'+'●'.repeat(cl)+'○'.repeat(3-cl)+' '+ct+'</span></div>';
+  $('days2').innerHTML=[0,1].map(di=>{const S=dayStats(D,days[di]);return'<div class="dcard"><b>'+(di?'Утре':'Денес')+'</b> <span class="hint" style="margin:0">'+conf(S)[0]+'</span><div class="mrow h"><span></span>'+MODELS.map(m=>'<span class="'+m[2]+'">'+m[0]+'</span>').join('')+'</div>'+
+    [['Макс °C',s=>r1(s.mx)],['Мин °C',s=>r1(s.mn)],['Дожд mm',s=>s.pr==null?'—':String(Math.round(s.pr*10)/10).replace('.',',')],['Шанса за дожд',s=>s.pp==null?'—':s.pp+'%'],['Ветер km/h',s=>r1(s.w)],['Небо',s=>(WMO[s.wc]||'').split(' ')[0]]].map(([l,f])=>'<div class="mrow"><span>'+l+'</span>'+S.map(s=>'<b>'+(s?f(s):'—')+'</b>').join('')+'</div>').join('')+'</div>'}).join('');
+  const all=days.map(k=>dayStats(D,k)),gmin=Math.min(...all.flat().filter(Boolean).map(s=>s.mn)),gmax=Math.max(...all.flat().filter(Boolean).map(s=>s.mx)),R=gmax-gmin||1;
+  $('week').innerHTML=days.map((k,i)=>{const S=all[i],ok=S.filter(Boolean),lo=Math.min(...ok.map(s=>s.mn)),hi=Math.max(...ok.map(s=>s.mx)),c=conf(S),dt=new Date(k+'T12:00'),r=ok.filter(s=>(s.pr||0)>=1).length;
+    return'<div class="wk"><div><b>'+(i===0?'денес':['нед','пон','вто','сре','чет','пет','саб'][dt.getDay()])+'</b><br><small>'+dt.getDate()+'.'+(dt.getMonth()+1)+'</small></div><div><div class="rg"><i style="left:'+((lo-gmin)/R*100)+'%;width:'+Math.max(4,(hi-lo)/R*100)+'%"></i></div><small>'+r1(avg(ok.map(s=>s.mn)))+'° – '+r1(avg(ok.map(s=>s.mx)))+'° · разлика '+Math.round(Math.max(...ok.map(s=>s.mx))-Math.min(...ok.map(s=>s.mx)))+'°</small></div><div style="text-align:center">'+(r===0?'—':'💧 '+r+'/'+ok.length)+'</div><div style="text-align:right">'+'●'.repeat(c[1])+'<span style="opacity:.3">'+'●'.repeat(3-c[1])+'</span></div></div>'}).join('');
+  chart(D);$('upd').textContent='Обновено '+new Date(V.cache?V.cache.at:Date.now()).toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+' · '+D.filter(Boolean).length+' од 3 модели одговорија.'}
+function chart(D){const s=$('ch'),W=s.clientWidth,H=s.clientHeight;if(!W||!D)return;const now=Date.now(),L=40,Rr=8,T=10,B=22,N=48;
+  const ser=D.map(d=>{if(!d||!d.hourly)return null;const t=d.hourly.time,i0=Math.max(0,t.findIndex(x=>new Date(x).getTime()>=now-36e5));return t.slice(i0,i0+N).map((x,k)=>[x,d.hourly.temperature_2m[i0+k]])});
+  const vals=ser.filter(Boolean).flat().map(p=>p[1]).filter(v=>v!=null);if(!vals.length)return;const lo=Math.floor(Math.min(...vals))-1,hi=Math.ceil(Math.max(...vals))+1,X=k=>L+k*(W-L-Rr)/(N-1),Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  const ref=ser.find(Boolean);let g='';for(let v=lo;v<=hi;v+=Math.max(1,Math.round((hi-lo)/4)))g+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--mut)">'+v+'°</text>';
+  ref.forEach((p,k)=>{const h=+p[0].slice(11,13);if(h%6===0)g+='<text x="'+X(k)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="var(--mut)">'+(h===0?'00':h)+'</text>'+(h===0?'<line x1="'+X(k)+'" x2="'+X(k)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--line)" stroke-dasharray="3 3"/>':'')});
+  s.innerHTML=g+ser.map((sr,i)=>sr?'<polyline fill="none" stroke="'+MODELS[i][3]+'" stroke-width="2.5" points="'+sr.filter(p=>p[1]!=null).map((p,k)=>X(k).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')+'"/>':'').join('');
+  $('lg').innerHTML=MODELS.map((m,i)=>'<span class="'+m[2]+'"'+(D[i]?'':' style="opacity:.4"')+'>'+m[0]+'</span>').join('')}
+new ResizeObserver(()=>{if(V.cache)chart(V.cache.d)}).observe(document.querySelector('.fig'));
+$('locG').onclick=()=>{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{V.loc={lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3),n:'Моја локација'};save();load(true)},()=>{$('locS').hidden=false},{timeout:15000,maximumAge:6e5})};
+$('locE').onclick=()=>{$('locS').hidden=!$('locS').hidden;if(!$('locS').hidden)$('locQ').focus()};
+let qT;$('locQ').addEventListener('input',e=>{clearTimeout(qT);const q=e.target.value.trim();if(q.length<2){$('locR').innerHTML='';return}
+  qT=setTimeout(async()=>{try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name='+encodeURIComponent(q)),j=await r.json(),R=j.results||[];
+    $('locR').innerHTML=R.length?R.map((x,i)=>'<button data-gi="'+i+'">'+esc(x.name)+(x.admin1?', '+esc(x.admin1):'')+(x.country?', '+esc(x.country):'')+'</button>').join(''):'<p class="hint">Нема резултати.</p>';
+    $('locR').onclick=ev=>{const b=ev.target.closest('[data-gi]');if(!b)return;const x=R[+b.dataset.gi];V.loc={lat:+x.latitude.toFixed(3),lon:+x.longitude.toFixed(3),n:x.name};save();$('locS').hidden=true;$('locQ').value='';$('locR').innerHTML='';load(true)}}catch(err){$('locR').innerHTML='<p class="hint">Нема врска.</p>'}},400)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(false)});
+load(false);
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

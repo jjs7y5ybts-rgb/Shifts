@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-03 02:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Настани</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: a friend who always knows what's on this weekend
+   IDEA: a gig poster wall, but only for your free days
+   PICTURE: event cards with a date block, "free/at work" tag from your shifts
+   COLOUR+TYPE: neon magenta; Rubik
+   LAYOUT: tabs find / saved, interests chips, Claude search flow */
+.hero{background:#a61e4d}
+.chips .chip[aria-pressed=true]{background:#a61e4d;color:#fff;border-color:#a61e4d}
+.ev{display:flex;gap:12px;background:var(--card);border-radius:16px;padding:12px;margin-top:10px}
+.ev .dt{flex:none;width:54px;text-align:center;border-radius:12px;background:var(--bg);padding:6px 0;align-self:flex-start}.ev .dt b{display:block;font-size:22px;line-height:1}.ev .dt small{font-size:11px;color:var(--mut)}
+.ev .m{flex:1;min-width:0}.ev .m small{display:block;color:var(--mut);font-size:13px}.ev .m p{margin:4px 0 0;font-size:14px}
+.ev .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ft{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:4px;vertical-align:middle;color:#fff}.ft.f{background:#2f9e44}.ft.w{background:#868e96}
+.ev.go{outline:3px solid #a61e4d}
+.gbtn{display:block;width:100%;min-height:52px;border-radius:14px;border:0;font:inherit;font-size:16px;font-weight:700;cursor:pointer;color:#fff;background:#a61e4d;margin-top:10px}
+textarea{width:100%;font:inherit;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px}
+.lk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lk a{display:block;text-align:center;padding:12px 6px;border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Настани</h1>
+<div class="hero" id="hero"></div>
+<div class="tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">Мои настани</button><button role="tab" data-t="2" aria-selected="false">Најди нови</button></div>
+<section id="t1">
+  <div class="chips" id="vf"><button class="chip" data-v="all" aria-pressed="true">Сите</button><button class="chip" data-v="go">Одам</button><button class="chip" data-v="free">Кога сум слободен</button></div>
+  <div id="list"></div>
+  <details class="card" style="margin-top:12px"><summary><b>＋ Додај рачно</b></summary>
+    <label class="f" style="margin-top:8px">Име<input id="mn" placeholder="пр. Концерт во Арена"></label>
+    <div class="g2" style="margin-top:8px"><label class="f">Датум<input id="md" type="date"></label><label class="f">Време<input id="mt" type="time"></label></div>
+    <div class="g2" style="margin-top:8px"><label class="f">Место<input id="mp" placeholder="пр. МКЦ"></label><label class="f">Цена<input id="mc" placeholder="пр. 600 ден."></label></div>
+    <label class="f" style="margin-top:8px">Линк<input id="ml" type="url" autocapitalize="off" placeholder="https://…"></label>
+    <button class="btn" id="madd">Додај</button></details>
+</section>
+<section id="t2" hidden>
+  <div class="card">
+    <div class="g2"><label class="f">Град<input id="city" value="Скопје"></label><label class="f">За колку дена<select id="days"><option value="7">7 дена</option><option value="14" selected>14 дена</option><option value="30">30 дена</option></select></label></div>
+    <div class="lab" style="font-size:14px;color:var(--mut);margin-top:10px">Што те интересира</div><div class="chips" id="int"></div>
+    <label class="ck" style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="onlyFree" style="width:22px;height:22px;min-height:0" checked> Само деновите кога не сум на смена</label>
+    <ol class="hint" style="padding-left:20px;margin:8px 0 0"><li>Притисни го копчето: барањето се копира и се отвора Claude.</li><li>Залепи и испрати. Claude ќе пребара на интернет.</li><li>Копирај го целиот одговор и залепи го тука.</li></ol>
+    <button class="gbtn" id="gcl">1. Копирај барање и отвори Claude</button>
+    <label class="f" style="margin-top:10px">2. Залепи го одговорот<textarea id="paste" rows="4" placeholder="{ &quot;events&quot;: [ … ] }"></textarea></label>
+    <button class="gbtn" id="padd">3. Додај ги настаните</button>
+    <p class="hint" id="pmsg"></p>
+  </div>
+  <h2>Или погледни сам</h2>
+  <div class="lk">
+    <a href="https://www.songkick.com/metro-areas/30897-macedonia-skopje" target="_blank" rel="noopener">🎸 Songkick: концерти</a>
+    <a href="https://bandsintown.com/c/skopje-macedonia" target="_blank" rel="noopener">🎤 Bandsintown</a>
+    <a href="https://allevents.in/skopje" target="_blank" rel="noopener">📅 AllEvents Скопје</a>
+    <a href="https://www.facebook.com/events/search/?q=Skopje" target="_blank" rel="noopener">👥 Facebook настани</a>
+    <a href="https://www.google.com/search?q=%D0%BA%D1%83%D0%BF%D0%B8+%D0%BA%D0%B0%D1%80%D1%82%D0%B8+%D0%B7%D0%B0+%D1%81%D0%B5" target="_blank" rel="noopener">🎟️ Купи карти за сè</a>
+    <a href="https://www.google.com/search?q=%D0%BD%D0%B0%D1%81%D1%82%D0%B0%D0%BD%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5+%D0%BE%D0%B2%D0%BE%D1%98+%D0%B2%D0%B8%D0%BA%D0%B5%D0%BD%D0%B4" target="_blank" rel="noopener">🔍 Google: овој викенд</a>
+  </div>
+</section>
+</div>
+<script src="core.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const INT=['концерти','стендап','театар','кино','спорт / фудбал','кошарка','фестивали','журки / DJ','изложби','работилници','мотори / авто','храна и вино','за деца','бесплатно'];
+let E;try{E=JSON.parse(localStorage.getItem('nastani-v1'))}catch(e){}
+E=Object.assign({ev:[],int:['концерти','стендап','спорт / фудбал','мотори / авто'],city:'Скопје',days:14,only:1},E||{});
+const save=()=>{try{localStorage.setItem('nastani-v1',JSON.stringify(E))}catch(e){}};
+let VF='all';const TKi=idx(todayK());
+const MN=['јан','фев','мар','апр','мај','јун','јул','авг','сеп','окт','ное','дек'],WDn=['нед','пон','вто','сре','чет','пет','саб'];
+/* слободен ли сум: дневна 07–19, ноќна 19–07 (и до 07 следниот ден) */
+function freeAt(d,t){try{const i=idx(d),c=code(i),h=t?+t.split(':')[0]:20;if(c==='D')return h>=20;if(c==='N')return h<17;const p=code(i-1);if(p==='N'&&h<12)return false;return c!=='B'}catch(e){return true}}
+function card(x,i){const d=new Date(x.d+'T12:00'),fr=freeAt(x.d,x.t),past=idx(x.d)<TKi;
+  return'<div class="ev'+(x.go?' go':'')+'" style="'+(past?'opacity:.5':'')+'"><div class="dt"><small>'+WDn[d.getDay()]+'</small><b>'+d.getDate()+'</b><small>'+MN[d.getMonth()]+'</small></div><div class="m"><b>'+esc(x.n)+'<span class="ft '+(fr?'f':'w')+'">'+(fr?'слободен':'смена')+'</span></b><small>'+[x.t,x.p,x.c,x.k].filter(Boolean).map(esc).join(' · ')+'</small>'+(x.o?'<p>'+esc(x.o)+'</p>':'')+
+    '<div class="acts"><button class="btn sm'+(x.go?'':' sec')+'" data-go="'+i+'">'+(x.go?'✓ Одам':'Одам')+'</button>'+(x.l?'<a class="btn sm sec" href="'+esc(x.l)+'" target="_blank" rel="noopener">Инфо / карти</a>':'')+'<button class="btn sm sec" data-ics="'+i+'">📅</button><button class="btn sm sec" data-sh="'+i+'">Сподели</button><button class="x" data-del="'+i+'" aria-label="Избриши">✕</button></div></div></div>'}
+function render(){E.ev=E.ev.filter(x=>idx(x.d)>=TKi-7);const L=E.ev.map((x,i)=>[x,i]).filter(([x])=>VF==='all'||(VF==='go'&&x.go)||(VF==='free'&&freeAt(x.d,x.t))).sort((a,b)=>(a[0].d+(a[0].t||'')).localeCompare(b[0].d+(b[0].t||'')));
+  $('vf').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===VF));
+  $('list').innerHTML=L.length?L.map(([x,i])=>card(x,i)).join(''):'<p class="hint">Нема настани. Оди на „Најди нови“.</p>';
+  const nx=E.ev.filter(x=>x.go&&idx(x.d)>=TKi).sort((a,b)=>a.d.localeCompare(b.d))[0],up=E.ev.filter(x=>idx(x.d)>=TKi&&idx(x.d)<TKi+7).length;
+  $('hero').innerHTML=nx?'<div class="sub" style="margin:0 0 6px">Следно одиш на</div><div class="big" style="font-size:clamp(26px,8vw,38px)">'+esc(nx.n)+'</div><div class="sub">'+(idx(nx.d)===TKi?'денес':idx(nx.d)===TKi+1?'утре':'за '+(idx(nx.d)-TKi)+' дена')+(nx.t?' во '+nx.t:'')+(nx.p?' · '+esc(nx.p):'')+'</div>':'<div class="big" style="font-size:clamp(26px,8vw,38px)">'+(up?up+' настани оваа недела':'Што има во градот?')+'</div><div class="sub">Claude ги наоѓа, апликацијата ти кажува дали си слободен.</div>'}
+$('vf').onclick=e=>{const b=e.target.closest('[data-v]');if(b){VF=b.dataset.v;render()}};
+function ics(x){const s=v=>String(v).padStart(2,'0'),d=x.d.replace(/-/g,''),t=x.t?x.t.replace(':','')+'00':'';const st=new Date();
+  const txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Moi alatki//MK','BEGIN:VEVENT','UID:ev-'+Date.now()+'@moi-alatki','DTSTAMP:'+st.getUTCFullYear()+s(st.getUTCMonth()+1)+s(st.getUTCDate())+'T000000Z',t?'DTSTART:'+d+'T'+t:'DTSTART;VALUE=DATE:'+d,t?'DURATION:PT2H':'','SUMMARY:'+x.n,x.p?'LOCATION:'+x.p:'',x.l?'URL:'+x.l:'','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x.n,'TRIGGER:-PT3H','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(txt);return}
+  const u=URL.createObjectURL(new Blob([txt],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='nastan.ics';document.body.appendChild(a);a.click();a.remove()}
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,x=E.ev[+(d.go||d.ics||d.sh||d.del)];if(!x)return;
+  if(d.go!=null){x.go=x.go?0:1;save();render()}else if(d.ics!=null)ics(x);
+  else if(d.sh!=null){const t='🎉 '+x.n+'\n📅 '+x.d.split('-').reverse().join('.')+(x.t?' во '+x.t:'')+(x.p?'\n📍 '+x.p:'')+(x.c?'\n🎟️ '+x.c:'')+(x.l?'\n'+x.l:'')+'\nОдиме?';(navigator.share?navigator.share({text:t}):navigator.clipboard.writeText(t)).catch(()=>{})}
+  else if(d.del!=null){E.ev.splice(+d.del,1);save();render()}};
+$('madd').onclick=()=>{const nm=$('mn').value.trim(),dd=$('md').value;if(!nm){$('mn').focus();return}if(!dd){$('md').focus();return}let l=$('ml').value.trim();if(l&&!/^https?:/i.test(l))l='https://'+l;
+  E.ev.push({n:nm,d:dd,t:$('mt').value,p:$('mp').value.trim(),c:$('mc').value.trim(),l,k:'',o:''});['mn','md','mt','mp','mc','ml'].forEach(k=>$(k).value='');save();render()};
+/* барање до Claude */
+function intUI(){$('int').innerHTML=INT.map(x=>'<button class="chip" data-v="'+x+'" aria-pressed="'+E.int.includes(x)+'">'+x+'</button>').join('');$('city').value=E.city;$('days').value=E.days;$('onlyFree').checked=!!E.only}
+$('int').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const i=E.int.indexOf(b.dataset.v);if(i>=0)E.int.splice(i,1);else E.int.push(b.dataset.v);save();intUI()};
+$('city').oninput=e=>{E.city=e.target.value;save()};$('days').onchange=e=>{E.days=+e.target.value;save()};$('onlyFree').onchange=e=>{E.only=e.target.checked?1:0;save()};
+function qtext(){const f=fromIdx(TKi),t=fromIdx(TKi+E.days),free=[];if(E.only)for(let i=TKi;i<=TKi+E.days;i++){const k=fromIdx(i),c=code(i);free.push(k+(c==='D'?' (слободен по 20 ч)':c==='N'?' (слободен до 17 ч)':''))}
+  return'Најди реални настани во '+(E.city||'Скопје')+' од '+f+' до '+t+'. Пребарај на интернет (сајтови за билети, Facebook настани, клубови, Арена, МКЦ, театри, кина, спортски клубови).\nМе интересира: '+(E.int.length?E.int.join(', '):'сè')+'.\n'+(E.only?'Слободен сум само во овие денови/часови: '+free.filter(x=>{const c=code(idx(x.slice(0,10)));return c!=='B'}).join('; ')+'. Предложи само настани кога сум слободен.\n':'')+
+  'Само настани што навистина се објавени, со линк до изворот. Не измислувај.\nОдговори САМО со JSON, без друг текст:\n{"events":[{"n":"име","d":"YYYY-MM-DD","t":"HH:MM","p":"место","c":"цена","k":"категорија","o":"краток опис на македонски","l":"https://линк"}]}'}
+$('gcl').onclick=async()=>{const t=qtext();try{await navigator.clipboard.writeText(t);$('pmsg').textContent='Барањето е копирано ✓ Залепи го во Claude.';window.open('https://claude.ai/new','_blank')}catch(e){$('paste').value=t;$('paste').select();$('pmsg').textContent='Копирај го рачно барањето од полето, па избриши го.'}};
+$('padd').onclick=()=>{const T=$('paste').value,a=T.indexOf('{'),b=T.lastIndexOf('}');let j;try{j=JSON.parse(T.slice(a,b+1).replace(/[“”]/g,'"'))}catch(e){$('pmsg').textContent='Не можам да го прочитам одговорот. Копирај го целиот одговор од Claude.';return}
+  const L=(j.events||j||[]).filter(x=>x&&x.n&&/^\d{4}-\d{2}-\d{2}$/.test(x.d||''));let k=0;
+  L.forEach(x=>{if(E.ev.some(y=>y.n===x.n&&y.d===x.d))return;E.ev.push({n:String(x.n),d:x.d,t:/^\d{1,2}:\d{2}$/.test(x.t||'')?x.t.padStart(5,'0'):'',p:String(x.p||''),c:String(x.c||''),k:String(x.k||''),o:String(x.o||''),l:/^https?:\/\//.test(x.l||'')?x.l:''});k++});
+  save();$('paste').value='';$('pmsg').textContent='Додадени '+k+' настани ✓';render();document.querySelector('.tabs [data-t="1"]').click()};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));[1,2].forEach(j=>$('t'+j).hidden=b.dataset.t!=j)};
+intUI();render();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>
