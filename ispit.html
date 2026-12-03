@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 03:00">
+<meta name="appv" content="2026-12-03 10:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Испит: гасни турбини</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -99,6 +99,11 @@ img.pic{display:block;max-width:100%;height:auto;margin:10px 0;background:#fff;b
 .rs div{background:rgba(255,255,255,.16);border-radius:14px;padding:10px;font-size:13px;text-align:center}.rs b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
 .op{transition:transform .08s,border-color .15s,background .15s}.op:active{transform:scale(.985)}
 @media(prefers-reduced-motion:reduce){.op{transition:none}}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:5;min-height:58px;padding:0 26px;border:0;border-radius:99px;background:linear-gradient(135deg,#5b5ef0,#8a4fe0);color:#fff;font:inherit;font-size:18px;font-weight:700;box-shadow:0 8px 24px rgba(75,78,224,.5);cursor:pointer;animation:fu .2s ease-out}
+.fab.ok{background:linear-gradient(135deg,#178a4c,#2fb36b);box-shadow:0 8px 24px rgba(23,138,76,.45)}.fab.no{background:linear-gradient(135deg,#d62839,#e8590c);box-shadow:0 8px 24px rgba(214,40,57,.45)}
+@keyframes fu{from{transform:translateY(20px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fab{animation:none}}
+.wrap.pad{padding-bottom:110px}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.pbar i{transition:none}}
 </style>
@@ -177,19 +182,23 @@ function drawQ(){const it=R.items[R.i],q=it.q,n=R.items.length,mod=q.id[0]==='p'
   const last=R.i===n-1,can=it.ans!==null;
   h+='<div class="nav"><button class="pv" id="pv"'+(R.i===0?' disabled style="opacity:.4"':'')+'>‹ Назад</button><button class="nx" id="nx"'+(R.part==='p'||R.mode==='learn'?(can?'':' disabled'):'')+'>'+(last?(R.mode==='test'&&R.part==='t'?'Заврши тест':'Заврши'):'Следно ›')+'</button></div>';
   if(R.mode==='test'&&R.part==='t'){const ans=R.items.filter(x=>x.ans!==null).length;h+='<p class="hint" style="text-align:center">Одговорени '+ans+' од '+n+'</p>'}
-  $('app').innerHTML=h;
+  const lockF=R.part==='t'&&R.mode==='learn'&&it.ans!==null;
+  if(lockF)h+='<button class="fab '+(it.ans===q.a?'ok':'no')+'" id="fab">'+(last?'Заврши ✓':'Следно ›')+'</button>';
+  $('app').innerHTML=h;$('app').classList.toggle('pad',lockF);
+  if($('fab'))$('fab').onclick=()=>{if(last)finish();else{R.i++;drawQ()}};
   $('qx').onclick=()=>{clearInterval(TT);R=null;drawHome()};
   $('pv').onclick=()=>{if(R.i>0){R.i--;drawQ()}};
   $('nx').onclick=()=>{if(last)finish();else{R.i++;drawQ()}};
   if(R.part==='p'){if($('sh'))$('sh').onclick=()=>{it.show=1;drawQ()};
     if($('ky'))$('ky').onclick=()=>{it.ans=true;mark(it.id,true);if(!last){R.i++;}drawQ();if(last)finish()};
     if($('kn'))$('kn').onclick=()=>{it.ans=false;mark(it.id,false);if(!last){R.i++;}drawQ();if(last)finish()}}
-  else $('app').querySelector('.opts').onclick=e=>{const b=e.target.closest('[data-o]');if(!b||b.disabled)return;it.ans=+b.dataset.o;if(R.mode==='learn')mark(it.id,it.ans===q.a);drawQ()};
+  else $('app').querySelector('.opts').onclick=e=>{const b=e.target.closest('[data-o]');if(!b||b.disabled)return;it.ans=+b.dataset.o;if(R.mode==='learn')mark(it.id,it.ans===q.a);drawQ();
+    if(R.mode==='test'&&!last){const cur=R.i;setTimeout(()=>{if(R&&R.i===cur&&!R.done){R.i++;drawQ()}},350)}};
   window.scrollTo(0,0)}
 function mark(id,ok){if(ok)delete ST.wrong[id];else ST.wrong[id]=(ST.wrong[id]||0)+1;save()}
 
 /* ---------- резултат ---------- */
-function finish(){const n=R.items.length;
+function finish(){const n=R.items.length;$('app').classList.remove('pad');
   if(R.mode==='test'&&R.part==='t'){const un=R.items.filter(x=>x.ans===null).length;if(un&&!R.confirm){R.confirm=1;const nx=$('nx');nx.textContent='Има '+un+' без одговор. Заврши?';return}
     R.items.forEach(x=>mark(x.id,x.ans===x.q.a))}
   clearInterval(TT);const secs=Math.round(el());
