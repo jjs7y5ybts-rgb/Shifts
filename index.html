@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 15:00">
+<meta name="appv" content="2026-12-03 18:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -62,6 +62,7 @@ body.v-big .tile{min-height:150px}
 .ed h2{font-size:24px;margin:0}.ed .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-18px;background:var(--bg);padding:10px 0;z-index:2}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:light-dark(#f1f3f5,#1e2026);border-radius:14px;padding:4px;margin:10px 0}
 .seg button{border:0;background:none;font:inherit;font-size:15px;color:var(--ink);min-height:44px;border-radius:10px;cursor:pointer}.seg button[aria-pressed=true]{background:#4b4ee0;color:#fff;font-weight:700}
+.eg.pool{border-style:dashed;background:light-dark(#f8f9fa,#16181c)}
 .eg{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:8px 10px}
 .eg .gh{display:flex;align-items:center;gap:8px;font-weight:700;padding:4px 2px}.eg .gh span{flex:1}
 .er{display:flex;align-items:center;gap:6px;padding:6px 2px;border-top:1px solid var(--line)}
@@ -102,6 +103,10 @@ body.v-big .tile{min-height:150px}
   <a class="tile t7" href="trading.html">
     <svg viewBox="0 0 24 24" fill="#fff"><path d="M3 17l5-5 4 3 8-9v15H3z"/></svg>
     <span class="n">Трејдинг</span><span class="v" id="trv">Дневник</span><span class="s" id="trs"></span>
+  </a>
+  <a class="tile t23" href="model.html">
+    <svg viewBox="0 0 24 24" fill="#fff"><path d="M7 3h2v3h1v9H9v3H7v-3H6V6h1zm8 4h2v3h1v7h-1v4h-2v-4h-1v-7h1z"/></svg>
+    <span class="n">Трејдинг модел</span><span class="v" id="mdv" style="font-size:20px">Туторијал</span><span class="s" id="mds"></span>
   </a>
   <a class="tile t8" href="teretana.html">
     <svg viewBox="0 0 24 24" fill="#fff"><rect x="2" y="9" width="4" height="6" rx="1"/><rect x="18" y="9" width="4" height="6" rx="1"/><rect x="6" y="11" width="12" height="2"/></svg>
@@ -176,7 +181,7 @@ body.v-big .tile{min-height:150px}
 <div class="foot"><span id="ver"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="edb">✏️ Уреди изглед</button><button id="upd">Освежи апликација</button></span></div>
 <div class="ed" id="ed" hidden><div class="in"><div class="hd"><h2>Уреди изглед</h2><button class="eb" id="edx">Готово</button></div>
 <div class="seg" id="vw"><button data-v="grid">Мрежа</button><button data-v="list">Листа</button><button data-v="big">Големи</button></div>
-<p style="color:var(--mut);font-size:14px;margin:0">↑↓ подредува, ▭/½ е цела или половина ширина, 👁 крие, а менито ја преместува плочката во друга група.</p>
+<p style="color:var(--mut);font-size:14px;margin:0">↑↓ подредува, ▭/½ е цела или половина ширина, 🗑 ја отстранува од почетната (оди во „Отстранети“ најдолу, од каде може пак да се врати), а менито ја преместува во друга група.</p>
 <div id="eds"></div><button class="eb sec" id="edr" style="margin-top:16px">Врати стандарден изглед</button></div></div>
 
 </div>
@@ -210,11 +215,12 @@ if($('os'))$('os').textContent=L<0?'преминато':'остануваат в
     else if(el.classList.contains('grid')&&cur){el.dataset.old=1;[...el.children].forEach(t=>{if(!t.classList.contains('tile'))return;const id=t.id==='soon'?'soon':(t.getAttribute('href')||'').replace('.html','');t.dataset.id=id;tiles[id]=t;t.dataset.w=t.classList.contains('wide')?1:0;cur.t.push(id)})}});
   const anchor=W.querySelector('.grp');const home=document.createElement('div');home.id='home';W.insertBefore(home,anchor);W.querySelectorAll('[data-old]').forEach(e=>e.remove());
   let L;try{L=JSON.parse(localStorage.getItem('home-v1'))}catch(e){}
-  const fresh=()=>({view:'grid',groups:DEF.map(g=>({g:g.g,t:g.t.slice()})),hide:[],wide:{}});
+  const fresh=()=>({view:'grid',groups:DEF.map(g=>({g:g.g,t:g.t.slice()})),hide:[],pool:[],wide:{}});
   if(L&&L.lv!==2)L={view:L.view||'grid',hide:(L.hide||[]).filter(x=>x!=='brzina'),lv:2};
   L=Object.assign(fresh(),L||{},{lv:2});
-  const known=new Set(L.groups.flatMap(g=>g.t));DEF.forEach(dg=>dg.t.forEach(id=>{if(known.has(id))return;let g=L.groups.find(x=>x.g===dg.g);if(!g){g={g:dg.g,t:[]};L.groups.push(g)}g.t.push(id)}));
-  L.groups.forEach(g=>g.t=g.t.filter(id=>tiles[id]));
+  L.pool=L.pool||[];if(L.hide&&L.hide.length){L.hide.forEach(id=>{L.groups.forEach(g=>g.t=g.t.filter(x=>x!==id));if(!L.pool.includes(id))L.pool.push(id)});L.hide=[]}
+  const known=new Set(L.groups.flatMap(g=>g.t).concat(L.pool));DEF.forEach(dg=>dg.t.forEach(id=>{if(known.has(id))return;let g=L.groups.find(x=>x.g===dg.g);if(!g){g={g:dg.g,t:[]};L.groups.push(g)}g.t.push(id)}));
+  L.groups.forEach(g=>g.t=g.t.filter(id=>tiles[id]));L.pool=L.pool.filter(id=>tiles[id]);
   const saveL=()=>{try{localStorage.setItem('home-v1',JSON.stringify(L))}catch(e){}};
   const isW=id=>L.wide[id]!=null?!!L.wide[id]:tiles[id].dataset.w==='1';
   function apply(){home.innerHTML='';document.body.classList.remove('v-list','v-big');if(L.view!=='grid')document.body.classList.add('v-'+L.view);
@@ -222,13 +228,14 @@ if($('os'))$('os').textContent=L<0?'преминато':'остануваат в
       vis.forEach(id=>{const t=tiles[id];t.classList.toggle('wide',isW(id));gr.appendChild(t)});home.appendChild(h);home.appendChild(gr)});
     const f=home.querySelector('.grp');if(f)f.style.marginTop='0'}
   const nm=id=>id==='soon'?'＋ Следен модул':(tiles[id].querySelector('.n')||{}).textContent||id;
-  const col=id=>getComputedStyle(tiles[id]).backgroundColor;
+  const col=id=>{const t=tiles[id];if(t.isConnected)return getComputedStyle(t).backgroundColor;t.style.visibility='hidden';document.body.appendChild(t);const c=getComputedStyle(t).backgroundColor;t.remove();t.style.visibility='';return c};
   function edit(){$('vw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===L.view));
     $('eds').innerHTML=L.groups.map((g,gi)=>'<div class="eg"><div class="gh"><span>'+esc(g.g)+'</span><button class="ib" data-gu="'+gi+'" aria-label="Групата нагоре"'+(gi?'':' disabled')+'>↑</button><button class="ib" data-gd="'+gi+'" aria-label="Групата надолу"'+(gi<L.groups.length-1?'':' disabled')+'>↓</button></div>'+
       g.t.map((id,ti)=>{const off=L.hide.includes(id);return'<div class="er'+(off?' off':'')+'"><span class="dot" style="background:'+col(id)+'"></span><span class="nm">'+esc(nm(id))+'</span>'+
         '<button class="ib" data-u="'+gi+','+ti+'" aria-label="Нагоре"'+(ti?'':' disabled')+'>↑</button><button class="ib" data-d="'+gi+','+ti+'" aria-label="Надолу"'+(ti<g.t.length-1?'':' disabled')+'>↓</button>'+
-        '<button class="ib" data-w="'+id+'" aria-label="Ширина">'+(isW(id)?'▭':'½')+'</button><button class="ib" data-h="'+id+'" aria-label="'+(off?'Покажи':'Скриј')+'">'+(off?'🙈':'👁')+'</button>'+
-        '<select data-mv="'+gi+','+ti+'" aria-label="Премести во група">'+L.groups.map((x,k)=>'<option value="'+k+'"'+(k===gi?' selected':'')+'>'+esc(x.g)+'</option>').join('')+'</select></div>'}).join('')+(g.t.length?'':'<div class="er"><span class="nm" style="color:var(--mut)">празна група</span></div>')+'</div>').join('')}
+        '<button class="ib" data-w="'+id+'" aria-label="Ширина">'+(isW(id)?'▭':'½')+'</button><button class="ib" data-rm="'+gi+','+ti+'" aria-label="Отстрани од почетна">🗑</button>'+
+        '<select data-mv="'+gi+','+ti+'" aria-label="Премести во група">'+L.groups.map((x,k)=>'<option value="'+k+'"'+(k===gi?' selected':'')+'>'+esc(x.g)+'</option>').join('')+'</select></div>'}).join('')+(g.t.length?'':'<div class="er"><span class="nm" style="color:var(--mut)">празна група</span></div>')+'</div>').join('')+
+      '<div class="eg pool"><div class="gh"><span>📦 Отстранети од почетна ('+L.pool.length+')</span></div>'+(L.pool.length?L.pool.map(id=>'<div class="er"><span class="dot" style="background:'+col(id)+'"></span><span class="nm">'+esc(nm(id))+'</span><select data-add="'+id+'" style="flex:1 1 100%" aria-label="Врати во група"><option value="">＋ Врати во група…</option>'+L.groups.map((x,k)=>'<option value="'+k+'">'+esc(x.g)+'</option>').join('')+'</select></div>').join(''):'<div class="er"><span class="nm" style="color:var(--mut);font-size:14px;font-weight:400">Празно. Со 🗑 отстрануваш плочка од почетната — ќе стои тука додека не ја вратиш.</span></div>')+'</div>'}
   const ch=()=>{saveL();apply();edit()};
   $('eds').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.gu!=null){const i=+d.gu;[L.groups[i-1],L.groups[i]]=[L.groups[i],L.groups[i-1]];ch()}
@@ -236,16 +243,17 @@ if($('os'))$('os').textContent=L<0?'преминато':'остануваат в
     else if(d.u){const[g,t]=d.u.split(',').map(Number),a=L.groups[g].t;[a[t-1],a[t]]=[a[t],a[t-1]];ch()}
     else if(d.d){const[g,t]=d.d.split(',').map(Number),a=L.groups[g].t;[a[t+1],a[t]]=[a[t],a[t+1]];ch()}
     else if(d.w){L.wide[d.w]=isW(d.w)?0:1;ch()}
-    else if(d.h){const i=L.hide.indexOf(d.h);if(i>=0)L.hide.splice(i,1);else L.hide.push(d.h);ch()}};
-  $('eds').onchange=e=>{const s=e.target.closest('[data-mv]');if(!s)return;const[g,t]=s.dataset.mv.split(',').map(Number),to=+s.value;if(to===g)return;const id=L.groups[g].t.splice(t,1)[0];L.groups[to].t.push(id);ch()};
+    else if(d.rm){const[g,t]=d.rm.split(',').map(Number),id=L.groups[g].t.splice(t,1)[0];if(!L.pool.includes(id))L.pool.push(id);ch()}};
+  $('eds').onchange=e=>{const ad=e.target.closest('[data-add]');if(ad){if(ad.value==='')return;const id=ad.dataset.add;L.pool=L.pool.filter(x=>x!==id);L.groups[+ad.value].t.push(id);ch();return}
+    const s=e.target.closest('[data-mv]');if(!s)return;const[g,t]=s.dataset.mv.split(',').map(Number),to=+s.value;if(to===g)return;const id=L.groups[g].t.splice(t,1)[0];L.groups[to].t.push(id);ch()};
   $('vw').onclick=e=>{const b=e.target.closest('[data-v]');if(b){L.view=b.dataset.v;ch()}};
   $('edb').onclick=()=>{edit();$('ed').hidden=false;document.body.style.overflow='hidden'};
   $('edx').onclick=()=>{$('ed').hidden=true;document.body.style.overflow=''};
   $('edr').onclick=()=>{if(!confirm('Да се врати стандардниот изглед?'))return;L=fresh();ch()};
   apply()}
 /* резервна копија */
-{const KEYS=['smeni-v2','ispit-v1','familija-v1','familija-gen','familija-gs','ccpp-v1','motor-v1','gym-v1','trade-v1','plaka-v1','film-v1','park-v1','prodaj-v1','smetki-v1','dok-v1','tajm-v1','recepti-v1','vreme-v1','garderoba-v1','pp-v1','home-v1'],
-  NAMES={'smeni-v2':'Смени, плата, одмор','ispit-v1':'Испит','familija-v1':'Фамилија','familija-gen':'Генерирани тестови','familija-gs':'Фамилија (поставки)','ccpp-v1':'CCPP','motor-v1':'Мотор','gym-v1':'Теретана','trade-v1':'Трејдинг','plaka-v1':'Кој плаќа','film-v1':'Што гледаме','park-v1':'Паркинг','prodaj-v1':'Продај брзо','smetki-v1':'Сметки','dok-v1':'Документи','tajm-v1':'Тајмери','recepti-v1':'Рецепти','vreme-v1':'Време','garderoba-v1':'Гардероб','pp-v1':'Прва помош (мои податоци)','home-v1':'Изглед на почетната'};
+{const KEYS=['smeni-v2','ispit-v1','familija-v1','familija-gen','familija-gs','ccpp-v1','motor-v1','gym-v1','trade-v1','plaka-v1','film-v1','park-v1','prodaj-v1','smetki-v1','dok-v1','tajm-v1','recepti-v1','vreme-v1','garderoba-v1','pp-v1','model-v1','home-v1'],
+  NAMES={'smeni-v2':'Смени, плата, одмор','ispit-v1':'Испит','familija-v1':'Фамилија','familija-gen':'Генерирани тестови','familija-gs':'Фамилија (поставки)','ccpp-v1':'CCPP','motor-v1':'Мотор','gym-v1':'Теретана','trade-v1':'Трејдинг','plaka-v1':'Кој плаќа','film-v1':'Што гледаме','park-v1':'Паркинг','prodaj-v1':'Продај брзо','smetki-v1':'Сметки','dok-v1':'Документи','tajm-v1':'Тајмери','recepti-v1':'Рецепти','vreme-v1':'Време','garderoba-v1':'Гардероб','pp-v1':'Прва помош (мои податоци)','model-v1':'Трејдинг модел','home-v1':'Изглед на почетната'};
   const M=$('bkM'),msg=(t,c)=>{M.textContent=t;M.className='bmsg'+(c?' '+c:'')};
   const fd=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('mk-MK')+' '+d.toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})};
   const showLast=()=>{let l='';try{l=localStorage.getItem('backup-last')||''}catch(e){}
@@ -285,6 +293,7 @@ try{const D=JSON.parse(localStorage.getItem('dok-v1'));if(D&&D.docs&&D.docs.leng
 try{const Q=JSON.parse(localStorage.getItem('tajm-v1'));if(Q&&Q.t&&Q.t.length){const a=Q.t.filter(t=>t.p==null&&t.end>Date.now()),d=Q.t.filter(t=>t.p==null&&t.end<=Date.now());$('tmv').textContent=d.length?'⏰ Готово: '+d[0].n:a.length+(a.length===1?' тече':' течат');$('tms').textContent=a.length?a.sort((x,y)=>x.end-y.end)[0].n:''}}catch(e){}
 try{const Rr=JSON.parse(localStorage.getItem('recepti-v1'));if(Rr&&Rr.list){$('rcv').textContent=Rr.list.length+' рецепти'}}catch(e){}
 /* секојдневие */
+try{const M=JSON.parse(localStorage.getItem('model-v1'));const n=M?Object.values(M.done||{}).filter(Boolean).length:0;if(n){$('mdv').textContent=n+' / 10 етапи'}}catch(e){}
 try{const V=JSON.parse(localStorage.getItem('vreme-v1'));if(V&&V.cache){const D=V.cache.d.filter(Boolean),k=new Date().toISOString().slice(0,10);const mx=D.map(d=>{const j=d.daily.time.indexOf(k);return j>=0?d.daily.temperature_2m_max[j]:null}).filter(v=>v!=null);if(mx.length){$('vrv').textContent='Денес до '+Math.round(mx.reduce((a,b)=>a+b)/mx.length)+'°';$('vrs').textContent='разлика меѓу моделите '+Math.round(Math.max(...mx)-Math.min(...mx))+'°'}}}catch(e){}
 /* забава */
 try{const Q=JSON.parse(localStorage.getItem('prodaj-v1'));if(Q&&Q.ads&&Q.ads.length){const a=Q.ads.filter(x=>x.st===1||x.st===2).length,sd=Q.ads.filter(x=>x.st===3);$('prv').textContent=a?a+(a===1?' активен оглас':' активни огласи'):'Цена и оглас';if(sd.length)$('prs').textContent='продадено: '+sd.length}}catch(e){}

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-03 18:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Трејдинг модел</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+:root{--ac:#9c6500}
+/* VOICE: учител што зборува кратко — правило, зошто, како изгледа
+   PICTURE: етапи како скалила; секоја етапа = правило + цртеж на допир + „запомни“ + вежба
+   COLOUR+TYPE: златно-кафеава (модел/школа), зелени/црвени свеќи; Rubik */
+.hero{background:#7a4f00}
+.clock{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.clock div{background:rgba(255,255,255,.14);border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.25}
+.clock b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.pg{height:8px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:12px;overflow:hidden}.pg i{display:block;height:100%;background:#fff;border-radius:4px}
+.stg{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid light-dark(#eceef1,#25282e);border-radius:16px;padding:12px;margin-top:8px;font:inherit;color:var(--ink);cursor:pointer;min-height:64px}
+.stg .n{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--bg);font-weight:800;font-size:17px;color:var(--ac)}
+.stg.done .n{background:var(--ac);color:#fff}
+.stg b{display:block;font-size:16px}.stg small{color:var(--mut);font-size:13px;line-height:1.3;display:block}
+.stg .ar{color:var(--mut);font-size:20px}
+.lt{color:var(--mut);font-weight:400;font-size:.92em}
+.body p{margin:10px 0;line-height:1.55;font-size:16px}
+.body h3{margin:18px 0 4px;font-size:17px}
+.body ul,.body ol{padding-left:20px;margin:8px 0}.body li{margin:5px 0;line-height:1.5}
+.term{font-weight:700;color:var(--ac)}
+.figb{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;border:1px dashed var(--ac);border-radius:14px;background:none;color:var(--ac);font:inherit;font-weight:500;font-size:15px;padding:8px 14px;margin:10px 0 4px;cursor:pointer}
+.figb[aria-expanded=true]{border-style:solid;background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.figx{background:var(--card);border-radius:16px;padding:10px;margin:4px 0 10px;border:1px solid light-dark(#eceef1,#25282e)}
+.figx svg{display:block;width:100%;height:auto;color:var(--ink)}
+.figx .cap{font-size:13.5px;color:var(--mut);margin:6px 4px 2px;line-height:1.4}
+.figx .two{display:grid;gap:6px}
+.figx .two h4{margin:0 0 2px;font-size:13px;text-align:center}
+.key{background:color-mix(in srgb,var(--ac) 12%,var(--card));border-radius:16px;padding:12px 14px;margin-top:14px}
+.key h3{margin:0 0 4px;font-size:16px}
+.key li{margin:4px 0}
+.hw{margin-top:12px}
+.hwr{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.hwr:first-of-type{border-top:0}
+.st3{display:flex;align-items:center;gap:6px}.st3 button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
+.st3 b{min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+.nav2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.chip0{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--card);color:var(--mut)}
+.ck{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line);font-size:15.5px;line-height:1.4;cursor:pointer}
+.ck:first-of-type{border-top:0}
+.ck input{width:24px;height:24px;min-height:0;margin:0}
+.ck small{display:block;color:var(--mut);font-size:13px}
+.ckh{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:16px 0 2px}
+.verdict{margin-top:12px;padding:14px;border-radius:16px;font-weight:700;font-size:17px;text-align:center}
+.verdict.ok{background:var(--okb);color:var(--ok)}.verdict.no{background:var(--nob);color:var(--no)}.verdict.wait{background:var(--warnb);color:var(--warn)}
+.gl dt{font-weight:700;margin-top:12px;color:var(--ac)}.gl dd{margin:2px 0 0;line-height:1.45}
+.soon li{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- ВРЕМЕ: Њујорк ↔ локално ---------- */
+const tzOff=(tz,d)=>{const p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(d).forEach(x=>p[x.type]=x.value);return Math.round((Date.UTC(+p.year,p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)-d.getTime())/60000)};
+const DIFF=()=>{const d=new Date();return -d.getTimezoneOffset()-tzOff('America/New_York',d)};
+const hm=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+const loc=(h,m)=>hm(h*60+m+DIFF());
+const T=s=>s.replace(/\[\[(\d{1,2}):(\d{2})\]\]/g,(_,h,m)=>'<b>'+h+':'+m+' NY</b> <span class="lt">('+loc(+h,+m)+' кај тебе)</span>');
+const nyNow=()=>{const d=new Date();return new Date(d.getTime()+tzOff('America/New_York',d)*60000)};
+
+/* ---------- ЦРТЕЖИ (SVG свеќи) ---------- */
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+function path(pts,per,wig){seed=11;const c=[],sw=[];let i=0;
+  for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1],n=per;
+    for(let j=0;j<n;j++){const o=a+(b-a)*j/n,cl=a+(b-a)*(j+1)/n,w=wig==null?2:wig;c.push([o,cl,Math.max(o,cl)+rnd()*w+.4,Math.min(o,cl)-rnd()*w-.4])}
+    sw.push({i:c.length-1,v:b,hi:b>a})}
+  return{c,sw}}
+function chop(start,drift,n,amp){const c=[];let v=start;for(let j=0;j<n;j++){const o=v,cl=o+drift+(rnd()-.5)*amp;c.push([o,cl,Math.max(o,cl)+rnd()*amp*.5,Math.min(o,cl)-rnd()*amp*.5]);v=cl}return c}
+const COL={g:'#2f9e44',r:'#e03131',b:'#1971c2',a:'#9c6500',m:'currentColor',x:'#868e96'};
+function svg(sp){const W=340,H=sp.h||200,L=8,R=sp.r||70,Tp=14,B=16,c=sp.c,n=c.length;
+  let lo=Math.min(...c.map(x=>x[3])),hi=Math.max(...c.map(x=>x[2]));(sp.o||[]).forEach(o=>{if(o.v!=null){lo=Math.min(lo,o.v);hi=Math.max(hi,o.v)}if(o.v2!=null){lo=Math.min(lo,o.v2);hi=Math.max(hi,o.v2)}});
+  const pad=(hi-lo)*.06;lo-=pad;hi+=pad;
+  const y=v=>Tp+(hi-v)/(hi-lo)*(H-Tp-B),st=(W-L-R)/n,x=i=>L+st*(i+.5),bw=Math.max(2,Math.min(12,st*.62));
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(sp.al||'графикон')+'" font-family="Rubik,system-ui,sans-serif">';
+  (sp.o||[]).filter(o=>o.t==='box').forEach(o=>{const x1=o.i1!=null?x(o.i1)-st/2:L,x2=o.i2!=null?x(o.i2)+st/2:W-R;s+='<rect x="'+x1+'" y="'+y(o.v2)+'" width="'+(x2-x1)+'" height="'+(y(o.v)-y(o.v2))+'" fill="'+COL[o.col||'a']+'" opacity="'+(o.op||.13)+'" rx="4"/>';if(o.s)s+='<text x="'+(x1+4)+'" y="'+(y(o.v2)+12)+'" font-size="10.5" font-weight="700" fill="'+COL[o.col||'a']+'">'+esc(o.s)+'</text>'});
+  c.forEach((k,i)=>{const[o,cl,h,l]=k,up=cl>=o,col=up?COL.g:COL.r;s+='<line x1="'+x(i)+'" x2="'+x(i)+'" y1="'+y(h)+'" y2="'+y(l)+'" stroke="'+col+'" stroke-width="1.4"/><rect x="'+(x(i)-bw/2)+'" y="'+y(Math.max(o,cl))+'" width="'+bw+'" height="'+Math.max(1.2,Math.abs(y(o)-y(cl)))+'" fill="'+col+'" rx="1"/>'});
+  (sp.o||[]).forEach(o=>{const cc=COL[o.col||'m'];
+    if(o.t==='h'){const x1=o.i1!=null?x(o.i1)-st/2:L,x2=o.i2!=null?x(o.i2)+st/2:W-R;s+='<line x1="'+x1+'" x2="'+x2+'" y1="'+y(o.v)+'" y2="'+y(o.v)+'" stroke="'+cc+'" stroke-width="1.5"'+(o.d?' stroke-dasharray="5 4"':'')+'/>';if(o.s)s+='<text x="'+(x2+4)+'" y="'+(y(o.v)+4)+'" font-size="11" font-weight="700" fill="'+cc+'">'+esc(o.s)+'</text>'}
+    if(o.t==='c'){s+='<circle cx="'+x(o.i)+'" cy="'+y(o.v)+'" r="'+(o.rr||8)+'" fill="none" stroke="'+cc+'" stroke-width="2"/>'}
+    if(o.t==='s'){const ty=o.dy!=null?y(o.v)+o.dy:y(o.v);s+='<text x="'+x(o.i)+'" y="'+ty+'" font-size="'+(o.fs||11)+'" font-weight="700" text-anchor="'+(o.a||'middle')+'" fill="'+cc+'">'+esc(o.s)+'</text>'}
+    if(o.t==='pos'){const x1=x(o.i)-st/2,x2=W-R,up=o.tp>o.e;s+='<rect x="'+x1+'" y="'+y(Math.max(o.e,o.tp))+'" width="'+(x2-x1)+'" height="'+Math.abs(y(o.tp)-y(o.e))+'" fill="'+COL.g+'" opacity=".16"/><rect x="'+x1+'" y="'+y(Math.max(o.e,o.sl))+'" width="'+(x2-x1)+'" height="'+Math.abs(y(o.sl)-y(o.e))+'" fill="'+COL.r+'" opacity=".16"/>';
+      [[o.tp,'TP',COL.g],[o.e,'Влез',COL.x],[o.sl,'SL',COL.r]].forEach(([v,t,k])=>{s+='<line x1="'+x1+'" x2="'+x2+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+k+'" stroke-width="1.5"/><text x="'+(x2+4)+'" y="'+(y(v)+4)+'" font-size="11" font-weight="700" fill="'+k+'">'+t+'</text>'})}
+  });
+  return s+'</svg>'}
+const mir=sp=>({...sp,c:sp.c.map(([o,c,h,l])=>[100-o,100-c,100-l,100-h]),o:(sp.o||[]).map(o=>{const r={...o};['v','v2','e','sl','tp'].forEach(k=>{if(r[k]!=null)r[k]=100-r[k]});if(o.t==='box'){r.v=100-o.v2;r.v2=100-o.v}if(r.dy!=null)r.dy=-r.dy+8;if(r.s)r.s=r.s.replace('ПОД','НАД').replace('high','low');return r})});
+
+/* податоци за цртежите */
+const F={};
+F.disp=()=>{const c=[[44,42,46,41],[42,45,47,40],[45,43,46,41],[43,44,46,36],[44,53,54,43],[53,62,63,52],[62,71,73,61],[71,77,79,69],[77,75,80,73],[75,82,84,74],[82,80,84,78]];
+  return{al:'displacement',c,o:[{t:'box',i1:0,i2:3,v:35,v2:48,col:'x',s:'chop'},{t:'box',i1:4,i2:7,v:42,v2:80,col:'g',s:'displacement'},{t:'pos',i:4,e:44,sl:35,tp:84},{t:'s',i:3,v:36,dy:14,s:'фитил',col:'r'}]}};
+F.acc=()=>{seed=3;const a=chop(40,1.1,7,3),b=chop(60,-1.1,7,3),c=chop(48,0,7,3);const all=[...a,[a[6][1],a[6][1]+8,a[6][1]+9,a[6][1]-1],...b.map(k=>k.map(v=>v+2)),[56,47,57,46],...c];
+  return{al:'accumulation',c:all,h:190,r:12,o:[{t:'box',i1:0,i2:6,v:35,v2:52,col:'b',s:'нагоре'},{t:'box',i1:8,i2:14,v:50,v2:66,col:'r',s:'надолу'},{t:'box',i1:16,i2:22,v:42,v2:56,col:'x',s:'странично'}]}};
+F.liq1=()=>{const p=path([50,80,32,74,40,86,26,70,44,78],3);const o=[{t:'h',v:86,s:'Ext. high',col:'r',d:1},{t:'h',v:26,s:'Ext. low',col:'r',d:1}];
+  p.sw.forEach(w=>{const k=p.c[w.i],v=w.hi?k[2]:k[3],ext=Math.abs(w.v-86)<1||Math.abs(w.v-26)<1;o.push({t:'c',i:w.i,v,col:ext?'r':'b'})});return{al:'internal external liquidity',c:p.c,o}};
+F.liq2=()=>{const p=path([22,40,32,55,45,70,60,86],3);const o=[];p.sw.forEach((w,j)=>{const k=p.c[w.i];if(!w.hi){o.push({t:'c',i:w.i,v:k[3],col:'b'});o.push({t:'h',v:k[3],i1:w.i,col:'b',d:1})}else if(j<p.sw.length-1)o.push({t:'s',i:w.i,v:k[2],dy:-6,s:'✓ земен',col:'x',fs:10})});
+  o.push({t:'s',i:16,v:30,s:'lows што остануваат = liquidity',col:'b',fs:10.5});return{al:'trend liquidity',c:p.c,r:16,o}};
+F.manip=()=>{const p=path([80,62,68,48,54,40],3);const c=[...p.c,[41,44,46,22],[44,52,53,43],[52,61,62,51],[61,70,71,59],[70,76,78,68]];
+  return{al:'manipulation',c,o:[{t:'h',v:p.c[11][3],i1:11,i2:16,s:'low',col:'b',d:1},{t:'c',i:15,v:23,col:'r',rr:9},{t:'s',i:15,v:22,dy:16,s:'9:30 — долг фитил',col:'r'},{t:'box',i1:16,i2:19,v:42,v2:79,col:'g',s:'distribution'}]}};
+F.tsOk=()=>{const p=path([40,70,56,66],3);const c=[...p.c,[66,63,77,62],[63,56,64,55],[56,48,57,47],[48,42,49,40]];
+  return{al:'валиден TS',c,r:60,o:[{t:'h',v:70,i1:2,s:'high',col:'b',d:1},{t:'c',i:9,v:77,col:'r'},{t:'s',i:4,v:44,s:'тело ПОД high ✓',col:'g',fs:11}]}};
+F.tsBad=()=>{const p=path([40,70,56,66],3);const c=[...p.c,[66,74,77,64],[74,79,81,72],[79,84,86,78]];
+  return{al:'невалиден TS',c,r:60,o:[{t:'h',v:70,i1:2,s:'high',col:'b',d:1},{t:'s',i:4,v:44,s:'тело НАД high ✕',col:'r',fs:11}]}};
+F.smtNQ=()=>{const p=path([40,70,52,74,45,38],3);return{al:'NQ',h:150,r:20,c:p.c,o:[{t:'h',v:p.c[2][2],i1:2,col:'b',d:1},{t:'c',i:8,v:p.c[8][2],col:'r'},{t:'s',i:8,v:p.c[8][2],dy:-12,s:'земен',col:'r',fs:10}]}};
+F.smtES=()=>{const p=path([40,70,52,66,45,38],3);return{al:'ES',h:150,r:20,c:p.c,o:[{t:'h',v:p.c[2][2],i1:2,col:'b',d:1},{t:'c',i:8,v:p.c[8][2],col:'g'},{t:'s',i:8,v:p.c[2][2],dy:-6,s:'protected',col:'g',fs:10}]}};
+F.range=()=>{const p=path([55,78,40,72,48,64,46],3);const c=[...p.c,[46,40,47,25],[40,48,49,39],[48,58,59,47],[58,68,69,57],[68,77,79,66]];
+  return{al:'range',c,o:[{t:'h',v:79,s:'T (врв)',col:'r',d:1},{t:'h',v:56,s:'M',col:'x',d:1},{t:'h',v:33,s:'B (дно)',col:'g',d:1},{t:'c',i:11,v:p.c[11][2],col:'x'},{t:'s',i:11,v:p.c[11][2],dy:-12,s:'средина ✕',col:'x',fs:10},{t:'c',i:18,v:25,col:'g',rr:9},{t:'s',i:18,v:25,dy:17,s:'дно ✓ TS',col:'g',fs:10.5}]}};
+F.exec=()=>{const p=path([62,76,50,76,42],3);const c=[...p.c,[42,46,48,33],[46,55,56,45],[55,61,62,54],[61,57,62,56],[57,64,65,56],[64,71,72,63],[71,77,78,70]];
+  return{al:'извршување',c,o:[{t:'h',v:76.6,i1:2,i2:9,s:'stacked highs',col:'b',d:1},{t:'c',i:12,v:33,col:'r',rr:9},{t:'s',i:12,v:33,dy:17,s:'TS / SMT',col:'r',fs:10.5},{t:'s',i:15,v:62,dy:-10,s:'rebalance',col:'x',fs:10},{t:'pos',i:13,e:46,sl:31.5,tp:76.6}]}};
+
+/* ---------- СОДРЖИНА ---------- */
+const fig=(id,cap,b)=>({fig:id,cap,b});
+const S=[
+{id:'osnovi',ic:'🧭',t:'Основи на моделот',sub:'Што тргуваме, кога и кое е златното правило',
+ body:[
+ '<p>Моделот е за <span class="term">NQ</span> (Nasdaq 100 фјучерси, топ 100 американски компании). Покрај него секогаш гледаме и <span class="term">ES</span> (S&P 500, топ 500) — двата се движат речиси исто, а малите разлики меѓу нив се сигнал (етапа 7, SMT).</p>',
+ '<p>Главното време за тргување е отворањето на Њујорк: [[9:30]]. Седни пред екранот уште околу [[9:15]] за да го подготвиш графиконот.</p>',
+ '<h3>Трите градежни блока</h3><ol><li><span class="term">Accumulation</span> — цената стои и „собира“ (генерира liquidity).</li><li><span class="term">Manipulation</span> — пазарот ги „лаже“ трејдерите и им ги зема стоповите.</li><li><span class="term">Distribution / Displacement</span> — вистинското, брзо движење. Тоа сакаме да го фатиме.</li></ol><p>Ова се вика <b>AMD</b>. Целиот модел е: препознај ја манипулацијата → влези кога почнува distribution.</p>',
+ '<p>Курсот го опишува моделот како „триаголник“ од три работи за идеја за трејд. Прва е манипулацијата; другите две ќе дојдат во следните лекции.</p>'],
+ key:['Без <b>правилна манипулација</b> нема влез. Никогаш.','Тргуваш NQ, ама секогаш гледаш и ES.','Време: [[9:30]] – околу [[10:15]].','Еден добар трејд, не многу трејдови.']},
+{id:'disp',ic:'🚀',t:'Displacement',sub:'Агресивно движење во една насока со повеќе свеќи',
+ body:[
+ '<p><span class="term">Displacement</span> е кога цената <b>агресивно турка на една страна со повеќе големи свеќи</b> по ред. Тоа е потврдата дека твојата идеја за трејд е точна и дека цената оди кон таргетот.</p>',
+ '<p>Идеалниот трејд на NQ: штом влезеш — веднаш displacement и веднаш профит. Ако цената по влезот само „игра“ горе-доле, тоа е accumulation (следната етапа).</p>',
+ fig('disp','Влез каде што почнува displacement, SL под фитилот (wick) пред движењето, TP на некое high.'),
+ '<h3>Каде се гледа</h3><ul><li>Скоро секој ден околу [[9:30]], понекогаш околу [[10:00]] — најдоцна до околу [[11:00]].</li><li>Најдобро на <b>1, 2 или 3 минути</b> timeframe — displacement е на помал timeframe.</li></ul>',
+ '<h3>Long / Short позиција</h3><p><b>Long</b> = купуваш, очекуваш нагоре. <b>Short</b> = продаваш, очекуваш надолу. SL е нормална големина, а TP обично многу поголем — ризикуваш малку за да добиеш повеќе (добар <span class="term">R:R</span>).</p>'],
+ key:['Displacement = неколку силни свеќи во ист правец.','Влегуваш кога <b>почнува</b>, не кога веќе отишол.','Не влегувај спротивно од јасен displacement — ќе те стопира.'],
+ hw:[['Bullish displacement трејдови (long)',5],['Bearish displacement трејдови (short)',5]],hwn:'На 1–3 min, помеѓу 9:30 и 10:15 NY. Користи различни денови, не истите од видеото. Нацртај long/short позиција: влез, SL, TP.'},
+{id:'acc',ic:'〰️',t:'Accumulation',sub:'Цената оди горе-доле без движење',
+ body:[
+ '<p><span class="term">Accumulation</span> е кога пазарот оди горе-доле <b>без вистинско движење</b> — мали, тенки свеќи, „chop“. Додека стои така, <b>генерира liquidity</b>.</p>',
+ '<p>Тука <b>не сакаш да бидеш во трејд</b>: седиш 20+ минути, цената влегува во твојот drawdown (близу SL, ама не го удира), па ти дава надеж кон TP, па пак назад. Тоа е стапица.</p>',
+ fig('acc','Три типа: accumulation што полека оди нагоре, надолу или странично.'),
+ '<h3>Кога се појавува</h3><p>Најмногу помеѓу [[18:00]] и [[8:00]] (ноќна сесија). Ретко на [[9:30]]. Ние ја користиме ноќната accumulation за да знаеме <b>каде ќе оди displacement</b> на отворањето — затоа што accumulation на крај секогаш се „зема“ (taken out).</p>'],
+ key:['Accumulation = мали свеќи, нема насока, liquidity се собира.','Не влегувај во chop. Чекај да заврши.','Ако си во трејд и влезе во chop — верувај му на SL ако идејата е добра.'],
+ hw:[['Accumulation канали нагоре',3],['Accumulation канали надолу',3],['Странични (sideways)',3]],hwn:'На 5 или 15 min, во времето 18:00–08:00 NY.'},
+{id:'liq1',ic:'💧',t:'Liquidity (1): internal и external',sub:'Каде се стоповите на сите',
+ body:[
+ '<p><span class="term">Liquidity</span> се налозите што стојат на пазарот (најмногу туѓи stop-loss налози). Пазарот или <b>генерира</b> liquidity или <b>оди кон</b> liquidity. Големите играчи тргуваат <b>од liquidity до liquidity</b>.</p>',
+ '<p>Liquidity има насекаде, но најважна е на <b>prominent (значајни) highs и lows</b> — swing points, местата каде цената се свртела.</p>',
+ '<p>Зошто? Ако си short, SL го ставаш над значаен high. Сите така прават. Затоа пазарот оди таму, ги зема тие стопови, па се враќа.</p>',
+ fig('liq1','Во еден range: највисокиот high и најнискиот low се external (црвено), сè меѓу нив е internal (сино).'),
+ '<h3>Два типа</h3><ul><li><span class="term">External</span> — врвот и дното на range-от.</li><li><span class="term">Internal</span> — сите swing highs/lows во средината.</li></ul><p>Кога цената ќе го земе external low-от, честопати се свртува — таму имало многу стопови.</p>'],
+ key:['Liquidity = стопови кај значајни highs/lows.','Пазарот оди од liquidity до liquidity.','External = врв/дно на range; internal = во средина.'],
+ hw:[['Range-ови со означени internal и external highs/lows',5]],hwn:'На 15 или 30 min. Internal заокружи со една боја, external со друга.'},
+{id:'liq2',ic:'📈',t:'Liquidity (2): во тренд',sub:'Што остава трендот зад себе',
+ body:[
+ '<p>Кога пазарот <b>трендира нагоре</b>, ги пробива highs (затоа што сака погоре), а <b>lows ги остава зад себе</b>. Тие lows стануваат liquidity за подоцна.</p>',
+ '<p>Кога <b>трендира надолу</b> — обратно: ги пробива lows и <b>остава highs</b>.</p>',
+ fig('liq2','Uptrend: highs се земаат еден по еден, а lows остануваат — кога насоката ќе се смени, цената оди по нив.'),
+ '<p>Кога трендот ќе се сврти, цената ги собира тие оставени lows/highs еден по еден — и при тоа пак остава нова liquidity. Така се движи пазарот: од liquidity до liquidity, бесконечно.</p>',
+ '<p>Гледај ги <b>фитилите</b> (wicks) — тие најчесто ги покажуваат точните нивоа.</p>'],
+ key:['Uptrend → остава lows. Downtrend → остава highs.','При промена на насока, токму тие се таргет.','Во тренд ќе гледаш повеќе internal liquidity отколку external.'],
+ hw:[['Bullish тренд — означи ги оставените lows',5],['Bearish тренд — означи ги оставените highs',5]],hwn:'На 15 min.'},
+{id:'manip',ic:'🎭',t:'Manipulation',sub:'Најважниот концепт — fake out',
+ body:[
+ '<p><span class="term">Manipulation</span> е кога пазарот <b>ги зема liquidity на трејдерите и ги лаже</b> (fake out) — оди на едната страна, ги стопира, па оди на другата. Ние таа лага ја користиме како основа за нашиот трејд: влегуваме кога другите се стопирани.</p>',
+ fig('manip','Цената паѓа, на 9:30 го зема претходниот low со долг фитил (fake out), па почнува distribution нагоре — трендот се сменил.'),
+ '<h3>Кога</h3><ul><li>Најсилните манипулации се на [[9:30]].</li><li>Ако нема на 9:30 — <b>чекај</b>: најчесто доаѓа меѓу [[9:30]] и [[10:00]] (9:33, 9:35, 9:40, 9:45…).</li><li>Ако нема до [[10:00]] — обично е лош, choppy ден.</li></ul>',
+ '<h3>Како изгледа</h3><p>Клучен знак: <b>долги фитили</b> (long-tailed wicks) на 1, 5 или 15 min. Телата прават штета, <b>фитилите ја раскажуваат приказната</b>: свеќата отворила, турнала на една страна, па се вратила — тоа што останало е фитилот.</p><p>Внимавај: фитилот на 5/15 min се гледа дури <b>кога свеќата ќе се затвори</b>. Не базирај го трејдот само на фитил — на 1 min често изгледа поинаку.</p>',
+ '<h3>По манипулацијата</h3><p>Следи <span class="term">distribution</span> (= displacement). Твојата работа е да препознаеш <b>кога манипулацијата завршила и почнува distribution</b> — тогаш влегуваш. Потврдата е displacement.</p><p>Ако веднаш те стопира → манипулацијата била погрешна (погрешно си го прочитал графиконот). Тргни се и анализирај подоцна.</p>'],
+ key:['<b>Без правилна манипулација — нема влез.</b>','Најдобро на 9:30; чекај до 10:00 ако ја нема.','Знак: долг фитил. Потврда: displacement.','Трендот се менува по манипулацијата.'],
+ hw:[['Bullish манипулации на 9:30 (долг фитил долу)',5],['Bearish манипулации на 9:30 (долг фитил горе)',5]],hwn:'На 5 или 15 min. Заокружи го фитилот и напиши „bullish/bearish M“.'},
+{id:'ts',ic:'🐢',t:'TS — Turtle Soup (liquidity sweep)',sub:'Првиот тип манипулација',
+ body:[
+ '<p><span class="term">TS</span> (turtle soup, наречен и liquidity sweep) е кога цената <b>приоѓа кон значаен high или low, го зема, отфрла и оди на другата страна</b>. Тоа покажува дека зела liquidity — форма на манипулација.</p>',
+ '<h3>Правилото за свеќата (ова е „твистот“)</h3><p>Гледаш ја <b>истата свеќа</b> што го зела high-от / low-от:</p><ul><li>мора да отфрли и да остави <b>фитил</b>, и</li><li>нејзиното <b>тело мора да се затвори</b> <b>под</b> high-от што го зела (за short) или <b>над</b> low-от (за long).</li></ul>',
+ fig('tsOk','Валиден bearish TS: фитилот оди над high-от, телото се затвора ПОД линијата → надолу.'),
+ fig('tsBad','Невалиден: свеќата го зела high-от, но телото се затворило НАД линијата → не е TS, цената продолжува.'),
+ fig('tsBull','Bullish TS (огледално): фитил под low-от, тело се затвора НАД него → нагоре.'),
+ '<p>Ако телото затвори погрешно, понекогаш сè уште може да држи — бидејќи на друг timeframe (5 или 15 min) може да изгледа валидно. Затоа внимавај и гледај ја <b>реакцијата после</b>: вистинскиот TS веднаш тргнува.</p>',
+ '<p>Најдобро на [[9:30]]. Може и во друго време, ама за вежба — 9:30. Вежбај на <b>15 min</b>, најлесно се гледа.</p>'],
+ key:['TS = земи high/low → отфрли → оди спротивно.','Свеќата што зема: фитил + тело затворено назад внатре.','Short: тело ПОД high. Long: тело НАД low.'],
+ hw:[['Bullish TS примери',5],['Bearish TS примери',5]],hwn:'На 15 min, по можност на 9:30. Означи го и телото што се затвора над/под линијата.'},
+{id:'smt',ic:'⚖️',t:'SMT — NQ vs ES',sub:'Вториот тип манипулација',
+ body:[
+ '<p><span class="term">SMT</span>: кога <b>еден од паровите (NQ или ES) го зема high/low, а другиот не</b>, па двата тргнуваат во спротивна насока. Не е битно кој од двата го прави sweep-от — секој ден е различно.</p>',
+ {fig:'smt',cap:'NQ го зел high-от, ES не (неговиот high е protected) → двата паѓаат. Ова е bearish SMT.'},
+ '<h3>Protected (заштитен)</h3><p>High/low-от што <b>не</b> е земен е <span class="term">protected</span>. Тоа е најважното: ако го ставиш SL покрај фитилите што ја направиле манипулацијата, знаеш дека е заштитен — другиот пар „ја заврши работата“ за тебе.</p>',
+ '<ul><li>Парот што зема може <b>да зема повеќе пати</b> — SMT е валиден сè додека protected high/low на другиот пар не се земе.</li><li>Ако и другиот пар го земе → SMT е <b>невалиден</b> (можеби е само TS, или манипулацијата е погрешна).</li></ul>',
+ '<h3>Правила</h3><ul><li>Само на <b>swing points</b> (значајни internal/external highs/lows) — не на случајни.</li><li>Идеално на <b>врв или дно на range</b> (етапа 8). Во средина не држи долго.</li><li>Означувај само SMT што одговараат на твојот bias.</li><li><b>SMT + TS заедно</b> = сетап со многу висока веројатност.</li></ul>'],
+ key:['SMT: еден пар зема, другиот останува protected.','SMT е валиден додека protected не се земе.','SMT + TS = најјак сетап.','Само на swing points, врв/дно на range.'],
+ hw:[['Bullish SMT примери',5],['Bearish SMT примери',5]],hwn:'NQ и ES еден до друг (split screen). Ако има и TS на парот што зема — означи го.'},
+{id:'range',ic:'📦',t:'Ranges',sub:'Каде манипулацијата работи, а каде не',
+ body:[
+ '<p><span class="term">Range</span> е местото каде цената стои <b>сè додека не дојде манипулација</b> — тоа е accumulation, само на поголем timeframe (цената е фрактална: што се случува на 1 min, се случува и на 1 час).</p>',
+ '<p>Пазарот се движи само на <b>два начина</b>: <b>ranging / reversals</b> или <b>displacement / continuations</b>. Повеќе време е во range — затоа е толку важен.</p>',
+ fig('range','T = врв, M = средина, B = дно. Sweep-от во средина не држи; TS на дното го носи пазарот до врвот.'),
+ '<h3>Главното правило</h3><p><b>Манипулацијата работи само на врвот или на дното на range-от.</b> Манипулација во средина ретко држи — најмногу ќе направи <span class="term">rebalance</span> (кратко враќање) или ќе ги излаже трејдерите пред вистинската манипулација.</p><p>Логика: големите играчи сакаат најдобра цена — купуваат најевтино (дно), продаваат најскапо (врв).</p>',
+ '<h3>Како да го нацрташ range-от</h3><ul><li>Range-от е <b>таму каде што е цената сега</b>.</li><li>Не ги вклучувај continuation/displacement потезите ниту стари range-ови што веќе се пробиени.</li><li>Кога цената ќе излезе (breakout) → чекаш <b>нов range</b>. Повтори.</li><li>Ако си во средина: гледај од каде дошла цената. Дошла од дно → оди кон врвот (и обратно).</li><li><b>Equal highs/lows</b> (неколку на исто ниво) — скоро сигурно ќе бидат земени.</li></ul>',
+ '<h3>Protected high/low</h3><p>По вистинска манипулација, тој swing станува <b>protected</b>. Влегуваш <b>што поблиску до него</b>, SL зад него, и тргуваш <b>подалеку</b> од него. Тогаш целата манипулација ти е „зад грб“.</p>'],
+ key:['Манипулација само на <b>врв или дно</b> на range.','Средина = rebalance или fake out.','Range = каде е цената сега; по breakout — нов range.','Equal highs/lows ќе се земат.'],
+ hw:[['Range-ови со означени T и B (и каде била манипулацијата)',7]],hwn:'На 15 min. Означи T за врв, B за дно и типот на манипулација (TS/SMT).'},
+{id:'exec',ic:'🎯',t:'Извршување: од анализа до трејд',sub:'Чекор по чекор на отворањето',
+ body:[
+ '<p>Ова ги спојува сите етапи. Пред и по [[9:30]] работиш вака:</p>',
+ '<ol><li><b>Пред отворањето</b> (околу [[9:15]]): нацртај го range-от на NQ и на ES — T, M, B. Каде е последниот значаен swing point?</li><li><b>Каде е цената?</b> На дно → бараш long. На врв → short. Во средина → и двете се можни; следи од каде дошла и очекувај помал потег.</li><li><b>Чекај манипулација</b> (TS и/или SMT) на врв или дно, околу [[9:30]]–[[10:00]]. Нема манипулација = нема трејд.</li><li><b>Чекај потврда</b> — displacement од манипулацијата. Не влегувај „на слепо“.</li><li><b>Влез:</b> што поблиску до protected high/low. Ако displacement веќе отишол — <b>не бркај</b>, чекај rebalance (враќање) и влези таму.</li><li><b>SL:</b> зад protected low/high (зад фитилот на манипулацијата).</li><li><b>TP:</b> за почеток — <b>првата значајна liquidity</b> (stacked/equal highs или lows). Од средина → кон врвот/дното.</li><li><b>Против bias</b> (против главниот тренд) → помал таргет или trail агресивно.</li></ol>',
+ fig('exec','TS/SMT на дното → displacement → rebalance → влез, SL зад protected low, TP на stacked highs.'),
+ '<h3>Важни детали</h3><ul><li>Кај SMT: ако влегуваш на NQ, а NQ продолжи малку подолу — во ред е. SMT паѓа дури кога <b>ES</b> (protected парот) го земе low-от.</li><li>Добар трејд на NQ обично е во профит веднаш и стигнува TP за 20–30 минути.</li><li><b>Еден трејд дневно.</b> Ако изгубиш — готово за денес. Многу трејдови = така се пукаат сметки.</li><li>Ако пропуштиш — пропуштиш. Секогаш има утре. <b>Без FOMO.</b></li><li>Учи да препознаваш лош ден (choppy, нема манипулација до 10:00, празник) — и не тргувај тогаш.</li></ul>'],
+ key:['Range → манипулација → потврда → влез → SL зад protected → TP на liquidity.','Не бркај цена. Чекај rebalance.','Еден трејд. Изгубен = крај за денес.'],
+ hw:[['Примери: range на 9:30 + манипулација + влез/SL/TP',10]],hwn:'5–10 примери. Користи replay и не гледај однапред — инаку само се лажеш себеси.'},
+{id:'ck',ic:'✅',t:'Чек-листа пред влез',sub:'Штиклирај сè пред да кликнеш Buy/Sell',ck:1},
+{id:'gl',ic:'📖',t:'Речник',sub:'Сите термини на едно место',gl:1}
+];
+const GL=[['NQ / ES','Фјучерси на Nasdaq 100 / S&P 500. Корелирани — се движат речиси исто.'],['Timeframe (TF)','Колку време трае една свеќа: 1m, 5m, 15m, 1h…'],['Свеќа: тело / фитил (body / wick)','Телото е меѓу отворање и затворање; фитилот е до највисоката/најниската цена. „Телата прават штета, фитилите ја раскажуваат приказната.“'],['Bias','Насоката што ја очекуваш (bullish = нагоре, bearish = надолу).'],['Long / Short','Купуваш (очекуваш раст) / продаваш (очекуваш пад).'],['SL / TP / R:R','Stop-loss, take-profit и односот ризик:награда (пр. 1:4 = ризикуваш 1, добиваш 4).'],['Displacement','Агресивно движење со повеќе свеќи во една насока. Потврда.'],['Accumulation / chop','Цената оди горе-доле без насока, мали свеќи. Генерира liquidity.'],['Distribution','Вистинското движење по манипулацијата (= displacement).'],['AMD','Accumulation → Manipulation → Distribution.'],['Liquidity','Налози што стојат (најчесто туѓи стопови) кај значајни highs/lows.'],['Swing high / low','Точка каде цената се свртела — „prominent“ high/low.'],['Internal / External','Swing-ови во средината на range / врвот и дното на range.'],['Manipulation','Пазарот зема liquidity и ги лаже трејдерите (fake out), па оди спротивно.'],['TS (Turtle Soup)','Sweep на high/low: фитил над/под нивото, тело затворено назад.'],['SMT','Еден пар (NQ/ES) зема high/low, другиот не (protected).'],['Protected high/low','Нивото што по манипулацијата не смее да се земе. SL оди зад него.'],['Range: T / M / B','Врв, средина, дно. Манипулација работи само на T или B.'],['Rebalance','Кратко враќање на цената — место за подобар влез.'],['Continuation / Reversal','Продолжување на трендот / свртување (најчесто во range).'],['Stacked / equal highs/lows','Неколку highs/lows на исто ниво — силна liquidity, ќе се земат.'],['Drawdown','Кога цената оди против тебе, но SL уште не е удрен.'],['FOMO','Страв да не пропуштиш → влегуваш доцна и без сетап. Најчеста грешка.']];
+const CK=[
+ ['Пред отворањето',[['r','Го нацртав range-от (T / M / B) на NQ и ES','Без стари пробиени range-ови и без continuation потези'],['p','Знам каде е цената: врв, средина или дно','Во средина → помал таргет, следи од каде дошла'],['d','Денот изгледа нормален','Не е празник, не е голем chop, нема важни вести што не ги знам']]],
+ ['Манипулација',[['m','Има манипулација во 9:30–10:00 NY','Ако нема до 10:00 → најверојатно лош ден, не тргувај'],['tb','Манипулацијата е на ВРВ или ДНО на range-от','Не во средина'],['ty','Тип: TS (тело затворено назад) и/или SMT (другиот пар protected)','SMT + TS = најдобро'],['sw','Е на значаен swing point (internal/external high/low)','']]],
+ ['Потврда и влез',[['dp','Има displacement од манипулацијата','Повеќе силни свеќи во мојата насока'],['nf','Не бркам цена — влегувам при rebalance, близу protected','Ако веќе отишло → пропуштам, без FOMO'],['sl','SL е зад protected high/low (зад фитилот)',''],['tp','TP е на прва значајна liquidity (stacked highs/lows)','Против bias → помал таргет / trail']]],
+ ['Дисциплина',[['one','Ова ми е единствениот трејд денес','Ако изгубам → готово за денес'],['rk','Ризикот е во рамките на дневниот лимит (Topstep)','']]]
+];
+
+/* ---------- СОСТОЈБА ---------- */
+let ST;try{ST=JSON.parse(localStorage.getItem('model-v1'))}catch(e){}
+ST=Object.assign({done:{},hw:{},ck:{}},ST||{});
+const save=()=>{try{localStorage.setItem('model-v1',JSON.stringify(ST))}catch(e){}};
+let cur=null;
+
+function home(){cur=null;const lessons=S.filter(s=>!s.ck&&!s.gl),nd=lessons.filter(s=>ST.done[s.id]).length;
+  const next=lessons.find(s=>!ST.done[s.id]);
+  $('app').innerHTML='<a class="back" href="./">‹ Почетна</a><h1>Трејдинг модел</h1>'+
+  '<div class="hero"><div style="opacity:.9">Од основи до извршување на трејд</div><div class="big" style="font-size:40px">'+nd+' / '+lessons.length+'</div><div class="sub">етапи завршени</div><div class="pg"><i style="width:'+(nd/lessons.length*100)+'%"></i></div>'+
+  '<div class="clock"><div>Сега во NY<b id="nyc">—</b></div><div>9:30 NY кај тебе<b>'+loc(9,30)+'</b></div><div id="cdl">До отворање<b id="cd">—</b></div></div></div>'+
+  (next?'<button class="btn" data-go="'+next.id+'">▶ '+(nd?'Продолжи':'Почни')+': '+esc(next.t)+'</button>':'<button class="btn" data-go="ck">✅ Отвори чек-листа пред влез</button>')+
+  '<h2>Етапи</h2>'+S.map((s,i)=>{const dn=ST.done[s.id],hw=s.hw?s.hw.reduce((a,h,k)=>a+Math.min(h[1],(ST.hw[s.id+k]||0)),0):0,ht=s.hw?s.hw.reduce((a,h)=>a+h[1],0):0;
+    return'<button class="stg'+(dn?' done':'')+'" data-go="'+s.id+'"><span class="n">'+(dn?'✓':(s.ck||s.gl?s.ic:i+1))+'</span><span><b>'+esc(s.t)+'</b><small>'+esc(s.sub)+(ht?' · вежби '+hw+'/'+ht:'')+'</small></span><span class="ar">›</span></button>'}).join('')+
+  '<div class="card soon" style="margin-top:16px"><b>Уште не е опфатено во лекциите</b><ul style="margin:6px 0 0;padding-left:18px"><li>Continuation денови (влез во тренд)</li><li>Сесии и подетални тајминзи</li><li>Internal манипулација</li><li>Break-even правила и таргетирање</li><li>Останатите два дела од „триаголникот“</li></ul><p class="hint">Кога ќе ги имаш тие транскрипти, додади ги и ќе ги ставам како нови етапи.</p></div>'+
+  '<p class="hint" style="margin-top:14px">Ова е резиме на твоите лекции за учење. Не е финансиски совет — секој сетап прво вежбај го на replay и симулација.</p>';
+  tick();window.scrollTo(0,0)}
+function tick(){const n=nyNow(),el=$('nyc');if(!el)return;el.textContent=n.getUTCHours()+':'+String(n.getUTCMinutes()).padStart(2,'0');
+  const wd=n.getUTCDay(),mins=n.getUTCHours()*60+n.getUTCMinutes();let add=0,d=wd,t=570-mins;
+  if(t<=0||d===0||d===6){t+=1440;d=(d+1)%7;while(d===0||d===6){t+=1440;d=(d+1)%7}}
+  const open=wd>0&&wd<6&&mins>=570&&mins<615;
+  $('cd').textContent=open?'ВО ТЕК':(t>=1440?Math.floor(t/1440)+'д '+Math.floor(t%1440/60)+'ч':Math.floor(t/60)+'ч '+(t%60)+'м')}
+setInterval(tick,20000);
+
+function figHtml(id){if(id==='smt')return'<div class="two"><div><h4>NQ</h4>'+svg(F.smtNQ())+'</div><div><h4>ES</h4>'+svg(F.smtES())+'</div></div>';
+  if(id==='tsBull')return svg(mir(F.tsOk()));return svg(F[id]())}
+function lesson(id){const i=S.findIndex(s=>s.id===id),s=S[i];cur=id;
+  let h='<button class="back" id="bk">‹ Етапи</button><div><span class="chip0">Етапа '+(i+1)+' / '+S.length+'</span></div><h1 style="margin-top:6px">'+s.ic+' '+esc(s.t)+'</h1>';
+  if(s.ck)h+=ckHtml();
+  else if(s.gl)h+='<dl class="gl">'+GL.map(g=>'<dt>'+esc(g[0])+'</dt><dd>'+esc(g[1])+'</dd>').join('')+'</dl>';
+  else{h+='<div class="body">'+s.body.map((b,k)=>typeof b==='string'?T(b):'<button class="figb" aria-expanded="false" data-f="'+b.fig+'" data-k="'+k+'">🖼 Прикажи слика</button><div class="figx" id="f'+k+'" hidden></div>').join('')+'</div>';
+    h+='<div class="key"><h3>📌 Запомни</h3><ul>'+s.key.map(x=>'<li>'+T(x)+'</li>').join('')+'</ul></div>';
+    if(s.hw)h+='<div class="card hw"><b>📝 Вежба на графикон</b><p class="hint" style="margin:4px 0 6px">'+T(s.hwn||'')+'</p>'+s.hw.map((w,k)=>{const v=ST.hw[s.id+k]||0;return'<div class="hwr"><span>'+esc(w[0])+'</span><span class="st3"><button data-hw="'+s.id+k+'" data-d="-1" aria-label="Помалку">−</button><b>'+v+'/'+w[1]+'</b><button data-hw="'+s.id+k+'" data-d="1" aria-label="Повеќе">+</button></span></div>'}).join('')+'</div>';
+    h+='<button class="btn'+(ST.done[s.id]?' sec':'')+'" id="dn">'+(ST.done[s.id]?'✓ Завршена (допри за врати)':'✓ Ја разбрав етапата')+'</button>'}
+  h+='<div class="nav2"><button class="btn sec" style="margin:0" id="pv"'+(i?'':' disabled')+'>‹ Претходна</button><button class="btn sec" style="margin:0" id="nx"'+(i<S.length-1?'':' disabled')+'>Следна ›</button></div>';
+  $('app').innerHTML=h;
+  $('bk').onclick=home;$('pv').onclick=()=>i&&lesson(S[i-1].id);$('nx').onclick=()=>i<S.length-1&&lesson(S[i+1].id);
+  if($('dn'))$('dn').onclick=()=>{ST.done[s.id]=!ST.done[s.id];save();if(ST.done[s.id]&&i<S.length-1)lesson(S[i+1].id);else lesson(id)};
+  if(s.ck)ckBind();
+  window.scrollTo(0,0)}
+function ckHtml(){return'<p class="hint" style="margin-top:0">Пред секој трејд. Ако нешто не можеш да штиклираш искрено — нема трејд.</p><div class="card">'+CK.map(g=>'<div class="ckh">'+g[0]+'</div>'+g[1].map(([k,t,sm])=>'<label class="ck"><input type="checkbox" data-ck="'+k+'"'+(ST.ck[k]?' checked':'')+'><span>'+esc(t)+(sm?'<small>'+esc(sm)+'</small>':'')+'</span></label>').join('')).join('')+'</div>'+
+  '<div class="card"><b>R:R калкулатор</b><div class="g3" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px"><label class="f">Влез<input id="ce" inputmode="decimal"></label><label class="f">SL<input id="cs" inputmode="decimal"></label><label class="f">TP<input id="ct" inputmode="decimal"></label></div><div id="rr" class="hint" style="font-size:15px"></div></div>'+
+  '<div id="vd"></div><div class="g2" style="margin-top:10px"><button class="btn sec" style="margin:0" id="ckr">Исчисти</button><a class="btn" style="margin:0;display:grid;place-items:center;text-decoration:none" href="trading.html">📒 Запиши трејд</a></div>'}
+function ckBind(){const all=CK.flatMap(g=>g[1].map(x=>x[0]));
+  ckUpd=()=>{const n=all.filter(k=>ST.ck[k]).length,miss=all.length-n;
+    $('vd').innerHTML='<div class="verdict '+(miss===0?'ok':ST.ck.m?'wait':'no')+'">'+(miss===0?'✅ Сетапот е валиден — следи го планот':!ST.ck.m?'⛔ Нема манипулација = нема влез':'⏳ Уште '+miss+' од '+all.length+' — не влегувај уште')+'</div>'};
+  const rr=()=>{const e=parseFloat($('ce').value),s=parseFloat($('cs').value),t=parseFloat($('ct').value);if([e,s,t].some(isNaN)||e===s){$('rr').textContent='Внеси цени за да видиш R:R.';return}
+    const r=Math.abs(t-e)/Math.abs(e-s),ok=(t-e)*(e-s)>0;$('rr').innerHTML=ok?'Ризик <b>'+Math.abs(e-s).toFixed(2)+'</b> поени · Награда <b>'+Math.abs(t-e).toFixed(2)+'</b> · R:R <b style="color:'+(r>=2?'var(--ok)':'var(--no)')+'">1:'+r.toFixed(1)+'</b>'+(r<2?' — слабо, бирај подобар влез или таргет':''):'<span style="color:var(--no)">SL и TP се на иста страна од влезот.</span>'};
+  ['ce','cs','ct'].forEach(k=>$(k).addEventListener('input',rr));rr();
+  $('ckr').onclick=()=>{ST.ck={};save();lesson('ck')};ckUpd()}
+let ckUpd=()=>{};
+$('app').addEventListener('change',e=>{const c=e.target.closest('[data-ck]');if(c){ST.ck[c.dataset.ck]=c.checked;save();ckUpd()}});
+
+$('app').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){lesson(g.dataset.go);return}
+  const f=e.target.closest('[data-f]');if(f){const box=$('f'+f.dataset.k),open=box.hidden;if(open&&!box.innerHTML){const s=S.find(x=>x.id===cur),b=s.body[+f.dataset.k];box.innerHTML=figHtml(b.fig)+'<div class="cap">'+esc(b.cap)+'</div>'}
+    box.hidden=!open;f.setAttribute('aria-expanded',open);f.textContent=open?'🖼 Скриј слика':'🖼 Прикажи слика';return}
+  const h=e.target.closest('[data-hw]');if(h){const k=h.dataset.hw,s=S.find(x=>x.id===cur),idx=+k.slice(s.id.length),max=s.hw[idx][1];ST.hw[k]=Math.max(0,Math.min(max,(ST.hw[k]||0)+ +h.dataset.d));save();h.parentNode.querySelector('b').textContent=ST.hw[k]+'/'+max}
+});
+home();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>
