@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 22:30">
+<meta name="appv" content="2026-12-03 23:00">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14213d">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Плац">
@@ -107,9 +107,11 @@ const ST_={prep:'Подготовка',sale:'На продажба',res:'Рез�
 let D;try{D=JSON.parse(localStorage.getItem('plac-v1'))}catch(e){}
 D=D||{cars:[],set:{name:'',phone:'',loc:'Скопје',neg:true,tags:true,plats:[{n:'Pazar3',u:'https://www.pazar3.mk',d:3},{n:'Reklama5',u:'https://www.reklama5.mk',d:3},{n:'Facebook Marketplace',u:'https://www.facebook.com/marketplace',d:2},{n:'FB групи',u:'https://www.facebook.com/groups',d:2},{n:'Instagram',u:'https://www.instagram.com',d:4}]}};
 const save=()=>{try{localStorage.setItem('plac-v1',JSON.stringify(D))}catch(e){toast('⚠️ Нема место за зачувување')}badges()};
-const car=id=>D.cars.find(c=>c.id===id);
+D.gen=D.gen||[];
+const GEN={id:'_gen',mk:'📌 Општо',get tasks(){return D.gen},set tasks(v){D.gen=v}};
+const car=id=>id==='_gen'?GEN:D.cars.find(c=>c.id===id);
 const cost=c=>(num(c.buy)||0)+(c.tasks||[]).reduce((a,t)=>a+(num(t.cost)||0),0);
-const title=c=>[c.mk,c.md].filter(Boolean).join(' ')||'Нова кола';
+const title=c=>c.id==='_gen'?'📌 Општо':[c.mk,c.md].filter(Boolean).join(' ')||'Нова кола';
 
 /* ---------- СЛИКИ (IndexedDB) ---------- */
 let dbp=null;const db=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('plac-db',1);r.onupgradeneeded=()=>r.result.createObjectStore('ph');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
@@ -203,19 +205,33 @@ function setSt(c,s){if(edit){readForm(c);edit=false}
   c.st=s;save();carView();toast(ST_[s])}
 
 /* ---------- ДЕНЕС: сите задачи ---------- */
-function openTasks(){return D.cars.filter(c=>c.st!=='sold').flatMap(c=>(c.tasks||[]).filter(t=>!t.done).map(t=>({c,t})))}
+function openTasks(){return [GEN,...D.cars.filter(c=>c.st!=='sold')].flatMap(c=>(c.tasks||[]).filter(t=>!t.done).map(t=>({c,t})))}
 let grp='due';
 function todayV(){const L=openTasks(),td=today();
   let h='<h1>📋 Денес</h1><div class="hero"><span>Отворени задачи</span><b>'+L.length+'</b><span class="yb">'+L.filter(x=>x.t.due&&x.t.due<td).length+' задоцнети · '+L.filter(x=>x.t.due===td).length+' за денес</span></div>'+
+  '<button class="btn y" id="nt">＋ Нова задача / белешка</button><div id="ntf"></div>'+
   '<div class="seg" style="grid-template-columns:repeat(3,1fr)" id="gp"><button data-g="due" aria-pressed="'+(grp==='due')+'">По рок</button><button data-g="who" aria-pressed="'+(grp==='who')+'">По мајстор</button><button data-g="car" aria-pressed="'+(grp==='car')+'">По кола</button></div>';
   const groups={};const key=x=>grp==='who'?(x.t.who||'Не е доделено'):grp==='car'?title(x.c)+(x.c.plate?' ('+x.c.plate+')':''):(!x.t.due?'Без рок':x.t.due<td?'⚠️ Задоцнети':x.t.due===td?'📅 Денес':'Следно');
   L.sort((a,b)=>(a.t.due||'9').localeCompare(b.t.due||'9')).forEach(x=>(groups[key(x)]=groups[key(x)]||[]).push(x));
   const order=grp==='due'?['⚠️ Задоцнети','📅 Денес','Следно','Без рок']:Object.keys(groups).sort();
-  h+=order.filter(k=>groups[k]).map(k=>'<h2>'+esc(k)+(grp==='who'&&k!=='Не е доделено'?' <button class="btn sec sm" data-sw="'+esc(k)+'" style="float:right">📤 Прати листа</button>':'')+'</h2><div class="card">'+groups[k].map(x=>'<div class="row"><input type="checkbox" data-d="'+x.c.id+'|'+x.t.id+'" aria-label="Готово"><div class="m"><b>'+esc(x.t.t)+'</b><small>'+[grp!=='car'&&esc(title(x.c))+(x.c.plate?' · '+esc(x.c.plate):''),grp!=='who'&&x.t.who&&'👤 '+esc(x.t.who),x.t.due&&'📅 '+dmy(x.t.due),num(x.t.cost)!=null&&eur(x.t.cost)].filter(Boolean).join(' · ')+'</small></div><button class="x" data-oc="'+x.c.id+'" aria-label="Отвори кола">›</button></div>').join('')+'</div>').join('')||'<div class="empty">Нема отворени задачи 🎉</div>';
+  h+=order.filter(k=>groups[k]).map(k=>'<h2>'+esc(k)+(grp==='who'&&k!=='Не е доделено'?' <button class="btn sec sm" data-sw="'+esc(k)+'" style="float:right">📤 Прати листа</button>':'')+'</h2><div class="card">'+groups[k].map(x=>'<div class="row"><input type="checkbox" data-d="'+x.c.id+'|'+x.t.id+'" aria-label="Готово"><div class="m"><b>'+esc(x.t.t)+'</b><small>'+[grp!=='car'&&esc(title(x.c))+(x.c.plate?' · '+esc(x.c.plate):''),grp!=='who'&&x.t.who&&'👤 '+esc(x.t.who),x.t.due&&'📅 '+dmy(x.t.due),num(x.t.cost)!=null&&eur(x.t.cost)].filter(Boolean).join(' · ')+'</small></div>'+(x.c.id==='_gen'?'<button class="x" data-gx="'+x.t.id+'" aria-label="Избриши">✕</button>':'<button class="x" data-oc="'+x.c.id+'" aria-label="Отвори кола">›</button>')+'</div>').join('')+'</div>').join('')||'<div class="empty">Нема отворени задачи 🎉<br>Допри „＋ Нова задача“ за да додадеш.</div>';
   $('v').innerHTML=h;
   $('gp').onclick=e=>{const b=e.target.closest('[data-g]');if(b){grp=b.dataset.g;todayV()}};
+  $('nt').onclick=()=>{const act=D.cars.filter(c=>c.st!=='sold');$('nt').hidden=true;
+    $('ntf').innerHTML='<div class="card"><label class="f">За која кола?<select id="n_c"><option value="_gen">📌 Општо (не е за кола)</option>'+act.map(c=>'<option value="'+c.id+'">'+esc(title(c))+(c.plate?' · '+esc(c.plate):'')+'</option>').join('')+'</select></label>'+
+    '<div class="chips" id="n_q">'+TASKS.filter(t=>t[1]!=='Друго').map(([i,t])=>'<button data-nq="'+esc(t)+'">'+i+' '+esc(t)+'</button>').join('')+'</div>'+
+    '<label class="f">Што треба?<input id="n_t" placeholder="пр. Однеси на фарбање, купи фар, плати регистрација…"></label>'+
+    '<div class="tg"><input id="n_cost" placeholder="€" inputmode="decimal" aria-label="Цена"><input id="n_who" placeholder="кај кого" list="whol2" aria-label="Мајстор"><input type="date" id="n_due" value="'+today()+'" aria-label="Рок"></div>'+
+    '<datalist id="whol2">'+[...new Set([GEN,...D.cars].flatMap(x=>(x.tasks||[]).map(t=>t.who)).filter(Boolean))].map(w=>'<option value="'+esc(w)+'">').join('')+'</datalist>'+
+    '<div class="g2"><button class="btn sec" id="n_x">Откажи</button><button class="btn" id="n_ok">Зачувај</button></div></div>';
+    $('n_q').onclick=e=>{const b=e.target.closest('[data-nq]');if(b){$('n_t').value=b.dataset.nq;$('n_q').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}};
+    $('n_x').onclick=todayV;
+    $('n_ok').onclick=()=>{const t=$('n_t').value.trim();if(!t){$('n_t').focus();toast('Напиши што треба');return}const c=car($('n_c').value);
+      c.tasks=[...(c.tasks||[]),{id:uid(),t,cost:$('n_cost').value.trim(),who:$('n_who').value.trim(),due:$('n_due').value,done:false}];save();toast('Додадено ✓');todayV()};
+    $('n_t').focus()};
   $('v').onchange=e=>{const el=e.target;if(!el.dataset.d)return;const[ci,ti]=el.dataset.d.split('|'),t=car(ci).tasks.find(x=>x.id===ti);t.done=true;t.doneAt=today();save();toast('✓ '+t.t);setTimeout(todayV,250)};
   $('v').onclick=e=>{const o=e.target.closest('[data-oc]');if(o){open=o.dataset.oc;edit=false;render();window.scrollTo(0,0);return}
+    const gx=e.target.closest('[data-gx]');if(gx){D.gen=D.gen.filter(t=>t.id!==gx.dataset.gx);save();todayV();return}
     const s=e.target.closest('[data-sw]');if(s){const w=s.dataset.sw,txt='Здраво '+w+', листа за работа:\n'+(groups[w]||[]).map((x,i)=>(i+1)+'. '+title(x.c)+(x.c.plate?' ('+x.c.plate+')':'')+' — '+x.t.t+(x.t.due?' до '+dmy(x.t.due):'')).join('\n')+'\n'+(D.set.name||'');if(navigator.share)navigator.share({text:txt}).catch(()=>{});else copy(txt)}}}
 
 /* ---------- ОБЈАВИ ---------- */
