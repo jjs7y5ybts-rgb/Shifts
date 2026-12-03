@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 18:10">
+<meta name="appv" content="2026-12-03 03:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Испит: гасни турбини</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -81,6 +81,24 @@ img.pic{display:block;max-width:100%;height:auto;margin:10px 0;background:#fff;b
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9;overflow:auto;display:flex;align-items:flex-start;justify-content:flex-start}
 .zoom img{width:200%;max-width:none;height:auto;background:#fff;margin:auto}
 .zoom button{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:#000;font-size:22px;cursor:pointer}
+/* дизајн */
+.hero{border-radius:24px;padding:20px 18px;color:#fff;background:linear-gradient(135deg,#3b3fd8 0%,#6f42c1 55%,#a23bbd 100%);box-shadow:0 10px 30px -12px rgba(91,94,240,.6);margin-top:4px}
+.hero h1{color:#fff;margin:0 0 2px}.hero p{margin:0;opacity:.85;font-size:14px}
+.hs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px}
+.hs div{background:rgba(255,255,255,.14);border-radius:14px;padding:8px 6px;text-align:center;font-size:11.5px;line-height:1.25}
+.hs b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.spark{display:flex;align-items:flex-end;gap:4px;height:44px;margin-top:14px}.spark i{flex:1;border-radius:4px 4px 2px 2px;background:rgba(255,255,255,.75);min-height:4px}
+.spark i.lo{background:#ffb3b3}.spark i.hi{background:#9ff0c0}
+.qc{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;border-left:5px solid var(--ac)}
+.qc .qt{margin:0}
+.tmr{font-variant-numeric:tabular-nums;font-size:14px;color:var(--mut);background:var(--card);border-radius:99px;padding:4px 10px}
+.ring{width:170px;height:170px;border-radius:50%;margin:4px auto 0;display:grid;place-items:center;background:conic-gradient(#fff var(--p),rgba(255,255,255,.25) 0)}
+.ring>div{width:136px;height:136px;border-radius:50%;display:grid;place-items:center;align-content:center;background:var(--col)}
+.ring .pc{font-size:46px}
+.rs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.rs div{background:rgba(255,255,255,.16);border-radius:14px;padding:10px;font-size:13px;text-align:center}.rs b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.op{transition:transform .08s,border-color .15s,background .15s}.op:active{transform:scale(.985)}
+@media(prefers-reduced-motion:reduce){.op{transition:none}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.pbar i{transition:none}}
 </style>
@@ -106,19 +124,24 @@ const TH=D.th.map((q,i)=>Object.assign({id:'t'+i},q)).filter(q=>q.a>=0);
 const PR=D.pr.map((q,i)=>Object.assign({id:'p'+i},q));
 const byId=Object.fromEntries([...TH,...PR].map(q=>[q.id,q]));
 let R=null; // тековна сесија
+const mmss=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+let TT=null;const el=()=>R?(Date.now()-R.t0)/1000:0;
 
 function pool(){if(ST.part==='p')return PR;if(ST.mod==='mix')return TH;return TH.filter(q=>q.m===+ST.mod)}
 function pick(n){const P=pool();if(n==='all'||n>=P.length)return shuf(P);
   if(ST.part==='t'&&ST.mod==='mix'){const g=shuf(P.filter(q=>GT.includes(q.m))),o=shuf(P.filter(q=>!GT.includes(q.m)));const ng=Math.min(g.length,Math.round(n*0.6));return shuf(g.slice(0,ng).concat(o.slice(0,n-ng)))}
   return shuf(P).slice(0,n)}
 function mkItem(q){if(q.id[0]==='p')return{q,id:q.id,ans:null};const idx=q.o.map((_,i)=>i),ord=q.fix?idx:shuf(idx);return{q,id:q.id,ord,ans:null}}
-function start(list,mode){R={items:list.map(mkItem),i:0,mode:mode||ST.mode,part:list[0].id[0]==='p'?'p':'t',done:false};drawQ()}
+function start(list,mode){R={items:list.map(mkItem),i:0,mode:mode||ST.mode,part:list[0].id[0]==='p'?'p':'t',done:false,t0:Date.now()};clearInterval(TT);TT=setInterval(()=>{const t=$('tmr');if(t&&R)t.textContent='⏱ '+mmss(el())},1000);drawQ()}
 
 /* ---------- почетен екран ---------- */
 function drawHome(){
   const P=pool(),wr=Object.keys(ST.wrong).filter(id=>byId[id]&&(id[0]==='p')===(ST.part==='p')),last=ST.hist.filter(h=>h.p===ST.part).slice(-1)[0];
   const cnts=D.mods.map((_,i)=>TH.filter(q=>q.m===i).length);
-  $('app').innerHTML='<a class="back" href="./">‹ Почетна</a><h1>Испит: гасни турбини</h1><p class="lead">Ракувачи со гасни турбини · '+TH.length+' теоретски и '+PR.length+' практични прашања</p>'+
+  const H=ST.hist.filter(h=>h.p===ST.part),tests=H.length,times=H.filter(h=>h.s&&h.n).map(h=>h.s/h.n),best=H.length?Math.max(...H.map(h=>h.pc)):null,avgT=times.length?times.reduce((a,b)=>a+b)/times.length:null;
+  const sp=H.slice(-12).map(h=>'<i class="'+(h.pc>=80?'hi':h.pc<60?'lo':'')+'" style="height:'+Math.max(8,h.pc)+'%" title="'+h.pc+'%"></i>').join('');
+  $('app').innerHTML='<a class="back" href="./">‹ Почетна</a><div class="hero"><h1>Испит: гасни турбини</h1><p>'+TH.length+' теоретски и '+PR.length+' практични прашања</p>'+
+  '<div class="hs"><div><b>'+(last?last.pc+'%':'—')+'</b>последен</div><div><b>'+(best!=null?best+'%':'—')+'</b>најдобар</div><div><b>'+wr.length+'</b>грешени</div><div><b>'+(avgT!=null?Math.round(avgT)+'с':'—')+'</b>по прашање</div></div>'+(H.length>1?'<div class="spark" aria-label="Последни резултати">'+sp+'</div>':'')+'</div>'+
   '<div class="lab">Дел</div><div class="seg" id="sp"><button data-v="t" aria-pressed="'+(ST.part==='t')+'">Теорија</button><button data-v="p" aria-pressed="'+(ST.part==='p')+'">Практичен дел</button></div>'+
   (ST.part==='t'?'<div class="lab">Модул</div><select id="sm" aria-label="Модул"><option value="mix">Микс од сите (фокус на гасни турбини) · '+TH.length+'</option>'+D.mods.map((m,i)=>'<option value="'+i+'"'+(String(i)===String(ST.mod)?' selected':'')+'>'+esc(m)+' · '+cnts[i]+'</option>').join('')+'</select>'+
     '<div class="lab">Режим</div><div class="seg" id="sr"><button data-v="learn" aria-pressed="'+(ST.mode==='learn')+'">Учење</button><button data-v="test" aria-pressed="'+(ST.mode==='test')+'">Тестирање</button></div>'+
@@ -128,7 +151,7 @@ function drawHome(){
   (ST.part==='t'&&ST.mod==='mix'?'<p class="hint">Во миксот околу 60% од прашањата се од модулите за гасни турбини (видови и состав, експлоатација, одржување), а останатите од другите модули.</p>':'')+
   '<button class="big" id="go">Почни</button>'+
   (wr.length?'<button class="big sec2" id="gw">Вежбај ги грешените ('+wr.length+')</button>':'')+
-  '<div class="stat"><div>Последен резултат<b>'+(last?last.pc+'%':'—')+'</b>'+(last?esc(last.d):'')+'</div><div>Грешени прашања<b>'+wr.length+'</b>се бришат кога ќе одговориш точно</div></div>';
+  '<div class="stat"><div>Последен<b>'+(last?last.pc+'%':'—')+'</b>'+(last?esc(last.d)+(last.s?' · ⏱ '+mmss(last.s):''):'')+'</div><div>Одржани кругови<b>'+tests+'</b>грешените се бришат кога ќе одговориш точно</div></div>';
   $('sp').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ST.part=b.dataset.v;save();drawHome()}};
   if($('sm'))$('sm').onchange=e=>{ST.mod=e.target.value;save();drawHome()};
   if($('sr'))$('sr').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ST.mode=b.dataset.v;save();drawHome()}};
@@ -139,8 +162,8 @@ function drawHome(){
 
 /* ---------- прашање ---------- */
 function drawQ(){const it=R.items[R.i],q=it.q,n=R.items.length,mod=q.id[0]==='p'?(q.s||'Практичен дел'):D.mods[q.m];
-  let h='<div class="top"><button class="back" id="qx">✕ Прекини</button><span class="cnt">'+(R.i+1)+' / '+n+'</span></div><div class="pbar"><i style="width:'+((R.i+(it.ans!==null?1:0))/n*100)+'%"></i></div>'+
-    '<span class="chip">'+esc(mod)+'</span><div class="qt">'+rich(q.q)+'</div>';
+  let h='<div class="top"><button class="back" id="qx">✕ Прекини</button><span class="tmr" id="tmr">⏱ '+mmss(el())+'</span><span class="cnt">'+(R.i+1)+' / '+n+'</span></div><div class="pbar"><i style="width:'+((R.i+(it.ans!==null?1:0))/n*100)+'%"></i></div>'+
+    '<div class="qc"><span class="chip" style="background:var(--bg)">'+esc(mod)+'</span><div class="qt">'+rich(q.q)+'</div></div>';
   if(R.part==='p'){
     if(it.ans===null&&!it.show)h+='<button class="big" id="sh" style="margin-top:6px">Покажи одговор</button>';
     else{h+='<div class="ans"><b>Точен одговор</b>'+rich(q.a)+'</div>';
@@ -155,7 +178,7 @@ function drawQ(){const it=R.items[R.i],q=it.q,n=R.items.length,mod=q.id[0]==='p'
   h+='<div class="nav"><button class="pv" id="pv"'+(R.i===0?' disabled style="opacity:.4"':'')+'>‹ Назад</button><button class="nx" id="nx"'+(R.part==='p'||R.mode==='learn'?(can?'':' disabled'):'')+'>'+(last?(R.mode==='test'&&R.part==='t'?'Заврши тест':'Заврши'):'Следно ›')+'</button></div>';
   if(R.mode==='test'&&R.part==='t'){const ans=R.items.filter(x=>x.ans!==null).length;h+='<p class="hint" style="text-align:center">Одговорени '+ans+' од '+n+'</p>'}
   $('app').innerHTML=h;
-  $('qx').onclick=()=>{R=null;drawHome()};
+  $('qx').onclick=()=>{clearInterval(TT);R=null;drawHome()};
   $('pv').onclick=()=>{if(R.i>0){R.i--;drawQ()}};
   $('nx').onclick=()=>{if(last)finish();else{R.i++;drawQ()}};
   if(R.part==='p'){if($('sh'))$('sh').onclick=()=>{it.show=1;drawQ()};
@@ -169,10 +192,13 @@ function mark(id,ok){if(ok)delete ST.wrong[id];else ST.wrong[id]=(ST.wrong[id]||
 function finish(){const n=R.items.length;
   if(R.mode==='test'&&R.part==='t'){const un=R.items.filter(x=>x.ans===null).length;if(un&&!R.confirm){R.confirm=1;const nx=$('nx');nx.textContent='Има '+un+' без одговор. Заврши?';return}
     R.items.forEach(x=>mark(x.id,x.ans===x.q.a))}
+  clearInterval(TT);const secs=Math.round(el());
   const ok=R.items.filter(x=>R.part==='p'?x.ans===true:x.ans===x.q.a),bad=R.items.filter(x=>!ok.includes(x)),pc=Math.round(ok.length/n*100);
-  const d=new Date();ST.hist.push({p:R.part,pc,n,d:d.getDate()+'.'+(d.getMonth()+1)+'. · '+ok.length+'/'+n});ST.hist=ST.hist.slice(-30);save();
-  const col=pc>=80?'#178a4c':pc>=60?'#c77700':'#d62839';
-  let h='<div class="top"><button class="back" id="hm">‹ Назад на изборот</button></div><div class="score" style="background:'+col+'"><div class="pc">'+pc+'%</div><div class="sub">'+ok.length+' точни од '+n+(bad.length?' · '+bad.length+' за повторување':' · сè точно!')+'</div></div>';
+  const prevBest=ST.hist.filter(h=>h.p===R.part&&h.n===n&&h.s).map(h=>h.s),fast=prevBest.length&&secs<Math.min(...prevBest);
+  const d=new Date();ST.hist.push({p:R.part,pc,n,s:secs,d:d.getDate()+'.'+(d.getMonth()+1)+'. · '+ok.length+'/'+n});ST.hist=ST.hist.slice(-30);save();
+  const col=pc>=80?'#178a4c':pc>=60?'#c77700':'#d62839',msg=pc>=90?'Одлично! Спремен си 💪':pc>=80?'Многу добро!':pc>=60?'Добро, уште малку вежбање':'Продолжи да вежбаш, ќе оди';
+  let h='<div class="top"><button class="back" id="hm">‹ Назад на изборот</button></div><div class="score" style="background:'+col+'"><div class="ring" style="--p:'+pc+'%;--col:'+col+'"><div><div class="pc">'+pc+'%</div></div></div><div class="sub" style="font-weight:700;margin-top:10px">'+msg+'</div>'+
+    '<div class="rs"><div><b>'+ok.length+' / '+n+'</b>точни</div><div><b>⏱ '+mmss(secs)+'</b>'+(fast?'нов рекорд за '+n+' прашања!':'вкупно време')+'</div><div><b>'+Math.round(secs/n)+' с</b>просечно по прашање</div><div><b>'+bad.length+'</b>'+(bad.length?'за повторување':'грешки')+'</div></div></div>';
   if(bad.length)h+='<button class="big" id="rw">Повтори ги грешните ('+bad.length+')</button>';
   h+='<button class="big sec2" id="nw">Нов '+(R.mode==='test'?'тест':'круг')+'</button>';
   if(bad.length){h+='<div class="wr"><div class="lab">Каде згреши</div>'+bad.map(x=>{const q=x.q;

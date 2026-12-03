@@ -2,9 +2,9 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-02 23:30">
+<meta name="appv" content="2026-12-03 03:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Мои рецепти</title>
+<title>Рецепти и конвертор</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -30,6 +30,12 @@
 body.cook .ing,body.cook .st{font-size:20px}body.cook .st .no{width:36px;height:36px}
 .top2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .stars button{font-size:24px;background:none;border:0;color:#adb5bd;cursor:pointer;min-width:36px;min-height:44px;padding:0}.stars button.on{color:#f59f00}
+.seg{margin-top:4px}
+.res{font-size:clamp(38px,11vw,56px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.chips .chip[aria-pressed=true]{background:#8f5b00;color:#fff;border-color:#8f5b00}
+.ln{background:var(--card);border-radius:12px;padding:8px 12px;margin-top:6px;font-size:15px}.ln b{color:#8f5b00}
+@media (prefers-color-scheme:dark){.ln b{color:#ffc94d}}
+
 textarea{width:100%;font:inherit;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px}
 </style>
 </head>
@@ -38,11 +44,44 @@ textarea{width:100%;font:inherit;font-size:16px;border-radius:12px;border:1px so
 <a class="back" href="./" id="back">‹ Почетна</a>
 <div id="vList">
   <h1>Мои рецепти</h1>
-  <div class="hero" id="hero"></div>
+  <div class="seg" id="rk"><button data-v="r" aria-pressed="true">📖 Рецепти</button><button data-v="k" aria-pressed="false">⚖️ Конвертор</button></div>
+  <div id="kPart" hidden>
+<div class="hero" style="background:#8f5b00"><div class="res" id="k_res">—</div><div class="sub" id="k_resS">Избери количина, мерка и состојка</div></div>
+<div class="tabs" id="k_tabs" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">Мерки</button><button role="tab" data-t="2" aria-selected="false">Залепи рецепт</button><button role="tab" data-t="3" aria-selected="false">Рерна</button><button role="tab" data-t="4" aria-selected="false">Тава</button></div>
+<section id="k_t1">
+  <div class="g2"><label class="f">Количина<input id="k_q" type="number" inputmode="decimal" value="1"></label><label class="f">Мерка<select id="k_u"></select></label></div>
+  <div class="chips" id="k_fq" style="margin-top:8px"><button class="chip" data-v="0.25">¼</button><button class="chip" data-v="0.33333">⅓</button><button class="chip" data-v="0.5">½</button><button class="chip" data-v="0.66667">⅔</button><button class="chip" data-v="0.75">¾</button><button class="chip" data-v="1">1</button><button class="chip" data-v="2">2</button></div>
+  <div class="lab" style="font-size:14px;color:var(--mut);margin-top:12px">Состојка</div>
+  <div class="chips" id="k_ing"></div>
+  <div class="card" id="k_all" style="margin-top:12px"></div>
+  <p class="hint">Американска чаша (cup) = 240 ml. Грамите зависат од состојката: чаша брашно е ~125 g, а чаша шеќер ~200 g. Вредностите се приближни.</p>
+</section>
+<section id="k_t2" hidden>
+  <p class="hint" style="margin-top:0">Залепи ги состојките од странски рецепт (на англиски), секоја во нов ред.</p>
+  <textarea id="k_pt" rows="7" style="width:100%;font:inherit;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px" placeholder="2 1/4 cups all-purpose flour&#10;1 cup sugar&#10;1/2 cup butter&#10;350°F"></textarea>
+  <div id="k_po"></div>
+</section>
+<section id="k_t3" hidden>
+  <div class="g2"><label class="f">°F<input id="k_tf" type="number" inputmode="decimal" value="350"></label><label class="f">°C<input id="k_tc" type="number" inputmode="decimal" value="175"></label></div>
+  <table class="t" style="margin-top:12px"><tr><th>°F</th><th>°C</th><th>Вентилатор</th><th>Gas</th><th></th></tr>
+  <tr><td>250</td><td>120</td><td>100</td><td>½</td><td>многу ниско</td></tr><tr><td>300</td><td>150</td><td>130</td><td>2</td><td>ниско</td></tr><tr><td>325</td><td>160</td><td>140</td><td>3</td><td>умерено</td></tr><tr><td>350</td><td>175</td><td>160</td><td>4</td><td>средно</td></tr><tr><td>375</td><td>190</td><td>170</td><td>5</td><td>средно-високо</td></tr><tr><td>400</td><td>200</td><td>180</td><td>6</td><td>високо</td></tr><tr><td>425</td><td>220</td><td>200</td><td>7</td><td>високо</td></tr><tr><td>450</td><td>230</td><td>210</td><td>8</td><td>многу високо</td></tr></table>
+  <p class="hint">Со вентилатор (ventilator/fan) печи околу 20 °C пониско.</p>
+</section>
+<section id="k_t4" hidden>
+  <p class="hint" style="margin-top:0">Рецептот е за една тава, а ти имаш друга? Пресметај по колку да ги помножиш состојките.</p>
+  <div class="g2"><label class="f">Во рецептот (тркалезна, cm)<input id="k_p1" type="number" inputmode="decimal" value="20"></label><label class="f">Мојата (тркалезна, cm)<input id="k_p2" type="number" inputmode="decimal" value="26"></label></div>
+  <div class="g2" style="margin-top:8px"><label class="f">или правоаголна: должина × ширина (cm)<input id="k_p3" placeholder="пр. 30x20"></label><label class="f">Инчи → cm<input id="k_pin" type="number" inputmode="decimal" placeholder='пр. 9"'></label></div>
+  <div class="card" id="k_pout" style="margin-top:12px"></div>
+</section>
+
+  </div>
+  <div id="rPart">
+  <div class="hero" id="hero" style="margin-top:12px"></div>
   <input id="q" placeholder="🔍 Барај рецепт или состојка" style="margin-top:12px" autocomplete="off">
   <div class="chips" id="cats" style="margin-top:8px"></div>
   <div id="rl"></div>
   <button class="btn" id="new">＋ Нов рецепт</button>
+  </div>
 </div>
 <div id="vRec" hidden></div>
 <div id="vEd" hidden>
@@ -135,6 +174,53 @@ $('back').onclick=e=>{if(!$('vList').hidden)return;e.preventDefault();list();sho
 save();list();
 }
 </script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
+/* мерки во ml (волумен) или g (тежина) */
+const U={cup:['чаша (cup, 240 ml)',240,'v'],tbsp:['супена лажица (tbsp)',15,'v'],tsp:['кафена лажичка (tsp)',5,'v'],floz:['fl oz',29.57,'v'],pint:['pint',473,'v'],quart:['quart',946,'v'],ml:['ml',1,'v'],l:['литар',1000,'v'],mkc:['наша чаша за вода (200 ml)',200,'v'],oz:['унца (oz)',28.35,'w'],lb:['фунта (lb)',453.6,'w'],stick:['stick путер (113 g)',113,'w'],g:['грам',1,'w'],kg:['kg',1000,'w']};
+/* густина: грами по 1 ml (од грами по чаша / 240) */
+const I={'Брашно':125,'Шеќер':200,'Кафеав шеќер':220,'Шеќер во прав':120,'Путер':227,'Масло':218,'Млеко / вода':240,'Павлака / јогурт':240,'Мед':340,'Ориз (суров)':185,'Овесни снегулки':90,'Какао':85,'Ореви сецкани':120,'Чоколадни капки':170,'Сол':288,'Скроб':128,'Кокос':85,'Сирење рендано':100};
+const AL={flour:'Брашно','all-purpose':'Брашно','brown sugar':'Кафеав шеќер','powdered sugar':'Шеќер во прав','icing sugar':'Шеќер во прав',"confectioners":'Шеќер во прав',sugar:'Шеќер',butter:'Путер',oil:'Масло',milk:'Млеко / вода',water:'Млеко / вода',cream:'Павлака / јогурт',yogurt:'Павлака / јогурт','sour cream':'Павлака / јогурт',honey:'Мед',rice:'Ориз (суров)',oats:'Овесни снегулки',cocoa:'Какао',walnut:'Ореви сецкани',pecan:'Ореви сецкани',nuts:'Ореви сецкани','chocolate chips':'Чоколадни капки',salt:'Сол',cornstarch:'Скроб',coconut:'Кокос',cheese:'Сирење рендано'};
+const TR={flour:'брашно',sugar:'шеќер','brown sugar':'кафеав шеќер','powdered sugar':'шеќер во прав',butter:'путер',oil:'масло',milk:'млеко',water:'вода',eggs:'јајца',egg:'јајце',honey:'мед','baking powder':'прашок за печење','baking soda':'сода бикарбона',salt:'сол',vanilla:'ванила',cocoa:'какао',cream:'павлака',cheese:'сирење',oats:'овес',rice:'ориз','chocolate chips':'чоколадни капки',yeast:'квасец',cinnamon:'цимет'};
+let ING='Брашно';
+const nf=v=>{if(v>=100)return Math.round(v).toLocaleString('de-DE');if(v>=10)return String(Math.round(v*10)/10).replace('.',',');return String(Math.round(v*100)/100).replace('.',',')};
+function conv(q,u,ing){const x=U[u],d=I[ing]/240;let ml,g;if(x[2]==='v'){ml=q*x[1];g=ml*d}else{g=q*x[1];ml=g/d}return{ml,g}}
+function t1(){const q=n($('k_q').value),u=$('k_u').value,r=conv(q,u,ING);
+  $('k_res').textContent=nf(r.g)+' g';$('k_resS').textContent=String(q).replace('.',',')+' '+U[u][0]+' '+ING.toLowerCase()+' ≈ '+nf(r.ml)+' ml';
+  $('k_ing').innerHTML=Object.keys(I).map(k=>'<button class="chip" data-v="'+k+'" aria-pressed="'+(k===ING)+'">'+k+'</button>').join('');
+  const o=[['cup',1],['cup',0.5],['tbsp',1],['tsp',1]].map(([uu,qq])=>{const c=conv(qq,uu,ING);return'<div class="ln">'+(qq===0.5?'½ ':'1 ')+U[uu][0].split(' (')[0]+' '+ING.toLowerCase()+' = <b>'+nf(c.g)+' g</b></div>'}).join('');
+  $('k_all').innerHTML='<b>'+ING+'</b>'+o}
+$('k_u').innerHTML=Object.entries(U).map(([k,v])=>'<option value="'+k+'"'+(k==='cup'?' selected':'')+'>'+v[0]+'</option>').join('');
+['k_q','k_u'].forEach(k=>$(k).addEventListener('input',t1));$('k_u').addEventListener('change',t1);
+$('k_fq').onclick=e=>{const b=e.target.closest('[data-v]');if(b){$('k_q').value=b.dataset.v.replace(/(\.\d{2})\d+/,'$1');t1()}};
+$('k_ing').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ING=b.dataset.v;t1()}};
+/* залепи рецепт */
+const FRU={'½':0.5,'¼':0.25,'¾':0.75,'⅓':1/3,'⅔':2/3,'⅛':0.125};
+function pq(s){s=s.trim();let m=s.match(/^(\d+)\s+(\d+)\/(\d+)/);if(m)return[+m[1]+m[2]/m[3],s.slice(m[0].length)];m=s.match(/^(\d+)\s*([½¼¾⅓⅔⅛])/);if(m)return[+m[1]+FRU[m[2]],s.slice(m[0].length)];
+  m=s.match(/^(\d+)\/(\d+)/);if(m)return[m[1]/m[2],s.slice(m[0].length)];m=s.match(/^([½¼¾⅓⅔⅛])/);if(m)return[FRU[m[1]],s.slice(1)];m=s.match(/^(\d+(?:[.,]\d+)?)/);if(m)return[n(m[1]),s.slice(m[0].length)];return[null,s]}
+const UNR=[[/^(cups?|c\.)(?![a-z])/i,'cup'],[/^(tablespoons?|tbsps?|tbs)(?![a-z])/i,'tbsp'],[/^T(?![a-z])/,'tbsp'],[/^(teaspoons?|tsps?)(?![a-z])/i,'tsp'],[/^t(?![a-z])/,'tsp'],[/^(fl\.?\s*oz|fluid ounces?)\b/i,'floz'],[/^(ounces?|oz)\b/i,'oz'],[/^(pounds?|lbs?)\b/i,'lb'],[/^(sticks?)\b/i,'stick'],[/^(pints?)\b/i,'pint'],[/^(quarts?)\b/i,'quart'],[/^(ml|milliliters?)\b/i,'ml'],[/^(g|grams?)\b/i,'g']];
+function line(s){const deg=s.match(/(\d+)\s*°?\s*F\b/i);if(deg&&!/cup|tbsp|tsp|oz/i.test(s)){const c=Math.round((+deg[1]-32)*5/9/5)*5;return'<b>'+deg[1]+' °F = '+c+' °C</b> (со вентилатор ~'+(c-20)+' °C)'}
+  let[q,rest]=pq(s);if(q==null)return esc(s);rest=rest.trim();let u=null;for(const[r,k]of UNR){const m=rest.match(r);if(m){u=k;rest=rest.slice(m[0].length).trim();break}}
+  const low=rest.toLowerCase();let ing=null;for(const k of Object.keys(AL).sort((a,b)=>b.length-a.length))if(low.includes(k)){ing=AL[k];break}
+  let tr=low;for(const k of Object.keys(TR).sort((a,b)=>b.length-a.length))if(low.includes(k)){tr=TR[k];break}
+  if(!u)return esc(s)+' → <b>'+nf(q)+' '+esc(tr)+'</b>';
+  if(U[u][2]==='w')return esc(s)+' → <b>'+nf(q*U[u][1])+' g '+esc(tr)+'</b>';
+  if(ing){const c=conv(q,u,ing);return esc(s)+' → <b>'+nf(c.g)+' g '+esc(tr)+'</b>'}return esc(s)+' → <b>'+nf(q*U[u][1])+' ml '+esc(tr)+'</b>'}
+$('k_pt').addEventListener('input',()=>{$('k_po').innerHTML=$('k_pt').value.split('\n').filter(x=>x.trim()).map(l=>'<div class="ln">'+line(l)+'</div>').join('')});
+/* рерна */
+$('k_tf').addEventListener('input',()=>{$('k_tc').value=Math.round((n($('k_tf').value)-32)*5/9)});$('k_tc').addEventListener('input',()=>{$('k_tf').value=Math.round(n($('k_tc').value)*9/5+32)});
+/* тава */
+function pan(){const a1=Math.PI*(n($('k_p1').value)/2)**2;let a2=Math.PI*(n($('k_p2').value)/2)**2,lab=n($('k_p2').value)+' cm тркалезна';const r=$('k_p3').value.match(/(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)/);if(r){a2=n(r[1])*n(r[2]);lab=r[1]+'×'+r[2]+' cm'}
+  const k=a1?a2/a1:0;$('k_pout').innerHTML=k?'За '+lab+' помножи ги состојките со <b style="font-size:24px">'+String(Math.round(k*100)/100).replace('.',',')+'×</b><p class="hint" style="margin:6px 0 0">'+(k>1.15?'Тавата е поголема: тестото ќе биде потенко ако не ги зголемиш состојките.':k<0.87?'Тавата е помала: тестото ќе биде повисоко и ќе се пече подолго.':'Речиси иста големина.')+'</p>'+(n($('k_pin').value)?'<p class="hint">'+$('k_pin').value+'" = '+nf(n($('k_pin').value)*2.54)+' cm</p>':''):''}
+['k_p1','k_p2','k_p3','k_pin'].forEach(k=>$(k).addEventListener('input',pan));
+$('k_tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;$('k_tabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));[1,2,3,4].forEach(j=>$('k_t'+j).hidden=b.dataset.t!=j)};
+t1();pan();
+}
+</script>
+<script>{const $=id=>document.getElementById(id);$('rk').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;$('rk').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('kPart').hidden=b.dataset.v!=='k';$('rPart').hidden=b.dataset.v==='k'};if(location.hash==='#konvertor')$('rk').querySelector('[data-v=k]').click()}</script>
 <script src="upd.js"></script>
 </body>
 </html>
