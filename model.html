@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 21:00">
+<meta name="appv" content="2026-12-03 21:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Трејдинг модел</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -352,6 +352,17 @@ F.breaker=()=>{const c=[[55,50,56,48],[50,58,59,49],[58,62,63,57],[62,52,63,51],
 F.seq=()=>{const c=[[50,56,57,49],[56,62,64,55],[62,58,63,57],[58,61,62,57],[61,63,69,60],[63,56,64,55],[56,49,57,48],[49,47,51,45],[47,54,58,46],[54,46,55,45],[46,40,47,39],[40,34,41,33],[34,31,35,30]];
   return{al:'A++ секвенца',c,o:[{t:'h',v:64,i1:1,i2:4,col:'b',d:1},{t:'s',i:1,v:64,dy:-8,s:'① liquidity',col:'b',fs:10},{t:'c',i:4,v:69,col:'r'},{t:'s',i:4,v:69,dy:-12,s:'② 9:30 sweep/TS',col:'r',fs:10},{t:'h',v:58,i1:3,i2:6,col:'a',d:1},{t:'s',i:6,v:58,dy:-4,s:'③ CISD',col:'a',fs:10,a:'start'},{t:'box',i1:4,i2:9,v:57,v2:60,col:'r',op:.18},{t:'s',i:7,v:51,dy:-2,s:'④ FVG',col:'r',fs:10},{t:'pos',i:8,e:57.5,sl:70,tp:31}]}};
 
+F.ex1=es=>{const c=[[55,60,61,54],[60,66,68,59],[66,61,67,60],[61,58,62,57],[58,63,64,57],es?[63,65,67,62]:[63,66,73,62],[66,57,67,56],[57,50,58,49],[50,48,52,46],[48,57,60,47],[57,47,58,46],[47,40,48,39],[40,33,41,32],[33,28,34,27],[28,22,29,21]];
+  if(es)return{al:'ES',h:120,c,o:[{t:'h',v:68,i1:1,i2:6,s:'',col:'g',d:1},{t:'c',i:5,v:67,col:'g'},{t:'s',i:5,v:68,dy:-10,s:'ES: high protected → SMT ✓',col:'g',fs:10}]};
+  return{al:'A++ bearish',h:260,c,o:[{t:'box',i1:0,v:66,v2:78,col:'r',op:.1,s:'T · 1h FVG + OB'},{t:'h',v:68,i1:1,i2:5,col:'b',d:1},{t:'s',i:2,v:68,dy:12,s:'London high',col:'b',fs:9.5},{t:'c',i:5,v:73,col:'r'},{t:'s',i:5,v:73,dy:-11,s:'9:32 TS',col:'r',fs:10},{t:'h',v:58,i1:4,i2:7,col:'a',d:1},{t:'s',i:7,v:58,dy:-3,s:'CISD',col:'a',fs:9.5,a:'start'},{t:'box',i1:5,i2:9,v:58,v2:62,col:'r',op:.2},{t:'s',i:8,v:46,dy:13,s:'displacement + FVG',col:'r',fs:9.5},{t:'s',i:9,v:60,dy:-8,s:'IFVG/ретест',col:'g',fs:9.5},{t:'h',v:21,col:'b',d:1,i1:0,i2:13},{t:'s',i:3,v:21,dy:-4,s:'draw: equal lows',col:'b',fs:9.5},{t:'pos',i:9,e:59,sl:74,tp:21}]}};
+F.ex2=()=>{const c=[[60,55,61,54],[55,50,56,49],[50,46,51,44],[46,52,53,45],[52,49,53,48],[49,47,50,38],[47,45,48,42],[45,52,53,44],[52,60,61,51],[60,66,67,59],[66,70,71,65],[70,74,75,69],[74,79,80,73]];
+  return{al:'A+ bullish',h:260,c,o:[{t:'box',i1:0,v:30,v2:42,col:'g',op:.1,s:'B · 15m FVG (discount)'},{t:'h',v:44,i1:2,i2:5,col:'b',d:1},{t:'s',i:3,v:44,dy:-4,s:'Asia low',col:'b',fs:9.5},{t:'c',i:5,v:38,col:'r'},{t:'s',i:5,v:38,dy:28,s:'9:30 TS',col:'r',fs:10},{t:'box',i1:6,v:42,v2:48,col:'g',op:.22,s:''},{t:'s',i:6,v:42,dy:12,s:'OB',col:'g',fs:9.5},{t:'box',i1:6,i2:8,v:48,v2:51,col:'b',op:.25},{t:'s',i:8,v:61,dy:-8,s:'FVG',col:'b',fs:9.5},{t:'s',i:7,v:53,dy:-14,s:'IFVG 2m',col:'g',fs:9.5},{t:'s',i:0,v:62,s:'нема SMT → A+',col:'a',fs:10.5,a:'start'},{t:'pos',i:7,e:52,sl:37,tp:80}]}};
+F.ex3=()=>{const c=[[58,62,63,57],[62,59,64,58],[59,55,60,54],[55,57,58,53],[57,54,58,53],[54,52,55,48],[52,57,58,51],[57,61,62,56],[61,59,62,58],[59,64,65,58],[64,66,67,63]];
+  return{al:'A bullish',h:240,c,o:[{t:'h',v:55.5,s:'M (средина)',col:'x',d:1},{t:'h',v:53,i1:3,i2:5,col:'b',d:1},{t:'c',i:5,v:48,col:'r'},{t:'s',i:5,v:48,dy:16,s:'10:20 sweep',col:'r',fs:10},{t:'s',i:6,v:58,dy:-8,s:'1m IFVG',col:'g',fs:9.5},{t:'s',i:2,v:66,s:'T и B далеку → послаба локација',col:'a',fs:9.5,a:'start'},{t:'pos',i:6,e:57,sl:47.5,tp:66}]}};
+F.ex4=()=>{const c=[[50,51,52,49],[51,50,52,49],[50,52,53,49],[52,60,61,51],[60,67,68,59],[67,72,73,66],[72,66,73,65],[66,61,67,60],[61,63,64,58]];
+  return{al:'B',c,o:[{t:'s',i:3,v:51,dy:16,s:'9:30 — нема sweep ✕',col:'r',fs:10},{t:'s',i:5,v:73,dy:-10,s:'FOMO влез ✕',col:'r',fs:10},{t:'s',i:7,v:60,dy:16,s:'SL удрен',col:'r',fs:10},{t:'pos',i:5,e:72,sl:64,tp:80}]}};
+F.ex5=()=>{const c=[[40,46,47,39],[46,52,53,45],[52,56,64,51],[56,50,57,49],[50,47,51,45],[47,54,55,46],[54,57,61,53],[57,45,58,44],[45,41,46,40],[41,46,48,40],[46,38,47,37],[38,32,39,31],[32,28,33,27],[28,22,29,21],[22,18,23,17]];
+  return{al:'A+ bearish',h:260,c,o:[{t:'box',i1:0,v:58,v2:72,col:'r',op:.1,s:'premium · 1h FVG'},{t:'box',i1:2,v:56,v2:64,col:'r',op:.2},{t:'s',i:2,v:64,dy:-8,s:'rejection block',col:'r',fs:9.5},{t:'h',v:60,i1:2,i2:7,col:'r',d:1},{t:'s',i:5,v:46,dy:14,s:'9:30 → EQ',col:'r',fs:9.5},{t:'h',v:47,i1:5,i2:10,col:'a',d:1},{t:'s',i:9,v:40,dy:16,s:'CISD + displacement',col:'a',fs:9.5},{t:'s',i:9,v:48,dy:-8,s:'limit',col:'g',fs:9.5},{t:'pos',i:9,e:47,sl:62,tp:18}]}};
 const C4S=[
 {id:'s1',ic:'🗺️',t:'Мапа: кој концепт кога',sub:'Контекст → локација → тригер → потврда → влез',
  body:[
@@ -399,13 +410,20 @@ const C4S=[
  '<h3>Чести грешки</h3><ul><li>Влез на прв sweep без displacement.</li><li>„A“ сетап третиран како A++ (полн ризик).</li><li>Втор трејд по губиток за да се „врати“.</li><li>Поместување SL кога цената се приближува.</li></ul>'],
  key:['Задолжителни: bias + манипулација + потврда.','A++ полн ризик, A+ ~0.75, A ~0.5, B = 0.','Бодовите се предлог — потврди со backtest.'],
  hw:[['Backtest сетапи со оценка (A++/A+/A/B)',20]],hwn:'Запиши ја оценката во дневникот и после 20+ трејдови спореди win rate по оценка.'},
-{id:'s5',ic:'🧪',t:'Примери: A++ наспроти B',sub:'Иста идеја, различен квалитет',
+{id:'s5',ic:'🧪',t:'Примери: A++ наспроти B',sub:'5 примери со цртеж и сите концепти',
  body:[
- '<h3>A++ (bearish)</h3><ul><li>Daily/4h: се почитуваат bearish FVG; draw = equal lows долу (LRL). Highs постојано земени (HRL).</li><li>Range: цената на <b>врвот</b>, во premium, во 1h bearish FVG + bearish OB.</li><li>[[9:32]]: NQ го зема London high-от со фитил, телото се затвора назад (TS); ES не го зема (SMT).</li><li>Силен displacement надолу, остава 1m и 3m FVG; CISD + 3m IFVG.</li><li>Влез: limit на ретест во 1m FVG. SL над sweep фитилот. TP: прва liquidity (1:2), остаток кон equal lows (1:4).</li></ul>',
- '<h3>A+ (bullish)</h3><ul><li>Bias bullish, цената во discount во 15m bullish FVG.</li><li>[[9:30]] sweep на Asia low, тело назад — <b>но нема SMT</b>.</li><li>Displacement + 2m IFVG. Влез на close, SL под фитилот, TP 1:2.</li></ul>',
- '<h3>A (bullish)</h3><ul><li>Bias bullish, но sweep-от е поблиску до средината на range-от.</li><li>Потврда само 1m IFVG, време [[10:20]]. Мал ризик, TP на прва liquidity.</li></ul>',
- '<h3>B — не тргувај</h3><ul><li>Цената на отворање само полетала горе — нема sweep, нема манипулација.</li><li>Се влегува „зашто оди“ (FOMO), SL под цела свеќа, средина на range.</li><li>Ова изгледа како пропуштена шанса — но е заштита на сметката.</li></ul>'],
- key:['Разликата меѓу A++ и B не е насоката, туку колку слоеви се сложуваат.','Пропуштен трејд не е губиток.']}
+ '<p>Секој пример е нацртан со сè што е означено на графикон: key level (FVG / OB / rejection), liquidity, sweep/TS, SMT, displacement, нова FVG, CISD, IFVG, влез, SL и TP. Отвори ги цртежите и бројте ги слоевите — тоа е оценката.</p>',
+ '<h3>1. A++ bearish — сè се сложува</h3><ul><li><b>Контекст:</b> daily/4h ги почитуваат bearish FVG; highs постојано се земаат (HRL), долу стојат equal lows (LRL) = draw.</li><li><b>Локација:</b> врв на range, premium, 1h FVG + bearish OB (конфлуенција).</li><li><b>Тригер:</b> [[9:32]] NQ го зема London high-от, телото се затвора назад (TS). ES не го зема → <b>SMT</b>.</li><li><b>Потврда:</b> displacement надолу остава FVG; тело под отворањето на up-серијата = CISD; IFVG на највисокиот TF.</li><li><b>Влез:</b> ретест во новата FVG. SL над TS фитилот. TP на equal lows ≈ 1:3.</li></ul>',
+ {fig:'ex1',cap:'Горе NQ: TS над London high во 1h FVG+OB, CISD, displacement со FVG, влез на ретест. Долу ES: истиот high НЕ е земен → SMT.'},
+ '<h3>2. A+ bullish — без SMT</h3><ul><li>Bias bullish; цената во discount, во 15m bullish FVG.</li><li>[[9:30]] sweep на Asia low, тело назад (TS). ES го прави истото — <b>нема SMT</b>, затоа не е A++.</li><li>Последната down свеќа = <b>bullish OB</b>; displacement горе остава FVG над OB (OB + FVG).</li><li>2m <b>IFVG</b> → влез на close. SL под TS фитилот, TP ~1:2.</li></ul>',
+ {fig:'ex2',cap:'Asia low земен на 9:30 (TS), OB + FVG, 2m IFVG → long. Нема SMT → A+.'},
+ '<h3>3. A+ bearish — rejection block и limit на CISD</h3><ul><li>Цената во premium, во 1h bearish FVG; таму веќе има долг фитил = <b>rejection block</b>, EQ на фитилот.</li><li>[[9:30]] цената се качува точно до EQ на rejection block-от (манипулација во key level).</li><li>Силна свеќа надолу затвора под отворањето на up-серијата = <b>CISD</b> + displacement.</li><li><b>Конзервативен влез:</b> limit на CISD нивото при ретест. SL над фитилот, TP ~1:2.</li></ul>',
+ {fig:'ex5',cap:'Rejection block во 1h FVG, 9:30 удар во EQ, CISD, limit на ретест на CISD нивото.'},
+ '<h3>4. A — послаба локација, подоцна</h3><ul><li>Bias bullish, но sweep-от е <b>близу средината</b> на range-от (T и B се далеку).</li><li>Време [[10:20]], потврда само 1m IFVG, нема конфлуенција.</li><li>Мал ризик (~0.5R), таргет само до прва liquidity (~1:1).</li></ul>',
+ {fig:'ex3',cap:'Sweep во средина на range, 10:20, 1m IFVG. Задолжителните се тука, ама слаба локација → A, мал ризик.'},
+ '<h3>5. B — не тргувај</h3><ul><li>На [[9:30]] цената само полета — нема sweep, нема манипулација, нема key level.</li><li>Влез „зашто оди“ (FOMO) на врвот на свеќата, SL под неа.</li><li>Цената се враќа и го удира SL. Ова е класичната грешка.</li></ul>',
+ {fig:'ex4',cap:'Нема sweep, FOMO влез на врвот → SL. Пропуштен трејд не е губиток.'}],
+ key:['Разликата меѓу A++ и B не е насоката, туку колку слоеви се сложуваат.','A++ = локација + TS + SMT + displacement + CISD/IFVG + R:R.','Пропуштен трејд не е губиток.']}
 ];
 
 const GR=[
@@ -487,7 +505,7 @@ function tick(){const n=nyNow(),el=$('nyc');if(!el)return;el.textContent=n.getUT
 setInterval(tick,20000);
 
 function figHtml(id){if(id==='smt')return'<div class="two"><div><h4>NQ</h4>'+svg(F.smtNQ())+'</div><div><h4>ES</h4>'+svg(F.smtES())+'</div></div>';
-  if(id==='tsBull')return svg(mir(F.tsOk()));return svg(F[id]())}
+  if(id==='tsBull')return svg(mir(F.tsOk()));if(id==='ex1')return'<div class="two"><div><h4>NQ</h4>'+svg(F.ex1())+'</div><div><h4>ES</h4>'+svg(F.ex1(1))+'</div></div>';return svg(F[id]())}
 function lesson(id){const i=S.findIndex(s=>s.id===id),s=S[i];cur=id;
   let h='<button class="back" id="bk">‹ '+esc(CO.t)+'</button><div><span class="chip0">'+esc(CO.n)+' · етапа '+(i+1)+' / '+S.length+'</span></div><h1 style="margin-top:6px">'+s.ic+' '+esc(s.t)+'</h1>';
   if(s.ck)h+=ckHtml();
