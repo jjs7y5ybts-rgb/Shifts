@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 22:00">
+<meta name="appv" content="2026-12-04 23:50">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Трејдинг модел</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -529,13 +529,13 @@ function home(){cur=null;const cmp=ST.course==='cmp';
   if(cmp){$('app').innerHTML=h+CMP;bindCs();window.scrollTo(0,0);return}
   const lessons=S.filter(s=>!s.ck&&!s.gl&&!s.gr&&!s.qz),nd=lessons.filter(s=>ST.done[s.id]).length,next=lessons.find(s=>!ST.done[s.id]);
   h+='<div class="hero" style="margin-top:12px"><div style="opacity:.9">'+esc(CO.t)+' · '+esc(CO.by)+'</div><div class="big" style="font-size:30px;margin-top:2px">'+esc(CO.n)+'</div><div class="sub">'+nd+' / '+lessons.length+' етапи завршени</div><div class="pg"><i style="width:'+(nd/lessons.length*100)+'%"></i></div>'+
-  '<div class="clock"><div>Сега во NY<b id="nyc">—</b></div><div>9:30 NY кај тебе<b>'+loc(9,30)+'</b></div><div id="cdl">До отворање<b id="cd">—</b></div></div></div>'+
+  '<div class="clock"><div>Сега во NY<b id="nyc">—</b></div><div>9:30 NY кај тебе<b>'+loc(9,30)+'</b></div><div id="cdl">До отворање<b id="cd">—</b></div></div></div>'+'<div id="sessions"></div>'+
   (next?'<button class="btn" data-go="'+next.id+'">▶ '+(nd?'Продолжи':'Почни')+': '+esc(next.t)+'</button>':'<button class="btn" data-go="'+S[S.length-2].id+'">'+S[S.length-2].ic+' '+esc(S[S.length-2].t)+'</button>')+
   '<h2>Етапи</h2>'+S.map((s,i)=>{const dn=ST.done[s.id],hw=s.hw?s.hw.reduce((a,h,k)=>a+Math.min(h[1],(ST.hw[s.id+k]||0)),0):0,ht=s.hw?s.hw.reduce((a,h)=>a+h[1],0):0;
     return'<button class="stg'+(dn?' done':'')+'" data-go="'+s.id+'"><span class="n">'+(dn?'✓':(s.ck||s.gl||s.gr||s.qz?s.ic:i+1))+'</span><span><b>'+esc(s.t)+'</b><small>'+esc(s.sub)+(ht?' · вежби '+hw+'/'+ht:'')+'</small></span><span class="ar">›</span></button>'}).join('')+
   (CO.id==='c1'?'<div class="card soon" style="margin-top:16px"><b>Уште не е опфатено во лекциите</b><ul style="margin:6px 0 0;padding-left:18px"><li>Continuation денови (влез во тренд)</li><li>Сесии и подетални тајминзи</li><li>Internal манипулација</li><li>Break-even правила и таргетирање</li><li>Останатите два дела од „триаголникот“</li></ul><p class="hint">Кога ќе ги имаш тие транскрипти, додади ги и ќе ги ставам како нови етапи.</p></div>':'')+
   '<p class="hint" style="margin-top:14px">Ова е резиме на лекции за учење. Не е финансиски совет — секој сетап прво вежбај го на replay и симулација.</p>';
-  $('app').innerHTML=h;bindCs();tick();window.scrollTo(0,0)}
+  $('app').innerHTML=h;bindCs();tick();if(window.drawSessions)drawSessions();window.scrollTo(0,0)}
 function bindCs(){$('cs').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;ST.course=b.dataset.c;if(ST.course!=='cmp')setCourse(ST.course);save();home()}}
 function tick(){const n=nyNow(),el=$('nyc');if(!el)return;el.textContent=n.getUTCHours()+':'+String(n.getUTCMinutes()).padStart(2,'0');
   const wd=n.getUTCDay(),mins=n.getUTCHours()*60+n.getUTCMinutes();let d=wd,t=570-mins;
@@ -587,6 +587,7 @@ $('app').addEventListener('click',e=>{
 home();
 }
 </script>
+<script src="sessions.js"></script>
 <script src="upd.js"></script>
 </body>
 </html>

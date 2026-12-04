@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 16:00">
+<meta name="appv" content="2026-12-04 23:50">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Трејдинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -41,6 +41,7 @@
 <h1>Трејдинг</h1>
 <div class="hero" id="hero"></div>
 <div id="guard"></div>
+<div id="sessions"></div>
 <div class="tabs t6" role="tablist" style="margin-top:14px"><button role="tab" data-t="1" aria-selected="true">Дневник</button><button role="tab" data-t="6" aria-selected="false">Topstep</button><button role="tab" data-t="2" aria-selected="false">Статистика</button><button role="tab" data-t="3" aria-selected="false">Правила</button><button role="tab" data-t="4" aria-selected="false">Сесии</button><button role="tab" data-t="5" aria-selected="false">T212</button></div>
 
 <section id="t1">
@@ -299,6 +300,7 @@ function all(){hero();renderList();stats();t212();fillRules();topstep()}
 all();sessions();
 }
 </script>
+<script src="sessions.js"></script>
 <script src="upd.js"></script>
 </body>
 </html>
