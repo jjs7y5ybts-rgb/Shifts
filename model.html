@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-04 23:50">
+<meta name="appv" content="2026-12-05 00:20">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Трејдинг модел</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -19,7 +19,8 @@
 .clock div{background:rgba(255,255,255,.14);border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.25}
 .clock b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 .pg{height:8px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:12px;overflow:hidden}.pg i{display:block;height:100%;background:#fff;border-radius:4px}
-.stg{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid light-dark(#eceef1,#25282e);border-radius:16px;padding:12px;margin-top:8px;font:inherit;color:var(--ink);cursor:pointer;min-height:64px}
+.stg:active{transform:scale(.99)}
+.stg{transition:transform .1s;display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid light-dark(#eceef1,#25282e);border-radius:16px;padding:12px;margin-top:8px;font:inherit;color:var(--ink);cursor:pointer;min-height:64px}
 .stg .n{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--bg);font-weight:800;font-size:17px;color:var(--ac)}
 .stg.done .n{background:var(--ac);color:#fff}
 .stg b{display:block;font-size:16px}.stg small{color:var(--mut);font-size:13px;line-height:1.3;display:block}
@@ -529,7 +530,7 @@ function home(){cur=null;const cmp=ST.course==='cmp';
   if(cmp){$('app').innerHTML=h+CMP;bindCs();window.scrollTo(0,0);return}
   const lessons=S.filter(s=>!s.ck&&!s.gl&&!s.gr&&!s.qz),nd=lessons.filter(s=>ST.done[s.id]).length,next=lessons.find(s=>!ST.done[s.id]);
   h+='<div class="hero" style="margin-top:12px"><div style="opacity:.9">'+esc(CO.t)+' · '+esc(CO.by)+'</div><div class="big" style="font-size:30px;margin-top:2px">'+esc(CO.n)+'</div><div class="sub">'+nd+' / '+lessons.length+' етапи завршени</div><div class="pg"><i style="width:'+(nd/lessons.length*100)+'%"></i></div>'+
-  '<div class="clock"><div>Сега во NY<b id="nyc">—</b></div><div>9:30 NY кај тебе<b>'+loc(9,30)+'</b></div><div id="cdl">До отворање<b id="cd">—</b></div></div></div>'+'<div id="sessions"></div>'+
+  '</div><div id="sessions"></div>'+
   (next?'<button class="btn" data-go="'+next.id+'">▶ '+(nd?'Продолжи':'Почни')+': '+esc(next.t)+'</button>':'<button class="btn" data-go="'+S[S.length-2].id+'">'+S[S.length-2].ic+' '+esc(S[S.length-2].t)+'</button>')+
   '<h2>Етапи</h2>'+S.map((s,i)=>{const dn=ST.done[s.id],hw=s.hw?s.hw.reduce((a,h,k)=>a+Math.min(h[1],(ST.hw[s.id+k]||0)),0):0,ht=s.hw?s.hw.reduce((a,h)=>a+h[1],0):0;
     return'<button class="stg'+(dn?' done':'')+'" data-go="'+s.id+'"><span class="n">'+(dn?'✓':(s.ck||s.gl||s.gr||s.qz?s.ic:i+1))+'</span><span><b>'+esc(s.t)+'</b><small>'+esc(s.sub)+(ht?' · вежби '+hw+'/'+ht:'')+'</small></span><span class="ar">›</span></button>'}).join('')+
