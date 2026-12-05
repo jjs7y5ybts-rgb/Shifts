@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 16:00">
+<meta name="appv" content="2026-12-05 03:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Рецепти и конвертор</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -30,6 +30,9 @@
 .st .tb{margin-top:6px}
 body.cook .ing,body.cook .st{font-size:20px}body.cook .st .no{width:36px;height:36px}
 .top2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pk button{min-height:38px;padding:4px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.pk button[aria-pressed=true]{background:#5c7a1f;border-color:#5c7a1f;color:#fff;font-weight:700}
+.pg{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:16px 0 0}
+.miss{font-size:13px;color:var(--warn)}.okk{font-size:13px;color:var(--ok)}
 .stars button{font-size:24px;background:none;border:0;color:#adb5bd;cursor:pointer;min-width:36px;min-height:44px;padding:0}.stars button.on{color:#f59f00}
 .seg{margin-top:4px}
 .res{font-size:clamp(38px,11vw,56px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -80,6 +83,8 @@ textarea{width:100%;font:inherit;font-size:16px;border-radius:12px;border:1px so
   <div class="hero" id="hero" style="margin-top:12px"></div>
   <input id="q" placeholder="🔍 Барај рецепт или состојка" style="margin-top:12px" autocomplete="off">
   <div class="chips" id="cats" style="margin-top:8px"></div>
+  <button class="btn sec" id="pBtn" style="margin-top:10px">🧺 Што да готвам од тоа што го имам?</button>
+  <div id="pan" hidden></div>
   <div id="rl"></div>
   <button class="btn" id="new">＋ Нов рецепт</button>
   </div>
@@ -122,13 +127,49 @@ function parseQ(line){const m=line.match(/^\s*(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,
 function fq(v){if(v>=10)return String(Math.round(v));const r=Math.round(v*4)/4,w=Math.floor(r),f=r-w,F={0.25:'¼',0.5:'½',0.75:'¾'};if(Math.abs(r-v)<0.06)return(w?w:'')+(f?F[f]:'')||'0';return String(Math.round(v*10)/10).replace('.',',')}
 function scaled(line,k){const p=parseQ(line);if(!p||k===1)return esc(line);return'<b>'+fq(p.v*k)+'</b> '+esc(p.rest)}
 /* листа */
-function list(){const q=$('q').value.trim().toLowerCase(),L=R.list.filter(x=>(!CAT||(CAT==='★'?x.fav:x.c===CAT))&&(!q||x.t.toLowerCase().includes(q)||x.i.join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.fav-a.fav)||a.t.localeCompare(b.t,'mk'));
+function list(){if(window.PANON){panRes();return}const q=$('q').value.trim().toLowerCase(),L=R.list.filter(x=>(!CAT||(CAT==='★'?x.fav:x.c===CAT))&&(!q||x.t.toLowerCase().includes(q)||x.i.join(' ').toLowerCase().includes(q))).sort((a,b)=>(b.fav-a.fav)||a.t.localeCompare(b.t,'mk'));
   const used=[...new Set(R.list.map(x=>x.c))];$('cats').innerHTML=['','★'].concat(CATS.filter(c=>used.includes(c))).map(c=>'<button class="chip" data-c="'+c+'" aria-pressed="'+(c===CAT)+'">'+(c===''?'Сите':c==='★'?'★ Омилени':c)+'</button>').join('');
   $('rl').innerHTML=L.length?L.map(x=>'<div class="rc" data-id="'+x.id+'" role="button" tabindex="0"><div class="m"><b>'+esc(x.t)+'</b><small>'+esc(x.c)+' · '+(x.m?x.m+' мин · ':'')+x.s+(x.s===1?' порција':' порции')+(x.r?' · '+'★'.repeat(x.r):'')+'</small></div><span class="fav">'+(x.fav?'★':'')+'</span></div>').join(''):'<p class="hint">Нема рецепти што одговараат.</p>';
   $('hero').innerHTML='<div class="big" style="font-size:clamp(28px,8vw,40px)">'+R.list.length+(R.list.length===1?' рецепт':' рецепти')+'</div><div class="sub">'+(R.list.filter(x=>x.fav).length?R.list.filter(x=>x.fav).length+' омилени · ':'')+'менувај порции, штиклирај состојки, тајмер на секој чекор</div>'}
 $('q').addEventListener('input',list);
 $('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){CAT=b.dataset.c;list()}};
 $('rl').onclick=e=>{const c=e.target.closest('[data-id]');if(c)openR(+c.dataset.id)};
+/* што имам дома */
+const STAP=['сол','бибер','вода','масл','шеќер','оцет'];
+const UNITW=/^(g|гр|г|kg|кг|ml|мл|l|л|dl|дл|ч\.?л\.?|с\.?л\.?|кафен[аи]?|супен[аи]?|лажиц[аи]|лажичк[аи]|чаш[аи]|парче|парчиња|глав[аи]|пакет[и]?|пакетче|конзерв[аи]|прстохват|прстофат|чешне|чешниња|мал[аи]?|голем[аи]?|свеж[аи]?|режен|режн[и]|чешн[иа]|стрк|листови?|врзоп|шолја|пар|cups?|tbsp|tsp|oz|lb|pcs|бр\.?|од|со|по)$/i;
+function iname(line){const p=parseQ(line);let r=(p?p.rest:line).toLowerCase().replace(/\(.*?\)/g,' ').split(/[,;–-]/)[0].replace(/[^a-zа-шѓѕјљњќџ\s]/gi,' ').trim();let w=r.split(/\s+/).filter(Boolean);while(w.length&&UNITW.test(w[0]))w.shift();return w.slice(0,w[1]==='од'||w[1]==='со'?3:2).join(' ')}
+const stem=w=>{const f=(w||'').split(' ')[0];return f.length>5?f.slice(0,5):f};
+R.pan=Object.assign({k:[],st:true},R.pan||{});
+function panData(){const M={};R.list.forEach(x=>x.i.forEach(l=>{const nm=iname(l),k=stem(nm);if(!k||k.length<2)return;(M[k]=M[k]||{k,n:{},c:0}).c++;M[k].n[nm]=(M[k].n[nm]||0)+1}));
+  return Object.values(M).map(o=>({k:o.k,c:o.c,n:Object.entries(o.n).sort((a,b)=>b[1]-a[1])[0][0]})).sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n,'mk'))}
+let PF='';
+function panUI(){const D=panData(),has=new Set(R.pan.k),isSt=k=>R.pan.st&&STAP.some(t=>k.startsWith(t));
+  const vis=D.filter(d=>!isSt(d.k)&&(!PF||d.n.includes(PF)));
+  $('pan').innerHTML='<div class="card"><b>Штиклирај што имаш дома</b><input id="pf" placeholder="🔍 барај состојка" value="'+esc(PF)+'" style="margin-top:8px" autocomplete="off"><div class="pk" id="pk">'+vis.map(d=>'<button data-k="'+esc(d.k)+'" aria-pressed="'+has.has(d.k)+'">'+esc(d.n)+'</button>').join('')+'</div>'+
+  '<label class="ing" style="border:0;margin-top:6px"><input type="checkbox" id="pst"'+(R.pan.st?' checked':'')+'><span>Сол, бибер, масло, вода, шеќер, оцет — секогаш имам</span></label>'+
+  '<div class="g2" style="margin-top:6px"><button class="btn sec" id="pclr" style="margin:0">Исчисти</button><button class="btn" id="pok" style="margin:0">Готово</button></div></div>';
+  $('pk').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,i=R.pan.k.indexOf(k);if(i<0)R.pan.k.push(k);else R.pan.k.splice(i,1);b.setAttribute('aria-pressed',i<0);save();panRes()};
+  $('pf').oninput=()=>{PF=$('pf').value.trim().toLowerCase();const pos=$('pf').selectionStart;panUI();$('pf').focus();$('pf').setSelectionRange(pos,pos)};
+  $('pst').onchange=()=>{R.pan.st=$('pst').checked;save();panUI();panRes()};
+  $('pclr').onclick=()=>{R.pan.k=[];save();panUI();panRes()};
+  $('pok').onclick=()=>{$('pan').querySelector('.card').hidden=true;panRes(true)}}
+function panRes(){const has=new Set(R.pan.k),isSt=k=>R.pan.st&&STAP.some(t=>k.startsWith(t));
+  const res=R.list.map(x=>{const ks={};x.i.forEach(l=>{const nm=iname(l),k=stem(nm);if(k&&k.length>=2&&!isSt(k))ks[k]=nm});const all=Object.keys(ks),miss=all.filter(k=>!has.has(k));return{x,miss:miss.map(k=>ks[k]),missK:miss,have:all.length-miss.length,tot:all.length}}).sort((a,b)=>a.miss.length-b.miss.length||b.have-a.have||b.x.fav-a.x.fav);
+  const card=r=>'<div class="rc" data-id="'+r.x.id+'" role="button" tabindex="0"><div class="m"><b>'+esc(r.x.t)+'</b><small>'+esc(r.x.c)+(r.x.m?' · '+r.x.m+' мин':'')+'</small>'+(r.miss.length?'<div class="miss">Фали: '+esc(r.miss.join(', '))+'</div>':'<div class="okk">Ги имаш сите '+r.tot+' состојки</div>')+'</div>'+(r.miss.length?'<button class="chip" data-shop="'+r.x.id+'" style="flex:none">🛒 Во листа</button>':'<span class="fav">✓</span>')+'</div>';
+  const g0=res.filter(r=>!r.miss.length),g1=res.filter(r=>r.miss.length&&r.miss.length<=2),rest=res.length-g0.length-g1.length;
+  $('rl').innerHTML=(R.pan.k.length?'':'<p class="hint">Штиклирај погоре што имаш дома.</p>')+
+   '<div class="pg">✅ Можеш веднаш ('+g0.length+')</div>'+(g0.map(card).join('')||'<p class="hint">Уште ништо — додади повеќе состојки.</p>')+
+   (g1.length?'<div class="pg">🛒 Фали 1–2 работи ('+g1.length+')</div>'+g1.map(card).join(''):'')+
+   (rest?'<p class="hint">Уште '+rest+' рецепти бараат повеќе состојки што ги немаш.</p>':'')+
+   '<button class="btn sec" id="pEdit">✏️ Смени што имам</button>';
+  $('pEdit').onclick=()=>{const c=$('pan').querySelector('.card');if(c)c.hidden=false;else panUI();$('pan').scrollIntoView({behavior:'smooth'})}}
+let PAN=false;
+$('pBtn').onclick=()=>{PAN=!PAN;window.PANON=PAN;$('pan').hidden=!PAN;$('pBtn').textContent=PAN?'✕ Назад на сите рецепти':'🧺 Што да готвам од тоа што го имам?';$('cats').hidden=PAN;$('q').hidden=PAN;if(PAN){PF='';panUI();panRes()}else list()};
+$('rl').addEventListener('click',e=>{const b=e.target.closest('[data-shop]');if(!b)return;e.stopPropagation();const x=R.list.find(y=>y.id===+b.dataset.shop),has=new Set(R.pan.k),isSt=k=>R.pan.st&&STAP.some(t=>k.startsWith(t));
+  let G;try{G=JSON.parse(localStorage.getItem('gym-v1'))}catch(_){}G=G||{};G.shop=Object.assign({days:7,chk:{},hide:0,extra:[]},G.shop||{});let n=0;
+  x.i.forEach(l=>{const nm=iname(l),k=stem(nm);if(k&&!isSt(k)&&!has.has(k)){const p=parseQ(l);G.shop.extra.push({n:p?p.rest:l,q:p?fq(p.v):'',p:0});n++}});
+  try{localStorage.setItem('gym-v1',JSON.stringify(G))}catch(_){}b.textContent='✓ '+n+' во листа';b.disabled=true},true);
+
 /* рецепт */
 function show(v){$('vList').hidden=v!=='l';$('vRec').hidden=v!=='r';$('vEd').hidden=v!=='e';scrollTo(0,0);if(v!=='r'){document.body.classList.remove('cook');wl(false)}}
 function openR(id){CUR=R.list.find(x=>x.id===id);if(!CUR)return;SV=CUR.s||1;CK={};SD={};rec();show('r')}
