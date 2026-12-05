@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 16:00">
+<meta name="appv" content="2026-12-06 00:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Сметки за домот</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -43,7 +43,7 @@
 <details><summary>Мои сметки</summary>
   <div class="chips" id="pre"></div>
   <div class="g3" style="margin-top:8px"><input id="bn" placeholder="Име (пр. EVN)"><input id="bd" type="number" inputmode="numeric" placeholder="Рок (ден во месецот)"><input id="ba" type="number" inputmode="decimal" placeholder="Вообичаено ден."></div>
-  <button class="btn sec" id="badd">Додај сметка</button>
+  <button class="btn sec" id="badd">Додај сметка</button> <button class="btn sec" id="bcan" hidden>Откажи</button>
   <div class="list" id="bl"></div>
 </details>
 </div>
@@ -57,19 +57,31 @@ const MN=['јануари','февруари','март','април','мај','
 const PRE=[['⚡','Струја',20,2500],['💧','Вода',20,600],['🔥','Парно',25,3000],['🌐','Интернет / ТВ',15,1500],['📱','Телефон',15,800],['🏠','Кирија',5,12000],['🗑️','Комунални',25,400],['🛡️','Осигурување',10,0],['🏦','Кредит / рата',10,0]];
 let B;try{B=JSON.parse(localStorage.getItem('smetki-v1'))}catch(e){}
 B=Object.assign({bills:[],pay:{}},B||{});
-if(!B.bills.length)B.bills=PRE.slice(0,4).map((p,i)=>({id:i+1,ic:p[0],n:p[1],day:p[2],amt:p[3]}));
 const save=()=>{try{localStorage.setItem('smetki-v1',JSON.stringify(B))}catch(e){}};
 const now=new Date();let Y=now.getFullYear(),M=now.getMonth();
 const mk=(y,m)=>y+'-'+String(m+1).padStart(2,'0');
+const NOWK=mk(now.getFullYear(),now.getMonth());
+if(!B.bills.length)B.bills=PRE.slice(0,4).map((p,i)=>({id:i+1,ic:p[0],n:p[1],day:p[2],amt:p[3],from:NOWK}));
+// Постари сметки немаат „од кога“: земи го првиот месец со запис, инаку овој месец.
+B.bills.forEach(b=>{if(!b.from)b.from=Object.keys(B.pay).filter(k=>B.pay[k]&&B.pay[k][b.id]).sort()[0]||NOWK});
+const vis=(b,k)=>b.from<=k&&(!b.to||k<b.to);
+const live=()=>B.bills.filter(b=>!b.to);
+const due=(b,y,m)=>Math.min(b.day,new Date(y,m+1,0).getDate());
 const rec=(k,id)=>((B.pay[k]||{})[id])||{};
 const amtOf=(k,b)=>{const r=rec(k,b.id);return r.a!=null&&r.a!==''?n(r.a):n(b.amt)};
-function hero(){const k=mk(now.getFullYear(),now.getMonth()),un=B.bills.filter(b=>!rec(k,b.id).paid),sum=un.reduce((a,b)=>a+amtOf(k,b),0),d=now.getDate();
-  const next=un.slice().sort((a,b)=>a.day-b.day)[0];
-  $('hero').innerHTML='<div class="sub" style="margin:0 0 6px">За плаќање во '+MN[now.getMonth()]+'</div><div class="big" style="font-size:clamp(32px,9vw,46px)">'+(un.length?den(sum):'Сè е платено ✓')+'</div><div class="sub">'+(un.length?un.length+(un.length===1?' неплатена':' неплатени')+(next?' · следна: '+esc(next.n)+(next.day<d?' (доцни '+(d-next.day)+' дена)':next.day===d?' (денес)':' до '+next.day+'.'+(now.getMonth()+1)+'.'):''):'Браво, нема долгови овој месец.')+'</div>'}
-function list(){const k=mk(Y,M),cur=Y===now.getFullYear()&&M===now.getMonth(),past=Y*12+M<now.getFullYear()*12+now.getMonth(),d=now.getDate();$('ml').textContent=MN[M]+' '+Y;
-  $('list').innerHTML=B.bills.slice().sort((a,b)=>a.day-b.day).map(b=>{const r=rec(k,b.id),paid=!!r.paid;let st='',cl='';
-    if(paid)st='платено '+new Date(r.paid).toLocaleDateString('mk-MK');else if(past||(cur&&b.day<d)){st='доцни! рок беше '+b.day+'.';cl='late'}else if(cur&&b.day-d<=5){st=b.day===d?'рок денес':'рок за '+(b.day-d)+(b.day-d===1?' ден':' дена');cl='soon'}else st='рок до '+b.day+'. во месецот';
-    return'<div class="bill'+(paid?' paid':'')+'"><span class="ic">'+b.ic+'</span><div class="m"><b>'+esc(b.n)+'</b><small class="'+cl+'">'+st+'</small></div><input type="number" inputmode="decimal" data-a="'+b.id+'" value="'+(r.a!=null?r.a:'')+'" placeholder="'+(b.amt?Math.round(b.amt):'износ')+'" aria-label="Износ за '+esc(b.n)+'"><button class="pay'+(paid?' on':'')+'" data-p="'+b.id+'" aria-label="'+(paid?'Означи неплатено':'Означи платено')+'">✓</button></div>'}).join('')||'<p class="hint">Додај сметки во „Мои сметки“.</p>';
+function arrears(){const out=[];for(let i=12;i>=1;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=mk(d.getFullYear(),d.getMonth());
+  B.bills.forEach(b=>{if(!b.to&&vis(b,k)&&!rec(k,b.id).paid)out.push({b,k,m:d.getMonth()})})}return out}
+function hero(){const k=NOWK,d=now.getDate(),un=B.bills.filter(b=>vis(b,k)&&!rec(k,b.id).paid),ar=arrears();
+  const sum=un.reduce((a,b)=>a+amtOf(k,b),0)+ar.reduce((a,x)=>a+amtOf(x.k,x.b),0);
+  const next=un.slice().sort((a,b)=>a.day-b.day)[0],nd=next?due(next,now.getFullYear(),now.getMonth()):0;
+  let sub=un.length?un.length+(un.length===1?' неплатена':' неплатени')+(next?' · следна: '+esc(next.n)+(nd<d?' (доцни '+(d-nd)+(d-nd===1?' ден)':' дена)'):nd===d?' (денес)':' до '+nd+'.'+(now.getMonth()+1)+'.'):''):'Сè е платено овој месец.';
+  if(ar.length)sub+='<br>Од минати месеци: '+ar.length+(ar.length===1?' неплатена (':' неплатени (')+[...new Set(ar.map(x=>MN[x.m]))].join(', ')+')';
+  $('hero').innerHTML='<div class="sub" style="margin:0 0 6px">За плаќање во '+MN[now.getMonth()]+(ar.length?' (со заостанати)':'')+'</div><div class="big" style="font-size:clamp(32px,9vw,46px)">'+(un.length||ar.length?den(sum):'Сè е платено ✓')+'</div><div class="sub">'+sub+'</div>'}
+function list(){const k=mk(Y,M),cur=k===NOWK,past=k<NOWK,d=now.getDate();$('ml').textContent=MN[M]+' '+Y;
+  const bs=B.bills.filter(b=>vis(b,k)).sort((a,b)=>a.day-b.day);
+  $('list').innerHTML=bs.map(b=>{const r=rec(k,b.id),paid=!!r.paid,dd=due(b,Y,M);let st='',cl='';
+    if(paid)st='платено '+new Date(r.paid).toLocaleDateString('mk-MK');else if(past||(cur&&dd<d)){st='доцни! рок беше '+dd+'.';cl='late'}else if(cur&&dd-d<=5){st=dd===d?'рок денес':'рок за '+(dd-d)+(dd-d===1?' ден':' дена');cl='soon'}else st='рок до '+dd+'. во месецот';
+    return'<div class="bill'+(paid?' paid':'')+'"><span class="ic">'+b.ic+'</span><div class="m"><b>'+esc(b.n)+'</b><small class="'+cl+'">'+st+'</small></div><input type="number" inputmode="decimal" data-a="'+b.id+'" value="'+(r.a!=null?esc(r.a):'')+'" placeholder="'+(b.amt?Math.round(b.amt):'износ')+'" aria-label="Износ за '+esc(b.n)+'"><button class="pay'+(paid?' on':'')+'" data-p="'+b.id+'" aria-label="'+(paid?'Означи неплатено':'Означи платено')+'">✓</button></div>'}).join('')||'<p class="hint">'+(k<NOWK&&B.bills.length?'Немаше внесени сметки во овој месец.':'Додај сметки во „Мои сметки“.')+'</p>';
   hero();chart()}
 $('list').addEventListener('input',e=>{const id=e.target.dataset.a;if(!id)return;const k=mk(Y,M);B.pay[k]=B.pay[k]||{};B.pay[k][id]=Object.assign(B.pay[k][id]||{},{a:e.target.value});save();hero();chart()});
 $('list').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=mk(Y,M),id=b.dataset.p;B.pay[k]=B.pay[k]||{};const r=B.pay[k][id]=B.pay[k][id]||{};if(r.paid)delete r.paid;else{r.paid=Date.now();if(r.a==null||r.a==='')r.a=String(n((B.bills.find(x=>x.id==id)||{}).amt)||'')}save();list()});
@@ -79,14 +91,32 @@ function chart(){const s=$('ch'),W=s.clientWidth,H=s.clientHeight;const pts=[];f
   const paidM=pts.filter(p=>p[1]>0),avg=paidM.length?paidM.reduce((a,p)=>a+p[1],0)/paidM.length:0,mx=Math.max(1,...pts.map(p=>p[1]));
   const yr=Object.entries(B.pay).filter(([k])=>k.startsWith(String(now.getFullYear()))).reduce((a,[k,P])=>a+B.bills.reduce((x,b)=>x+(P[b.id]&&P[b.id].paid?amtOf(k,b):0),0),0);
   $('kp').innerHTML='<div class="kpi">Просек месечно<b>'+(avg?den(avg):'—')+'</b></div><div class="kpi">Оваа година<b>'+den(yr)+'</b></div>';
-  if(!W)return;const L=8,R=8,T=14,Bm=22,bw=(W-L-R)/12;
-  s.innerHTML=pts.map((p,i)=>{const h=(H-T-Bm)*p[1]/mx,x=L+i*bw+bw*0.15;return'<rect x="'+x.toFixed(1)+'" y="'+(H-Bm-h).toFixed(1)+'" width="'+(bw*0.7).toFixed(1)+'" height="'+Math.max(0,h).toFixed(1)+'" rx="4" fill="'+(i===11?'#1864ab':'#74c0fc')+'"/><text x="'+(x+bw*0.35).toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="var(--mut)">'+p[0]+'</text>'}).join('')+(avg?'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-Bm-(H-T-Bm)*avg/mx).toFixed(1)+'" y2="'+(H-Bm-(H-T-Bm)*avg/mx).toFixed(1)+'" stroke="var(--mut)" stroke-dasharray="4 4"/>':'')}
+  if(!W)return;const L=8,R=8,T=24,Bm=24,bw=(W-L-R)/12,top=pts.reduce((a,p,i)=>p[1]>pts[a][1]?i:a,0),narrow=W<520;
+  const fmt=v=>Math.round(v).toLocaleString('de-DE');
+  s.innerHTML=pts.map((p,i)=>{const h=(H-T-Bm)*p[1]/mx,x=L+i*bw+bw*0.15,cx=x+bw*0.35,lab=p[1]>0&&(i===11||i===top);
+    return'<rect x="'+x.toFixed(1)+'" y="'+(H-Bm-h).toFixed(1)+'" width="'+(bw*0.7).toFixed(1)+'" height="'+Math.max(0,h).toFixed(1)+'" rx="4" fill="'+(i===11?'#1864ab':'#74c0fc')+'"/>'+
+    (lab?'<text x="'+cx.toFixed(1)+'" y="'+(H-Bm-h-6).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">'+fmt(p[1])+'</text>':'')+
+    ((!narrow||i%2===1)?'<text x="'+cx.toFixed(1)+'" y="'+(H-6)+'" text-anchor="middle" font-size="12" fill="var(--mut)">'+p[0]+'</text>':'')}).join('')+(avg?'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-Bm-(H-T-Bm)*avg/mx).toFixed(1)+'" y2="'+(H-Bm-(H-T-Bm)*avg/mx).toFixed(1)+'" stroke="var(--mut)" stroke-dasharray="4 4"/>':'')}
 new ResizeObserver(chart).observe(document.querySelector('.fig'));
-function bl(){$('pre').innerHTML=PRE.filter(p=>!B.bills.some(b=>b.n===p[1])).map((p,i)=>'<button class="chip" data-pre="'+PRE.indexOf(p)+'">'+p[0]+' '+p[1]+'</button>').join('');
-  $('bl').innerHTML=B.bills.map((b,i)=>'<div class="item"><span>'+b.ic+'</span><div class="m"><b>'+esc(b.n)+'</b><small>рок '+b.day+'. · вообичаено '+(b.amt?den(b.amt):'—')+'</small></div><button class="x" data-bx="'+i+'" aria-label="Избриши">✕</button></div>').join('')}
-$('pre').onclick=e=>{const b=e.target.closest('[data-pre]');if(!b)return;const p=PRE[+b.dataset.pre];B.bills.push({id:Date.now(),ic:p[0],n:p[1],day:p[2],amt:p[3]});save();bl();list()};
-$('badd').onclick=()=>{const nm=$('bn').value.trim();if(!nm){$('bn').focus();return}B.bills.push({id:Date.now(),ic:'🧾',n:nm,day:Math.min(31,Math.max(1,Math.round(n($('bd').value))||15)),amt:n($('ba').value)});$('bn').value=$('bd').value=$('ba').value='';save();bl();list()};
-$('bl').onclick=e=>{const b=e.target.closest('[data-bx]');if(b&&confirm('Да се избрише „'+B.bills[+b.dataset.bx].n+'“?')){B.bills.splice(+b.dataset.bx,1);save();bl();list()}};
+let edit=null;
+function bl(){$('pre').innerHTML=PRE.filter(p=>!live().some(b=>b.n===p[1])).map(p=>'<button class="chip" data-pre="'+PRE.indexOf(p)+'">'+p[0]+' '+p[1]+'</button>').join('');
+  $('bl').innerHTML=live().map(b=>'<div class="item"><span>'+b.ic+'</span><div class="m"><b>'+esc(b.n)+'</b><small>рок '+b.day+'. · вообичаено '+(b.amt?den(b.amt):'—')+'</small></div><button class="x" data-be="'+b.id+'" aria-label="Измени '+esc(b.n)+'">✎</button><button class="x" data-bx="'+b.id+'" aria-label="Избриши '+esc(b.n)+'">✕</button></div>').join('');
+  $('badd').textContent=edit?'Зачувај промени':'Додај сметка';$('bcan').hidden=!edit}
+$('pre').onclick=e=>{const b=e.target.closest('[data-pre]');if(!b)return;const p=PRE[+b.dataset.pre];B.bills.push({id:Date.now(),ic:p[0],n:p[1],day:p[2],amt:p[3],from:NOWK});save();bl();list()};
+const clr=()=>{$('bn').value=$('bd').value=$('ba').value='';edit=null};
+$('badd').onclick=()=>{const nm=$('bn').value.trim();if(!nm){$('bn').focus();return}
+  const day=Math.min(31,Math.max(1,Math.round(n($('bd').value))||15)),amt=n($('ba').value);
+  const b=edit&&B.bills.find(x=>x.id==edit);
+  if(b)Object.assign(b,{n:nm,day,amt});else B.bills.push({id:Date.now(),ic:'🧾',n:nm,day,amt,from:NOWK});
+  clr();save();bl();list()};
+$('bcan').onclick=()=>{clr();bl()};
+$('bl').onclick=e=>{const ed=e.target.closest('[data-be]');if(ed){const b=B.bills.find(x=>x.id==ed.dataset.be);if(!b)return;edit=b.id;$('bn').value=b.n;$('bd').value=b.day;$('ba').value=b.amt||'';bl();$('bn').focus();return}
+  const x=e.target.closest('[data-bx]');if(!x)return;const b=B.bills.find(y=>y.id==x.dataset.bx);
+  if(b&&confirm('Да се избрише „'+b.n+'“? Платените месеци остануваат во историјата.')){
+    // Не ја бришеме: ја затвораме од следниот месец (или од овој, ако уште не е платена), за да остане историјата.
+    if(rec(NOWK,b.id).paid){const d=new Date(now.getFullYear(),now.getMonth()+1,1);b.to=mk(d.getFullYear(),d.getMonth())}else b.to=NOWK;
+    if(b.to<=b.from&&!Object.keys(B.pay).some(k=>B.pay[k][b.id]&&B.pay[k][b.id].paid))B.bills=B.bills.filter(y=>y!==b);
+    if(edit==b.id)clr();save();bl();list()}};
 save();bl();list();
 }
 </script>
