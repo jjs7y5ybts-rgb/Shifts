@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-01 18:10">
+<meta name="appv" content="2026-12-06 02:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои смени</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -145,6 +145,18 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
 .pay2{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:6px 0}.pay2+.pay2{border-top:1px solid var(--line)}
 .fee{margin-top:14px;background:#e3f6ea;color:#14532d;border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:15px}.fee b{font-size:19px}.fee .tt{flex-basis:100%;font-size:14px}.fee .tt b{font-size:16px}
 [hidden]{display:none!important}
+.cal2{margin-top:18px;background:var(--card);border-radius:18px;padding:14px 16px}
+.cal2 .vtwo select{background:var(--bg);width:100%}
+.cal2 button.go{width:100%;margin-top:10px;background:#4b4ee0;color:#fff;border:0;font-weight:500}
+.bjr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.bjr small{display:block;color:var(--mut);font-size:13px}.bjr small.miss{color:var(--red)}
+.yr{margin-top:22px}.yr .scroll{overflow-x:auto}
+#ytab{font-size:15px;margin-top:8px;table-layout:auto}
+#ytab th{font-size:13px;font-weight:500;color:var(--mut);text-align:right;padding:6px 4px;border-bottom:2px solid var(--line);white-space:nowrap}
+#ytab th:first-child,#ytab td:first-child{text-align:left}
+#ytab td{text-align:right;padding:9px 4px;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:400}
+#ytab tr[data-m]{cursor:pointer}#ytab tr.cur td{font-weight:700}#ytab tr.fut td{color:var(--mut)}
+#ytab tr.sum td{font-weight:700;border-top:2px solid var(--line)}
 @media(prefers-reduced-motion:reduce){.res{transition:none}}
 </style>
 </head>
@@ -178,6 +190,15 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
   <div class="grid" id="cal"></div>
   <div class="legend"><span><i style="background:#f5b301"></i>Дневна</span><span><i style="background:#4b4ee0"></i>Ноќна</span><span><i style="background:var(--red)"></i>Празник</span><span><i style="background:var(--vp);border-radius:2px;height:4px"></i>Период на одмор</span></div>
   <div class="minfo" id="minfo"></div>
+  <div class="cal2">
+    <div class="lab" style="margin-top:0">Смените во календарот на телефонот</div>
+    <div class="vtwo">
+      <label>Период<select id="icR"><option value="m">Овој месец</option><option value="3" selected>3 месеци</option><option value="y">До крај на година</option></select></label>
+      <label>Потсетник<select id="icA"><option value="0">Без потсетник</option><option value="30">30 мин пред</option><option value="60" selected>1 час пред</option><option value="120">2 часа пред</option></select></label>
+    </div>
+    <button class="go" id="icGo">📅 Додај ги смените во календар</button>
+    <p class="hint" id="icMsg" style="margin:8px 0 0">Ги додава само дневните и ноќните смени. Ако подоцна го смениш распоредот, избриши ги старите во календарот и додај ги повторно.</p>
+  </div>
 </div>
 
 <div class="sec">
@@ -209,7 +230,11 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
 
 <div class="lab">Празници</div>
 <label class="chk"><input type="checkbox" id="orth"> Вклучи ги и православните верски (Бадник, Богојавление, Велики петок, Духовден, Успение)</label>
-<p class="hint">Државните неработни денови се веќе внесени. Ако празник падне во недела, понеделникот е неработен. Датумот за Рамазан Бајрам го определува Владата, па ако се разликува, додај го подолу.</p>
+<p class="hint">Државните неработни денови се веќе внесени. Ако празник падне во недела, понеделникот е неработен.</p>
+<div class="lab">Рамазан Бајрам</div>
+<p class="hint">Датумот го определува Владата секоја година. Внеси го еднаш кога ќе се објави.</p>
+<div id="bjL"></div>
+<div class="lab">Други неработни денови</div>
 <div class="lst" id="cusL"></div>
 <div class="addf">
   <input id="cN" placeholder="Име на денот" aria-label="Име на неработниот ден">
@@ -226,7 +251,12 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
   <div class="tot" id="tot"></div>
   <table id="htab"></table>
   <div class="carry" id="carry"></div>
-  <p class="hint" style="margin-top:12px">Ноќни часови се од 22:00 до 06:00. Секој час се брои според датумот во кој паѓа. Ако празник е во недела, часовите се бројат како празнични. Слободен ден земен на дневна или ноќна се брои 12 ч како обична дневна. Боледување не се брои.</p>
+  <div class="yr">
+    <h2 id="yrt"></h2>
+    <div class="scroll"><table id="ytab"></table></div>
+    <p class="hint" style="margin-top:6px">Допри месец за да го отвориш. Часовите се со слободните денови и обуките.</p>
+  </div>
+  <p class="hint" style="margin-top:12px">Ноќни часови се од 22:00 до 06:00. Секој час се брои според датумот во кој паѓа. Ако празник е во недела, часовите се бројат како празнични. Слободен ден земен на дневна или ноќна се брои 12 ч како обична дневна. Боледување не се брои. Кога се менува часовникот, ноќната смена е 11 часа (крајот на март) или 13 часа (крајот на октомври).</p>
   <button id="copy">Копирај извештај</button> <span id="cmsg" class="hint"></span>
 </section>
 
@@ -303,7 +333,7 @@ function renderRes(){const i=idx(sel),c=code(i),t=TY[c],b=base(i),r=$('res'),h=h
   let big=c==='D'||c==='N'?'Работиш':c==='R'?'Дома си':t.n,what='',hrs='';
   if(!t.off){what=t.n+' смена';hrs=S.t[c][0]+' – '+S.t[c][1]+(mins(S.t[c][1])<=mins(S.t[c][0])?' (следниот ден)':'')}
   else if(c==='R'&&!S.ov[sel])what='ден '+b.r+' од '+b.L+' дома';
-  const notes=[];if(h)notes.push('Празник: '+h.n);if(p)notes.push(p.n||'Период на одмор');if(S.ov[sel])notes.push('рачно сменето');const X=S.ex[sel];if(X)notes.push('+'+fmtk(num(X.h))+' ч '+(X.n||'дополнително'));
+  const notes=[];if(h)notes.push('Празник: '+h.n);if(p)notes.push(p.n||'Период на одмор');if(S.ov[sel])notes.push('рачно сменето');const dq=dstShift(i,c);if(dq)notes.push((dq<0?'Часовникот оди напред: ':'Часовникот оди назад: ')+fh(Math.round((mins(S.t[c][1])-mins(S.t[c][0])+1440)%1440||1440)+dq)+' смена');const X=S.ex[sel];if(X)notes.push('+'+fmtk(num(X.h))+' ч '+(X.n||'дополнително'));
   r.innerHTML='<span class="tag">'+esc(rel(sel))+'</span><div class="rel">'+esc(longDate(sel))+'</div><div class="big">'+esc(big)+'</div>'+
     (what?'<div class="what">'+esc(what)+'</div>':'')+(hrs?'<div class="hrs">'+esc(hrs)+'</div>':'')+
     (notes.length?'<div class="note">'+notes.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>':'');
@@ -322,7 +352,7 @@ function renderCal(){const[y,m]=view.split('-').map(Number);
   for(let d=1;d<=days;d++){const k=view+'-'+pad(d),i=a+d-1,c=code(i),t=TY[c],H=hol(k),p=inPer(i);if(H)hl.push([d,H.n]);if(p)pl.add(p.n||'Период на одмор');
     h+='<div class="d'+(t.off?' off':t.dk?' dk':'')+(k===tk?' today':'')+(k===sel?' sel':'')+(S.ov[k]?' ov':'')+(H?' hol':'')+(p?' vp':'')+'" style="background:'+t.c+'" data-k="'+k+'" role="button" tabindex="0" aria-label="'+esc(d+' '+MN[m-1]+': '+t.n+(H?', '+H.n:''))+'"><span>'+d+'</span><small'+(S.ex[k]?' style="font-weight:700"':'')+'>'+(S.ex[k]?'+'+esc(fmtk(num(S.ex[k].h)))+'ч':esc(t.s))+'</small></div>'}
   $('cal').innerHTML=h;
-  $('minfo').innerHTML=hl.map(([d,n])=>'<div><b>'+d+' '+esc(MN[m-1])+'</b> – '+esc(n)+'</div>').join('')+[...pl].map(n=>'<div>Овој месец: '+esc(n)+' (по '+S.restV+' дена дома)</div>').join('')}
+  $('minfo').innerHTML=hl.map(([d,n])=>'<div><b>'+d+' '+esc(MN[m-1])+'</b> – '+esc(n)+'</div>').join('')+[...pl].map(n=>'<div>Овој месец: '+esc(n)+' (по '+S.restV+' дена дома)</div>').join('')+(m<=4&&!bajD(y)?'<div>Не е внесен датум за Рамазан Бајрам '+y+'. Внеси го во Подесувања.</div>':'')}
 
 const ROWS=[['wD','Дневни (работен ден)','#f5b301'],['wN','Ноќни (работен ден)','#4b4ee0'],['sD','Недела – дневни','#f08a24'],['sN','Недела – ноќни','#7b4fd6'],['hD','Празник – дневни','#e0453a'],['hN','Празник – ноќни','#a3214a'],['xD','Празник во недела – дневни','#c81d6b'],['xN','Празник во недела – ноќни','#6e1342'],['oD','Слободни денови (12 ч дневна)','#119c94'],['eD','Дополнителни часови (обука)','#2f80ed']];
 let lastRep='';
@@ -333,6 +363,7 @@ function renderHours(){const[y,m]=view.split('-').map(Number),R=hours(y,m),tot=O
   const cr=[];if(R.cin)cr.push('Од ноќната на '+sdate(R.cinD)+' во овој месец влегуваат <b>'+esc(fh(R.cin))+'</b>.');
   if(R.cout)cr.push('Ноќната на '+sdate(R.coutD)+' продолжува во следниот месец: <b>'+esc(fh(R.cout))+'</b> се префрлаат таму.');
   $('carry').innerHTML=cr.length?cr.map(x=>'<div>'+x+'</div>').join(''):'<div>Нема часови префрлени од или во друг месец.</div>';
+  renderYear(y);
   lastRep='Часови за '+MN[m-1]+' '+y+'\n'+ROWS.map(([k,l])=>l+': '+fh(R.A[k])).join('\n')+'\nВкупно: '+fh(tot)+' ('+R.nD+' дневни, '+R.nN+' ноќни смени)'}
 
 function renderSet(){$('dS').value=S.t.D[0];$('dE').value=S.t.D[1];$('nS').value=S.t.N[0];$('nE').value=S.t.N[1];
@@ -344,17 +375,19 @@ function renderSet(){$('dS').value=S.t.D[0];$('dE').value=S.t.D[1];$('nS').value
   $('cusL').innerHTML=S.cus.map((c,j)=>'<div><span><b>'+esc(sdate(c.d))+' '+esc(c.d.slice(0,4))+'</b> '+esc(c.n)+'</span><button data-cd="'+j+'" aria-label="Избриши">✕</button></div>').join('')}
 
 function rates(y,m){return(y>2026||(y===2026&&m>=7))?[['Пензиско и инвалидско',19.9],['Здравствено',7.5],['Невработеност',0.5],['Дополнително (повреда/болест)',0.1]]:[['Пензиско и инвалидско',18.8],['Здравствено',7.5],['Невработеност',1.2],['Дополнително (повреда/болест)',0.5]]}
-function renderPay(){const[y,m]=view.split('-').map(Number),R=hours(y,m),P=S.pay,b=num(P.b),fond=R.wd*8,rate=fond?b/fond:0;
-  let gross=0,sg=0;const lines=ROWS.filter(([k])=>R.A[k]).map(([k,l,c])=>{const k1=num(P.k[k]),v=R.A[k]/60*rate*k1;gross+=v;if('wshx'.includes(k[0]))sg+=v;
-    return'<tr><td><span class="dot" style="background:'+c+'"></span>'+l+'<small>'+esc(fh(R.A[k]))+' × '+esc(fmtk(k1))+'</small></td><td>'+den(v)+'</td></tr>'}).join('');
+// Пресметка на плата за месец (ја користат табот Плата и годишниот преглед).
+function payCalc(y,m){const R=hours(y,m),P=S.pay,b=num(P.b),fond=R.wd*8,rate=fond?b/fond:0;
+  let gross=0,sg=0;const items=ROWS.filter(([k])=>R.A[k]).map(([k,l,c])=>{const k1=num(P.k[k]),v=R.A[k]/60*rate*k1;gross+=v;if('wshx'.includes(k[0]))sg+=v;return{k,l,c,k1,v}});
   const sm=sg*0.05;gross+=sm;const pct=Math.min(num(P.y)*num(P.mt),num(P.mx)),mt=gross*pct/100,G=gross+mt;
-  const base=G>0?Math.min(G,69141*16):0,rs=rates(y,m),contrib=rs.map(([n,r])=>[n,r,base*r/100]),C=contrib.reduce((a,x)=>a+x[2],0);
+  const base=G>0?Math.min(G,69141*16):0,contrib=rates(y,m).map(([n,r])=>[n,r,base*r/100]),C=contrib.reduce((a,x)=>a+x[2],0);
   const tax=Math.max(0,(G-C-num(P.la))*0.1),net=G-C-tax;
-  const fk=view,fm=(S.pay.fm||{})[fk],nh=(R.A.wN+R.A.sN+R.A.hN+R.A.xN)/60,hasM=fm!==undefined&&fm!=='',food=hasM?num(fm):num(S.pay.fs)*nh,impl=nh?num(fm)/nh:0;
-  $('fres').innerHTML=(hasM?'<div class="hint" style="margin:0 0 6px">Внесен точен износ за '+esc(MN[m-1])+'. Тоа е <b style="font-size:15px">'+esc(fmtk(impl.toFixed(2)))+' ден. по ноќен час</b> ('+esc(fmtk(+nh.toFixed(2)))+' ноќни часа).'+(nh&&Math.abs(impl-num(S.pay.fs))>=0.01?' <button id="fuse" style="min-height:36px;margin-top:6px">Користи ја оваа стапка</button>':'')+'</div>':'<div class="hint" style="margin:0 0 6px">'+esc(fmtk(num(S.pay.fs)))+' ден. × '+esc(fmtk(+nh.toFixed(2)))+' ноќни часа (22–06). Проценка: внеси го точниот износ од платната листа ако го знаеш. Не влегува во бруто, па нема придонеси ни данок.</div>')+
-    '';
-  if(document.activeElement!==$('pfs'))$('pfs').value=S.pay.fs??'';if(document.activeElement!==$('pfm'))$('pfm').value=fm??'';
+  const fk=y+'-'+pad(m),fm=(P.fm||{})[fk],nh=(R.A.wN+R.A.sN+R.A.hN+R.A.xN)/60,hasM=fm!==undefined&&fm!=='',food=hasM?num(fm):num(P.fs)*nh,impl=nh?num(fm)/nh:0;
   const bb=Math.min(b,69141*16),bn=b-bb*0.28-Math.max(0,(b-bb*0.28-num(P.la))*0.1),df=net-bn,dp=bn?df/bn*100:0;
+  return{R,P,b,fond,rate,items,sm,pct,mt,G,contrib,C,tax,net,fm,nh,hasM,food,impl,bn,df,dp}}
+function renderPay(){const[y,m]=view.split('-').map(Number),{R,P,b,fond,rate,items,sm,pct,mt,G,contrib,tax,net,fm,nh,hasM,food,impl,bn,df,dp}=payCalc(y,m);
+  const lines=items.map(({l,c,k,k1,v})=>'<tr><td><span class="dot" style="background:'+c+'"></span>'+l+'<small>'+esc(fh(R.A[k]))+' × '+esc(fmtk(k1))+'</small></td><td>'+den(v)+'</td></tr>').join('');
+  $('fres').innerHTML=(hasM?'<div class="hint" style="margin:0 0 6px">Внесен точен износ за '+esc(MN[m-1])+'. Тоа е <b style="font-size:15px">'+esc(fmtk(impl.toFixed(2)))+' ден. по ноќен час</b> ('+esc(fmtk(+nh.toFixed(2)))+' ноќни часа).'+(nh&&Math.abs(impl-num(S.pay.fs))>=0.01?' <button id="fuse" style="min-height:36px;margin-top:6px">Користи ја оваа стапка</button>':'')+'</div>':'<div class="hint" style="margin:0 0 6px">'+esc(fmtk(num(S.pay.fs)))+' ден. × '+esc(fmtk(+nh.toFixed(2)))+' ноќни часа (22–06). Проценка: внеси го точниот износ од платната листа ако го знаеш. Не влегува во бруто, па нема придонеси ни данок.</div>');
+  if(document.activeElement!==$('pfs'))$('pfs').value=S.pay.fs??'';if(document.activeElement!==$('pfm'))$('pfm').value=fm??'';
   $('ptot').innerHTML=b?'<div class="sub" style="margin:0 0 6px">Нето плата за '+esc(MN[m-1])+'</div><div class="big">'+esc(den(net))+'</div><div class="sub">Бруто '+esc(den(G))+' · '+R.wd+' календарски работни дена ('+fond+' ч фонд) · '+esc(den(rate))+' по час</div><div class="diff"><b>'+(df>=0?'+':'−')+esc(den(Math.abs(df)))+' ('+(df>=0?'+':'−')+esc(fmtk(Math.abs(dp).toFixed(1)))+'%)</b> во однос на основицата<small>'+esc(den(b))+' бруто = '+esc(den(bn))+' нето</small></div><div class="fee"><span>Надоместоци (исхрана)</span><b>+'+esc(den(food))+'</b><span class="tt">Вкупно на сметка <b>'+esc(den(net+food))+'</b></span></div>'
     :'<div class="big" style="font-size:28px">Внеси бруто плата</div><div class="sub">и години стаж за да ја видиш нето платата.</div>';
   $('ptab').innerHTML=!b?'':'<tr class="hd"><td>Заработка</td><td></td></tr>'+lines+(sm?'<tr><td>Додаток за смени<small>5% на часовите во смена</small></td><td>'+den(sm)+'</td></tr>':'')+
@@ -366,10 +399,44 @@ function renderPay(){const[y,m]=view.split('-').map(Number),R=hours(y,m),P=S.pay
     '<tr class="sum"><td>Нето</td><td>'+den(net)+'</td></tr>';
   [['pb','b'],['py','y'],['pmt','mt'],['pmx','mx'],['pla','la']].forEach(([id,k])=>{if(document.activeElement!==$(id))$(id).value=P[k]});
   if(!$('kg').children.length)$('kg').innerHTML=ROWS.map(([k,l])=>'<span>'+l+'</span><input type="number" step="0.01" min="0" data-kk="'+k+'" value="'+esc(P.k[k])+'" aria-label="Коефициент '+l+'">').join('')}
-const all=()=>{reset();renderRes();renderCal();renderHours();renderPay();renderSet();save();window.vacRender&&window.vacRender()};
+const hh=m=>fmtk(+(m/60).toFixed(1));
+function renderYear(y){const tk=todayK().slice(0,7),hasB=num(S.pay.b)>0;let T={sh:0,t:0,n:0,h:0,net:0};
+  $('yrt').textContent='Преглед за '+y;
+  const rows=Array.from({length:12},(_,j)=>{const m=j+1,k=y+'-'+pad(m),R=hours(y,m),A=R.A,t=Object.values(A).reduce((a,v)=>a+v,0),n=A.wN+A.sN+A.hN+A.xN,h=A.hD+A.hN+A.xD+A.xN,net=hasB?payCalc(y,m).net:0;
+    T.sh+=R.nD+R.nN;T.t+=t;T.n+=n;T.h+=h;T.net+=net;
+    return'<tr data-m="'+k+'" class="'+(k===tk?'cur':k>tk?'fut':'')+'"><td>'+MN[j].slice(0,3)+'</td><td>'+(R.nD+R.nN)+'</td><td>'+hh(t)+'</td><td>'+hh(n)+'</td><td>'+(h?hh(h):'–')+'</td>'+(hasB?'<td>'+den(net).replace(' ден.','')+'</td>':'')+'</tr>'}).join('');
+  $('ytab').innerHTML='<thead><tr><th>Месец</th><th>Смени</th><th>Часови</th><th>Ноќни</th><th>Празник</th>'+(hasB?'<th>Нето (ден.)</th>':'')+'</tr></thead><tbody>'+rows+
+    '<tr class="sum"><td>Вкупно</td><td>'+T.sh+'</td><td>'+hh(T.t)+'</td><td>'+hh(T.n)+'</td><td>'+hh(T.h)+'</td>'+(hasB?'<td>'+den(T.net).replace(' ден.','')+'</td>':'')+'</tr></tbody>'}
+function renderBaj(){const y0=+todayK().slice(0,4),vy=+view.slice(0,4),ys=[...new Set([y0,y0+1,vy])].sort();
+  $('bjL').innerHTML=ys.map(y=>{const own=S.baj[y],d=bajD(y);return'<div class="bjr"><span>'+y+'<small class="'+(d?'':'miss')+'">'+(own?'внесено рачно':d?'вграден датум':'не е внесен')+'</small></span><input type="date" data-bj="'+y+'" min="'+y+'-01-01" max="'+y+'-12-31" value="'+(d?y+'-'+d:'')+'" aria-label="Рамазан Бајрам '+y+'"></div>'}).join('')}
+$('bjL').addEventListener('change',e=>{const y=e.target.dataset.bj;if(!y)return;const v=e.target.value;
+  if(!v)delete S.baj[y];else if(v.slice(0,4)===y)S.baj[y]=v.slice(5);else{e.target.value='';return}all()});
+$('ytab').addEventListener('click',e=>{const r=e.target.closest('[data-m]');if(!r)return;view=r.dataset.m;renderCal();renderHours();renderPay();window.scrollTo({top:0,behavior:'smooth'})});
+function icsExport(){const R=$('icR').value,al=+$('icA').value,a=idx(todayK());let b;
+  if(R==='m'){const[y,m]=todayK().split('-').map(Number);b=idx((m===12?y+1:y)+'-'+pad(m===12?1:m+1)+'-01')-1}
+  else if(R==='3')b=a+91;else b=idx(todayK().slice(0,4)+'-12-31');
+  const st=new Date(),z=x=>String(x).padStart(2,'0'),stamp=st.getUTCFullYear()+z(st.getUTCMonth()+1)+z(st.getUTCDate())+'T'+z(st.getUTCHours())+z(st.getUTCMinutes())+'00Z';
+  const dt=(i,t)=>fromIdx(i).replace(/-/g,'')+'T'+t.replace(':','')+'00';
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Moi smeni//MK','CALSCALE:GREGORIAN','X-WR-CALNAME:Мои смени'];let n=0;
+  for(let i=a;i<=b;i++){const c=code(i);if(c!=='D'&&c!=='N')continue;const k=fromIdx(i),[t0,t1]=S.t[c],H=hol(k),over=mins(t1)<=mins(t0);n++;
+    L.push('BEGIN:VEVENT','UID:smena-'+k.replace(/-/g,'')+'@moi-smeni','DTSTAMP:'+stamp,'DTSTART:'+dt(i,t0),'DTEND:'+dt(over?i+1:i,t1),
+      'SUMMARY:'+(c==='D'?'☀️ Дневна смена':'🌙 Ноќна смена')+(H?' ('+H.n+')':''),'DESCRIPTION:Од Мои смени.');
+    if(al)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+TY[c].n+' смена','TRIGGER:-PT'+al+'M','END:VALARM');
+    L.push('END:VEVENT')}
+  L.push('END:VCALENDAR');
+  if(!n){$('icMsg').textContent='Нема смени во избраниот период.';return}
+  const t=L.join('\r\n');$('icMsg').textContent=n+(n===1?' смена':' смени')+' подготвени. Допри „Add All“ (Додај ги сите) во календарот.';
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)){location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(t);return}
+  const blob=new Blob([t],{type:'text/calendar'}),u=URL.createObjectURL(blob),x=document.createElement('a');x.href=u;x.download='moi-smeni.ics';document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+$('icGo').onclick=icsExport;
+// Листање месеци со прст (лево = следен, десно = претходен).
+const swipe=el=>{let x0=null,y0=0;el.addEventListener('touchstart',e=>{if(e.target.closest('input,select,textarea,.scroll')||e.touches.length>1){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  el.addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)mv(dx<0?1:-1)},{passive:true})};
+['cal','tot','htab','ptot'].forEach(id=>swipe($(id)));
+const all=()=>{reset();renderRes();renderCal();renderHours();renderPay();renderSet();renderBaj();save();window.vacRender&&window.vacRender()};
 window.smeniAll=all;
 const setSel=k=>{sel=k;view=k.slice(0,7);renderRes();renderCal();renderHours();renderPay()};
-const mv=d=>{let[y,m]=view.split('-').map(Number);m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}view=y+'-'+pad(m);renderCal();renderHours();renderPay()};
+const mv=d=>{let[y,m]=view.split('-').map(Number);m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}view=y+'-'+pad(m);renderCal();renderHours();renderPay();renderBaj()};
 
 $('exA').onclick=()=>{const h=num($('exH').value);if(h>0)S.ex[sel]={h:h,n:$('exN').value.trim()};else delete S.ex[sel];all()};
 $('exL').addEventListener('click',e=>{if(e.target.closest('#exD')){delete S.ex[sel];all()}});

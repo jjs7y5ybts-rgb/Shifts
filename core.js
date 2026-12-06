@@ -13,9 +13,9 @@ const $=id=>document.getElementById(id);
 const fmtk=v=>String(v).replace('.',',');
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:0};
 const TY={D:{n:'Дневна',s:'Ден',c:'#f5b301',dk:1},N:{n:'Ноќна',s:'Ноќ',c:'#4b4ee0'},R:{n:'Дома',s:'дома',c:'#8b949e',off:1},G:{n:'Слободен ден',s:'слоб.',c:'#119c94',off:1},B:{n:'Боледување',s:'бол.',c:'#c2417a',off:1}};
-const DEF=()=>({t:{D:['07:00','19:00'],N:['19:00','07:00']},rest:3,restV:2,anc:{i:idx(todayK()),ph:'D'},per:[],ov:{},ex:{},orth:false,cus:[],vac:{ps:1,y:{}},pay:{b:'',y:'',mt:0.5,mx:20,la:10932,fs:53.81,fm:{},k:{wD:1,wN:1.35,sD:1.5,sN:1.85,hD:2.5,hN:2.85,xD:3,xN:3.35,oD:1,eD:1}}});
+const DEF=()=>({t:{D:['07:00','19:00'],N:['19:00','07:00']},rest:3,restV:2,anc:{i:idx(todayK()),ph:'D'},per:[],ov:{},ex:{},orth:false,cus:[],baj:{},vac:{ps:1,y:{}},pay:{b:'',y:'',mt:0.5,mx:20,la:10932,fs:53.81,fm:{},k:{wD:1,wN:1.35,sD:1.5,sN:1.85,hD:2.5,hN:2.85,xD:3,xN:3.35,oD:1,eD:1}}});
 let S;try{S=JSON.parse(localStorage.getItem('smeni-v2'))}catch(e){}
-S=Object.assign(DEF(),S&&S.t?S:{});S.pay=Object.assign(DEF().pay,S.pay);S.ex=S.ex||{};S.pay.k=Object.assign(DEF().pay.k,S.pay.k);
+S=Object.assign(DEF(),S&&S.t?S:{});S.pay=Object.assign(DEF().pay,S.pay);S.ex=S.ex||{};S.baj=S.baj||{};S.pay.k=Object.assign(DEF().pay.k,S.pay.k);
 const save=()=>{try{localStorage.setItem('smeni-v2',JSON.stringify(S))}catch(e){}};
 
 /* ---- периоди и циклус ---- */
@@ -39,15 +39,27 @@ const code=i=>S.ov[fromIdx(i)]||base(i).t;
 let HC={};
 function easter(y){const a=y%4,b=y%7,c=y%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,m=Math.floor((d+e+114)/31),day=(d+e+114)%31+1;return idx(y+'-'+pad(m)+'-'+pad(day))+13}
 const BAJ={2025:'03-30',2026:'03-20',2027:'03-09'};
+// Рачно внесен датум за Рамазан Бајрам има предност пред вградениот.
+const bajD=y=>S.baj[y]||BAJ[y]||'';
 function hols(y){if(HC[y])return HC[y];const H={},add=(i,n,k)=>{const q=fromIdx(i);if(!H[q])H[q]={n,k}},E=easter(y);
   const L=[['01-01','Нова година'],['01-07','Божиќ'],['05-01','Ден на трудот'],['05-24','Св. Кирил и Методиј'],['08-02','Илинден'],['09-08','Ден на независноста'],['10-11','Ден на востанието'],['10-23','Ден на македонската револуционерна борба'],['12-08','Св. Климент Охридски']].map(([d,n])=>[idx(y+'-'+d),n]);
-  L.push([E+1,'Велигден (втор ден)']);if(BAJ[y])L.push([idx(y+'-'+BAJ[y]),'Рамазан Бајрам']);
+  L.push([E+1,'Велигден (втор ден)']);const bj=bajD(y);if(bj)L.push([idx(y+'-'+bj),'Рамазан Бајрам']);
   for(const[i,n]of L)add(i,n,'n');
   for(const[i,n]of L)if(wday(i)===0)add(i+1,n+' (пренесен)','n');
   if(S.orth){add(idx(y+'-01-06'),'Бадник','o');add(idx(y+'-01-19'),'Богојавление','o');add(E-2,'Велики петок','o');add(E+47,'Духовден','o');add(idx(y+'-08-28'),'Успение на Богородица','o')}
   for(const c of S.cus)if(c.d&&c.d.slice(0,4)==y)add(idx(c.d),c.n||'Неработен ден','c');
   return HC[y]=H}
 const hol=k=>hols(+k.slice(0,4))[k];
+
+/* ---- летно / зимско време (Европа: последна недела во март и октомври) ---- */
+const lastSun=(y,m)=>{const e=idx(y+'-'+pad(m)+'-'+new Date(y,m,0).getDate());return e-wday(e)};
+const DSTC={};
+const dst=y=>DSTC[y]||(DSTC[y]={sp:lastSun(y,3),fa:lastSun(y,10)});
+// Тежина на минутата по часовникот: 02:00–03:00 во март не постои (0), во октомври се живее двапати (2).
+const dstW=(day,mm)=>{if(mm<120||mm>=180)return 1;const D=dst(+fromIdx(day).slice(0,4));return day===D.sp?0:day===D.fa?2:1};
+// Разлика во минути за смената што почнува на ден i (−60, 0 или +60).
+function dstShift(i,c){if(c!=='D'&&c!=='N')return 0;let s0=i*1440+mins(S.t[c][0]),e0=i*1440+mins(S.t[c][1]);if(e0<=s0)e0+=1440;
+  let d=0;for(const day of[i,i+1]){const D=dst(+fromIdx(day).slice(0,4)),a=day*1440+120,b=a+60,o=Math.max(0,Math.min(e0,b)-Math.max(s0,a));if(day===D.sp)d-=o;if(day===D.fa)d+=o}return d}
 
 /* ---- часови ---- */
 const mins=s=>{const[h,m]=(s||'0:0').split(':').map(Number);return h*60+(m||0)};
@@ -60,7 +72,7 @@ function hours(y,m){const a=idx(y+'-'+pad(m)+'-01'),b=idx((m===12?y+1:y)+'-'+pad
     if(i<a){const x=Math.max(0,Math.min(e0,me)-ms);if(x){cin+=x;cinD=fromIdx(i)}}
     else{c==='D'?nD++:nN++;if(e0>me){cout+=e0-me;coutD=fromIdx(i)}}
     for(let t=Math.max(s0,ms);t<Math.min(e0,me);t+=15){const day=Math.floor(t/1440),mm=t-day*1440,nt=mm>=1320||mm<360;
-      const su=wday(day)===0,cat=hol(fromIdx(day))?(su?'x':'h'):su?'s':'w';A[cat+(nt?'N':'D')]+=Math.min(15,Math.min(e0,me)-t)}}
+      const su=wday(day)===0,cat=hol(fromIdx(day))?(su?'x':'h'):su?'s':'w';A[cat+(nt?'N':'D')]+=dstW(day,mm)*Math.min(15,Math.min(e0,me)-t)}}
   return{A,cin,cinD,cout,coutD,nD,nN,nO,wd}}
 
 const sdate=k=>{const[,m,d]=k.split('-').map(Number);return d+' '+MN[m-1]};
