@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-06 03:40">
+<meta name="appv" content="2026-12-06 12:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои смени</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -341,6 +341,7 @@ function renderRes(){const i=idx(sel),c=code(i),t=TY[c],b=base(i),r=$('res'),h=h
   let big=c==='D'||c==='N'?'Работиш':c==='R'?'Дома си':t.n,what='',hrs='';
   if(!t.off){what=t.n+' смена';hrs=S.t[c][0]+' – '+S.t[c][1]+(mins(S.t[c][1])<=mins(S.t[c][0])?' (следниот ден)':'')}
   else if(c==='R'&&!S.ov[sel])what='ден '+b.r+' од '+b.L+' дома';
+  if(sel===todayK()&&onNight()){big='Уште си на работа';what='Ноќна смена до '+S.t.N[1];hrs='потоа '+(t.off?(c==='R'&&!S.ov[sel]?'ден '+b.r+' од '+b.L+' дома':t.n.toLowerCase()):t.n.toLowerCase()+' '+S.t[c][0]+' – '+S.t[c][1]);r.style.background=TY.N.c;r.className='res'}
   const notes=[];if(h)notes.push('Празник: '+h.n);if(p)notes.push(p.n||'Период на одмор');if(S.ov[sel])notes.push('рачно сменето');const dq=dstShift(i,c);if(dq)notes.push((dq<0?'Часовникот оди напред: ':'Часовникот оди назад: ')+fh(Math.round((mins(S.t[c][1])-mins(S.t[c][0])+1440)%1440||1440)+dq)+' смена');const X=S.ex[sel];if(X)notes.push('+'+fmtk(num(X.h))+' ч '+(X.n||'дополнително'));
   r.innerHTML='<span class="tag">'+esc(rel(sel))+'</span><div class="rel">'+esc(longDate(sel))+'</div><div class="big">'+esc(big)+'</div>'+
     (what?'<div class="what">'+esc(what)+'</div>':'')+(hrs?'<div class="hrs">'+esc(hrs)+'</div>':'')+

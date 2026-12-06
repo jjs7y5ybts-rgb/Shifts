@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-06 10:00">
+<meta name="appv" content="2026-12-06 12:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -251,9 +251,10 @@ $('day').textContent=DN[wday(TI)][0].toUpperCase()+DN[wday(TI)].slice(1)+', '+d+
 const c=code(TI),t=TY[c];
 $('ts').style.background=t.off?'#4f5661':t.c;if(t.dk)$('ts').classList.add('dk');
 $('sv').textContent=c==='D'||c==='N'?'Денес: '+t.n.toLowerCase():c==='R'?'Денес си дома':'Денес: '+t.n.toLowerCase();
+const ON=onNight();if(ON){$('sv').textContent='Уште си на ноќна';$('ts').style.background=TY.N.c;$('ts').classList.remove('dk')}
 const h=hol(T);
 let nx=null;for(let i=1;i<=60;i++){const cc=code(TI+i);if(cc==='D'||cc==='N'){nx=[i,cc];break}}
-$('ss').textContent=(c==='D'||c==='N'?S.t[c][0]+' – '+S.t[c][1]+' · ':'')+(nx?'следна: '+(nx[0]===1?'утре':'за '+nx[0]+' дена')+', '+TY[nx[1]].n.toLowerCase():'')+(h?' · '+h.n:'');
+$('ss').textContent=ON?'до '+S.t.N[1]+' · потоа '+(c==='D'||c==='N'?t.n.toLowerCase()+' од '+S.t[c][0]:'дома'):(c==='D'||c==='N'?S.t[c][0]+' – '+S.t[c][1]+' · ':'')+(nx?'следна: '+(nx[0]===1?'утре':'за '+nx[0]+' дена')+', '+TY[nx[1]].n.toLowerCase():'')+(h?' · '+h.n:'');
 /* часови */
 const R=hours(y,m),tot=Object.values(R.A).reduce((a,v)=>a+v,0);
 if($('hv'))$('hv').textContent=Math.round(tot/60)+' ч';
@@ -389,6 +390,7 @@ try{localStorage.removeItem('karticki-v1')}catch(e){}
     const tm=x=>S.t[x][0]+' – '+S.t[x][1];
     const main=c==='D'?'<b>Дневна смена</b> '+tm('D'):c==='N'?'<b>Ноќна смена</b> '+tm('N'):c==='G'?'<b>Слободен ден</b> (одмор)':c==='B'?'<b>Боледување</b>':'<b>Дома си</b>';
     const sub=(c1==='D'||c1==='N'?'Утре: '+TY[c1].n.toLowerCase()+' '+tm(c1):'Утре си дома')+(h0?' · денес е '+h0.n:h1?' · утре е '+h1.n:'');
+    if(onNight())add('🌙','smeni.html','<b>Уште си на ноќна</b> до '+S.t.N[1],c==='D'||c==='N'?'Потоа: '+TY[c].n.toLowerCase()+' '+tm(c):'Потоа си дома');else
     add(c==='D'?'☀️':c==='N'?'🌙':'🏠','smeni.html',main,esc(sub))}catch(e){}
   try{const bl=budBills(nw.getFullYear(),nw.getMonth()+1)||[],dl=new Date(nw.getFullYear(),nw.getMonth()+1,0).getDate();
     bl.filter(b=>!b.paid).forEach(b=>{const due=Math.min(b.day,dl),n=due-dd;

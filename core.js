@@ -63,6 +63,8 @@ function dstShift(i,c){if(c!=='D'&&c!=='N')return 0;let s0=i*1440+mins(S.t[c][0]
 
 /* ---- часови ---- */
 const mins=s=>{const[h,m]=(s||'0:0').split(':').map(Number);return h*60+(m||0)};
+/* ноќната од вчера уште трае (пред крајот, на пр. 07:00) */
+const onNight=()=>{try{const e=mins(S.t.N[1]);if(e>mins(S.t.N[0]))return false;const n=new Date();return code(idx(todayK())-1)==='N'&&n.getHours()*60+n.getMinutes()<e}catch(x){return false}};
 const fh=m=>{const h=Math.floor(m/60),r=m%60;return h+' ч'+(r?' '+r+' мин':'')};
 function hours(y,m){const a=idx(y+'-'+pad(m)+'-01'),b=idx((m===12?y+1:y)+'-'+pad(m===12?1:m+1)+'-01'),ms=a*1440,me=b*1440;
   const A={wD:0,wN:0,sD:0,sN:0,hD:0,hN:0,xD:0,xN:0,oD:0,eD:0};let cin=0,cinD='',cout=0,coutD='',nD=0,nN=0,nO=0,wd=0;
