@@ -123,6 +123,7 @@ if(!S.vac||!S.vac.y)S.vac={ps:1,y:{}};
 /* година за одмор: почнува на S.vac.rs (стандардно 1 јуни), 26 дена */
 if(!S.vac.rs)S.vac.rs='06-01';
 if(!S.vac.v2){Object.values(S.vac.y).forEach(v=>{if(v&&+v.ent===20)v.ent=26});S.vac.v2=1;save()}
+S.per.forEach(p=>{if(p.n==='Зимски одмор')p.n='Зимски циклус';else if(p.n==='Летен одмор')p.n='Летен циклус'});
 const vYear=k=>{const y=+k.slice(0,4);return k.slice(5)>=S.vac.rs?y:y-1};
 const vLab=y=>y+'/'+String(y+1).slice(2);
 const vEnd=y=>fromIdx(idx((y+1)+'-'+S.vac.rs)-1);

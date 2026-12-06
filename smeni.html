@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-06 15:00">
+<meta name="appv" content="2026-12-06 16:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои смени</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -198,8 +198,8 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
     <div id="exL"></div>
   </div>
   <div class="cal2">
-    <div class="lab" style="margin-top:0">Одмор во фирмата</div>
-    <p class="hint" style="margin-top:0">Во овие периоди циклусот е дневна, ноќна, па по <span id="rvN"></span> дома. Внеси го следниот зимски и летен одмор.</p>
+    <div class="lab" style="margin-top:0">Зимски и летен циклус</div>
+    <p class="hint" style="margin-top:0">Во овие периоди циклусот е дневна, ноќна, па по <span id="rvN"></span> дома. Внеси кога почнуваат и завршуваат. Ова не е одмор: одморот го внесуваш во табот „Одмор“.</p>
     <div id="vqL"></div>
   </div>
   <div class="cal2">
@@ -227,14 +227,14 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
 
 <div class="lab">Денови дома по ноќна</div>
 <div class="tr"><span>Стандардно</span><select id="rest" aria-label="Стандардно дома"></select><span></span></div>
-<div class="tr"><span>Во одмор</span><select id="restV" aria-label="Дома во период на одмор"></select><span></span></div>
+<div class="tr"><span>Зимски/летен циклус</span><select id="restV" aria-label="Дома во зимски/летен циклус"></select><span></span></div>
 
-<div class="lab">Периоди на одмор (зимски, летен)</div>
+<div class="lab">Зимски и летен циклус</div>
 <p class="hint">Во овие периоди циклусот е дневна, ноќна, па помалку денови дома.</p>
 <div class="lst" id="perL"></div>
 <div class="addf">
   <input id="pN" list="pNl" placeholder="Име, на пр. Зимски" aria-label="Име на периодот">
-  <datalist id="pNl"><option value="Зимски одмор"><option value="Летен одмор"></datalist>
+  <datalist id="pNl"><option value="Зимски циклус"><option value="Летен циклус"></datalist>
   <input type="date" id="pF" aria-label="Од">
   <input type="date" id="pT" aria-label="До">
   <button id="pAdd">Додај период</button>
@@ -312,7 +312,7 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
       <label>Од<input type="date" id="vpf"></label>
       <label>До<input type="date" id="vpt"></label>
     </div>
-    <div class="vmode" id="vmode" hidden><button type="button" data-vm="f" aria-pressed="true">Фиксен одмор<small>8 ч · пон–пет, без празници</small></button><button type="button" data-vm="x" aria-pressed="false">Дополнителни денови<small>12 ч · по смена</small></button></div>
+    <div class="vmode" id="vmode" hidden><button type="button" data-vm="f" aria-pressed="true">Фиксен одмор<small>во циклусот · 8 ч · пон–пет</small></button><button type="button" data-vm="x" aria-pressed="false">Дополнителни денови<small>12 ч · по смена</small></button></div>
     <div class="vprev" id="vprev">Избери од кога до кога, па ќе ти кажам колку дена од одморот ќе потрошиш.</div>
     <button class="vgo" id="vgo" disabled>Означи како одмор</button>
   </div>
@@ -348,7 +348,7 @@ function renderRes(){const i=idx(sel),c=code(i),t=TY[c],b=base(i),r=$('res'),h=h
   if(!t.off){what=t.n+' смена';hrs=S.t[c][0]+' – '+S.t[c][1]+(mins(S.t[c][1])<=mins(S.t[c][0])?' (следниот ден)':'')}
   else if(c==='R'&&!S.ov[sel])what='ден '+b.r+' од '+b.L+' дома';
   if(sel===todayK()&&onNight()){big='Уште си на работа';what='Ноќна смена до '+S.t.N[1];hrs='потоа '+(t.off?(c==='R'&&!S.ov[sel]?'ден '+b.r+' од '+b.L+' дома':t.n.toLowerCase()):t.n.toLowerCase()+' '+S.t[c][0]+' – '+S.t[c][1]);r.style.background=TY.N.c;r.className='res'}
-  const notes=[];if(h)notes.push('Празник: '+h.n);if(p)notes.push(p.n||'Период на одмор');if(S.ov[sel])notes.push('рачно сменето');const dq=dstShift(i,c);if(dq)notes.push((dq<0?'Часовникот оди напред: ':'Часовникот оди назад: ')+fh(Math.round((mins(S.t[c][1])-mins(S.t[c][0])+1440)%1440||1440)+dq)+' смена');const X=S.ex[sel];if(X)notes.push('+'+fmtk(num(X.h))+' ч '+(X.n||'дополнително'));
+  const notes=[];if(h)notes.push('Празник: '+h.n);if(p)notes.push(p.n||'Зимски/летен циклус');if(S.ov[sel])notes.push('рачно сменето');const dq=dstShift(i,c);if(dq)notes.push((dq<0?'Часовникот оди напред: ':'Часовникот оди назад: ')+fh(Math.round((mins(S.t[c][1])-mins(S.t[c][0])+1440)%1440||1440)+dq)+' смена');const X=S.ex[sel];if(X)notes.push('+'+fmtk(num(X.h))+' ч '+(X.n||'дополнително'));
   r.innerHTML='<span class="tag">'+esc(rel(sel))+'</span><div class="rel">'+esc(longDate(sel))+'</div><div class="big">'+esc(big)+'</div>'+
     (what?'<div class="what">'+esc(what)+'</div>':'')+(hrs?'<div class="hrs">'+esc(hrs)+'</div>':'')+
     (notes.length?'<div class="note">'+notes.map(n=>'<span>'+esc(n)+'</span>').join('')+'</div>':'');
@@ -359,8 +359,8 @@ function renderRes(){const i=idx(sel),c=code(i),t=TY[c],b=base(i),r=$('res'),h=h
   if(document.activeElement!==$('exH'))$('exH').value=X?X.h:'';if(document.activeElement!==$('exN'))$('exN').value=X?X.n:'';
   $('exL').innerHTML=X?'<div><span><b>+'+esc(fmtk(num(X.h)))+' ч</b> '+esc(X.n||'Дополнителни часови')+'</span><button id="exD" aria-label="Отстрани">✕</button></div>':'';
   $('dt').value=sel;$('edT').textContent='Измени: '+longDate(sel).replace(/ \d{4}$/,'');renderVq()}
-// Брзо внесување: следниот (или тековниот) зимски и летен одмор.
-const VQ=[['Зимски одмор','Зим'],['Летен одмор','Лет']];
+// Брзо внесување: следниот (или тековниот) зимски и летен циклус.
+const VQ=[['Зимски циклус','Зим'],['Летен циклус','Лет']];
 const vqPick=pre=>S.per.filter(p=>(p.n||'').startsWith(pre)&&p.t>=todayK()).sort((a,b)=>a.f<b.f?-1:1)[0];
 function renderVq(){const tk=todayK();$('rvN').textContent=S.restV+(S.restV===1?' ден':' дена');
   const act=document.activeElement;if(act&&act.dataset&&act.dataset.vq)return;
@@ -377,7 +377,7 @@ function renderCal(){const[y,m]=view.split('-').map(Number);
   document.querySelectorAll('.mt').forEach(e=>e.textContent=MN[m-1][0].toUpperCase()+MN[m-1].slice(1)+' '+y);
   const a=idx(view+'-01'),lead=(wday(a)+6)%7,days=new Date(y,m,0).getDate(),tk=todayK();
   let h=WD.map((w,j)=>'<div class="wd'+(j===6?' su':'')+'">'+w+'</div>').join('')+'<div></div>'.repeat(lead);const hl=[],pl=new Set();
-  for(let d=1;d<=days;d++){const k=view+'-'+pad(d),i=a+d-1,c=code(i),t=TY[c],H=hol(k),p=inPer(i);if(H)hl.push([d,H.n]);if(p)pl.add(p.n||'Период на одмор');
+  for(let d=1;d<=days;d++){const k=view+'-'+pad(d),i=a+d-1,c=code(i),t=TY[c],H=hol(k),p=inPer(i);if(H)hl.push([d,H.n]);if(p)pl.add(p.n||'Зимски/летен циклус');
     h+='<div class="d'+(t.off?' off':t.dk?' dk':'')+(k===tk?' today':'')+(k===sel?' sel':'')+(S.ov[k]?' ov':'')+(H?' hol':'')+(p?' vp':'')+'" style="background:'+t.c+'" data-k="'+k+'" role="button" tabindex="0" aria-label="'+esc(d+' '+MN[m-1]+': '+t.n+(H?', '+H.n:''))+'"><span>'+d+'</span><small'+(S.ex[k]?' style="font-weight:700"':'')+'>'+(S.ex[k]?'+'+esc(fmtk(num(S.ex[k].h)))+'ч':esc(t.s))+'</small></div>'}
   $('cal').innerHTML=h;
   $('minfo').innerHTML=hl.map(([d,n])=>'<div><b>'+d+' '+esc(MN[m-1])+'</b> – '+esc(n)+'</div>').join('')+[...pl].map(n=>'<div>Овој месец: '+esc(n)+' (по '+S.restV+' дена дома)</div>').join('')+(m<=4&&!bajD(y)?'<div>Не е внесен датум за Рамазан Бајрам '+y+'. Внеси го во Подесувања.</div>':'')}
@@ -479,7 +479,7 @@ const keepToday=f=>{const b=base(idx(todayK()));f();S.anc={i:idx(todayK()),ph:b.
 $('rest').addEventListener('change',e=>{keepToday(()=>S.rest=+e.target.value);all()});
 $('restV').addEventListener('change',e=>{keepToday(()=>S.restV=+e.target.value);all()});
 $('pAdd').onclick=()=>{const f=$('pF').value,t=$('pT').value;if(!f||!t||t<f){$('pT').focus();return}
-  keepToday(()=>S.per.push({n:$('pN').value.trim()||'Период на одмор',f,t}));$('pN').value=$('pF').value=$('pT').value='';all()};
+  keepToday(()=>S.per.push({n:$('pN').value.trim()||'Зимски/летен циклус',f,t}));$('pN').value=$('pF').value=$('pT').value='';all()};
 $('perL').addEventListener('click',e=>{const b=e.target.closest('[data-pd]');if(b){keepToday(()=>S.per.splice(+b.dataset.pd,1));all()}});
 $('orth').addEventListener('change',e=>{S.orth=e.target.checked;all()});
 $('cAdd').onclick=()=>{const d=$('cD').value;if(!d){$('cD').focus();return}S.cus.push({d,n:$('cN').value.trim()||'Неработен ден'});$('cN').value=$('cD').value='';all()};
