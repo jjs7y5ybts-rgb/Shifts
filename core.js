@@ -120,6 +120,13 @@ function longDate(k){const i=idx(k);const[y,m,d]=k.split('-').map(Number);return
 function findNext(from,work){for(let i=1;i<=400;i++){const q=fromIdx(idx(from)+i);if(!TY[code(idx(q))].off===work)return q}return null}
 const den=v=>{const n=Math.round(v);return(n<0?'−':'')+String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' ден.'};
 if(!S.vac||!S.vac.y)S.vac={ps:1,y:{}};
+/* година за одмор: почнува на S.vac.rs (стандардно 1 јуни), 26 дена */
+if(!S.vac.rs)S.vac.rs='06-01';
+if(!S.vac.v2){Object.values(S.vac.y).forEach(v=>{if(v&&+v.ent===20)v.ent=26});S.vac.v2=1;save()}
+const vYear=k=>{const y=+k.slice(0,4);return k.slice(5)>=S.vac.rs?y:y-1};
+const vLab=y=>y+'/'+String(y+1).slice(2);
+const vEnd=y=>fromIdx(idx((y+1)+'-'+S.vac.rs)-1);
+const VDEF=()=>({ent:26,car:0,man:[]});
 if(S.pay&&(+S.pay.fs===215||+S.pay.fs===53.8||+S.pay.fs>=500))S.pay.fs=53.81;
 reset();
 

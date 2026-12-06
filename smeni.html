@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-06 14:00">
+<meta name="appv" content="2026-12-06 15:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои смени</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -324,12 +324,13 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
 <div class="sec">
 <details>
 <summary>Подесувања</summary>
-<div class="vr"><span>Денови одмор за годинава</span><input id="vent" type="number" min="0" step="0.5" inputmode="decimal" aria-label="Денови одмор"></div>
+<div class="vr" style="grid-template-columns:minmax(0,1fr) auto"><span>Одморот се ресетира на</span><span style="display:flex;gap:6px"><input id="vrd" type="number" min="1" max="28" inputmode="numeric" aria-label="Ден" style="width:3.4em"><select id="vrm" aria-label="Месец" style="width:7.5em"><option value="01">јануари</option><option value="02">февруари</option><option value="03">март</option><option value="04">април</option><option value="05">мај</option><option value="06">јуни</option><option value="07">јули</option><option value="08">август</option><option value="09">септември</option><option value="10">октомври</option><option value="11">ноември</option><option value="12">декември</option></select></span></div>
+<div class="vr"><span>Денови одмор годишно</span><input id="vent" type="number" min="0" step="0.5" inputmode="decimal" aria-label="Денови одмор"></div>
 <div class="vr"><span>Пренесени од минатата година</span><input id="vcar" type="number" min="0" step="0.5" inputmode="decimal" aria-label="Пренесени денови"></div>
 <div class="vr"><span>Една смена на одмор троши (дена)</span><input id="vps" type="number" min="0" step="0.5" inputmode="decimal" aria-label="Денови по смена"></div>
 <p class="hint">Ако кај вас 12-часовна смена се брои како 1,5 ден одмор, стави 1,5.</p>
 <div style="font-weight:700;margin:16px 0 6px">Искористено пред апликацијата</div>
-<p class="hint">На пример денови земени порано годинава, пред да ги внесуваш смените тука.</p>
+<p class="hint">На пример денови земени порано оваа година за одмор, пред да ги внесуваш смените тука.</p>
 <div class="vaf"><input id="vmn" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Дена" aria-label="Број на денови"><input id="vmt" placeholder="Опис, на пр. јануари" aria-label="Опис"><button id="vma">Додај</button></div>
 </details>
 </div>
@@ -490,26 +491,26 @@ all();
 <script>
 {
 const T=todayK(),TI=idx(T);
-let Y=+T.slice(0,4);
-const yv=()=>{S.vac.y[Y]=Object.assign({ent:20,car:0,man:[]},S.vac.y[Y]);return S.vac.y[Y]};
+let Y=vYear(T);
+const yv=()=>{S.vac.y[Y]=Object.assign(VDEF(),S.vac.y[Y]);return S.vac.y[Y]};
 const ps=()=>num(S.vac.ps)||1;
 const dd=v=>fmtk(+(+v).toFixed(1));
 const dlabel=v=>{const n=+(+v).toFixed(1);return dd(n)+(n===1?' ден':' дена')};
 const full=k=>{const[y,m,d]=k.split('-').map(Number);return DN[wday(idx(k))]+', '+d+' '+MN[m-1]};
-function used(){const out=[];for(const[k,v]of Object.entries(S.ov))if(v==='G'&&k.slice(0,4)==Y){const c=vacCost(idx(k));if(c)out.push(Object.assign({k,t:c.bt},c))}return out.sort((a,b)=>a.k<b.k?-1:1)}
+function used(){const out=[];for(const[k,v]of Object.entries(S.ov))if(v==='G'&&vYear(k)===Y){const c=vacCost(idx(k));if(c)out.push(Object.assign({k,t:c.bt},c))}return out.sort((a,b)=>a.k<b.k?-1:1)}
 function render(){if($('p4').hidden)return;const V=yv(),U=used(),P=ps();
   const taken=U.filter(u=>idx(u.k)<=TI),plan=U.filter(u=>idx(u.k)>TI),man=V.man.reduce((a,m)=>a+num(m.n),0);
   const sd=L=>L.reduce((a,u)=>a+u.d,0),tot=num(V.ent)+num(V.car),dt=sd(taken)+man,dp=sd(plan),left=tot-dt-dp;
-  $('vyt').textContent=Y;
+  $('vyt').textContent=vLab(Y);
   const w=v=>tot>0?Math.max(0,Math.min(100,v/tot*100)):0;
   $('vbal').innerHTML='<div class="sub" style="margin:0 0 6px">'+(left<0?'Преминато за':'Ти остануваат')+'</div><div class="big">'+esc(dd(Math.abs(left)))+'<small>'+(Math.abs(left)===1?'ден':'дена')+'</small></div>'+
-    '<div class="sub">од '+esc(dlabel(num(V.ent)))+(num(V.car)?' + '+esc(dlabel(num(V.car)))+' пренесени':'')+'</div>'+
+    '<div class="sub">од '+esc(dlabel(num(V.ent)))+(num(V.car)?' + '+esc(dlabel(num(V.car)))+' пренесени':'')+' · до '+esc(sdate(vEnd(Y))+' '+vEnd(Y).slice(0,4))+'</div>'+
     '<div class="vbar" role="img" aria-label="Искористено '+esc(dd(dt))+', планирано '+esc(dd(dp))+', остануваат '+esc(dd(left))+'"><i class="t" style="width:'+w(dt)+'%"></i><i class="p" style="width:'+w(dp)+'%"></i></div>'+
     '<div class="vleg"><span class="lt">Искористено '+esc(dd(dt))+'</span><span class="lp">Планирано '+esc(dd(dp))+'</span><span class="lr">Слободно '+esc(dd(Math.max(0,left)))+'</span></div>';
   const item=u=>'<div class="vi"><span><span class="vd" style="background:'+(u.per?TY.G.c:TY[u.t].c)+'"></span>'+esc(full(u.k))+'<small>'+esc(u.per?(u.wk?'Фиксен одмор · 8 ч · 1 ден':'Фиксен одмор · викенд/празник, не се брои'):(inPer(idx(u.k))?'Дополнителен ден · ':'')+TY[u.t].n+' смена · 12 ч · '+dlabel(u.d))+'</small></span><button data-rm="'+u.k+'" aria-label="Откажи">✕</button></div>';
   $('vlp').innerHTML=plan.length?plan.map(item).join(''):'<div class="vem">Нема планирани денови.</div>';
   $('vlt').innerHTML=(taken.length||V.man.length)?taken.map(item).join('')+V.man.map((m,j)=>'<div class="vi"><span>'+esc(m.t||'Рачно внесено')+'<small>'+esc(dlabel(num(m.n)))+'</small></span><button data-mr="'+j+'" aria-label="Избриши">✕</button></div>').join(''):'<div class="vem">Сè уште ништо искористено годинава.</div>';
-  ['ent','car'].forEach(id=>{if(document.activeElement!==$('v'+id))$('v'+id).value=V[id]});if(document.activeElement!==$('vps'))$('vps').value=S.vac.ps;
+  ['ent','car'].forEach(id=>{if(document.activeElement!==$('v'+id))$('v'+id).value=V[id]});if(document.activeElement!==$('vps'))$('vps').value=S.vac.ps;if(document.activeElement!==$('vrd'))$('vrd').value=+S.vac.rs.slice(3);$('vrm').value=S.vac.rs.slice(0,2);
   preview()}
 let pend=[],VM='f',p8=[];
 function preview(){const f=$('vpf').value,t=$('vpt').value;pend=[];p8=[];
@@ -530,12 +531,14 @@ function preview(){const f=$('vpf').value,t=$('vpt').value;pend=[];p8=[];
 $('vpf').addEventListener('change',()=>{if(!$('vpt').value||$('vpt').value<$('vpf').value)$('vpt').value=$('vpf').value;preview()});
 $('vpt').addEventListener('change',preview);
 $('vmode').onclick=e=>{const x=e.target.closest('[data-vm]');if(x){VM=x.dataset.vm;preview()}};
-$('vgo').onclick=()=>{if(!pend.length)return;const P0=pend.slice(),E=new Set(p8);P0.forEach(k=>{S.ov[k]='G';if(E.has(k))S.g8[k]=1;else delete S.g8[k]});Y=+P0[0].slice(0,4);$('vpf').value=$('vpt').value='';window.smeniAll();$('vprev').textContent='Означено. Ќе го видиш и во календарот на смените.';render();$('vgo').disabled=true};
+$('vgo').onclick=()=>{if(!pend.length)return;const P0=pend.slice(),E=new Set(p8);P0.forEach(k=>{S.ov[k]='G';if(E.has(k))S.g8[k]=1;else delete S.g8[k]});Y=vYear(P0[0]);$('vpf').value=$('vpt').value='';window.smeniAll();$('vprev').textContent='Означено. Ќе го видиш и во календарот на смените.';render();$('vgo').disabled=true};
 $('p4').addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){delete S.ov[r.dataset.rm];delete S.g8[r.dataset.rm];window.smeniAll();render()}
   const m=e.target.closest('[data-mr]');if(m){yv().man.splice(+m.dataset.mr,1);save();render()}});
 $('vpy').onclick=()=>{Y--;render()};$('vny').onclick=()=>{Y++;render()};
 ['ent','car'].forEach(id=>$('v'+id).addEventListener('input',e=>{yv()[id]=e.target.value;save();render()}));
 $('vps').addEventListener('input',e=>{S.vac.ps=e.target.value;save();render()});
+const setRs=()=>{const d=Math.min(28,Math.max(1,parseInt($('vrd').value)||1));S.vac.rs=$('vrm').value+'-'+String(d).padStart(2,'0');Y=vYear(T);save();render()};
+$('vrd').addEventListener('change',setRs);$('vrm').addEventListener('change',setRs);
 $('vma').onclick=()=>{const n=num($('vmn').value);if(!(n>0)){$('vmn').focus();return}yv().man.push({n,t:$('vmt').value.trim()});$('vmn').value=$('vmt').value='';save();render()};
 window.vacRender=render;
 }
