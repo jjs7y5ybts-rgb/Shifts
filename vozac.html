@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 23:59">
+<meta name="appv" content="2026-12-06 08:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Возач — совети за почетници</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -33,6 +33,18 @@
 .lst button{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;font:inherit;color:var(--ink);cursor:pointer;min-height:66px}
 .lst button span:first-child{font-size:28px;text-align:center}.lst b{display:block}.lst small{color:var(--mut);font-size:13px}
 .lst .ar{color:var(--mut);font-size:20px}
+.trk{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:14px}
+.trk h3{margin:0 0 10px;font-size:19px;line-height:1.2;display:flex;gap:10px;align-items:center}
+.trk h3 i{font-style:normal;flex:none;width:32px;height:32px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:15px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pair figure{margin:0}.pair svg{display:block;width:100%;height:auto;border-radius:12px}
+.pair figcaption{font-size:13px;color:var(--mut);margin-top:5px;font-weight:500}
+.see{margin-top:12px;display:grid;gap:8px}
+.see div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;font-size:16px;line-height:1.45}
+.see div>b{font-size:13px;color:var(--mut);font-weight:700;padding-top:2px}
+.chk2{font-size:14px;color:var(--mut);margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.lst .nw{font-size:11px;font-weight:700;background:#e8590c;color:#fff;border-radius:99px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+@media(max-width:520px){.pair{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -100,13 +112,79 @@ const mirrors=()=>{let s=car(170,105,0,C.me,'ти');
 const twosec=()=>{let s=line(0,105,W,105,C.line,1,2)+car(250,80,0,C.other)+car(110,80,0,C.me,'ти')+'<rect x="0" y="125" width="'+W+'" height="18" fill="'+C.side+'"/>'+'<rect x="215" y="40" width="5" height="85" fill="#868e96"/>'+txt(218,34,'ориентир',C.txt,10.5);
   s+=line(146,150,215,150,C.ok,0,2.5)+txt(180,168,'„илјада-и-еден, илјада-и-два“',C.ok,11)+txt(180,186,'дојдеш до ориентирот пред „два“ → премногу блиску',C.no,10);return wrap(s)};
 
+/* ---------- ПОГЛЕД ОД СЕДИШТЕТО ---------- */
+const V={sky:dark?'#1d2733':'#cfe3f5',hood:dark?'#123c66':'#1f5fa3',hoodL:dark?'#1d5590':'#3b7cc4',dash:dark?'#0b0d10':'#2b2f36',pil:dark?'#0f1114':'#3a3f47',glass:dark?'#26303b':'#e9f1f8'};
+const VP=[190,58],gx=(X,Z)=>VP[0]+150*X/Z,gy=Z=>VP[1]+170/Z;
+// линија на патот паралелна со колата (X = метри десно од очите)
+const gline=(X,col,w)=>{const p=[40,20,10,6,4,3,2.4,2,1.6].map(Z=>gx(X,Z).toFixed(1)+','+gy(Z).toFixed(1));return'<polyline points="'+p.join(' ')+'" fill="none" stroke="'+(col||'#fff')+'" stroke-width="'+(w||4)+'" stroke-linecap="round"/>'};
+const hood='<path d="M0 210 L0 175 Q60 146 120 140 L300 140 Q330 142 340 150 L340 210 Z" fill="'+V.hood+'"/><path d="M120 140 L300 140 Q330 142 340 150 L340 156 Q300 147 210 146 Q150 146 104 150 Z" fill="'+V.hoodL+'" opacity=".7"/><line x1="210" y1="146" x2="214" y2="185" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>';
+const dashb='<path d="M0 186 Q170 174 340 186 L340 210 L0 210 Z" fill="'+V.dash+'"/><circle cx="96" cy="206" r="26" fill="none" stroke="'+(dark?'#3a3f47':'#5c636e')+'" stroke-width="7"/>';
+const pillars='<path d="M0 0 L22 0 L62 178 L40 182 L0 170 Z" fill="'+V.pil+'"/><path d="M322 0 L340 0 L340 178 L332 178 Z" fill="'+V.pil+'"/><rect x="0" y="0" width="340" height="9" fill="'+V.pil+'"/>';
+const lmir=(inner)=>'<g><rect x="4" y="104" width="50" height="34" rx="9" fill="'+V.pil+'"/><rect x="8" y="108" width="42" height="26" rx="6" fill="'+V.glass+'"/>'+(inner||'')+'</g>';
+const ground=b=>'<svg viewBox="0 0 340 210" role="img" font-family="Rubik,system-ui,sans-serif"><rect width="340" height="210" fill="'+C.road+'"/><rect width="340" height="'+VP[1]+'" fill="'+V.sky+'"/>'+b+'</svg>';
+const mark=(x,y,t,a,dy)=>'<circle cx="'+x+'" cy="'+y+'" r="11" fill="none" stroke="#ffd43b" stroke-width="3"/>'+(t?'<text x="'+x+'" y="'+(y+(dy||-17))+'" font-size="12" font-weight="800" text-anchor="'+(a||'middle')+'" fill="#ffd43b" paint-order="stroke" stroke="#000" stroke-opacity=".55" stroke-width="3">'+esc(t)+'</text>':'');
+const fpv=(lines,extra)=>()=>ground(lines+hood+dashb+pillars+(extra||''));
+/* одозгора, мала сцена: лента со линии */
+const lane=(b)=>wrap('<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="'+C.road+'"/>'+b);
+const dim=(x1,y1,x2,y2,t,ty)=>line(x1,y1,x2,y2,'#ffd43b',0,2.5)+line(x1-4,y1,x1+4,y1,'#ffd43b',0,2.5)+line(x2-4,y2,x2+4,y2,'#ffd43b',0,2.5)+txt((x1+x2)/2+(ty?0:8),ty||((y1+y2)/2+4),t,'#e8590c',11,ty?'middle':'start');
+const dimH=(x1,x2,y,t)=>line(x1,y,x2,y,'#e8590c',0,2.5)+line(x1,y-5,x1,y+5,'#e8590c',0,2.5)+line(x2,y-5,x2,y+5,'#e8590c',0,2.5)+txt((x1+x2)/2,y-8,t,'#e8590c',11);
+const TR=[
+ {t:'Колку си од десниот раб',
+  fp:fpv(gline(0.28,'#fff',5)+gline(-2.6,'#fff',3),mark(210,141,'средина на хаубата')),
+  td:()=>lane(line(0,150,W,150,'#fff',0,4)+car(170,128,0,C.me,'ти')+dim(250,144,250,150,'')+txt(258,170,'≈ 20–30 cm',C.path,12,'start')),
+  see:'Десната линија (или ивичникот) изгледа дека влегува под хаубата <b>точно на средината</b>.',
+  mean:'Десните тркала се на околу <b>20–30 cm</b> од линијата. Ако е лево од средината: си на линијата.',
+  tip:'За возење во средина на лента, десната линија треба да е кај <b>десниот раб на хаубата</b>, не на средина.'},
+ {t:'Колку си од левиот раб',
+  fp:fpv(gline(-0.35,'#fff',5)+gline(2.8,'#fff',3),mark(166,141,'¼ од лево','end')),
+  td:()=>lane(line(0,70,W,70,'#fff',0,4)+car(170,92,0,C.me,'ти')+dim(110,70,110,76,'')+txt(118,64,'≈ 20–30 cm',C.path,12,'start')),
+  see:'Левата линија изгледа дека влегува под хаубата на околу <b>една четвртина</b> од левиот раб.',
+  mean:'Левите тркала се на околу <b>20–30 cm</b> од линијата.',
+  tip:'Возачот седи лево, па левата страна на колата е многу поблиску до тебе отколку што изгледа.'},
+ {t:'Колку имаш напред',
+  fp:fpv(gline(-2.6,'#fff',3)+gline(3,'#fff',3)+'<line x1="40" y1="139" x2="330" y2="139" stroke="#fff" stroke-width="6"/>',mark(240,138,'исчезнува под хаубата')),
+  td:()=>lane(car(140,105,0,C.me,'ти')+line(260,30,260,180,'#fff',0,6)+dimH(175,260,60,'≈ 1,5–2 m')),
+  see:'Линијата (или браникот на колата пред тебе) <b>штотуку исчезна</b> под предниот раб на хаубата.',
+  mean:'Имаш уште околу <b>1,5–2 m</b> до неа. Ако сакаш блиску: продолжи уште малку, полека.',
+  tip:'Ова е твојата „мртва зона“ напред. Измери ја еднаш со шише: вози додека шишето не исчезне, излези и измери.'},
+ {t:'Застани точно на стоп-линија',
+  fp:()=>ground('<polygon points="0,58 60,58 0,140" fill="'+C.road+'"/>'+'<line x1="0" y1="125" x2="64" y2="110" stroke="#fff" stroke-width="5"/>'+gline(3,'#fff',3)+hood+dashb+pillars+lmir('<rect x="8" y="122" width="42" height="12" fill="'+C.road+'"/>')+'<line x1="0" y1="140" x2="56" y2="140" stroke="#fff" stroke-width="5"/>'+mark(30,140,'под огледалото','start',22)),
+  td:()=>lane(car(150,105,0,C.me,'ти')+line(185,20,185,190,'#fff',0,6)+txt(185,14,'стоп-линија','#fff',11)+txt(150,160,'браникот е на линијата',C.ok,12)),
+  see:'Гледај низ <b>левиот прозорец</b>: линијата е порамнета со <b>долниот раб на левото огледало</b>.',
+  mean:'Предниот браник е приближно <b>на самата линија</b>. Застани.',
+  tip:'Корисно на семафор, на стоп-знак и на испит за возачка.'},
+ {t:'Колку имаш назад (рикверц)',
+  fp:()=>ground('<rect width="340" height="210" fill="'+V.glass+'"/>'+'<rect x="20" y="20" width="300" height="170" rx="40" fill="'+V.pil+'"/><rect x="30" y="30" width="280" height="150" rx="32" fill="'+C.road+'"/>'+
+    '<path d="M200 30 L310 30 L310 180 L170 180 Q190 110 200 30 Z" fill="'+V.hood+'"/><ellipse cx="205" cy="160" rx="34" ry="20" fill="#16181c"/><ellipse cx="205" cy="160" rx="14" ry="8" fill="#868e96"/>'+
+    '<line x1="40" y1="158" x2="236" y2="166" stroke="#fff" stroke-width="7"/>'+mark(205,162,'линијата стигна до тркалото','end',-24)),
+  td:()=>lane(car(170,105,0,C.me,'ти')+line(150,20,150,190,'#fff',0,6)+txt(170,160,'задното тркало е на линијата',C.ok,12)+dimH(135,150,62,'≈ 80 cm')),
+  see:'<b>Наведни го левото огледало надолу.</b> Кога линијата позади ќе стигне до <b>задното тркало</b> во огледалото…',
+  mean:'…задното тркало е на линијата. Задниот браник е уште околу <b>80 cm</b> подалеку назад.',
+  tip:'Огледалото пак врати го горе после паркирањето.'},
+ {t:'Свртување десно без да качиш ивичник',
+  td:()=>wrap('<rect width="'+W+'" height="'+H+'" fill="'+C.road+'"/><path d="M200 210 L200 130 Q200 110 220 110 L340 110 L340 210 Z" fill="'+C.side+'"/><path d="M200 210 L200 130 Q200 110 220 110 L340 110" fill="none" stroke="'+C.curb+'" stroke-width="4"/>'+car(150,140,-90,C.me,'',1)+car(176,102,-45,C.me,'ти')+path('M150 120 Q160 100 200 92')+mark(205,118,'')+txt(258,84,'аголот е кај',C.path,11)+txt(258,98,'десното огледало',C.path,11)),
+  see:'Не вртувај штом стигнеш до аголот. Почни да вртиш дури кога <b>аголот на ивичникот е кај десното огледало</b> (кај твоето рамо).',
+  mean:'Задните тркала секогаш сечат <b>повнатре</b> од предните. Ако вртиш рано, задното десно тркало ќе го качи ивичникот.',
+  tip:'Истото важи лево и при паркирање во место: задниот дел оди повнатре.'},
+ {t:'Дали ќе поминам низ тесно?',
+  td:()=>wrap('<rect width="'+W+'" height="'+H+'" fill="'+C.road+'"/>'+car(70,105,0,C.other)+'<rect x="110" y="40" width="120" height="22" rx="4" fill="'+C.side+'"/><rect x="110" y="148" width="120" height="22" rx="4" fill="'+C.side+'"/>'+car(170,105,0,C.me,'ти')+'<rect x="176" y="83" width="9" height="6" rx="2" fill="'+C.me+'"/><rect x="176" y="121" width="9" height="6" rx="2" fill="'+C.me+'"/>'+mark(180,86,'огледала = најшироко','middle',-12)),
+  see:'Најширокиот дел на колата се <b>огледалата</b>.',
+  mean:'Ако огледалото поминува покрај пречката, поминува и цела кола. Во многу тесно: <b>склопи ги огледалата</b> и оди со одење.',
+  tip:'Кај комбиња и високи коли, внимавај и на висината и на страничниот раб горе.'}
+];
+/* огледало во паралелно паркирање: двата фара од колата позади */
+const parMirror=()=>ground('<rect width="340" height="210" fill="'+V.glass+'"/><rect x="20" y="20" width="300" height="170" rx="40" fill="'+V.pil+'"/><rect x="30" y="30" width="280" height="150" rx="32" fill="'+V.sky+'"/><rect x="30" y="110" width="280" height="70" fill="'+C.road+'"/>'+
+  '<path d="M240 30 L310 30 L310 180 L220 180 Q236 100 240 30 Z" fill="'+V.hood+'"/>'+
+  '<rect x="70" y="86" width="120" height="56" rx="14" fill="'+C.other+'"/><rect x="84" y="92" width="92" height="20" rx="6" fill="'+V.glass+'" opacity=".7"/><circle cx="86" cy="128" r="8" fill="#fff3bf"/><circle cx="174" cy="128" r="8" fill="#fff3bf"/>'+
+  mark(86,128,'')+mark(174,128,'двата фара','start',-16));
 /* ---------- СОДРЖИНА ---------- */
 const FIGS={side0:[side(0),'Од седиштето не го гледаш патот непосредно пред хаубата — кај повеќето коли тоа е околу 1–2 m. Затоа се калибрира (подолу).'],side1:[side(1),'Позади е уште полошо: ниски столпчиња, ивичници и деца не се гледаат. Огледала + свртување + сензори/камера.'],mir:[mirrors,'Зелено = што покриваат страничните огледала, портокалово = внатрешното, црвено = мртви агли.'],two:[twosec,'Правило 2 секунди: кога колата пред тебе ќе помине ориентир, броиш до два. На дожд — 4 секунди.']};
 const L=[
+{id:'trk',ic:'🎯',t:'Трикови: што гледаш од седиштето',sub:'Каде е линијата на хаубата и во огледалото',nw:1,tricks:TR},
 {id:'par',ic:'🅿️',t:'Паралелно паркирање',sub:'Чекор по чекор со слики',steps:PAR,tx:[
  'Најди место барем <b>1,5 пати подолго од твојата кола</b> (за почеток побарај и подолго). Вклучи трепкач десно. Застани паралелно со колата пред местото, на <b>50 cm – 1 m</b> странично, со <b>задните браници порамнети</b>.',
  'Провери огледала и наоколу. <b>Многу полека</b> назад (само на квачило/кочница) и <b>волан целосно десно</b>. Задниот дел ќе почне да влегува кон ивичникот.',
- 'Застани кога колата е под околу <b>45°</b>. Ориентир: во <b>левото огледало</b> ги гледаш <b>двата фара</b> од колата позади (или десното задно тркало е близу до ивичникот).',
+ 'Застани кога колата е под околу <b>45°</b>. Ориентир: во <b>левото огледало</b> ги гледаш <b>двата фара</b> од колата позади (слика подолу), или десното задно тркало е близу до ивичникот.',
  '<b>Исправи го воланот</b> (околу 1,5 круг) и продолжи <b>право назад</b> додека твојот преден десен агол не го помине задниот браник на колата напред.',
  '<b>Волан целосно лево</b> и полека назад. Предниот дел влегува, колата се исправа паралелно со ивичникот. Гледај го растојанието до колата позади.',
  '<b>Исправи</b> го воланот и малку напред да се центрираш. Идеално: <b>20–30 cm</b> од ивичникот, со простор напред и назад.'],
@@ -128,7 +206,7 @@ const L=[
  '<h3>Напред</h3><ol><li>Стави шише/конус на земја. Вози полека кон него додека не <b>исчезне под хаубата</b> — запри.</li><li>Излези и измери колку има од браникот до шишето. Тоа е твојата „мртва зона“ напред (често 1–2 m).</li><li>Ориентир: кога браникот/тркалата на колата пред тебе исчезнуваат под хаубата — уште имаш приближно толку.</li></ol>',
  {f:'side1'},
  '<h3>Назад</h3><ul><li>Сензорите: кога почнат <b>непрекинато</b> да пиштат — обично има уште ~30 cm.</li><li>Без сензори: во страничните огледала, кога <b>фаровите на колата позади почнат да исчезнуваат</b>, си блиску. Калибрирај со шише исто како напред.</li><li>Секогаш и поглед преку рамо — камерата не гледа сè.</li></ul>',
- '<h3>Десна страна (ивичник)</h3><ul><li>Наведни го десното огледало надолу: кога ивичникот ја допира <b>долната ивица</b> на огледалото, си на околу 20–30 cm (провери кај твојата кола).</li><li>Во возење: десниот раб на патот да изгледа дека поминува отприлика низ <b>средината на хаубата</b> — тогаш си убаво во средина на лентата. Ако е кај десниот раб на хаубата — премногу си десно.</li></ul>',
+ '<h3>Десна страна (ивичник)</h3><ul><li>Наведни го десното огледало надолу: кога ивичникот ја допира <b>долната ивица</b> на огледалото, си на околу 20–30 cm (провери кај твојата кола).</li><li>Во возење: ако десната линија изгледа дека влегува под <b>средината на хаубата</b>, си блиску до неа (околу 20–30 cm). За средина на лентата, таа треба да е кај <b>десниот раб на хаубата</b>. Види „Трикови“.</li></ul>',
  '<h3>Лева страна</h3><p>Кај повеќето коли: <b>левиот раб на хаубата</b> е многу блиску до левиот раб на колата. Ако средната линија изгледа дека е кај левото тркало/раб на хаубата — тоа е речиси самата граница.</p>'],
  tips:['Запиши ги твоите ориентири во „Мои мерки“ — по 2–3 вежби ќе ти станат природни.']},
 {id:'back',ic:'🔙',t:'Возење во рикверц',sub:'Право и со вртење',body:[
@@ -152,12 +230,14 @@ const CKL=['Седиште и наслон подесени','Внатрешно
 /* ---------- ПРИКАЗ ---------- */
 function home(){const n=L.filter(x=>ST.done[x.id]).length;
   $('app').innerHTML='<a class="back" href="./">‹ Почетна</a><h1>Возач</h1><div class="hero"><div style="opacity:.9">Паркирање, простор и сигурно возење</div><div class="big" style="font-size:38px">'+n+' / '+L.length+'</div><div class="sub">совладани</div></div>'+
-  '<div class="lst">'+L.map(x=>'<button data-l="'+x.id+'"><span>'+x.ic+'</span><span><b>'+esc(x.t)+(ST.done[x.id]?' ✓':'')+'</b><small>'+esc(x.sub)+'</small></span><span class="ar">›</span></button>').join('')+'</div>'+
+  '<div class="lst">'+L.map(x=>'<button data-l="'+x.id+'"><span>'+x.ic+'</span><span><b>'+esc(x.t)+(ST.done[x.id]?' ✓':'')+(x.nw&&!ST.done[x.id]?'<span class="nw">ново</span>':'')+'</b><small>'+esc(x.sub)+'</small></span><span class="ar">›</span></button>').join('')+'</div>'+
   '<p class="hint" style="margin-top:14px">Ориентирите се приближни и зависат од колата. Секогаш прво вежбај на празен паркинг, а во автошкола следи ги упатствата на инструкторот.</p>';
   window.scrollTo(0,0)}
 let si=0;
 function lesson(id){const x=L.find(y=>y.id===id);let h='<button class="back" id="bk">‹ Назад</button><h1>'+x.ic+' '+esc(x.t)+'</h1>';
   if(x.steps){h+='<div class="stepper card" style="padding:10px"><div id="sv"></div><div class="sbar" id="sb"></div><div class="step" style="margin-top:8px"><span class="n" id="sn"></span><p id="st"></p></div><div class="nav2"><button class="btn sec" style="margin:0" id="sp">‹ Назад</button><button class="btn" style="margin:0" id="sx">Следно ›</button></div></div>'}
+  if(x.tricks)h+='<p class="hint" style="margin-top:0">Од седиштето на возачот. Ориентирите се приближни и зависат од колата и висината на седиштето: провери ги еднаш на празен паркинг со шише или конус, па запиши ги во „Мои мерки“.</p>'+x.tricks.map((k,i)=>'<div class="trk"><h3><i>'+(i+1)+'</i>'+esc(k.t)+'</h3><div class="pair">'+(k.fp?'<figure>'+k.fp()+'<figcaption>👀 Што гледаш</figcaption></figure>':'')+'<figure>'+k.td()+'<figcaption>🗺 Што значи (одозгора)</figcaption></figure></div><div class="see"><div><b>ГЛЕДАШ</b><span>'+k.see+'</span></div><div><b>ЗНАЧИ</b><span>'+k.mean+'</span></div></div>'+(k.tip?'<div class="chk2">💡 '+k.tip+'</div>':'')+'</div>').join('');
+  if(x.id==='par')h+='<div class="trk"><h3><i>🪞</i>Чекор 3: што гледаш во левото огледало</h3><div class="pair"><figure>'+parMirror()+'<figcaption>👀 Левото огледало</figcaption></figure><figure>'+PAR[2]()+'<figcaption>🗺 Колата е под ~45°</figcaption></figure></div><div class="see"><div><b>ГЛЕДАШ</b><span>Во левото огледало ги гледаш <b>двата фара</b> од колата позади.</span></div><div><b>ЗНАЧИ</b><span>Си под околу 45°. Исправи го воланот и продолжи право назад.</span></div></div></div>';
   if(x.body)h+='<div class="body">'+x.body.map((b,k)=>typeof b==='string'?b:'<button class="figb" data-f="'+b.f+'" data-k="'+k+'" aria-expanded="false">🖼 Прикажи слика</button><div class="figv" id="fv'+k+'" hidden></div>').join('')+'</div>';
   if(x.me)h+='<div class="card"><b>Мои ориентири</b>'+ME.map(([k,t,p])=>'<label class="f">'+esc(t)+'<input data-me="'+k+'" value="'+esc(ST.me[k]||'')+'" placeholder="'+esc(p)+'"></label>').join('')+'<p class="hint">Се зачувува автоматски.</p></div><div class="card"><b>Пред тргнување</b><div style="margin-top:6px">'+CKL.map((t,i)=>'<label class="ck"><input type="checkbox" data-ck="'+i+'"'+(ST.ck[i]?' checked':'')+'><span>'+esc(t)+'</span></label>').join('')+'</div><button class="btn sec" id="ckr">Исчисти</button></div>';
   if(x.tips)h+=x.tips.map((t,i)=>'<div class="tip">'+(i?'':'<b>💡 Совети</b>')+esc(t)+'</div>').join('');
