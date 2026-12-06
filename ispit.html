@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-06 06:00">
+<meta name="appv" content="2026-12-06 07:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Испит: гасни турбини</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -165,7 +165,6 @@ function drawHome(){
   '<div class="lab">Број на прашања</div><div class="seg" id="sn">'+[20,40,'all'].map(v=>'<button data-v="'+v+'" aria-pressed="'+(String(ST.n)===String(v))+'">'+(v==='all'?'Сите ('+P.length+')':v)+'</button>').join('')+'</div>'+
   (ST.part==='t'&&ST.mod==='mix'?'<p class="hint">Во миксот околу 60% од прашањата се од модулите за гасни турбини (видови и состав, експлоатација, одржување), а останатите од другите модули.</p>':'')+
   '<button class="big" id="go">Почни</button>'+
-  '<a class="big sec2" href="karticki.html" style="display:grid;place-items:center;text-decoration:none">🃏 Картички: 5 минути дневно</a>'+
   (wr.length?'<button class="big sec2" id="gw">Вежбај ги грешените ('+wr.length+')</button>':'')+
   '<div class="stat"><div>Последен<b>'+(last?last.pc+'%':'—')+'</b>'+(last?esc(last.d)+(last.s?' · ⏱ '+mmss(last.s):''):'')+'</div><div>Одржани кругови<b>'+tests+'</b>грешените се бришат кога ќе одговориш точно</div></div>';
   $('sp').onclick=e=>{const b=e.target.closest('[data-v]');if(b){ST.part=b.dataset.v;save();drawHome()}};
