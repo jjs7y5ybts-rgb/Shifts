@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-06 18:00">
+<meta name="appv" content="2026-12-06 19:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Што гледаме вечерва?</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -149,6 +149,8 @@ $('tg').onclick=e=>{const b=e.target.closest('[data-v]');if(b){TG=b.dataset.v;$(
 $('tq').addEventListener('input',topUI);
 $('tl').addEventListener('click',e=>{const b=e.target.closest('[data-ta]');if(!b)return;const r=TOP.find(x=>x[0]===b.dataset.ta);if(r){F.list.push(fromTop(r));save();all();topUI()}});
 if(!F.seeded){if(!F.list.length)TOP.forEach(r=>F.list.push(fromTop(r)));F.seeded=1;save()}
+// еднаш: сите нови наслови од топ листата во листата за гледање
+if(!F.seeded2){TOP.forEach(r=>{if(!inList(r[0]))F.list.push(fromTop(r))});F.seeded2=1;save()}
 function all(){hero();filters();list();done()}
 $('nmood').innerHTML=chipsHTML(MOODS,NM);$('nwho').innerHTML=chipsHTML(WHO,NW);all();topUI();
 }
