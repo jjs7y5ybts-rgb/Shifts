@@ -15,14 +15,15 @@ const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?
 const TY={D:{n:'Дневна',s:'Ден',c:'#f5b301',dk:1},N:{n:'Ноќна',s:'Ноќ',c:'#4b4ee0'},R:{n:'Дома',s:'дома',c:'#8b949e',off:1},G:{n:'Слободен ден',s:'слоб.',c:'#119c94',off:1},B:{n:'Боледување',s:'бол.',c:'#c2417a',off:1}};
 const DEF=()=>({t:{D:['07:00','19:00'],N:['19:00','07:00']},rest:3,restV:2,anc:{i:idx(todayK()),ph:'D'},per:[],ov:{},ex:{},orth:false,cus:[],baj:{},vac:{ps:1,y:{}},pay:{b:'',y:'',mt:0.5,mx:20,la:10932,fs:53.81,fm:{},k:{wD:1,wN:1.35,sD:1.5,sN:1.85,hD:2.5,hN:2.85,xD:3,xN:3.35,oD:1,eD:1}}});
 let S;try{S=JSON.parse(localStorage.getItem('smeni-v2'))}catch(e){}
-S=Object.assign(DEF(),S&&S.t?S:{});S.pay=Object.assign(DEF().pay,S.pay);S.ex=S.ex||{};S.baj=S.baj||{};S.pay.k=Object.assign(DEF().pay.k,S.pay.k);
+S=Object.assign(DEF(),S&&S.t?S:{});S.pay=Object.assign(DEF().pay,S.pay);S.ex=S.ex||{};S.baj=S.baj||{};S.g8=S.g8||{};S.pay.k=Object.assign(DEF().pay.k,S.pay.k);
 const save=()=>{try{localStorage.setItem('smeni-v2',JSON.stringify(S))}catch(e){}};
 
 /* ---- периоди и циклус ---- */
 const inPer=i=>S.per.find(p=>p.f&&p.t&&idx(p.f)<=i&&i<=idx(p.t));
 const restLen=i=>inPer(i)?S.restV:S.rest;
-// Цена на ден одмор (G): во зимски/летен период пон–пет без празници = 8 ч и 1 ден; надвор = смената, 12 ч и „ps“ дена.
-const vacCost=i=>{if(code(i)!=='G')return null;const bt=base(i).t;if(inPer(i)){const w=wday(i),wk=w>0&&w<6&&!hol(fromIdx(i));return{m:wk?480:0,d:wk?1:0,per:1,wk,bt}}return'DN'.includes(bt)?{m:720,d:num(S.vac.ps)||1,per:0,wk:1,bt}:null};
+// Цена на ден одмор (G): фиксен одмор во зимски/летен период (S.g8) = пон–пет без празници, 8 ч и 1 ден;
+// сите други (и дополнителни денови во периодот) = смената, 12 ч и „ps“ дена.
+const vacCost=i=>{if(code(i)!=='G')return null;const bt=base(i).t;if(S.g8[fromIdx(i)]&&inPer(i)){const w=wday(i),wk=w>0&&w<6&&!hol(fromIdx(i));return{m:wk?480:0,d:wk?1:0,per:1,wk,bt}}return'DN'.includes(bt)?{m:720,d:num(S.vac.ps)||1,per:0,wk:1,bt}:null};
 let C,fw,bw;
 function reset(){C=new Map();HC={};const A=S.anc.i,ph=S.anc.ph;let s;
   if(ph==='D')s={t:'D'};else if(ph==='N')s={t:'N'};else{const j=+ph.slice(1);s={t:'R',r:j,L:Math.max(j,restLen(A-j+1))}}

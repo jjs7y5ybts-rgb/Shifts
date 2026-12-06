@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-06 13:00">
+<meta name="appv" content="2026-12-06 14:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои смени</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -127,6 +127,10 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
 .vtwo label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 .vtwo input{background:var(--bg)}
 .vprev{margin:12px 0;font-size:15px}
+.vmode{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.vmode button{font:inherit;font-size:14.5px;line-height:1.3;text-align:left;min-height:56px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.vmode button small{display:block;color:var(--mut);font-size:12.5px}
+.vmode button[aria-pressed=true]{border:2px solid #119c94;font-weight:700}
 .vprev b{font-size:18px}
 .vgo{width:100%;background:var(--tl);color:#fff;border:0;font-weight:500}
 .vgo:disabled{opacity:.45}
@@ -308,6 +312,7 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
       <label>Од<input type="date" id="vpf"></label>
       <label>До<input type="date" id="vpt"></label>
     </div>
+    <div class="vmode" id="vmode" hidden><button type="button" data-vm="f" aria-pressed="true">Фиксен одмор<small>8 ч · пон–пет, без празници</small></button><button type="button" data-vm="x" aria-pressed="false">Дополнителни денови<small>12 ч · по смена</small></button></div>
     <div class="vprev" id="vprev">Избери од кога до кога, па ќе ти кажам колку дена од одморот ќе потрошиш.</div>
     <button class="vgo" id="vgo" disabled>Означи како одмор</button>
   </div>
@@ -466,7 +471,7 @@ document.querySelectorAll('.nm').forEach(b=>b.onclick=()=>mv(1));
 $('cal').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c)setSel(c.dataset.k)});
 $('cal').addEventListener('keydown',e=>{const c=e.target.closest('[data-k]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setSel(c.dataset.k)}});
 $('ovr').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;
-  if(!o||S.ov[sel]===o||base(idx(sel)).t===o)delete S.ov[sel];else S.ov[sel]=o;all()});
+  delete S.g8[sel];if(!o||S.ov[sel]===o||base(idx(sel)).t===o)delete S.ov[sel];else S.ov[sel]=o;all()});
 $('anc').addEventListener('change',e=>{S.anc={i:idx(todayK()),ph:e.target.value};all()});
 [['dS','D',0],['dE','D',1],['nS','N',0],['nE','N',1]].forEach(([id,k,j])=>$(id).addEventListener('change',e=>{if(e.target.value){S.t[k][j]=e.target.value;all()}}));
 const keepToday=f=>{const b=base(idx(todayK()));f();S.anc={i:idx(todayK()),ph:b.t==='R'?'R'+b.r:b.t}};
@@ -501,30 +506,32 @@ function render(){if($('p4').hidden)return;const V=yv(),U=used(),P=ps();
     '<div class="sub">од '+esc(dlabel(num(V.ent)))+(num(V.car)?' + '+esc(dlabel(num(V.car)))+' пренесени':'')+'</div>'+
     '<div class="vbar" role="img" aria-label="Искористено '+esc(dd(dt))+', планирано '+esc(dd(dp))+', остануваат '+esc(dd(left))+'"><i class="t" style="width:'+w(dt)+'%"></i><i class="p" style="width:'+w(dp)+'%"></i></div>'+
     '<div class="vleg"><span class="lt">Искористено '+esc(dd(dt))+'</span><span class="lp">Планирано '+esc(dd(dp))+'</span><span class="lr">Слободно '+esc(dd(Math.max(0,left)))+'</span></div>';
-  const item=u=>'<div class="vi"><span><span class="vd" style="background:'+(u.per?TY.G.c:TY[u.t].c)+'"></span>'+esc(full(u.k))+'<small>'+esc(u.per?(u.wk?'Во период · 8 ч · 1 ден':'Во период · викенд/празник, не се брои'):TY[u.t].n+' смена · 12 ч · '+dlabel(u.d))+'</small></span><button data-rm="'+u.k+'" aria-label="Откажи">✕</button></div>';
+  const item=u=>'<div class="vi"><span><span class="vd" style="background:'+(u.per?TY.G.c:TY[u.t].c)+'"></span>'+esc(full(u.k))+'<small>'+esc(u.per?(u.wk?'Фиксен одмор · 8 ч · 1 ден':'Фиксен одмор · викенд/празник, не се брои'):(inPer(idx(u.k))?'Дополнителен ден · ':'')+TY[u.t].n+' смена · 12 ч · '+dlabel(u.d))+'</small></span><button data-rm="'+u.k+'" aria-label="Откажи">✕</button></div>';
   $('vlp').innerHTML=plan.length?plan.map(item).join(''):'<div class="vem">Нема планирани денови.</div>';
   $('vlt').innerHTML=(taken.length||V.man.length)?taken.map(item).join('')+V.man.map((m,j)=>'<div class="vi"><span>'+esc(m.t||'Рачно внесено')+'<small>'+esc(dlabel(num(m.n)))+'</small></span><button data-mr="'+j+'" aria-label="Избриши">✕</button></div>').join(''):'<div class="vem">Сè уште ништо искористено годинава.</div>';
   ['ent','car'].forEach(id=>{if(document.activeElement!==$('v'+id))$('v'+id).value=V[id]});if(document.activeElement!==$('vps'))$('vps').value=S.vac.ps;
   preview()}
-let pend=[];
-function preview(){const f=$('vpf').value,t=$('vpt').value;pend=[];
-  if(!f||!t){$('vgo').disabled=true;return}
+let pend=[],VM='f',p8=[];
+function preview(){const f=$('vpf').value,t=$('vpt').value;pend=[];p8=[];
+  if(!f||!t){$('vgo').disabled=true;$('vmode').hidden=true;return}
   if(t<f){$('vprev').textContent='Датумот „до“ е пред „од“.';$('vgo').disabled=true;return}
   const a=idx(f),b=idx(t);if(b-a>366){$('vprev').textContent='Избери пократок период.';$('vgo').disabled=true;return}
-  let off=0,already=0,ns=0,nw=0,nf=0;const P=ps();
+  let off=0,already=0,ns=0,nw=0,nf=0,anyP=0;const P=ps();
+  for(let i=a;i<=b;i++)if(inPer(i))anyP=1;$('vmode').hidden=!anyP;$('vmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.vm===VM));
   for(let i=a;i<=b;i++){const k=fromIdx(i),bt=base(i).t,sh=bt==='D'||bt==='N';if(S.ov[k]==='G'){already++;continue}
-    if(inPer(i)){const w=wday(i);if(w>0&&w<6&&!hol(k)){pend.push(k);nw++}else if(sh){pend.push(k);nf++}else off++}
+    if(inPer(i)&&VM==='f'){const w=wday(i);p8.push(k);if(w>0&&w<6&&!hol(k)){pend.push(k);nw++}else if(sh){pend.push(k);nf++}else{p8.pop();off++}}
     else if(sh){pend.push(k);ns++}else off++}
   const cost=ns*P+nw,parts=[];
-  if(nw)parts.push('<b>'+nw+(nw===1?' работен ден':' работни дена')+'</b> во зимскиот/летниот период (пон–пет, по 8 ч)');
-  if(ns)parts.push('<b>'+ns+' '+(ns===1?'смена':'смени')+'</b> надвор од периодот (по 12 ч)');
-  $('vprev').innerHTML=pend.length?'Ќе потрошиш <b>'+esc(dlabel(cost))+'</b>: '+parts.join(' и ')+'.'+(nf?' Викенди и празници во периодот не се бројат ('+nf+(nf===1?' смена':' смени')+' ќе стојат како одмор).':'')+(off?' Другите '+off+' дена си и онака дома.':'')+(already?' ('+already+' веќе се означени.)':'')
+  if(nw)parts.push('<b>'+nw+(nw===1?' работен ден':' работни дена')+'</b> фиксен одмор (пон–пет, по 8 ч)');
+  if(ns)parts.push('<b>'+ns+' '+(ns===1?'смена':'смени')+'</b> по 12 ч');
+  $('vprev').innerHTML=pend.length?'Ќе потрошиш <b>'+esc(dlabel(cost))+'</b>: '+parts.join(' и ')+'.'+(nf?' Викенди и празници во фиксниот одмор не се бројат ('+(nf===1?'1 смена ќе стои':nf+' смени ќе стојат')+' како одмор).':'')+(off?(off===1?' Еден ден си и онака дома.':' Другите '+off+' дена си и онака дома.'):'')+(already?' ('+already+' веќе се означени.)':'')
     :(already?'Сите денови во овој период веќе се означени како одмор.':'Во овој период нема што да се означи, сите денови си дома.');
   $('vgo').disabled=!pend.length}
 $('vpf').addEventListener('change',()=>{if(!$('vpt').value||$('vpt').value<$('vpf').value)$('vpt').value=$('vpf').value;preview()});
 $('vpt').addEventListener('change',preview);
-$('vgo').onclick=()=>{if(!pend.length)return;const P0=pend.slice();P0.forEach(k=>S.ov[k]='G');Y=+P0[0].slice(0,4);$('vpf').value=$('vpt').value='';window.smeniAll();$('vprev').textContent='Означено. Ќе го видиш и во календарот на смените.';render();$('vgo').disabled=true};
-$('p4').addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){delete S.ov[r.dataset.rm];window.smeniAll();render()}
+$('vmode').onclick=e=>{const x=e.target.closest('[data-vm]');if(x){VM=x.dataset.vm;preview()}};
+$('vgo').onclick=()=>{if(!pend.length)return;const P0=pend.slice(),E=new Set(p8);P0.forEach(k=>{S.ov[k]='G';if(E.has(k))S.g8[k]=1;else delete S.g8[k]});Y=+P0[0].slice(0,4);$('vpf').value=$('vpt').value='';window.smeniAll();$('vprev').textContent='Означено. Ќе го видиш и во календарот на смените.';render();$('vgo').disabled=true};
+$('p4').addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r){delete S.ov[r.dataset.rm];delete S.g8[r.dataset.rm];window.smeniAll();render()}
   const m=e.target.closest('[data-mr]');if(m){yv().man.splice(+m.dataset.mr,1);save();render()}});
 $('vpy').onclick=()=>{Y--;render()};$('vny').onclick=()=>{Y++;render()};
 ['ent','car'].forEach(id=>$('v'+id).addEventListener('input',e=>{yv()[id]=e.target.value;save();render()}));
