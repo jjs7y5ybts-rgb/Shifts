@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-06 07:00">
+<meta name="appv" content="2026-12-06 10:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -82,6 +82,36 @@ body.v-big .tile{min-height:150px}
 .today .x b.no{color:#e0453a}.today .x b.wr{color:light-dark(#b45309,#fbbf24)}
 .today .ch{color:var(--mut);font-size:20px;flex:none}
 .today .ok{color:var(--mut);font-size:15px;padding:12px 0}
+/* уредување на место */
+.tc{display:none}
+.edit .tile{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:grab;animation:wig .28s ease-in-out infinite alternate}
+.edit .tile:nth-child(2n){animation-delay:-.14s}
+@keyframes wig{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+.edit .tile:active{transform:none}
+.edit .tile .v,.edit .tile .s{opacity:.35}
+.edit .tc{display:flex;flex-wrap:wrap;align-content:flex-end;gap:6px;position:absolute;inset:0;padding:8px;z-index:3}
+.tc i{flex:1 1 auto}.tc .br{flex:1 0 100%;height:0}
+.tc button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.42);color:#fff;font:inherit;font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.tc button[data-a=f].on{background:#f59f00;color:#1b1400}
+.tc .l3{flex:1 0 100%;display:flex;justify-content:space-between}
+.edit .tile.drag{animation:none;z-index:20;box-shadow:0 18px 40px -12px rgba(0,0,0,.6);pointer-events:none;transition:none;opacity:.95}
+body.v-list.edit .tc{position:static;inset:auto;padding:0;margin-left:auto;flex-wrap:nowrap;align-items:center}
+body.v-list.edit .tc .br,body.v-list.edit .tc i,body.v-list .tc [data-a=w]{display:none}body.v-list.edit .tc .l3{flex:none;gap:6px}
+body.v-list.edit .tile .v{display:none}
+.edit .soon .tc [data-a=f]{display:none}
+.edit .grp{display:flex;align-items:center;gap:8px}.edit .grp span{flex:1}
+.grp .ib{width:36px;height:36px;font-size:15px;text-transform:none}
+.empty{grid-column:1/-1;border:2px dashed var(--line);border-radius:18px;padding:16px;text-align:center;color:var(--mut);font-size:14.5px}
+.ehint{font-size:14.5px;color:var(--mut);margin:0 0 12px;line-height:1.45}
+.tdt{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px dashed var(--line);border-radius:14px;padding:6px 6px 6px 14px;margin:0 0 6px;font-size:15px}
+.tdt button,.hchip{font:inherit;font-size:14.5px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.hpool{display:flex;flex-wrap:wrap;gap:8px}.hchip{display:inline-flex;align-items:center;gap:8px}.hchip i{width:12px;height:12px;border-radius:4px;flex:none}
+.ebar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding:6px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px -18px rgba(0,0,0,.4)}
+.ebar .in{max-width:640px;margin:0 auto}.ebar .seg{margin:4px 0 8px}
+.ebar .row{display:grid;grid-template-columns:auto auto 1fr;gap:8px}
+body.edit .wrap{padding-bottom:190px}
+.eopen{display:flex;justify-content:flex-end;margin:6px 0 -4px}.eopen button{font:inherit;font-size:14px;font-weight:500;color:var(--mut);background:none;border:0;min-height:40px;padding:6px 4px;cursor:pointer}.edit .eopen{display:none}
+@media(prefers-reduced-motion:reduce){.edit .tile{animation:none}}
 
 </style>
 </head>
@@ -93,6 +123,7 @@ body.v-big .tile{min-height:150px}
 <input type="file" id="bkF" accept=".json,application/json,text/plain" hidden>
 <div class="bmsg" id="bkM" role="status" aria-live="polite"></div>
 <div class="today" id="today" aria-label="Денес"></div>
+<div class="eopen"><button id="bkU" type="button">✏️ Уреди почетна</button></div>
 <div class="grp">💼 Работа</div>
 <div class="grid">
   <a class="tile t1 wide" id="ts" href="smeni.html">
@@ -200,12 +231,14 @@ body.v-big .tile{min-height:150px}
   </a>
   <div class="tile soon wide" id="soon"><div><b>+</b>Следен модул</div></div>
 </div>
-<div class="foot"><span id="ver"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="edb">✏️ Уреди изглед</button><button id="upd">Освежи апликација</button></span></div>
+<div class="foot"><span id="ver"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="edb">✏️ Уреди почетна</button><button id="upd">Освежи апликација</button></span></div>
 <div class="ed" id="ed" hidden><div class="in"><div class="hd"><h2>Уреди изглед</h2><button class="eb" id="edx">Готово</button></div>
 <div class="seg" id="vw"><button data-v="grid">Мрежа</button><button data-v="list">Листа</button><button data-v="big">Големи</button></div>
 <p style="color:var(--mut);font-size:14px;margin:0">↑↓ подредува, ▭/½ е цела или половина ширина, 🗑 ја отстранува од почетната (оди во „Отстранети“ најдолу, од каде може пак да се врати), а менито ја преместува во друга група.</p>
 <div id="eds"></div><button class="eb sec" id="edr" style="margin-top:16px">Врати стандарден изглед</button></div></div>
 
+<div class="ebar" id="ebar" hidden><div class="in"><div class="seg" id="vw2"><button data-v="grid">Мрежа</button><button data-v="list">Листа</button><button data-v="big">Големи</button></div>
+<div class="row"><button class="eb sec" id="eRs">↺ Стандардно</button><button class="eb sec" id="eLs">≡ Во листа</button><button class="eb" id="eOk">✓ Готово</button></div></div></div>
 </div>
 <script src="core.js"></script>
 <script src="testovi.js"></script>
@@ -237,18 +270,30 @@ if($('os'))$('os').textContent=L<0?'преминато':'остануваат в
     else if(el.classList.contains('grid')&&cur){el.dataset.old=1;[...el.children].forEach(t=>{if(!t.classList.contains('tile'))return;const id=t.id==='soon'?'soon':(t.getAttribute('href')||'').replace('.html','');t.dataset.id=id;tiles[id]=t;t.dataset.w=t.classList.contains('wide')?1:0;cur.t.push(id)})}});
   const anchor=W.querySelector('.grp');const home=document.createElement('div');home.id='home';W.insertBefore(home,anchor);W.querySelectorAll('[data-old]').forEach(e=>e.remove());
   let L;try{L=JSON.parse(localStorage.getItem('home-v1'))}catch(e){}
-  const fresh=()=>({view:'grid',groups:DEF.map(g=>({g:g.g,t:g.t.slice()})),hide:[],pool:[],wide:{}});
+  const FAV='⭐ Омилени';
+  const fresh=()=>({view:'grid',groups:[{g:FAV,t:[],fav:1}].concat(DEF.map(g=>({g:g.g,t:g.t.slice()}))),hide:[],pool:[],wide:{},from:{},today:true});
   if(L&&L.lv!==2)L={view:L.view||'grid',hide:(L.hide||[]).filter(x=>x!=='brzina'),lv:2};
   L=Object.assign(fresh(),L||{},{lv:2});
   L.pool=L.pool||[];if(L.hide&&L.hide.length){L.hide.forEach(id=>{L.groups.forEach(g=>g.t=g.t.filter(x=>x!==id));if(!L.pool.includes(id))L.pool.push(id)});L.hide=[]}
   const known=new Set(L.groups.flatMap(g=>g.t).concat(L.pool));DEF.forEach(dg=>dg.t.forEach(id=>{if(known.has(id))return;let g=L.groups.find(x=>x.g===dg.g);if(!g){g={g:dg.g,t:[]};L.groups.push(g)}g.t.push(id)}));
   L.groups.forEach(g=>g.t=g.t.filter(id=>tiles[id]));L.pool=L.pool.filter(id=>tiles[id]);
+  if(!L.groups.some(g=>g.fav))L.groups.unshift({g:FAV,t:[],fav:1});L.from=L.from||{};
   const saveL=()=>{try{localStorage.setItem('home-v1',JSON.stringify(L))}catch(e){}};
   const isW=id=>L.wide[id]!=null?!!L.wide[id]:tiles[id].dataset.w==='1';
+  let EDIT=false;
+  const ctl=(id,g)=>'<span class="tc"><i></i><button type="button" data-a="f" class="'+(g.fav?'on':'')+'" aria-label="'+(g.fav?'Тргни од Омилени':'Во Омилени')+'">'+(g.fav?'★':'☆')+'</button><button type="button" data-a="x" aria-label="Скриј">✕</button><span class="br"></span><span class="l3"><button type="button" data-a="l" aria-label="Помести назад">◀</button><button type="button" data-a="w" aria-label="Ширина">⇔</button><button type="button" data-a="r" aria-label="Помести напред">▶</button></span></span>';
   function apply(){home.innerHTML='';document.body.classList.remove('v-list','v-big');if(L.view!=='grid')document.body.classList.add('v-'+L.view);
-    L.groups.forEach(g=>{const vis=g.t.filter(id=>!L.hide.includes(id));if(!vis.length)return;const h=document.createElement('div');h.className='grp';h.textContent=g.g;const gr=document.createElement('div');gr.className='grid';
-      vis.forEach(id=>{const t=tiles[id];t.classList.toggle('wide',isW(id));gr.appendChild(t)});home.appendChild(h);home.appendChild(gr)});
-    const f=home.querySelector('.grp');if(f)f.style.marginTop='0'}
+    document.body.classList.toggle('edit',EDIT);$('ebar').hidden=!EDIT;$('today').hidden=L.today===false;
+    $('vw2').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===L.view));
+    if(EDIT)home.insertAdjacentHTML('beforeend','<p class="ehint">Држи плочка и влечи ја каде сакаш. ◀ ▶ ја поместуваат, ⇔ мала или широка, ☆ во Омилени, ✕ ја крие.</p><div class="tdt"><span>Картичка „Денес“</span><button type="button" data-td>'+(L.today===false?'Прикажи':'Скриј')+'</button></div>');
+    L.groups.forEach((g,gi)=>{const vis=g.t.filter(id=>!L.hide.includes(id));if(!vis.length&&!EDIT)return;const h=document.createElement('div');h.className='grp';
+      h.innerHTML='<span>'+esc(g.g)+'</span>'+(EDIT?'<button class="ib" type="button" data-gu="'+gi+'" aria-label="Групата нагоре"'+(gi?'':' disabled')+'>⌃</button><button class="ib" type="button" data-gd="'+gi+'" aria-label="Групата надолу"'+(gi<L.groups.length-1?'':' disabled')+'>⌄</button>':'');
+      const gr=document.createElement('div');gr.className='grid';gr.dataset.g=gi;
+      vis.forEach(id=>{const t=tiles[id];t.classList.toggle('wide',isW(id));t.classList.remove('drag');t.style.transform='';const o=t.querySelector('.tc');if(o)o.remove();if(EDIT)t.insertAdjacentHTML('beforeend',ctl(id,g));gr.appendChild(t)});
+      if(EDIT&&!vis.length)gr.innerHTML='<div class="empty">'+(g.fav?'Допри ☆ на плочка или довлечи ја тука':'Празна група: довлечи плочка тука')+'</div>';
+      home.appendChild(h);home.appendChild(gr)});
+    if(EDIT)home.insertAdjacentHTML('beforeend','<div class="grp"><span>👁 Скриени ('+L.pool.length+')</span></div>'+(L.pool.length?'<div class="hpool">'+L.pool.map(id=>'<button type="button" class="hchip" data-rs="'+id+'"><i style="background:'+col(id)+'"></i>＋ '+esc(nm(id))+'</button>').join('')+'</div>':'<div class="empty">Нема скриени. Со ✕ криеш плочка, а тука можеш пак да ја вратиш.</div>'));
+    const f=home.querySelector('.grp');if(f&&!EDIT)f.style.marginTop='0'}
   const nm=id=>id==='soon'?'＋ Следен модул':(tiles[id].querySelector('.n')||{}).textContent||id;
   const col=id=>{const t=tiles[id];if(t.isConnected)return getComputedStyle(t).backgroundColor;t.style.visibility='hidden';document.body.appendChild(t);const c=getComputedStyle(t).backgroundColor;t.remove();t.style.visibility='';return c};
   function edit(){$('vw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===L.view));
@@ -270,8 +315,47 @@ if($('os'))$('os').textContent=L<0?'преминато':'остануваат в
     const s=e.target.closest('[data-mv]');if(!s)return;const[g,t]=s.dataset.mv.split(',').map(Number),to=+s.value;if(to===g)return;const id=L.groups[g].t.splice(t,1)[0];L.groups[to].t.push(id);ch()};
   $('vw').onclick=e=>{const b=e.target.closest('[data-v]');if(b){L.view=b.dataset.v;ch()}};
   $('edb').onclick=()=>{edit();$('ed').hidden=false;document.body.style.overflow='hidden'};
-  $('edx').onclick=()=>{$('ed').hidden=true;document.body.style.overflow=''};
+  $('edx').onclick=()=>{$('ed').hidden=true;document.body.style.overflow='';apply()};
   $('edr').onclick=()=>{if(!confirm('Да се врати стандардниот изглед?'))return;L=fresh();ch()};
+  /* уредување директно на почетната */
+  const where=id=>{for(let gi=0;gi<L.groups.length;gi++){const ti=L.groups[gi].t.indexOf(id);if(ti>=0)return[gi,ti]}return null};
+  const regular=name=>L.groups.find(g=>g.g===name&&!g.fav)||L.groups.find(g=>!g.fav);
+  const go=()=>{saveL();apply()};
+  const startEdit=()=>{EDIT=true;apply();scrollTo({top:0})};
+  $('edb').onclick=startEdit;$('bkU').onclick=startEdit;
+  $('eOk').onclick=()=>{EDIT=false;apply()};
+  $('eRs').onclick=()=>{if(!confirm('Да се врати стандардниот распоред?'))return;L=fresh();go()};
+  $('eLs').onclick=()=>{edit();$('ed').hidden=false;document.body.style.overflow='hidden'};
+  $('vw2').onclick=e=>{const b=e.target.closest('[data-v]');if(b){L.view=b.dataset.v;go()}};
+  home.addEventListener('click',e=>{if(!EDIT)return;if(e.target.closest('a.tile'))e.preventDefault();const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.td!=null){L.today=L.today===false;return go()}
+    if(d.gu!=null){const i=+d.gu;[L.groups[i-1],L.groups[i]]=[L.groups[i],L.groups[i-1]];return go()}
+    if(d.gd!=null){const i=+d.gd;[L.groups[i+1],L.groups[i]]=[L.groups[i],L.groups[i+1]];return go()}
+    if(d.rs){const id=d.rs;L.pool=L.pool.filter(x=>x!==id);regular(L.from[id]).t.push(id);return go()}
+    const t=b.closest('.tile');if(!t||!d.a)return;const id=t.dataset.id,w=where(id);if(!w)return;const[gi,ti]=w,a=L.groups[gi].t;
+    if(d.a==='l'){if(ti>0)[a[ti-1],a[ti]]=[a[ti],a[ti-1]];else if(gi>0){a.splice(ti,1);L.groups[gi-1].t.push(id)}}
+    else if(d.a==='r'){if(ti<a.length-1)[a[ti+1],a[ti]]=[a[ti],a[ti+1]];else if(gi<L.groups.length-1){a.splice(ti,1);L.groups[gi+1].t.unshift(id)}}
+    else if(d.a==='w')L.wide[id]=isW(id)?0:1;
+    else if(d.a==='x'){a.splice(ti,1);if(!L.groups[gi].fav)L.from[id]=L.groups[gi].g;if(!L.pool.includes(id))L.pool.push(id)}
+    else if(d.a==='f'){a.splice(ti,1);if(L.groups[gi].fav)regular(L.from[id]).t.push(id);else{L.from[id]=L.groups[gi].g;L.groups.find(g=>g.fav).t.push(id)}}
+    go()});
+  /* влечење */
+  let dr=null,raf=0;
+  const place=()=>{const t=dr.t;t.style.transform='none';const r=t.getBoundingClientRect();t.style.transform='translate('+(dr.px-dr.gx-r.left)+'px,'+(dr.py-dr.gy-r.top)+'px) scale(1.04)'};
+  const reorder=()=>{const t=dr.t,el=document.elementFromPoint(dr.px,dr.py);if(!el)return;const tg=el.closest('.tile[data-id]');
+    if(tg&&tg!==t&&home.contains(tg)){const r=tg.getBoundingClientRect(),bf=dr.px<r.left+r.width/2;if(bf){if(t.nextElementSibling!==tg)tg.before(t)}else if(tg.nextElementSibling!==t)tg.after(t)}
+    else{const gr=el.closest('#home .grid');if(gr&&!gr.contains(t)&&!gr.querySelector('.tile')){const em=gr.querySelector('.empty');if(em)em.remove();gr.appendChild(t)}}};
+  const loop=()=>{if(!dr||!dr.on)return;if(dr.py<70)scrollBy(0,-9);else if(dr.py>innerHeight-200)scrollBy(0,9);place();reorder();place();raf=requestAnimationFrame(loop)};
+  const start=st=>{if(dr!==st)return;st.on=true;const r=st.t.getBoundingClientRect();st.gx=st.x-r.left;st.gy=st.y-r.top;st.px=st.x;st.py=st.y;st.from=where(st.t.dataset.id);st.t.classList.add('drag');try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}raf=requestAnimationFrame(loop)};
+  home.addEventListener('pointerdown',e=>{if(!EDIT||e.button>0)return;const t=e.target.closest('.tile[data-id]');if(!t||e.target.closest('button'))return;
+    const st={t,x:e.clientX,y:e.clientY,on:false};dr=st;st.tm=setTimeout(()=>start(st),e.pointerType==='mouse'?60:260)});
+  addEventListener('pointermove',e=>{if(!dr)return;if(!dr.on){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)>8){clearTimeout(dr.tm);dr=null}return}dr.px=e.clientX;dr.py=e.clientY});
+  document.addEventListener('touchmove',e=>{if(dr&&dr.on)e.preventDefault()},{passive:false});
+  const end=()=>{if(!dr)return;clearTimeout(dr.tm);const st=dr;dr=null;cancelAnimationFrame(raf);if(!st.on)return;
+    const id=st.t.dataset.id;L.groups.forEach((g,gi)=>{const gr=home.querySelector('.grid[data-g="'+gi+'"]');if(gr)g.t=[...gr.querySelectorAll('.tile[data-id]')].map(x=>x.dataset.id)});
+    const to=where(id);if(st.from&&to&&L.groups[to[0]].fav&&!L.groups[st.from[0]].fav)L.from[id]=L.groups[st.from[0]].g;go()};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  home.addEventListener('contextmenu',e=>{if(EDIT)e.preventDefault()});
   apply()}
 /* резервна копија */
 {const KEYS=['smeni-v2','ispit-v1','familija-v1','familija-gen','familija-gs','ccpp-v1','motor-v1','gym-v1','trade-v1','plaka-v1','film-v1','park-v1','prodaj-v1','smetki-v1','dok-v1','tajm-v1','recepti-v1','vreme-v1','garderoba-v1','pp-v1','model-v1','plac-v1','vozac-v1','budzet-v1','home-v1'],
