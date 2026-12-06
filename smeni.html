@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-06 02:30">
+<meta name="appv" content="2026-12-06 03:40">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои смени</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -58,7 +58,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .wd.su{color:var(--red)}
 .d{aspect-ratio:1/1.08;border-radius:10px;border:2px solid transparent;padding:3px 5px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;font-size:15px;min-height:44px;color:#fff;font-weight:500;position:relative}
 .d small{font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden}
-.d.off{background:var(--card)!important;color:var(--mut)}
+.d.off{background:var(--card)!important;color:var(--ink)}.d.off small{color:var(--mut);font-weight:500}
 .d.today{border-color:var(--ink)}
 .d.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #4b4ee0}
 .d.hol::before{content:"";position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--bg)}
@@ -106,7 +106,8 @@ tr.ded td:last-child{color:var(--red)}
 tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
 .kgrid{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:6px 10px;align-items:center;font-size:15px}
 .kgrid input{padding:6px 8px;min-height:40px}
-.exf{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:6px}
+.exf{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:6px}.cal2 .exf input,.cal2 .chips button{background:var(--bg)}.cal2 #exL div{background:var(--bg)}
+.vq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 8px;padding:10px 0;border-top:1px solid var(--line)}.vq:first-child{border-top:0;padding-top:4px}.vq .h{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;align-items:baseline}.vq .h small{color:var(--mut);font-size:13px;text-align:right}.vq .h small.on{color:var(--tl);font-weight:500}.vq label{display:grid;gap:2px;font-size:13px;color:var(--mut)}.vq input{background:var(--bg);width:100%}
 #exL{margin-top:8px}#exL div{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:6px 6px 6px 12px;font-size:15px}#exL span{flex:1}#exL button{min-height:36px;padding:4px 10px}
 .diff{margin-top:14px;background:rgba(255,255,255,.18);border-radius:14px;padding:10px 14px;font-size:16px}.diff b{font-size:20px}.diff small{display:block;opacity:.9;font-size:14px}
 .back{display:inline-flex;align-items:center;min-height:44px;color:#4b4ee0;text-decoration:none;font-weight:500}
@@ -143,7 +144,7 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
 .food{margin-top:18px;background:var(--card);border-radius:18px;padding:14px 16px}.food .pin{margin:0}.food input{background:var(--bg)}
 #fres{margin-top:10px;font-size:15px}#fres b{font-size:20px}
 .pay2{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:6px 0}.pay2+.pay2{border-top:1px solid var(--line)}
-.fee{margin-top:14px;background:#e3f6ea;color:#14532d;border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:15px}.fee b{font-size:19px}.fee .tt{flex-basis:100%;font-size:14px}.fee .tt b{font-size:16px}
+.fee{margin-top:14px;background:light-dark(#e3f6ea,#0b4f49);color:light-dark(#14532d,#d3f9e9);border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:15px}.fee b{font-size:19px}.fee .tt{flex-basis:100%;font-size:14px}.fee .tt b{font-size:16px}
 [hidden]{display:none!important}
 .cal2{margin-top:18px;background:var(--card);border-radius:18px;padding:14px 16px}
 .cal2 .vtwo select{background:var(--bg);width:100%}
@@ -179,17 +180,24 @@ tr.hd td{font-weight:700;padding-top:18px;border-bottom:2px solid var(--line)}
 </div>
 <div class="res" id="res"></div>
 <div class="nexts" id="nexts"></div>
-<div class="ovr">Промени го само овој ден:</div>
-<div class="chips" id="ovr"></div>
-<div class="ovr" style="margin-top:14px">Дополнителни часови овој ден (обука, состанок):</div>
-<div class="exf"><input id="exH" type="number" step="0.5" min="0" inputmode="decimal" placeholder="Часови" aria-label="Дополнителни часови"><input id="exN" placeholder="Опис, на пр. Обука" aria-label="Опис"><button id="exA">Зачувај</button></div>
-<div id="exL"></div>
-
-<div class="sec">
+<div class="sec" style="margin-top:18px">
   <div class="mh"><button class="pm" aria-label="Претходен месец">‹</button><h2 class="mt"></h2><button class="nm" aria-label="Следен месец">›</button></div>
   <div class="grid" id="cal"></div>
   <div class="legend"><span><i style="background:#f5b301"></i>Дневна</span><span><i style="background:#4b4ee0"></i>Ноќна</span><span><i style="background:var(--red)"></i>Празник</span><span><i style="background:var(--vp);border-radius:2px;height:4px"></i>Период на одмор</span></div>
   <div class="minfo" id="minfo"></div>
+  <div class="cal2">
+    <div class="lab" style="margin-top:0" id="edT">Измени го избраниот ден</div>
+    <div class="ovr" style="margin-top:0">Промени го само овој ден:</div>
+    <div class="chips" id="ovr"></div>
+    <div class="ovr" style="margin-top:14px">Дополнителни часови (обука, состанок):</div>
+    <div class="exf"><input id="exH" type="number" step="0.5" min="0" inputmode="decimal" placeholder="Часови" aria-label="Дополнителни часови"><input id="exN" placeholder="Опис" aria-label="Опис, на пример обука"><button id="exA">Зачувај</button></div>
+    <div id="exL"></div>
+  </div>
+  <div class="cal2">
+    <div class="lab" style="margin-top:0">Одмор во фирмата</div>
+    <p class="hint" style="margin-top:0">Во овие периоди циклусот е дневна, ноќна, па по <span id="rvN"></span> дома. Внеси го следниот зимски и летен одмор.</p>
+    <div id="vqL"></div>
+  </div>
   <div class="cal2">
     <div class="lab" style="margin-top:0">Смените во календарот на телефонот</div>
     <div class="vtwo">
@@ -343,7 +351,20 @@ function renderRes(){const i=idx(sel),c=code(i),t=TY[c],b=base(i),r=$('res'),h=h
   $('ovr').innerHTML=Object.entries(TY).map(([k,x])=>'<button class="chip" data-o="'+k+'"'+(S.ov[sel]===k?' aria-pressed="true" style="border:2px solid '+x.c+'"':'')+'><span class="dot" style="background:'+x.c+'"></span>'+esc(x.n)+'</button>').join('')+(S.ov[sel]?'<button data-o="">Врати по распоред</button>':'');
   if(document.activeElement!==$('exH'))$('exH').value=X?X.h:'';if(document.activeElement!==$('exN'))$('exN').value=X?X.n:'';
   $('exL').innerHTML=X?'<div><span><b>+'+esc(fmtk(num(X.h)))+' ч</b> '+esc(X.n||'Дополнителни часови')+'</span><button id="exD" aria-label="Отстрани">✕</button></div>':'';
-  $('dt').value=sel}
+  $('dt').value=sel;$('edT').textContent='Измени: '+longDate(sel).replace(/ \d{4}$/,'');renderVq()}
+// Брзо внесување: следниот (или тековниот) зимски и летен одмор.
+const VQ=[['Зимски одмор','Зим'],['Летен одмор','Лет']];
+const vqPick=pre=>S.per.filter(p=>(p.n||'').startsWith(pre)&&p.t>=todayK()).sort((a,b)=>a.f<b.f?-1:1)[0];
+function renderVq(){const tk=todayK();$('rvN').textContent=S.restV+(S.restV===1?' ден':' дена');
+  const act=document.activeElement;if(act&&act.dataset&&act.dataset.vq)return;
+  $('vqL').innerHTML=VQ.map(([n,pre],j)=>{const p=vqPick(pre),st=!p?'не е внесен':p.f<=tk?'трае сега, до '+sdate(p.t):'почнува '+rel(p.f);
+    return'<div class="vq"><div class="h"><b>'+n+'</b><small class="'+(p&&p.f<=tk?'on':'')+'">'+esc(st)+'</small></div><label>Од<input type="date" data-vq="'+j+'" data-e="f" value="'+(p?p.f:'')+'"></label><label>До<input type="date" data-vq="'+j+'" data-e="t" value="'+(p?p.t:'')+'"></label></div>'}).join('')}
+$('vqL').addEventListener('change',e=>{const el=e.target;if(!el.dataset.vq)return;const[n,pre]=VQ[+el.dataset.vq],row=el.closest('.vq'),f=row.querySelector('[data-e=f]'),t=row.querySelector('[data-e=t]');
+  if(el.dataset.e==='f'&&f.value&&t.value&&t.value<f.value)t.value='';
+  const p=vqPick(pre);
+  if(!f.value&&!t.value){if(p){keepToday(()=>S.per.splice(S.per.indexOf(p),1));el.blur();all()}return}
+  if(!f.value||!t.value||t.value<f.value)return;
+  keepToday(()=>{if(p){p.f=f.value;p.t=t.value}else S.per.push({n,f:f.value,t:t.value})});el.blur();all()});
 
 function renderCal(){const[y,m]=view.split('-').map(Number);
   document.querySelectorAll('.mt').forEach(e=>e.textContent=MN[m-1][0].toUpperCase()+MN[m-1].slice(1)+' '+y);
@@ -388,7 +409,7 @@ function renderPay(){const[y,m]=view.split('-').map(Number),{R,P,b,fond,rate,ite
   const lines=items.map(({l,c,k,k1,v})=>'<tr><td><span class="dot" style="background:'+c+'"></span>'+l+'<small>'+esc(fh(R.A[k]))+' × '+esc(fmtk(k1))+'</small></td><td>'+den(v)+'</td></tr>').join('');
   $('fres').innerHTML=(hasM?'<div class="hint" style="margin:0 0 6px">Внесен точен износ за '+esc(MN[m-1])+'. Тоа е <b style="font-size:15px">'+esc(fmtk(impl.toFixed(2)))+' ден. по ноќен час</b> ('+esc(fmtk(+nh.toFixed(2)))+' ноќни часа).'+(nh&&Math.abs(impl-num(S.pay.fs))>=0.01?' <button id="fuse" style="min-height:36px;margin-top:6px">Користи ја оваа стапка</button>':'')+'</div>':'<div class="hint" style="margin:0 0 6px">'+esc(fmtk(num(S.pay.fs)))+' ден. × '+esc(fmtk(+nh.toFixed(2)))+' ноќни часа (22–06). Проценка: внеси го точниот износ од платната листа ако го знаеш. Не влегува во бруто, па нема придонеси ни данок.</div>');
   if(document.activeElement!==$('pfs'))$('pfs').value=S.pay.fs??'';if(document.activeElement!==$('pfm'))$('pfm').value=fm??'';
-  $('ptot').innerHTML=b?'<div class="sub" style="margin:0 0 6px">Нето плата за '+esc(MN[m-1])+'</div><div class="big">'+esc(den(net))+'</div><div class="sub">Бруто '+esc(den(G))+' · '+R.wd+' календарски работни дена ('+fond+' ч фонд) · '+esc(den(rate))+' по час</div><div class="diff"><b>'+(df>=0?'+':'−')+esc(den(Math.abs(df)))+' ('+(df>=0?'+':'−')+esc(fmtk(Math.abs(dp).toFixed(1)))+'%)</b> во однос на основицата<small>'+esc(den(b))+' бруто = '+esc(den(bn))+' нето</small></div><div class="fee"><span>Надоместоци (исхрана)</span><b>+'+esc(den(food))+'</b><span class="tt">Вкупно на сметка <b>'+esc(den(net+food))+'</b></span></div>'
+  $('ptot').innerHTML=b?'<div class="sub" style="margin:0 0 6px">Нето плата за '+esc(MN[m-1])+'</div><div class="big">'+esc(den(net))+'</div><div class="sub">Бруто '+esc(den(G))+'<br><span style="white-space:nowrap">'+R.wd+' работни дена</span> · <span style="white-space:nowrap">'+fond+' ч фонд</span> · <span style="white-space:nowrap">'+esc(den(rate))+'/ч</span></div><div class="diff"><b>'+(df>=0?'+':'−')+esc(den(Math.abs(df)))+' ('+(df>=0?'+':'−')+esc(fmtk(Math.abs(dp).toFixed(1)))+'%)</b> во однос на основицата<small>'+esc(den(b))+' бруто = '+esc(den(bn))+' нето</small></div><div class="fee"><span>Надоместоци (исхрана)</span><b>+'+esc(den(food))+'</b><span class="tt">Вкупно на сметка <b>'+esc(den(net+food))+'</b></span></div>'
     :'<div class="big" style="font-size:28px">Внеси бруто плата</div><div class="sub">и години стаж за да ја видиш нето платата.</div>';
   $('ptab').innerHTML=!b?'':'<tr class="hd"><td>Заработка</td><td></td></tr>'+lines+(sm?'<tr><td>Додаток за смени<small>5% на часовите во смена</small></td><td>'+den(sm)+'</td></tr>':'')+
     (mt?'<tr><td>Минат труд<small>'+esc(fmtk(+pct.toFixed(2)))+'% ('+esc(String(num(P.y)))+' год.)</small></td><td>'+den(mt)+'</td></tr>':'')+
@@ -452,7 +473,7 @@ $('tod').onclick=()=>setSel(todayK());
 $('tmr').onclick=()=>setSel(fromIdx(idx(todayK())+1));
 document.querySelectorAll('.pm').forEach(b=>b.onclick=()=>mv(-1));
 document.querySelectorAll('.nm').forEach(b=>b.onclick=()=>mv(1));
-$('cal').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c){setSel(c.dataset.k);$('res').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+$('cal').addEventListener('click',e=>{const c=e.target.closest('[data-k]');if(c)setSel(c.dataset.k)});
 $('cal').addEventListener('keydown',e=>{const c=e.target.closest('[data-k]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setSel(c.dataset.k)}});
 $('ovr').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;
   if(!o||S.ov[sel]===o||base(idx(sel)).t===o)delete S.ov[sel];else S.ov[sel]=o;all()});
