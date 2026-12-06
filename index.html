@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-06 12:00">
+<meta name="appv" content="2026-12-06 13:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -261,8 +261,8 @@ if($('hv'))$('hv').textContent=Math.round(tot/60)+' ч';
 if($('hs'))$('hs').textContent='во '+MN[m-1]+' · '+(R.nD+R.nN)+' смени';
 /* одмор */
 const V=Object.assign({ent:20,car:0,man:[]},S.vac.y[y]),P=num(S.vac.ps)||1;
-let u=0;for(const[k,v]of Object.entries(S.ov))if(v==='G'&&k.slice(0,4)==y){const bt=base(idx(k)).t;if(bt==='D'||bt==='N')u++}
-const left=num(V.ent)+num(V.car)-u*P-V.man.reduce((a,x)=>a+num(x.n),0),L=+left.toFixed(1);
+let u=0;for(const[k,v]of Object.entries(S.ov))if(v==='G'&&k.slice(0,4)==y){const vc=vacCost(idx(k));if(vc)u+=vc.d}
+const left=num(V.ent)+num(V.car)-u-V.man.reduce((a,x)=>a+num(x.n),0),L=+left.toFixed(1);
 if($('ov'))$('ov').textContent=fmtk(L)+(Math.abs(L)===1?' ден':' дена');
 if($('os'))$('os').textContent=L<0?'преминато':'остануваат во '+y;
 /* изглед на почетната */

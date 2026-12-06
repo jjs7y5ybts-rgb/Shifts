@@ -21,6 +21,8 @@ const save=()=>{try{localStorage.setItem('smeni-v2',JSON.stringify(S))}catch(e){
 /* ---- периоди и циклус ---- */
 const inPer=i=>S.per.find(p=>p.f&&p.t&&idx(p.f)<=i&&i<=idx(p.t));
 const restLen=i=>inPer(i)?S.restV:S.rest;
+// Цена на ден одмор (G): во зимски/летен период пон–пет без празници = 8 ч и 1 ден; надвор = смената, 12 ч и „ps“ дена.
+const vacCost=i=>{if(code(i)!=='G')return null;const bt=base(i).t;if(inPer(i)){const w=wday(i),wk=w>0&&w<6&&!hol(fromIdx(i));return{m:wk?480:0,d:wk?1:0,per:1,wk,bt}}return'DN'.includes(bt)?{m:720,d:num(S.vac.ps)||1,per:0,wk:1,bt}:null};
 let C,fw,bw;
 function reset(){C=new Map();HC={};const A=S.anc.i,ph=S.anc.ph;let s;
   if(ph==='D')s={t:'D'};else if(ph==='N')s={t:'N'};else{const j=+ph.slice(1);s={t:'R',r:j,L:Math.max(j,restLen(A-j+1))}}
@@ -68,7 +70,7 @@ const onNight=()=>{try{const e=mins(S.t.N[1]);if(e>mins(S.t.N[0]))return false;c
 const fh=m=>{const h=Math.floor(m/60),r=m%60;return h+' ч'+(r?' '+r+' мин':'')};
 function hours(y,m){const a=idx(y+'-'+pad(m)+'-01'),b=idx((m===12?y+1:y)+'-'+pad(m===12?1:m+1)+'-01'),ms=a*1440,me=b*1440;
   const A={wD:0,wN:0,sD:0,sN:0,hD:0,hN:0,xD:0,xN:0,oD:0,eD:0};let cin=0,cinD='',cout=0,coutD='',nD=0,nN=0,nO=0,wd=0;
-  for(let i=a;i<b;i++){const w=wday(i);if(w&&w<6)wd++;if(code(i)==='G'&&'DN'.includes(base(i).t)){A.oD+=720;nO++}const E=S.ex[fromIdx(i)];if(E)A.eD+=Math.round(num(E.h)*60)}
+  for(let i=a;i<b;i++){const w=wday(i);if(w&&w<6)wd++;{const vc=vacCost(i);if(vc&&vc.m){A.oD+=vc.m;nO++}}const E=S.ex[fromIdx(i)];if(E)A.eD+=Math.round(num(E.h)*60)}
   for(let i=a-1;i<b;i++){const c=code(i);if(c!=='D'&&c!=='N')continue;
     let s0=i*1440+mins(S.t[c][0]),e0=i*1440+mins(S.t[c][1]);if(e0<=s0)e0+=1440;
     if(i<a){const x=Math.max(0,Math.min(e0,me)-ms);if(x){cin+=x;cinD=fromIdx(i)}}
@@ -78,7 +80,7 @@ function hours(y,m){const a=idx(y+'-'+pad(m)+'-01'),b=idx((m===12?y+1:y)+'-'+pad
   return{A,cin,cinD,cout,coutD,nD,nN,nO,wd}}
 
 /* ---- плата (ја користат Смени и Буџет) ---- */
-const ROWS=[['wD','Дневни (работен ден)','#f5b301'],['wN','Ноќни (работен ден)','#4b4ee0'],['sD','Недела – дневни','#f08a24'],['sN','Недела – ноќни','#7b4fd6'],['hD','Празник – дневни','#e0453a'],['hN','Празник – ноќни','#a3214a'],['xD','Празник во недела – дневни','#c81d6b'],['xN','Празник во недела – ноќни','#6e1342'],['oD','Слободни денови (12 ч дневна)','#119c94'],['eD','Дополнителни часови (обука)','#2f80ed']];
+const ROWS=[['wD','Дневни (работен ден)','#f5b301'],['wN','Ноќни (работен ден)','#4b4ee0'],['sD','Недела – дневни','#f08a24'],['sN','Недела – ноќни','#7b4fd6'],['hD','Празник – дневни','#e0453a'],['hN','Празник – ноќни','#a3214a'],['xD','Празник во недела – дневни','#c81d6b'],['xN','Празник во недела – ноќни','#6e1342'],['oD','Одмор (12 ч смена / 8 ч во период)','#119c94'],['eD','Дополнителни часови (обука)','#2f80ed']];
 function rates(y,m){return(y>2026||(y===2026&&m>=7))?[['Пензиско и инвалидско',19.9],['Здравствено',7.5],['Невработеност',0.5],['Дополнително (повреда/болест)',0.1]]:[['Пензиско и инвалидско',18.8],['Здравствено',7.5],['Невработеност',1.2],['Дополнително (повреда/болест)',0.5]]}
 // Пресметка на плата за месец (ја користат табот Плата и годишниот преглед).
 function payCalc(y,m){const R=hours(y,m),P=S.pay,b=num(P.b),fond=R.wd*8,rate=fond?b/fond:0;
