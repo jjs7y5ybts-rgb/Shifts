@@ -375,7 +375,6 @@ function renderCal(){const[y,m]=view.split('-').map(Number);
   $('cal').innerHTML=h;
   $('minfo').innerHTML=hl.map(([d,n])=>'<div><b>'+d+' '+esc(MN[m-1])+'</b> – '+esc(n)+'</div>').join('')+[...pl].map(n=>'<div>Овој месец: '+esc(n)+' (по '+S.restV+' дена дома)</div>').join('')+(m<=4&&!bajD(y)?'<div>Не е внесен датум за Рамазан Бајрам '+y+'. Внеси го во Подесувања.</div>':'')}
 
-const ROWS=[['wD','Дневни (работен ден)','#f5b301'],['wN','Ноќни (работен ден)','#4b4ee0'],['sD','Недела – дневни','#f08a24'],['sN','Недела – ноќни','#7b4fd6'],['hD','Празник – дневни','#e0453a'],['hN','Празник – ноќни','#a3214a'],['xD','Празник во недела – дневни','#c81d6b'],['xN','Празник во недела – ноќни','#6e1342'],['oD','Слободни денови (12 ч дневна)','#119c94'],['eD','Дополнителни часови (обука)','#2f80ed']];
 let lastRep='';
 function renderHours(){const[y,m]=view.split('-').map(Number),R=hours(y,m),tot=Object.values(R.A).reduce((x,v)=>x+v,0);
   $('tot').innerHTML='<div class="sub" style="margin:0 0 6px">Вкупно часови (со слободни денови)</div><div class="big">'+esc(fh(tot))+'</div><div class="sub">'+(R.nD+R.nN)+' смени: '+R.nD+' дневни, '+R.nN+' ноќни'+(R.nO?', '+R.nO+' слободни':'')+'</div>';
@@ -395,16 +394,6 @@ function renderSet(){$('dS').value=S.t.D[0];$('dE').value=S.t.D[1];$('nS').value
   $('perL').innerHTML=S.per.length?S.per.map((p,j)=>'<div><span><b>'+esc(p.n||'Период')+'</b> '+esc(sdate(p.f))+' '+esc(p.f.slice(0,4))+' – '+esc(sdate(p.t))+' '+esc(p.t.slice(0,4))+'</span><button data-pd="'+j+'" aria-label="Избриши">✕</button></div>').join(''):'<p class="hint">Сè уште нема внесени периоди.</p>';
   $('cusL').innerHTML=S.cus.map((c,j)=>'<div><span><b>'+esc(sdate(c.d))+' '+esc(c.d.slice(0,4))+'</b> '+esc(c.n)+'</span><button data-cd="'+j+'" aria-label="Избриши">✕</button></div>').join('')}
 
-function rates(y,m){return(y>2026||(y===2026&&m>=7))?[['Пензиско и инвалидско',19.9],['Здравствено',7.5],['Невработеност',0.5],['Дополнително (повреда/болест)',0.1]]:[['Пензиско и инвалидско',18.8],['Здравствено',7.5],['Невработеност',1.2],['Дополнително (повреда/болест)',0.5]]}
-// Пресметка на плата за месец (ја користат табот Плата и годишниот преглед).
-function payCalc(y,m){const R=hours(y,m),P=S.pay,b=num(P.b),fond=R.wd*8,rate=fond?b/fond:0;
-  let gross=0,sg=0;const items=ROWS.filter(([k])=>R.A[k]).map(([k,l,c])=>{const k1=num(P.k[k]),v=R.A[k]/60*rate*k1;gross+=v;if('wshx'.includes(k[0]))sg+=v;return{k,l,c,k1,v}});
-  const sm=sg*0.05;gross+=sm;const pct=Math.min(num(P.y)*num(P.mt),num(P.mx)),mt=gross*pct/100,G=gross+mt;
-  const base=G>0?Math.min(G,69141*16):0,contrib=rates(y,m).map(([n,r])=>[n,r,base*r/100]),C=contrib.reduce((a,x)=>a+x[2],0);
-  const tax=Math.max(0,(G-C-num(P.la))*0.1),net=G-C-tax;
-  const fk=y+'-'+pad(m),fm=(P.fm||{})[fk],nh=(R.A.wN+R.A.sN+R.A.hN+R.A.xN)/60,hasM=fm!==undefined&&fm!=='',food=hasM?num(fm):num(P.fs)*nh,impl=nh?num(fm)/nh:0;
-  const bb=Math.min(b,69141*16),bn=b-bb*0.28-Math.max(0,(b-bb*0.28-num(P.la))*0.1),df=net-bn,dp=bn?df/bn*100:0;
-  return{R,P,b,fond,rate,items,sm,pct,mt,G,contrib,C,tax,net,fm,nh,hasM,food,impl,bn,df,dp}}
 function renderPay(){const[y,m]=view.split('-').map(Number),{R,P,b,fond,rate,items,sm,pct,mt,G,contrib,tax,net,fm,nh,hasM,food,impl,bn,df,dp}=payCalc(y,m);
   const lines=items.map(({l,c,k,k1,v})=>'<tr><td><span class="dot" style="background:'+c+'"></span>'+l+'<small>'+esc(fh(R.A[k]))+' × '+esc(fmtk(k1))+'</small></td><td>'+den(v)+'</td></tr>').join('');
   $('fres').innerHTML=(hasM?'<div class="hint" style="margin:0 0 6px">Внесен точен износ за '+esc(MN[m-1])+'. Тоа е <b style="font-size:15px">'+esc(fmtk(impl.toFixed(2)))+' ден. по ноќен час</b> ('+esc(fmtk(+nh.toFixed(2)))+' ноќни часа).'+(nh&&Math.abs(impl-num(S.pay.fs))>=0.01?' <button id="fuse" style="min-height:36px;margin-top:6px">Користи ја оваа стапка</button>':'')+'</div>':'<div class="hint" style="margin:0 0 6px">'+esc(fmtk(num(S.pay.fs)))+' ден. × '+esc(fmtk(+nh.toFixed(2)))+' ноќни часа (22–06). Проценка: внеси го точниот износ од платната листа ако го знаеш. Не влегува во бруто, па нема придонеси ни данок.</div>');

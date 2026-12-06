@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-06 05:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Буџет</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+/* VOICE: calm household money — how much is left, no lectures
+   IDEA: the envelope budget: salary split into envelopes (bills, food, fuel…), what is left over
+   PICTURE: hero with "Ти останува" and one long bar of the month's money split by envelope
+   COLOUR+TYPE: deep money green; Rubik like the other modules
+   LAYOUT: month switch, hero, income, bills (auto), envelopes with quick add, settings */
+:root{--ac:#0b6e4f}
+.hero{background:#0b6e4f}
+.mo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}.mo b{font-size:20px}
+.mo button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
+.split{display:flex;height:16px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.22);margin-top:16px}
+.split i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:14px}
+.leg span{white-space:nowrap}.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.two div{background:rgba(255,255,255,.16);border-radius:14px;padding:10px 12px;font-size:14px}
+.two b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--bg)}
+.row .m{flex:1}.row .m small{display:block;color:var(--mut);font-size:13px}
+.row .v{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.row .v small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.env{padding:10px 0;border-top:1px solid var(--line)}.env:first-child{border-top:0}
+.env .t{display:flex;align-items:center;gap:10px;cursor:pointer;background:none;border:0;width:100%;padding:0;font:inherit;color:inherit;text-align:left;min-height:44px}
+.env .bar{height:8px}.env .bar i{background:var(--c)}.env.over .bar i{background:var(--no)}
+.env .t .v{margin-left:auto}
+.over .v b{color:var(--no)}
+.qa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin-top:10px}
+.qa input{min-height:48px;font-size:18px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cats .chip[aria-pressed=true]{background:#0b6e4f;border-color:#0b6e4f;color:#fff}
+.log{margin-top:6px}
+.log div{display:flex;align-items:center;gap:8px;font-size:15px;padding:6px 0 6px 50px}
+.log span{flex:1}.log small{color:var(--mut)}
+.set{display:grid;grid-template-columns:2.6em minmax(0,1fr) 7em auto;gap:6px;align-items:center;margin-top:6px}
+.set input{min-height:40px;padding:6px 8px}
+a.lnk{color:var(--ac);font-weight:500;text-decoration:none}
+.inp{display:grid;grid-template-columns:minmax(0,1fr) 8.5em;gap:8px;align-items:center;margin-top:8px;font-size:15px}
+.nw{white-space:nowrap}
+.back,a.lnk{color:light-dark(#0b6e4f,#63d6a8)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Буџет</h1>
+<div class="mo"><button id="mp" aria-label="Претходен месец">‹</button><b id="ml"></b><button id="mn" aria-label="Следен месец">›</button></div>
+<div class="hero" id="hero"></div>
+
+<h2>Внеси трошок</h2>
+<div class="card">
+  <div class="qa">
+    <input id="qA" type="number" inputmode="decimal" min="0" placeholder="Износ ден." aria-label="Износ">
+    <input id="qN" placeholder="Што (по желба)" aria-label="Опис">
+  </div>
+  <div class="cats" id="qC" role="group" aria-label="Категорија"></div>
+  <button class="btn" id="qGo">Додај трошок</button>
+  <p class="hint" id="qM"></p>
+</div>
+
+<h2>Приходи</h2>
+<div class="card" id="inc"></div>
+
+<h2>Сметки</h2>
+<div class="card" id="bil"></div>
+
+<h2>Плик по категорија</h2>
+<div class="card" id="envs"></div>
+
+<details>
+  <summary>Подесувања</summary>
+  <div class="lab" style="font-weight:700;margin-top:6px">Месечен план по категорија</div>
+  <p class="hint">Колку планираш да трошиш месечно. Износите се предлог, смени ги.</p>
+  <div id="setL"></div>
+  <button class="btn sec sm" id="cAdd" style="margin-top:10px">+ Нова категорија</button>
+  <div class="lab" style="font-weight:700;margin-top:18px">Плата</div>
+  <label class="chk" style="display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px"><input type="checkbox" id="lag" style="width:24px;height:24px;min-height:0;flex:none"> Платата за минатиот месец ја добивам овој месец</label>
+  <div class="inp"><span>Цел за штедење месечно</span><input id="goal" type="number" inputmode="decimal" min="0" placeholder="на пр. 5000"></div>
+  <p class="hint">Податоците се чуваат во овој прелистувач и влегуваат во резервната копија на почетната.</p>
+</details>
+</div>
+<script src="core.js"></script>
+<script>
+{
+let B=budLoad();
+const save=()=>{try{localStorage.setItem(BKEY,JSON.stringify(B))}catch(e){}};
+const now=new Date();let Y=now.getFullYear(),M=now.getMonth()+1,CAT=B.cats[0]?B.cats[0].id:0;
+const mk=ym;
+const COLS=['#f59f00','#e8590c','#7048e8','#d6336c','#1c7ed6','#868e96','#0ca678','#ae3ec9','#5c940d'];
+const col=c=>COLS[(B.cats.indexOf(c))%COLS.length];
+const MK=d=>den(d).replace(' ден.','');
+
+function render(){const k=mk(Y,M),cur=k===mk(now.getFullYear(),now.getMonth()+1);
+  $('ml').textContent=MN[M-1][0].toUpperCase()+MN[M-1].slice(1)+' '+Y;
+  const Z=budSum(B,Y,M),{sal,extra,inc,bT,bU,sp,by,spent,free}=Z,goal=num(B.goal),past=k<mk(now.getFullYear(),now.getMonth()+1),end=past?free:Z.end;
+  sal.src=sal.man?'внесено рачно':sal.none?'':'проценка од Смени: нето '+MK(sal.net)+' + исхрана '+MK(sal.food);
+  /* херој */
+  const segs=[['Сметки',bT,'#ffd43b']].concat(B.cats.filter(c=>by[c.id]).map(c=>[c.n,by[c.id],col(c)]));
+  const base=Math.max(inc,bT+spent,1);
+  $('hero').innerHTML=inc?'<div class="sub" style="margin:0 0 6px">'+(cur?'Ти останува до крајот на месецот':'Остана во '+MN[M-1])+'</div><div class="big">'+esc(den(free))+'</div>'+
+    '<div class="sub">од '+esc(den(inc))+' приход, по сметките и потрошеното</div>'+
+    '<div class="split" role="img" aria-label="Распределба на приходот">'+segs.map(s=>'<i style="width:'+(s[1]/base*100).toFixed(2)+'%;background:'+s[2]+'"></i>').join('')+'</div>'+
+    '<div class="leg">'+segs.map(s=>'<span style="--c:'+s[2]+'">'+esc(s[0])+' '+MK(s[1])+'</span>').join('')+'<span style="--c:rgba(255,255,255,.35)">Слободно '+MK(Math.max(0,free))+'</span></div>'+
+    '<div class="two"><div>'+(past?(end<0?'Потрошено повеќе':'Заштедено')+'<b>'+esc(den(Math.abs(end)))+'</b>во '+MN[M-1]:'Ако го држиш планот<b>'+esc(den(end))+'</b>'+(end<0?'фали на крајот':'на крајот на месецот'))+'</div><div>'+(goal?'Цел за штедење '+MK(goal)+'<b>'+(end>=goal?(past?'✓ стигната':'✓ ќе ја стигнеш'):'фалат '+MK(goal-end))+'</b>':'Неплатени сметки<b>'+esc(den(bU))+'</b>')+(goal?'':'')+'</div></div>'
+    :'<div class="sub" style="margin:0 0 6px">'+MN[M-1][0].toUpperCase()+MN[M-1].slice(1)+'</div><div class="big" style="font-size:30px">Внеси приход</div><div class="sub">Внеси бруто плата во Смени → Плата, или точниот износ подолу во Приходи.</div>';
+  /* приходи */
+  $('inc').innerHTML='<div class="row"><span class="ic">💼</span><div class="m"><b>Плата за '+MN[sal.sm-1]+'</b><small>'+(sal.none?'нема бруто во <a class="lnk" href="smeni.html#plata">Смени → Плата</a>':esc(sal.src))+'</small></div><div class="v">'+(sal.a?MK(sal.a):'—')+'</div></div>'+
+    '<div class="inp"><span>Точно легнато на сметка</span><input id="ov" type="number" inputmode="decimal" min="0" placeholder="ако го знаеш" value="'+(B.payOv[k]!=null?esc(B.payOv[k]):'')+'"></div>'+
+    extra.map((x,i)=>'<div class="row"><span class="ic">➕</span><div class="m"><b>'+esc(x.n||'Друг приход')+'</b></div><div class="v">'+MK(num(x.a))+'</div><button class="x" data-ix="'+i+'" aria-label="Избриши">✕</button></div>').join('')+
+    '<div class="inp" style="grid-template-columns:minmax(0,1fr) 7em auto"><input id="iN" placeholder="Друг приход" aria-label="Друг приход, на пример исплата"><input id="iA" type="number" inputmode="decimal" min="0" placeholder="Износ"><button class="btn sm sec" id="iGo">Додај</button></div>';
+  /* сметки */
+  const BL=Z.bl;
+  $('bil').innerHTML=BL===null?'<p class="hint" style="margin:0">Нема внесени сметки. Додај ги во <a class="lnk" href="smetki.html">Сметки за домот</a>.</p>':
+    BL.map(b=>'<div class="row"><span class="ic">'+esc(b.ic)+'</span><div class="m"><b>'+esc(b.n)+'</b><small>'+(b.paid?'платено ✓':'рок '+b.day+'.')+'</small></div><div class="v">'+MK(b.a)+'</div></div>').join('')+
+    '<div class="row"><span class="ic">🧾</span><div class="m"><b>Вкупно</b><small>'+(bU?'неплатено '+MK(bU):'сите се платени')+' · <a class="lnk" href="smetki.html">отвори Сметки</a></small></div><div class="v">'+MK(bT)+'</div></div>';
+  /* пликови */
+  $('envs').innerHTML=B.cats.map(c=>{const s=by[c.id]||0,p=num(c.plan),o=p&&s>p,L=sp.filter(x=>x.c===c.id).sort((a,b)=>b.id-a.id);
+    return'<div class="env'+(o?' over':'')+'" style="--c:'+col(c)+'"><button class="t" data-op="'+c.id+'" aria-expanded="false"><span class="ic" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--bg)">'+esc(c.ic)+'</span><span class="m" style="flex:1"><b>'+esc(c.n)+'</b><small style="display:block;color:var(--mut);font-size:13px">'+(p?(o?'преминато за '+MK(s-p):'остануваат '+MK(p-s)):'без план')+(L.length?' · '+L.length+(L.length===1?' запис':' записи'):'')+'</small></span><span class="v" style="font-variant-numeric:tabular-nums;text-align:right"><b>'+MK(s)+'</b><small style="display:block;color:var(--mut);font-size:13px">од '+(p?MK(p):'—')+'</small></span></button>'+
+      (p?'<div class="bar"><i style="width:'+Math.min(100,s/p*100)+'%"></i></div>':'')+
+      '<div class="log" data-lg="'+c.id+'" hidden>'+(L.length?L.map(x=>'<div><span>'+esc(x.n||'—')+' <small>'+esc(sdate(x.d))+'</small></span><b class="nw">'+MK(num(x.a))+'</b><button class="x" data-sx="'+x.id+'" aria-label="Избриши">✕</button></div>').join(''):'<div><span><small>Нема записи овој месец.</small></span></div>')+'</div></div>'}).join('');
+  /* брзо внесување */
+  $('qC').innerHTML=B.cats.map(c=>'<button class="chip" type="button" data-qc="'+c.id+'" aria-pressed="'+(c.id===CAT)+'">'+esc(c.ic+' '+c.n)+'</button>').join('');
+  $('lag').checked=!!B.lag;if(document.activeElement!==$('goal'))$('goal').value=B.goal||'';
+  renderSet()}
+function renderSet(force){if(!force&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#setL'))return;
+  $('setL').innerHTML=B.cats.map((c,i)=>'<div class="set"><input data-ci="'+i+'" data-f="ic" value="'+esc(c.ic)+'" aria-label="Икона"><input data-ci="'+i+'" data-f="n" value="'+esc(c.n)+'" aria-label="Име"><input data-ci="'+i+'" data-f="plan" type="number" inputmode="decimal" min="0" value="'+esc(c.plan)+'" aria-label="План за '+esc(c.n)+'"><button class="x" data-cx="'+i+'" aria-label="Избриши '+esc(c.n)+'">✕</button></div>').join('')}
+
+$('mp').onclick=()=>{M--;if(M<1){M=12;Y--}render()};$('mn').onclick=()=>{M++;if(M>12){M=1;Y++}render()};
+$('qC').onclick=e=>{const b=e.target.closest('[data-qc]');if(!b)return;CAT=+b.dataset.qc;render()};
+$('qGo').onclick=()=>{const a=num($('qA').value);if(!(a>0)){$('qA').focus();return}const c=B.cats.find(x=>x.id===CAT);if(!c)return;
+  const k=mk(Y,M),cur=k===mk(now.getFullYear(),now.getMonth()+1),d=cur?todayK():k+'-01';
+  (B.sp[k]=B.sp[k]||[]).push({id:Date.now(),c:CAT,a,n:$('qN').value.trim(),d});$('qA').value=$('qN').value='';save();
+  $('qM').textContent='Додадено: '+MK(a)+' ден. во '+c.n+'.';render()};
+$('qA').addEventListener('keydown',e=>{if(e.key==='Enter')$('qGo').click()});
+document.addEventListener('click',e=>{const k=mk(Y,M);
+  const op=e.target.closest('[data-op]');if(op){const L=document.querySelector('[data-lg="'+op.dataset.op+'"]');L.hidden=!L.hidden;op.setAttribute('aria-expanded',!L.hidden);return}
+  const sx=e.target.closest('[data-sx]');if(sx){B.sp[k]=(B.sp[k]||[]).filter(x=>x.id!==+sx.dataset.sx);save();const open=[...document.querySelectorAll('.log:not([hidden])')].map(x=>x.dataset.lg);render();open.forEach(id=>{const L=document.querySelector('[data-lg="'+id+'"]');if(L)L.hidden=false});return}
+  const ix=e.target.closest('[data-ix]');if(ix){B.inc[k].splice(+ix.dataset.ix,1);save();render();return}
+  if(e.target.id==='iGo'){const a=num($('iA').value);if(!(a>0)){$('iA').focus();return}(B.inc[k]=B.inc[k]||[]).push({n:$('iN').value.trim(),a});save();render();return}
+  const cx=e.target.closest('[data-cx]');if(cx){const c=B.cats[+cx.dataset.cx];const used=Object.values(B.sp).some(L=>L.some(x=>x.c===c.id));
+    if(used&&!confirm('„'+c.n+'“ има записи. Да се избрише категоријата и нејзините записи?'))return;
+    B.cats.splice(+cx.dataset.cx,1);Object.keys(B.sp).forEach(m=>B.sp[m]=B.sp[m].filter(x=>x.c!==c.id));if(CAT===c.id&&B.cats[0])CAT=B.cats[0].id;save();render();renderSet(true)}});
+document.addEventListener('input',e=>{const t=e.target,k=mk(Y,M);
+  if(t.id==='ov'){if(t.value==='')delete B.payOv[k];else B.payOv[k]=t.value;save();render();$('ov').focus();const v=$('ov').value;$('ov').value='';$('ov').value=v}
+  else if(t.id==='goal'){B.goal=t.value;save();render()}
+  else if(t.dataset.ci!=null){const c=B.cats[+t.dataset.ci];c[t.dataset.f]=t.dataset.f==='plan'?t.value:t.value;save();render()}});
+$('lag').onchange=e=>{B.lag=e.target.checked;save();render()};
+$('cAdd').onclick=()=>{const id=Math.max(0,...B.cats.map(c=>c.id))+1;B.cats.push({id,ic:'🏷️',n:'Нова категорија',plan:0});save();render();renderSet(true);const L=$('setL').querySelectorAll('[data-f=n]');L[L.length-1].focus();L[L.length-1].select()};
+save();render();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

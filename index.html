@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 23:59">
+<meta name="appv" content="2026-12-06 05:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -73,6 +73,15 @@ body.v-big .tile{min-height:150px}
 .eb{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:12px;border:0;background:#4b4ee0;color:#fff;font-weight:700;cursor:pointer}
 .eb.sec{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
+.t24{background:#0b6e4f}
+.today{border:1px solid var(--line);border-radius:20px;padding:4px 14px;margin:0 0 6px}
+.today a{display:flex;align-items:center;gap:12px;min-height:50px;padding:8px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}
+.today a:first-child{border-top:0}
+.today .i{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:17px;background:light-dark(#f1f3f5,#1e2026)}
+.today .x{flex:1;font-size:15.5px;line-height:1.3}.today .x small{display:block;color:var(--mut);font-size:13.5px}
+.today .x b.no{color:#e0453a}.today .x b.wr{color:light-dark(#b45309,#fbbf24)}
+.today .ch{color:var(--mut);font-size:20px;flex:none}
+.today .ok{color:var(--mut);font-size:15px;padding:12px 0}
 
 </style>
 </head>
@@ -83,6 +92,7 @@ body.v-big .tile{min-height:150px}
 <div class="bk"><button id="bkE" type="button" aria-label="Извези резервна копија"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Извези</button><button id="bkI" type="button" aria-label="Увези резервна копија"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></svg>Увези</button></div></div>
 <input type="file" id="bkF" accept=".json,application/json,text/plain" hidden>
 <div class="bmsg" id="bkM" role="status" aria-live="polite"></div>
+<div class="today" id="today" aria-label="Денес"></div>
 <div class="grp">💼 Работа</div>
 <div class="grid">
   <a class="tile t1 wide" id="ts" href="smeni.html">
@@ -129,6 +139,10 @@ body.v-big .tile{min-height:150px}
   <a class="tile t15" href="smetki.html">
     <svg viewBox="0 0 24 24" fill="#fff"><path d="M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2z"/></svg>
     <span class="n">Сметки</span><span class="v" id="smv" style="font-size:20px">Струја, вода…</span><span class="s" id="sms"></span>
+  </a>
+  <a class="tile t24" href="budzet.html">
+    <svg viewBox="0 0 24 24" fill="#fff"><rect x="2" y="6" width="20" height="13" rx="3"/><rect x="15" y="10" width="7" height="5" rx="1.5" fill="#0b6e4f"/></svg>
+    <span class="n">Буџет</span><span class="v" id="bdv" style="font-size:20px">Колку останува</span><span class="s" id="bds"></span>
   </a>
   <a class="tile t16" href="dokumenti.html">
     <svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
@@ -260,8 +274,8 @@ if($('os'))$('os').textContent=L<0?'преминато':'остануваат в
   $('edr').onclick=()=>{if(!confirm('Да се врати стандардниот изглед?'))return;L=fresh();ch()};
   apply()}
 /* резервна копија */
-{const KEYS=['smeni-v2','ispit-v1','familija-v1','familija-gen','familija-gs','ccpp-v1','motor-v1','gym-v1','trade-v1','plaka-v1','film-v1','park-v1','prodaj-v1','smetki-v1','dok-v1','tajm-v1','recepti-v1','vreme-v1','garderoba-v1','pp-v1','model-v1','plac-v1','vozac-v1','home-v1'],
-  NAMES={'smeni-v2':'Смени, плата, одмор','ispit-v1':'Испит','familija-v1':'Фамилија','familija-gen':'Генерирани тестови','familija-gs':'Фамилија (поставки)','ccpp-v1':'CCPP','motor-v1':'Мотор','gym-v1':'Теретана','trade-v1':'Трејдинг','plaka-v1':'Кој плаќа','film-v1':'Што гледаме','park-v1':'Паркинг','prodaj-v1':'Продај брзо','smetki-v1':'Сметки','dok-v1':'Документи','tajm-v1':'Тајмери','recepti-v1':'Рецепти','vreme-v1':'Време','garderoba-v1':'Гардероб','pp-v1':'Прва помош (мои податоци)','model-v1':'Трејдинг модел','plac-v1':'Плац (без слики)','vozac-v1':'Возач','home-v1':'Изглед на почетната'};
+{const KEYS=['smeni-v2','ispit-v1','familija-v1','familija-gen','familija-gs','ccpp-v1','motor-v1','gym-v1','trade-v1','plaka-v1','film-v1','park-v1','prodaj-v1','smetki-v1','dok-v1','tajm-v1','recepti-v1','vreme-v1','garderoba-v1','pp-v1','model-v1','plac-v1','vozac-v1','budzet-v1','home-v1'],
+  NAMES={'smeni-v2':'Смени, плата, одмор','ispit-v1':'Испит','familija-v1':'Фамилија','familija-gen':'Генерирани тестови','familija-gs':'Фамилија (поставки)','ccpp-v1':'CCPP','motor-v1':'Мотор','gym-v1':'Теретана','trade-v1':'Трејдинг','plaka-v1':'Кој плаќа','film-v1':'Што гледаме','park-v1':'Паркинг','prodaj-v1':'Продај брзо','smetki-v1':'Сметки','dok-v1':'Документи','tajm-v1':'Тајмери','recepti-v1':'Рецепти','vreme-v1':'Време','garderoba-v1':'Гардероб','pp-v1':'Прва помош (мои податоци)','model-v1':'Трејдинг модел','plac-v1':'Плац (без слики)','vozac-v1':'Возач','budzet-v1':'Буџет','home-v1':'Изглед на почетната'};
   const M=$('bkM'),msg=(t,c)=>{M.textContent=t;M.className='bmsg'+(c?' '+c:'')};
   const fd=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleDateString('mk-MK')+' '+d.toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})};
   const showLast=()=>{let l='';try{l=localStorage.getItem('backup-last')||''}catch(e){}
@@ -284,6 +298,25 @@ if($('os'))$('os').textContent=L<0?'преминато':'остануваат в
     try{ks.forEach(k=>{JSON.parse(j.data[k]);localStorage.setItem(k,j.data[k])})}catch(x){msg('Не успеа увезувањето: копијата е оштетена.','no');return}
     msg('Увезено. Се вчитува…','ok');setTimeout(()=>location.reload(),600)};
   showLast()}
+/* денес: само важното на едно место */
+{const L=[],add=(ic,href,html,sub)=>L.push('<a href="'+href+'"><span class="i">'+ic+'</span><span class="x">'+html+(sub?'<small>'+sub+'</small>':'')+'</span><span class="ch">›</span></a>'),nw=new Date(),dd=nw.getDate();
+  try{const c=code(TI),t=TY[c],h0=hol(T),h1=hol(fromIdx(TI+1)),c1=code(TI+1);
+    const tm=x=>S.t[x][0]+' – '+S.t[x][1];
+    const main=c==='D'?'<b>Дневна смена</b> '+tm('D'):c==='N'?'<b>Ноќна смена</b> '+tm('N'):c==='G'?'<b>Слободен ден</b> (одмор)':c==='B'?'<b>Боледување</b>':'<b>Дома си</b>';
+    const sub=(c1==='D'||c1==='N'?'Утре: '+TY[c1].n.toLowerCase()+' '+tm(c1):'Утре си дома')+(h0?' · денес е '+h0.n:h1?' · утре е '+h1.n:'');
+    add(c==='D'?'☀️':c==='N'?'🌙':'🏠','smeni.html',main,esc(sub))}catch(e){}
+  try{const bl=budBills(nw.getFullYear(),nw.getMonth()+1)||[],dl=new Date(nw.getFullYear(),nw.getMonth()+1,0).getDate();
+    bl.filter(b=>!b.paid).forEach(b=>{const due=Math.min(b.day,dl),n=due-dd;
+      if(n<0)add('🧾','smetki.html','<b class="no">'+esc(b.n)+' доцни</b> '+(-n)+(n===-1?' ден':' дена'),den(b.a));
+      else if(n<=3)add('🧾','smetki.html','<b class="wr">'+esc(b.n)+'</b> '+(n===0?'рок денес':n===1?'рок утре':'рок за '+n+' дена'),den(b.a))});
+    let old=0;for(let i=1;i<=12;i++){const d=new Date(nw.getFullYear(),nw.getMonth()-i,1),x=budBills(d.getFullYear(),d.getMonth()+1)||[];old+=x.filter(b=>!b.paid).length}
+    if(old)add('🧾','smetki.html','<b class="no">'+old+(old===1?' неплатена сметка':' неплатени сметки')+'</b> од минати месеци','')}catch(e){}
+  try{const D=JSON.parse(localStorage.getItem('dok-v1'));if(D&&D.docs){const t0=new Date();t0.setHours(0,0,0,0);
+    D.docs.forEach(d=>{const n=Math.round((new Date(d.e+'T00:00:00')-t0)/864e5);if(n<0)add('🪪','dokumenti.html','<b class="no">'+esc(d.n)+' е истечен</b>','од '+sdate(d.e)+' '+d.e.slice(0,4));else if(n<=num(d.r||30))add('🪪','dokumenti.html','<b class="wr">'+esc(d.n)+'</b> истекува за '+n+(n===1?' ден':' дена'),'на '+sdate(d.e)+' '+d.e.slice(0,4))})}}catch(e){}
+  try{const Z=budSum(budLoad(),nw.getFullYear(),nw.getMonth()+1);if(Z.inc){const left=new Date(nw.getFullYear(),nw.getMonth()+1,0).getDate()-dd+1;
+    add('💰','budzet.html',Z.free<0?'<b class="no">Во минус си '+den(-Z.free)+'</b>':'<b>Остануваат '+den(Z.free)+'</b>',Z.free>0?'околу '+den(Z.free/left)+' на ден, '+left+(left===1?' ден':' дена')+' до крајот на месецот':'овој месец')}}catch(e){}
+  try{const K=JSON.parse(localStorage.getItem('park-v1'));if(K&&K.cur&&K.cur.until){const mm=Math.ceil((K.cur.until-Date.now())/60000);if(mm<=30)add('🅿️','parking.html',mm>0?'<b class="wr">Паркингот истекува</b> за '+mm+' мин':'<b class="no">Платениот паркинг истече</b>','')}}catch(e){}
+  $('today').innerHTML=L.join('')+(L.length<=1?'<div class="ok">Ништо друго итно денес ✓</div>':'')}
 /* верзија и освежување */
 $('ver').textContent='Верзија: '+((document.querySelector('meta[name=appv]')||{}).content||'—');
 $('upd').onclick=async()=>{$('upd').textContent='Се освежува…';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -294,8 +327,9 @@ try{const T=JSON.parse(localStorage.getItem('trade-v1'));if(T&&T.trades){const t
 try{const G=JSON.parse(localStorage.getItem('gym-v1'));if(G){const f=(G.food||{})[todayK()]||[],pr=f.reduce((a,x)=>a+x.p,0),w=(G.wt||[]).slice().sort((a,b)=>a.d<b.d?-1:1).pop();$('gyv').textContent=Math.round(pr)+' g';$('gys').textContent='протеини денес'+(w?' · '+String(w.k).replace('.',',')+' kg':'')}}catch(e){}
 try{const M=JSON.parse(localStorage.getItem('motor-v1'));if(M){if(M.km)$('mov').textContent=Math.round(M.km).toLocaleString('de-DE')+' km';const rd=M.ride&&M.ride.d===todayK()&&M.ride.s!=null;$('mos').textContent=rd?'Возење денес: '+M.ride.s+'/10':(M.model||'')}}catch(e){}
 /* дом */
-try{const B=JSON.parse(localStorage.getItem('smetki-v1'));if(B&&B.bills&&B.bills.length){const nw=new Date(),k=nw.getFullYear()+'-'+String(nw.getMonth()+1).padStart(2,'0'),P=B.pay[k]||{},un=B.bills.filter(b=>!(P[b.id]&&P[b.id].paid)),late=un.filter(b=>b.day<nw.getDate()).length;
-  $('smv').textContent=un.length?un.length+(un.length===1?' за плаќање':' за плаќање'):'Сè платено ✓';$('sms').textContent=late?late+' доцни!':''}}catch(e){}
+try{const nw=new Date(),bl=budBills(nw.getFullYear(),nw.getMonth()+1);if(bl&&bl.length){const un=bl.filter(b=>!b.paid),dl=new Date(nw.getFullYear(),nw.getMonth()+1,0).getDate(),late=un.filter(b=>Math.min(b.day,dl)<nw.getDate()).length;
+  $('smv').textContent=un.length?un.length+' за плаќање':'Сè платено ✓';$('sms').textContent=late?late+' доцни!':''}}catch(e){}
+try{const nw=new Date(),Z=budSum(budLoad(),nw.getFullYear(),nw.getMonth()+1);if(Z.inc){$('bdv').textContent=den(Z.free);$('bds').textContent=Z.free<0?'во минус овој месец':'остануваат во '+MN[nw.getMonth()]}}catch(e){}
 try{const D=JSON.parse(localStorage.getItem('dok-v1'));if(D&&D.docs&&D.docs.length){const t0=new Date();t0.setHours(0,0,0,0);const L=D.docs.map(d=>[d,Math.round((new Date(d.e+'T00:00:00')-t0)/864e5)]).sort((a,b)=>a[1]-b[1]),x=L[0];
   $('dkv').textContent=x[0].n;$('dks').textContent=x[1]<0?'истечен!':x[1]<=x[0].r?'истекува за '+x[1]+' дена':'за '+Math.round(x[1]/30.4)+' мес.'}}catch(e){}
 try{const Q=JSON.parse(localStorage.getItem('tajm-v1'));if(Q&&Q.t&&Q.t.length){const a=Q.t.filter(t=>t.p==null&&t.end>Date.now()),d=Q.t.filter(t=>t.p==null&&t.end<=Date.now());$('tmv').textContent=d.length?'⏰ Готово: '+d[0].n:a.length+(a.length===1?' тече':' течат');$('tms').textContent=a.length?a.sort((x,y)=>x.end-y.end)[0].n:''}}catch(e){}

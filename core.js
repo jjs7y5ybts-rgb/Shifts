@@ -75,6 +75,40 @@ function hours(y,m){const a=idx(y+'-'+pad(m)+'-01'),b=idx((m===12?y+1:y)+'-'+pad
       const su=wday(day)===0,cat=hol(fromIdx(day))?(su?'x':'h'):su?'s':'w';A[cat+(nt?'N':'D')]+=dstW(day,mm)*Math.min(15,Math.min(e0,me)-t)}}
   return{A,cin,cinD,cout,coutD,nD,nN,nO,wd}}
 
+/* ---- плата (ја користат Смени и Буџет) ---- */
+const ROWS=[['wD','Дневни (работен ден)','#f5b301'],['wN','Ноќни (работен ден)','#4b4ee0'],['sD','Недела – дневни','#f08a24'],['sN','Недела – ноќни','#7b4fd6'],['hD','Празник – дневни','#e0453a'],['hN','Празник – ноќни','#a3214a'],['xD','Празник во недела – дневни','#c81d6b'],['xN','Празник во недела – ноќни','#6e1342'],['oD','Слободни денови (12 ч дневна)','#119c94'],['eD','Дополнителни часови (обука)','#2f80ed']];
+function rates(y,m){return(y>2026||(y===2026&&m>=7))?[['Пензиско и инвалидско',19.9],['Здравствено',7.5],['Невработеност',0.5],['Дополнително (повреда/болест)',0.1]]:[['Пензиско и инвалидско',18.8],['Здравствено',7.5],['Невработеност',1.2],['Дополнително (повреда/болест)',0.5]]}
+// Пресметка на плата за месец (ја користат табот Плата и годишниот преглед).
+function payCalc(y,m){const R=hours(y,m),P=S.pay,b=num(P.b),fond=R.wd*8,rate=fond?b/fond:0;
+  let gross=0,sg=0;const items=ROWS.filter(([k])=>R.A[k]).map(([k,l,c])=>{const k1=num(P.k[k]),v=R.A[k]/60*rate*k1;gross+=v;if('wshx'.includes(k[0]))sg+=v;return{k,l,c,k1,v}});
+  const sm=sg*0.05;gross+=sm;const pct=Math.min(num(P.y)*num(P.mt),num(P.mx)),mt=gross*pct/100,G=gross+mt;
+  const base=G>0?Math.min(G,69141*16):0,contrib=rates(y,m).map(([n,r])=>[n,r,base*r/100]),C=contrib.reduce((a,x)=>a+x[2],0);
+  const tax=Math.max(0,(G-C-num(P.la))*0.1),net=G-C-tax;
+  const fk=y+'-'+pad(m),fm=(P.fm||{})[fk],nh=(R.A.wN+R.A.sN+R.A.hN+R.A.xN)/60,hasM=fm!==undefined&&fm!=='',food=hasM?num(fm):num(P.fs)*nh,impl=nh?num(fm)/nh:0;
+  const bb=Math.min(b,69141*16),bn=b-bb*0.28-Math.max(0,(b-bb*0.28-num(P.la))*0.1),df=net-bn,dp=bn?df/bn*100:0;
+  return{R,P,b,fond,rate,items,sm,pct,mt,G,contrib,C,tax,net,fm,nh,hasM,food,impl,bn,df,dp}}
+
+/* ---- буџет (ги користат Буџет и почетната) ---- */
+const BKEY='budzet-v1',BDEFC=[['🛒','Храна и маркет',15000],['⛽','Гориво',5000],['👧','Деца',4000],['💊','Здравје',1500],['🎉','Излегување',3000],['📦','Друго',3000]];
+function budLoad(){let B;try{B=JSON.parse(localStorage.getItem(BKEY))}catch(e){}
+  return Object.assign({cats:BDEFC.map((c,i)=>({id:i+1,ic:c[0],n:c[1],plan:c[2]})),sp:{},inc:{},payOv:{},lag:true,goal:''},B||{})}
+const ym=(y,m)=>y+'-'+pad(m);
+// Плата што легнува во месецот (од Смени, или рачно внесена).
+function budSalary(B,y,m){let sy=y,sm=m;if(B.lag){sm--;if(sm<1){sm=12;sy--}}
+  const ov=B.payOv[ym(y,m)];
+  if(ov!==undefined&&ov!=='')return{a:num(ov),man:1,sm,sy};
+  if(!num(S.pay.b))return{a:0,none:1,sm,sy};
+  const p=payCalc(sy,sm);return{a:p.net+p.food,net:p.net,food:p.food,sm,sy}}
+// Сметки за месецот од „Сметки за домот“ (null ако нема).
+function budBills(y,m){let D;try{D=JSON.parse(localStorage.getItem('smetki-v1'))}catch(e){}
+  if(!D||!D.bills||!D.bills.length)return null;const k=ym(y,m),P=(D.pay||{})[k]||{};
+  return D.bills.filter(b=>(!b.from||b.from<=k)&&(!b.to||k<b.to)).map(b=>{const r=P[b.id]||{},a=r.a!=null&&r.a!==''?num(r.a):num(b.amt);return{n:b.n,ic:b.ic,a,paid:!!r.paid,day:b.day}}).sort((a,b)=>a.day-b.day)}
+function budSum(B,y,m){const k=ym(y,m),sal=budSalary(B,y,m),extra=B.inc[k]||[],inc=sal.a+extra.reduce((a,x)=>a+num(x.a),0);
+  const bl=budBills(y,m),bT=(bl||[]).reduce((a,b)=>a+b.a,0),bU=(bl||[]).filter(b=>!b.paid).reduce((a,b)=>a+b.a,0);
+  const sp=B.sp[k]||[],by={};sp.forEach(s=>by[s.c]=(by[s.c]||0)+num(s.a));
+  const spent=sp.reduce((a,s)=>a+num(s.a),0),planR=B.cats.reduce((a,c)=>a+Math.max(0,num(c.plan)-(by[c.id]||0)),0),free=inc-bT-spent;
+  return{k,sal,extra,inc,bl,bT,bU,sp,by,spent,planR,free,end:free-planR}}
+
 const sdate=k=>{const[,m,d]=k.split('-').map(Number);return d+' '+MN[m-1]};
 function rel(k){const n=idx(k)-idx(todayK());if(n===0)return'денес';if(n===1)return'утре';if(n===-1)return'вчера';if(n===2)return'задутре';return n>0?'за '+n+' дена':'пред '+(-n)+' дена'}
 function longDate(k){const i=idx(k);const[y,m,d]=k.split('-').map(Number);return DN[wday(i)]+', '+d+' '+MN[m-1]+' '+y}
