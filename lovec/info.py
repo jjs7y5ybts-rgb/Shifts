@@ -733,7 +733,7 @@ def phones(d):
         best = None
         for k in K:
             b = set(key(k['n']))
-            if not a or not b or not (a <= b or b <= a):
+            if not a or not b or not (a == b or (len(a) > 1 and a <= b) or (len(b) > 1 and b <= a)):   # „Rakija Bar“ ≠ „Ракија Бар Калдрма“
                 continue
             if item.get('lat') and k.get('lat') and abs(item['lat'] - k['lat']) + abs(item['lon'] - k['lon']) > 0.02:
                 continue

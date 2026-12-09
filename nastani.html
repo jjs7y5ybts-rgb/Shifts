@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 19:00">
+<meta name="appv" content="2026-12-10 20:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Настани и кафани — Скопје</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -109,8 +109,8 @@ const EXTRA=[{n:'Кафана Ка',area:'Центар · бул. Митропо
  {n:'Ресторан Биен',area:'Аеродром · ул. Владимир Комаров 11а',ph:'+38970822799',web:'restaurant.bien',lat:41.99157,lon:21.45241,oh:'Su-We 09:00-24:00, Th-Sa 09:00-01:00'}];
 /* кафичи/барови што ги нема на мапата + телефони што ги нема таму */
 const CEXTRA=[{n:'Intermezzo Music Bar',t:'bar',area:'Центар · бул. Митрополит Теодосиј Гологанов 37',ph:'+38970268454',oh:'Su-Th 08:00-24:00, Fr-Sa 08:00-01:00',web:'https://night.intermezzo.mk/',q:'Intermezzo Music Bar Skopje',live:true}];
-const PH={'Casa Cubana':'+38971310404'};
-const fix=k=>PH[k.n]&&!k.ph?Object.assign({},k,{ph:PH[k.n]}):k;
+const PH={'Casa Cubana':'+38971310404','Rakija Bar':''};   // Ракија Бар не е Калдрма — бројот од водичот е на Калдрма
+const fix=k=>k.n in PH?Object.assign({},k,{ph:PH[k.n]}):k;
 function pool(t){return t==='k'?[...S.own,...EXTRA,...D.kafani,...(D.kextra||[]).filter(k=>k.t==='kafana'||k.t==='rest')]:[...S.cown,...CEXTRA,...(D.kafici||[]),...(D.kextra||[]).filter(k=>['cafe','bar','club'].includes(k.t))]}
 function other(q,t){if(!q)return'';const L=pool(t).filter(k=>(k.n+' '+(k.area||'')+' '+(S.note[k.n]||'')).toLowerCase().includes(q));if(!L.length)return'';
   const[f,to,lab]=t==='c'?['kq','cq','☕ Кафичи и барови']:['cq','kq','🍻 Кафани и ресторани'];
