@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 10:00">
+<meta name="appv" content="2026-12-10 11:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Настани и кафани — Скопје</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -88,6 +88,8 @@ function evs(){const today=new Date(),t0=iso(today),wk=iso(new Date(+today+7*864
     '<div class="row2">'+(nx?'<span>⏭ '+esc(nx.t.trim().slice(0,40))+' · '+new Date(nx.d+'T12:00').getDate()+' '+MS[new Date(nx.d+'T12:00').getMonth()]+'</span>':'')+'<span>📋 '+D.ev.length+' вкупно</span></div>';
   try{localStorage.setItem('nastani-sum',JSON.stringify({n:n7}))}catch(e){}}
 /* 🍻 кафани */
+/* вградени кафани што ги нема на мапата (мапата ги бара по име) */
+const EXTRA=[{n:'Јужна пруга',area:'Скопје',q:'Јужна пруга кафана Скопје'}];
 const DY=['Su','Mo','Tu','We','Th','Fr','Sa'];
 function hours(oh,now){ // враќа {open, until} или null ако не знам
   if(!oh)return null;const rules=[];
@@ -98,11 +100,11 @@ function hours(oh,now){ // враќа {open, until} или null ако не зн
   for(const r of rules){if(r.days.has(d)&&mins>=r.s&&mins<r.e)return{open:1,until:r.txt};if(r.days.has((d+6)%7)&&mins+1440<r.e)return{open:1,until:r.txt}}
   return{open:0}}
 function kfs(){const now=new Date(),q=($('kq').value||'').toLowerCase().trim();
-  const all=[...S.own.map(k=>Object.assign({own:1},k)),...D.kafani];
+  const all=[...S.own.map(k=>Object.assign({own:1},k)),...EXTRA.filter(x=>!D.kafani.some(k=>k.n===x.n)),...D.kafani];
   $('kfl').innerHTML=[['','Сите'],['fav','⭐ Омилени'],['open','🟢 Отворено сега']].map(([k,l])=>'<button class="chip" data-kf="'+k+'" aria-pressed="'+(S.kf===k)+'">'+l+'</button>').join('');
   let L=all.map(k=>Object.assign({},k,{h:hours(k.oh,now)})).filter(k=>(!q||(k.n+' '+(k.area||'')+' '+(S.note[k.n]||'')).toLowerCase().includes(q))&&(S.kf!=='fav'||S.fav[k.n])&&(S.kf!=='open'||k.h&&k.h.open));
   L.sort((a,b)=>(!!S.fav[b.n]-!!S.fav[a.n])||((b.h&&b.h.open?1:0)-(a.h&&a.h.open?1:0))||a.n.localeCompare(b.n,'mk'));
-  $('lk').innerHTML=L.map(k=>{const map='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(k.lat?k.lat+','+k.lon:k.n+' Скопје');
+  $('lk').innerHTML=L.map(k=>{const map='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(k.lat?k.lat+','+k.lon:k.q||k.n+' кафана Скопје');
     const web=k.web?(/^https?:/.test(k.web)?k.web:'https://www.instagram.com/'+k.web.replace(/^@/,'')+'/'):'';
     const ig='https://www.instagram.com/explore/search/keyword/?q='+encodeURIComponent(k.n.replace(/["„“]/g,''));
     return'<div class="kf"><div class="top"><div><h3>'+esc(k.n)+'</h3><div class="meta">📍 '+esc(k.area||'Скопје')+(k.own?' · твоја':'')+(k.live?' · 🎶 жива музика':'')+'</div>'+
