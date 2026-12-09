@@ -136,7 +136,7 @@ CTRY = {'turska': 'Турција', 'turkey': 'Турција', 'grcka': 'Грц
         'egipat': 'Египет', 'egypt': 'Египет', 'tunis': 'Тунис', 'tunisia': 'Тунис', 'spanija': 'Шпанија', 'španija': 'Шпанија',
         'spain': 'Шпанија', 'italija': 'Италија', 'italy': 'Италија', 'kipar': 'Кипар', 'cyprus': 'Кипар',
         'crna gora': 'Црна Гора', 'montenegro': 'Црна Гора', 'ujedinjeni arapski emirati': 'ОАЕ (Дубаи)', 'uae': 'ОАЕ (Дубаи)',
-        'united arab emirates': 'ОАЕ (Дубаи)', 'malta': 'Малта', 'albanija': 'Албанија', 'albania': 'Албанија',
+        'united arab emirates': 'ОАЕ (Дубаи)', 'malta': 'Малта', 'republika malta': 'Малта', 'tunis republika': 'Тунис', 'albanija': 'Албанија', 'albania': 'Албанија',
         'tajland': 'Тајланд', 'thailand': 'Тајланд', 'maldivi': 'Малдиви', 'maldives': 'Малдиви', 'bugarska': 'Бугарија',
         'bulgaria': 'Бугарија', 'hrvatska': 'Хрватска', 'croatia': 'Хрватска', 'portugal': 'Португалија', 'maroko': 'Мароко',
         'zanzibar': 'Занзибар', 'tanzanija': 'Танзанија', 'srbija': 'Србија', 'austrija': 'Австрија', 'francuska': 'Франција'}

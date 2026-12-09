@@ -95,7 +95,7 @@ function list(){if(!D)return;const q=$('q').value.toLowerCase().split(/\s+/).fil
     '<div class="bt">'+(o.disc>0?'<span class="dp '+c+'">−'+Math.round(o.disc)+'%</span>':'<span></span>')+'<span class="ag">'+esc(o.agency)+'</span><a class="go" href="'+esc(o.url)+'" target="_blank" rel="noopener">Отвори ↗</a></div></div>'}).join('')||'<div class="empty">Нема понуди со овие филтри.<br>Пробај помал попуст или „Сите држави“.</div>';
   $('mo').hidden=L.length<=shown;$('mo').textContent='Прикажи уште ('+(L.length-shown)+')';
   const all=D.offers.filter(o=>live(o)&&inLand(o)),hot=all.filter(o=>o.disc>=D.mailPct).length,best=all[0];
-  $('hero').innerHTML='<div class="sub" style="margin:0">Понуди со '+(S.min?S.min+'%+ ':'')+'попуст</div><div class="big" style="margin-top:6px">'+L.length+'</div><div class="sub">'+(best&&best.disc>0?'Најголем попуст: <b>−'+Math.round(best.disc)+'%</b> · '+esc(best.hotel)+', '+esc(best.place):'Нема попусти во моментов')+'</div>'+
+  $('hero').innerHTML='<div class="sub" style="margin:0">'+(S.min?'Понуди со '+S.min+'%+ попуст':'Сите понуди')+'</div><div class="big" style="margin-top:6px">'+L.length+'</div><div class="sub">'+(best&&best.disc>0?'Најголем попуст: <b>−'+Math.round(best.disc)+'%</b> · '+esc(best.hotel)+', '+esc(best.place):'Нема попусти во моментов')+'</div>'+
     '<div class="row2"><span>🔥 '+hot+' над '+D.mailPct+'%</span><span>🔄 '+ago(D.updated)+'</span><span>'+all.length+' понуди вкупно</span></div>'}
 $('fl').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.land=b.dataset.l;if(S.site&&land(S.site)!==S.land&&S.land)S.site='';S.cty='';shown=40;save();chips();list()};
 document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
