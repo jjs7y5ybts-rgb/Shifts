@@ -712,7 +712,7 @@ def kajak(now):
                 tels.add(tel)
                 loc = (x.get('address') or {}).get('addressLocality', '') if isinstance(x.get('address'), dict) else ''
                 g = re.match(r'\s*(4[12]\.\d+)\s*,\s*(2[0-2]\.\d+)', loc or '')
-                name = re.sub(r'\s*[:\-–]\s*(Скопје|Skopje).*$', '', x.get('name', '')).strip()
+                name = re.split(r'\s+[–—-]\s+|:\s|,\s*(?:Скопје|Skopje)', x.get('name', ''))[0].strip()
                 out.append({'n': name, 'ph': tel, 'url': u, 'typ': x.get('@type', ''),
                             'lat': float(g.group(1)) if g else None, 'lon': float(g.group(2)) if g else None})
     if not out:
