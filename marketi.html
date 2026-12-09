@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 07:00">
+<meta name="appv" content="2026-12-10 08:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Маркети — акции</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -46,6 +46,9 @@
 .sr summary::-webkit-details-marker{display:none}.sr .tot{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
 .sr .ln{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px dashed light-dark(#e5e7eb,#2b2f36)}
 .sr .ln span{color:var(--mut)}.sr .miss{color:#e03131;font-size:13px;margin-top:4px}
+.sug{background:var(--card);border:1px solid light-dark(#e5e7eb,#2b2f36);border-radius:14px;margin-top:6px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.sug button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:none;padding:11px 14px;font:inherit;text-align:left;color:var(--ink);cursor:pointer;border-top:1px solid light-dark(#f1f3f5,#25282e)}
+.sug button:first-child{border-top:0}.sug button small{color:var(--mut);white-space:nowrap}.sug .h{font-size:12px;color:var(--mut);padding:8px 14px 2px}
 a.lf{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--ink)}
 </style>
 </head>
@@ -56,6 +59,7 @@ a.lf{display:flex;justify-content:space-between;align-items:center;text-decorati
 <div class="tabs2"><button id="tA" aria-pressed="true">🏷 Акции</button><button id="tC" aria-pressed="false">⚖️ Спореди</button><button id="tK" aria-pressed="false">🧺 Кошничка</button></div>
 <div id="bk" hidden>
   <div class="add"><input id="kq" placeholder="Пр. млеко 1л, кафе 200г, јајца" autocomplete="off" enterkeyhint="done"><input id="kn" type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="Количина"><button class="btn" id="ka" style="width:auto;padding:0 16px">➕</button></div>
+  <div id="ks" class="sug" hidden></div>
   <div class="flt" id="kc"></div>
   <div class="list" id="kl" style="margin-top:10px"></div>
   <div class="hero" id="kh" style="margin-top:12px" hidden></div>
@@ -159,10 +163,27 @@ function bask(){const B=S.bask;
   $('kr').innerHTML=R.map((x,i)=>'<details class="sr'+(x===w?' win':'')+'"><summary><span><span class="sc" style="background:'+COL[x.k]+'">'+esc(C.shops[x.k].name)+'</span>'+(x===w?' 🏆':'')+'</span><span class="tot">'+den(Math.round(x.t))+'</span></summary>'+
     x.ln.map(([b,o])=>'<div class="ln"><span>'+esc(o.n)+(b.n>1?' × '+b.n:'')+(o.o?' · <b style="color:#e03131">акција</b>':'')+'</span><b>'+den(Math.round(o.p*b.n*100)/100)+'</b></div>').join('')+
     (x.miss.length?'<div class="miss">Нема: '+esc(x.miss.join(', '))+'</div>':'')+'</details>').join('')}
+/* предлози додека пишуваш: исти производи групирани по пакување */
+function sugg(){const raw=$('kq').value.trim();if(raw.length<2||!C){$('ks').hidden=true;return}
+  const w=norm(raw.toLowerCase()).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(x=>x.length>1);if(!w.length){$('ks').hidden=true;return}
+  const M=C.list.filter(o=>!coff[o.k]&&w.every(x=>o.s.includes(' '+x)));
+  if(!M.length){$('ks').innerHTML='<div class="h">Нема такви производи — пробај друг збор (пр. „јогурт“ наместо „јогурти“).</div>';$('ks').hidden=false;return}
+  const G={};M.forEach(o=>{if(!o.u)return;const kg=o.u.kg,big=kg>=1,v=big?Math.round(kg*10)/10:Math.round(kg*1000/10)*10;
+    const lab=v+(o.u.l==='л'?(big?'л':'мл'):(big?'кг':'г'));const g=G[lab]||(G[lab]={lab,n:0,min:1e9,sh:new Set});g.n++;g.sh.add(o.k);g.min=Math.min(g.min,o.p)});
+  const base=raw.replace(/\s*\d+(?:[.,]\d+)?\s*(кг|kg|гр|г|gr|g|мл|ml|л|l)\b/i,'').trim();
+  const L=Object.values(G).sort((a,b)=>b.sh.size-a.sh.size||b.n-a.n).slice(0,6);
+  const any={lab:'',n:M.length,min:Math.min(...M.map(o=>o.p)),sh:new Set(M.map(o=>o.k))};
+  $('ks').innerHTML='<div class="h">'+M.length+' производи · избери пакување:</div>'+[...L,any].map(g=>{const q=(base+(g.lab?' '+g.lab:'')).trim();
+    return'<button data-ks="'+esc(q)+'"><span>'+esc(q)+(g.lab?'':' <small>(било кое пакување)</small>')+'</span><small>од '+den(g.min)+' · '+g.sh.size+' '+(g.sh.size===1?'маркет':'маркети')+'</small></button>'}).join('');
+  $('ks').hidden=false}
+let kt;$('kq').oninput=()=>{clearTimeout(kt);kt=setTimeout(()=>loadC().then(sugg),150)};
+$('kq').onblur=()=>setTimeout(()=>$('ks').hidden=true,250);$('kq').onfocus=()=>{if($('kq').value.trim())loadC().then(sugg)};
+$('ks').addEventListener('mousedown',e=>e.preventDefault());
 function kadd(q,n){q=(q||'').trim();if(!q)return;const e=S.bask.find(b=>b.q.toLowerCase()===q.toLowerCase());if(e)e.n+=n;else S.bask.push({q,n});save();loadC().then(bask);bask()}
-$('ka').onclick=()=>{kadd($('kq').value,Math.max(1,+$('kn').value||1));$('kq').value='';$('kn').value=1};
+$('ka').onclick=()=>{kadd($('kq').value,Math.max(1,+$('kn').value||1));$('kq').value='';$('kn').value=1;$('ks').hidden=true};
 $('kq').onkeydown=e=>{if(e.key==='Enter')$('ka').click()};
 $('bk').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.ks){$('kq').value=d.ks;return $('ka').click()}
   if(d.kq)return kadd(d.kq,1);const i=+(d.km??d.kp??d.kd);if(isNaN(i))return;
   if(d.kd!==undefined)S.bask.splice(i,1);else if(d.kp!==undefined)S.bask[i].n++;else S.bask[i].n=Math.max(1,S.bask[i].n-1);save();bask()});
 function tab(c){c=c||'';$('tA').setAttribute('aria-pressed',!c);$('tC').setAttribute('aria-pressed',c==='c');$('tK').setAttribute('aria-pressed',c==='k');$('cmp').hidden=c!=='c';$('bk').hidden=c!=='k';$('sales').hidden=!!c;
