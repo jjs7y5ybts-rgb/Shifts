@@ -567,7 +567,7 @@ def events(now):
         print('настани: празно — ги чувам претходните', file=sys.stderr)
         return
     dump('nastani.json', {'updated': now.isoformat()[:16] + 'Z', 'src': base, 'ev': out, 'kafani': old.get('kafani') or [],
-                          'kupd': old.get('kupd')})
+                          'kupd': old.get('kupd'), 'kafici': old.get('kafici') or [], 'cupd': old.get('cupd')})
     print('настани:', len(out), file=sys.stderr)
 
 
@@ -618,10 +618,69 @@ def kafani(now):
     print('кафани:', len(found), file=sys.stderr)
 
 
+def kafici(now):
+    """Кафичи, барови и дискотеки во Скопје од OpenStreetMap — еднаш неделно."""
+    old = load('nastani.json')
+    if old.get('cupd') and (now - datetime.fromisoformat(old['cupd'].replace('Z', '+00:00'))).total_seconds() < 6 * 86400 and old.get('kafici'):
+        return
+    S, W, N, E = 41.94, 21.32, 42.06, 21.56          # Скопје
+    T = {'cafe': 'cafe', 'bar': 'bar', 'pub': 'bar', 'nightclub': 'club', 'biergarten': 'bar'}
+    found = {}
+
+    def add(e, tg, typ, area=''):
+        name = (tg.get('name') or e.get('name') or '').strip()
+        lat, lon = float(e.get('lat') or (e.get('center') or {}).get('lat') or 0), float(e.get('lon') or (e.get('center') or {}).get('lon') or 0)
+        t = T.get(typ)
+        if not name or not t or not (S < lat < N and W < lon < E) or re.search(rx_k, name):
+            return
+        k = norm(name) + str(round(lat, 3))
+        if k in found:
+            return
+        found[k] = {'n': name, 'lat': round(lat, 5), 'lon': round(lon, 5), 'area': area, 't': t,
+                    'oh': tg.get('opening_hours', ''), 'ph': tg.get('phone') or tg.get('contact:phone', ''),
+                    'web': tg.get('website') or tg.get('contact:website') or tg.get('contact:instagram') or tg.get('contact:facebook', ''),
+                    'live': tg.get('live_music', '') == 'yes'}
+    rx_k = '[Кк]афана|[Kk]afana|[Мм]еана'          # кафаните се во другото јазиче
+    q = f'[out:json][timeout:90];nwr["amenity"~"^(cafe|bar|pub|nightclub|biergarten)$"]["name"]({S},{W},{N},{E});out center tags;'
+    try:
+        req = urllib.request.Request('https://overpass-api.de/api/interpreter', data=urllib.parse.urlencode({'data': q}).encode(),
+                                     headers={'User-Agent': UA})
+        for e in json.load(urllib.request.urlopen(req, timeout=120)).get('elements', []):
+            add(e, e.get('tags', {}), e.get('tags', {}).get('amenity'))
+    except Exception as e:
+        print('кафичи: overpass', str(e)[:80], file=sys.stderr)
+    if len(found) < 100:                              # резерва: Nominatim, по делови од градот
+        qs = [('cafe in Skopje', None), ('bar in Skopje', None), ('pub in Skopje', None), ('club Skopje', None),
+              ('night club Skopje', None), ('disco Skopje', None), ('lounge bar Skopje', None), ('caffe bar Skopje', None)]
+        dy, dx = (N - S) / 3, (E - W) / 3
+        for i in range(3):
+            for j in range(3):
+                vb = f'{W + j * dx},{S + (i + 1) * dy},{W + (j + 1) * dx},{S + i * dy}'
+                qs += [('cafe', vb), ('bar', vb), ('pub', vb)]
+        for term, vb in qs:
+            prm = {'q': term, 'format': 'json', 'limit': 50, 'extratags': 1, 'addressdetails': 1, 'countrycodes': 'mk'}
+            if vb:
+                prm.update({'viewbox': vb, 'bounded': 1})
+            try:
+                for e in json.loads(get('https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode(prm))):
+                    a = e.get('address') or {}
+                    add(e, dict(e.get('extratags') or {}, name=e.get('name')), e.get('type'),
+                        a.get('suburb') or a.get('city_district') or a.get('quarter', ''))
+            except Exception as e:
+                print('кафичи: nominatim', str(e)[:80], file=sys.stderr)
+            time.sleep(1.5)
+    if not found:
+        return
+    old['kafici'] = sorted(found.values(), key=lambda x: x['n'].lower())
+    old['cupd'] = now.isoformat()[:16] + 'Z'
+    dump('nastani.json', old)
+    print('кафичи:', len(found), {t: sum(1 for x in found.values() if x['t'] == t) for t in ('cafe', 'bar', 'club')}, file=sys.stderr)
+
+
 def main():
     now = datetime.now(timezone.utc)
-    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'events', 'kafani', 'markets', 'food', 'watch']
-    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('events', events), ('kafani', kafani), ('markets', markets), ('food', food), ('watch', watch)):
+    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'events', 'kafani', 'kafici', 'markets', 'food', 'watch']
+    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('events', events), ('kafani', kafani), ('kafici', kafici), ('markets', markets), ('food', food), ('watch', watch)):
         if name in which:
             try:
                 fn(now)
