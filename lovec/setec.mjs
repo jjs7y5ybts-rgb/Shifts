@@ -51,12 +51,15 @@ for (const u of await pagesToRead()) {
       return out;
     });
     for (const c of cards) {
-      const ps = [...new Set([...c.text.matchAll(/(\d{1,3}(?:[.,\s]\d{3})+|\d{3,7})\s*(?:ден|МКД|MKD)/gi)].map(m => parseInt(m[1].replace(/[.,]/g, ''), 10)))].filter(x => x >= 50);
+      const clean = c.text.replace(/\d+\s*[xх×]\s*[\d.,]+\s*(?:ден|МКД|MKD)\.?/gi, ' ');   // без рати (24 x 792 ден)
+      const lab = re => { const m = clean.match(re); return m ? parseInt(m[1].replace(/[.,\s]/g, ''), 10) : null; };
+      const club = lab(/Клуб цена:?\s*([\d.,\s]+?)\s*ден/i), reg = lab(/Редовна цена:?\s*([\d.,\s]+?)\s*ден/i);
+      const ps = [...new Set([...clean.matchAll(/(\d{1,3}(?:[.,]\d{3})+|\d{3,7})\s*(?:ден|МКД|MKD)/gi)].map(m => parseInt(m[1].replace(/[.,]/g, ''), 10)))].filter(x => x >= 50);
       if (!ps.length || ps.length > 3) continue;
-      const lines = c.text.split('\n').map(s => s.trim()).filter(s => s.length > 8 && !/ден|%|рати|кошничка|цена|залиха/i.test(s));
+      const lines = c.text.split('\n').map(s => s.trim()).filter(s => s.length > 8 && !/ден|%|рати|кошничка|цена|залиха|шифра/i.test(s));
       const name = (lines.sort((a, b) => b.length - a.length)[0] || c.alt || '').slice(0, 120);
       if (!name) continue;
-      const price = Math.min(...ps), old = ps.length > 1 ? Math.max(...ps) : null;
+      const price = club || Math.min(...ps), old = reg || (ps.length > 1 ? Math.max(...ps) : null);
       const prev = items.get(c.href);
       if (!prev || price < prev.price) items.set(c.href, { name, price, old: old && old > price ? old : null, url: c.href });
     }
