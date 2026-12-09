@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-09 23:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Маркети — акции</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+:root{--ac:#2f9e44}
+.hero{background:linear-gradient(135deg,#40c057,#087f5b)}
+.hero .row2{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14px;opacity:.95}
+.flt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-bottom:2px}.flt::-webkit-scrollbar{display:none}
+.flt .chip{flex:none}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.of{background:var(--card);border:1px solid light-dark(#eceef1,#25282e);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.of h3{margin:0;font-size:15px;line-height:1.3;font-weight:600}
+.of .meta{color:var(--mut);font-size:13px;margin-top:3px}
+.of .pr{text-align:right;white-space:nowrap}
+.of .pr b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.of .pr s{color:var(--mut);font-size:13px}
+.dp{display:inline-block;font-weight:800;font-size:13px;border-radius:99px;padding:2px 9px;background:var(--warnb);color:var(--warn);margin-top:4px}
+.dp.hot{background:#e03131;color:#fff}.dp.mid{background:#fd7e14;color:#fff}
+.empty{color:var(--mut);text-align:center;padding:26px 10px;line-height:1.5}
+a.lf{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>🛒 Маркети</h1>
+<div class="hero" id="hero"><div class="sub" style="margin:0">Се вчитува…</div></div>
+<input type="search" id="q" placeholder="🔍 Барај: кафе, детергент, масло…" autocomplete="off" style="margin-top:12px">
+<div class="flt" id="fp"></div>
+<div class="flt" id="fs"></div>
+<div class="list" id="ls"></div>
+<button class="btn sec" id="mo" hidden style="margin-top:12px">Прикажи уште</button>
+<h2 style="font-size:17px;margin:18px 0 6px">📰 Летоци</h2>
+<div class="list" id="lf"></div>
+<p class="hint">🔔 Сакаш да те известам кога нешто ќе падне под твоја цена? Додај го во <a href="popusti.html#watch">Попусти → Следи производ</a> — гледа и во маркетите.</p>
+<details><summary>ℹ️ Од каде се цените</summary>
+  <p class="hint" style="color:var(--ink)">Маркетите по закон мора да имаат јавен ценовник со редовна цена и цена со попуст. Роботот двапати дневно ги чита ценовниците на <b>Веро</b> (Веро 1, Аеродром) и <b>Рамстор</b> (Рамстор Вардар) и ги вади само производите на акција. Цените можат малку да се разликуваат по маркет. Тинекс и КАМ немаат ценовник што може да се чита, па за нив има само линк до летокот.</p>
+  <div class="list" id="st"></div>
+</details>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='marketi-v1';let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=Object.assign({min:20,shop:''},S||{});const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let D=null,shown=40;
+const den=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:2})+' ден.';
+const ago=iso=>{const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?'пред '+m+' мин':m<1440?'пред '+Math.round(m/60)+' ч':'пред '+Math.round(m/1440)+' дена'};
+const lat={а:'a',б:'b',в:'v',г:'g',д:'d',ѓ:'gj',е:'e',ж:'zh',з:'z',ѕ:'dz',и:'i',ј:'j',к:'k',л:'l',љ:'lj',м:'m',н:'n',њ:'nj',о:'o',п:'p',р:'r',с:'s',т:'t',ќ:'kj',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',џ:'dj',ш:'sh'};
+const norm=s=>String(s).toLowerCase().replace(/[а-џ]/g,c=>lat[c]??c);
+function chips(){
+  $('fp').innerHTML=[0,20,30,40,50].map(p=>'<button class="chip" data-p="'+p+'" aria-pressed="'+(S.min===p)+'">'+(p?p+'%+':'Сите акции')+'</button>').join('');
+  if(!D)return;const cs={};D.items.forEach(o=>cs[o.shop]=(cs[o.shop]||0)+1);
+  $('fs').innerHTML='<button class="chip" data-s="" aria-pressed="'+(!S.shop)+'">Сите маркети</button>'+Object.entries(D.shops).filter(([k])=>cs[k]).map(([k,v])=>'<button class="chip" data-s="'+k+'" aria-pressed="'+(S.shop===k)+'">'+esc(v.name)+' <small>'+cs[k]+'</small></button>').join('')}
+function list(){if(!D)return;const q=norm($('q').value).split(/\s+/).filter(Boolean);
+  const L=D.items.filter(o=>o.disc>=S.min&&(!S.shop||o.shop===S.shop)&&q.every(w=>norm(o.name+' '+o.cat).includes(w)));
+  $('ls').innerHTML=L.slice(0,shown).map(o=>{const c=o.disc>=50?'hot':o.disc>=30?'mid':'';
+    return'<div class="of"><div><h3>'+esc(o.name)+'</h3><div class="meta">'+esc(o.store)+' · '+esc(o.cat)+(o.until?' · до '+esc(o.until):'')+'</div></div>'+
+    '<div class="pr"><b>'+den(o.price)+'</b><s>'+den(o.old)+'</s><br><span class="dp '+c+'">−'+Math.round(o.disc)+'%</span></div></div>'}).join('')||'<div class="empty">Нема производи со овие филтри.</div>';
+  $('mo').hidden=L.length<=shown;$('mo').textContent='Прикажи уште ('+(L.length-shown)+')';
+  $('hero').innerHTML='<div class="sub" style="margin:0">'+(S.min?'Акции со '+S.min+'%+ попуст':'Сите акции')+'</div><div class="big" style="margin-top:6px">'+L.length+'</div>'+
+    '<div class="row2"><span>🔥 '+D.items.filter(o=>o.disc>=50).length+' над 50%</span><span>🔄 '+ago(D.updated)+'</span><span>'+D.items.length+' вкупно</span></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+  if('p' in b.dataset)S.min=+b.dataset.p;else if('s' in b.dataset)S.shop=b.dataset.s;else return;shown=40;save();chips();list()});
+$('q').oninput=()=>{shown=40;list()};$('mo').onclick=()=>{shown+=40;list()};
+chips();
+fetch('lovec/marketi.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;
+  try{localStorage.setItem('marketi-sum',JSON.stringify({n:d.items.filter(o=>o.disc>=30).length,best:Math.round((d.items[0]||{}).disc||0)}))}catch(e){}
+  $('lf').innerHTML=(d.leaflets||[]).map(l=>'<a class="item lf" href="'+esc(l.url)+'" target="_blank" rel="noopener"><b>'+esc(l.name)+'</b><span style="color:var(--ac);font-weight:700">↗</span></a>').join('');
+  $('st').innerHTML=Object.values(d.shops).map(v=>'<div class="item"><div class="m"><b>'+esc(v.name)+'</b><small>'+esc(v.st)+'</small></div></div>').join('');
+  chips();list()}).catch(()=>{$('hero').innerHTML='<div class="sub" style="margin:0">Не можам да ги вчитам акциите. Пробај пак.</div>'});
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

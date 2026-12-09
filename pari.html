@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-09 23:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Курс и злато</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+:root{--ac:#b08900}
+.hero{background:linear-gradient(135deg,#e8a800,#8f5b00)}
+.hero .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.hero .two b{display:block;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.rw{display:grid;grid-template-columns:1fr 84px auto;align-items:center;gap:10px}
+.rw svg{width:84px;height:28px}
+.ch{font-size:12.5px;font-weight:700}.ch.up{color:var(--ok)}.ch.dn{color:var(--no)}
+.al{border-left:4px solid var(--ac)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>💶 Курс и злато</h1>
+<div class="hero" id="hero"><div class="sub" style="margin:0">Се вчитува…</div></div>
+<div class="card">
+  <b>🔁 Претвори</b>
+  <div class="g2" style="margin-top:8px">
+    <label class="f">Износ<input id="am" type="number" inputmode="decimal" value="100" min="0"></label>
+    <label class="f">Валута<select id="cu"></select></label>
+  </div>
+  <div class="hint" id="cr" style="color:var(--ink);font-size:16px;margin-top:8px"></div>
+</div>
+<h2 style="font-size:17px;margin:18px 0 6px">🥇 Злато и сребро</h2>
+<div class="list" id="gl"></div>
+<h2 style="font-size:17px;margin:18px 0 6px">💱 Валути (во денари)</h2>
+<div class="list" id="fx"></div>
+<h2 style="font-size:17px;margin:18px 0 6px">🔔 Необични движења</h2>
+<div class="list" id="al"></div>
+<details><summary>ℹ️ Од каде се податоците</summary>
+  <p class="hint" style="color:var(--ink)">Денарот е врзан за еврото (≈ <b id="em">61,5</b> ден.), па другите валути се пресметуваат преку официјалниот курс на Европската централна банка (се објавува секој работен ден). Златото и среброто се светски цени (долари за унца), претворени во денари за <b>грам</b>. Во менувачница и банка цената е малку поинаква (провизија).</p>
+  <p class="hint" style="color:var(--ink)">Роботот проверува на секои 3 часа. Мејл добиваш кога златото ќе скокне или падне <b>2%+</b> за еден ден, валута <b>1%+</b>, или кога ќе е највисоко/најниско во последните 30 дена. Ова е само информација, не совет за инвестирање.</p>
+  <p class="hint" id="st"></p>
+</details>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=2)=>Number(n).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+let D,S={};
+function ser(sym){return Object.keys(D.days).sort().filter(d=>D.days[d][sym]!=null).map(d=>[d,D.days[d][sym]])}
+function spark(s){s=s.slice(-30);if(s.length<2)return'';const v=s.map(x=>x[1]),lo=Math.min(...v),hi=Math.max(...v),r=hi-lo||1;
+  const pts=v.map((y,i)=>(i/(v.length-1)*82+1).toFixed(1)+','+(26-(y-lo)/r*24).toFixed(1)).join(' ');
+  return'<svg viewBox="0 0 84 28" aria-hidden="true"><polyline fill="none" stroke="'+(v[v.length-1]>=v[0]?'var(--ok)':'var(--no)')+'" stroke-width="2" stroke-linejoin="round" points="'+pts+'"/></svg>'}
+function chg(s){if(s.length<2)return'';const a=s[s.length-2][1],b=s[s.length-1][1],c=(b-a)/a*100;return'<span class="ch '+(c>=0?'up':'dn')+'">'+(c>=0?'▲ ':'▼ ')+fmt(Math.abs(c))+'%</span>'}
+function row(name,sub,s,val){return'<div class="item"><div class="rw" style="flex:1"><div class="m"><b>'+name+'</b><small>'+sub+'</small></div>'+spark(s)+'<div style="text-align:right"><span class="v">'+val+'</span><br>'+chg(s)+'</div></div></div>'}
+function conv(){if(!D)return;const k=$('cu').value,a=+$('am').value||0,r=k==='EUR'?D.eurMkd:(S[k]||[]).slice(-1)[0]?.[1];
+  $('cr').innerHTML=r?fmt(a,a%1?2:0)+' '+k+' = <b>'+fmt(a*r,0)+' ден.</b> · '+fmt(a,0)+' ден. = <b>'+fmt(a/r)+' '+k+'</b>':''}
+function draw(d){D=d;Object.keys(d.names).concat(['XAU','XAG','XAUusd']).forEach(k=>S[k]=ser(k));
+  const g=S.XAU.slice(-1)[0],u=S.USD.slice(-1)[0];
+  $('hero').innerHTML='<div class="sub" style="margin:0">Денес</div><div class="two"><div><span class="sub">1 евро</span><b>'+fmt(d.eurMkd)+'</b><span class="sub">'+(u?fmt(u[1])+' ден. за долар':'')+'</span></div><div><span class="sub">Злато, 1 грам</span><b>'+(g?fmt(g[1],0):'—')+'</b><span class="sub">ден. '+chg(S.XAU)+'</span></div></div>';
+  const ou=S.XAUusd.slice(-1)[0];
+  $('gl').innerHTML=(g?row('Злато','1 грам · '+(ou?fmt(ou[1],0)+' $ за унца':''),S.XAU,fmt(g[1],0)+' ден.'):'')+
+    (S.XAG.length?row('Сребро','1 грам',S.XAG,fmt(S.XAG.slice(-1)[0][1])+' ден.'):'')+
+    (g?'<div class="item"><div class="m"><b>Златник 1 унца (31,1 г)</b><small>чисто злато, без изработка</small></div><span class="v">'+fmt(g[1]*31.1035,0)+' ден.</span></div>':'');
+  $('fx').innerHTML='<div class="item"><div class="m"><b>€ Евро</b><small>фиксен курс</small></div><span class="v">'+fmt(d.eurMkd)+' ден.</span></div>'+
+    Object.entries(d.names).filter(([k])=>S[k].length).map(([k,n])=>row(esc(n),'1 '+k+' · '+S[k].slice(-1)[0][0].split('-').reverse().join('.'),S[k],fmt(S[k].slice(-1)[0][1],k==='HUF'?4:2)+' ден.')).join('');
+  $('cu').innerHTML=['EUR'].concat(Object.keys(d.names).filter(k=>S[k].length)).map(k=>'<option>'+k+'</option>').join('');conv();
+  $('al').innerHTML=(d.alerts||[]).slice().reverse().slice(0,10).map(a=>'<div class="item al"><div class="m"><b>'+esc(a.name)+' — '+esc(a.why)+'</b><small>'+a.d.split('-').reverse().join('.')+' · '+fmt(a.v)+' ден.'+(a.sym.startsWith('X')?'/грам':'')+'</small></div></div>').join('')||'<div class="hint">Нема необични движења засега.</div>';
+  $('em').textContent=fmt(d.eurMkd);$('st').textContent='Состојба: '+(d.st||'')+' · проверено '+new Date(d.updated).toLocaleString('de-DE');
+  try{localStorage.setItem('pari-sum',JSON.stringify({g:g?Math.round(g[1]):0,u:u?u[1]:0}))}catch(e){}}
+$('am').oninput=conv;$('cu').onchange=conv;
+fetch('lovec/pari.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(draw).catch(()=>{$('hero').innerHTML='<div class="sub" style="margin:0">Не можам да ги вчитам податоците. Пробај пак.</div>'});
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

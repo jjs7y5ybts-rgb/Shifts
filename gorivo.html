@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-09 23:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гориво — цени од РКЕ</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+:root{--ac:#e67700}
+.hero{background:linear-gradient(135deg,#f08c00,#c92a2a)}
+.hero .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.hero .two b{display:block;font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.ch{font-size:13px;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:6px}
+.ch.up{background:var(--nob,#ffe3e3);color:var(--no)}.ch.dn{background:var(--okb,#d3f9d8);color:var(--ok)}
+.hs{font-size:14px;display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 12px;margin-top:8px;font-variant-numeric:tabular-nums}
+.hs .h{color:var(--mut);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>⛽ Гориво</h1>
+<div class="hero" id="hero"><div class="sub" style="margin:0">Се вчитува…</div></div>
+<div class="list" id="ls" style="margin-top:12px"></div>
+<div class="card">
+  <b>🧮 Колку чини полнење?</b>
+  <div class="g2" style="margin-top:8px">
+    <label class="f">Литри<input id="lt" type="number" inputmode="decimal" value="40" min="1"></label>
+    <label class="f">Гориво<select id="fu"></select></label>
+  </div>
+  <div class="hint" id="cr" style="color:var(--ink);font-size:16px;margin-top:8px"></div>
+</div>
+<div class="card">
+  <b>📅 Кога се менуваат цените?</b>
+  <p class="hint" id="nx" style="color:var(--ink)"></p>
+</div>
+<div class="card"><b>📈 Историја на промени</b><div class="hs" id="hs"></div><p class="hint" id="hn"></p></div>
+<details><summary>ℹ️ Од каде се цените</summary>
+  <p class="hint" style="color:var(--ink)">Највисоките малопродажни цени ги одредува <b>Регулаторната комисија за енергетика (РКЕ)</b>, обично на секои <b>две недели</b>, во понеделник. Роботот ја проверува нивната страница на секои 3 часа. Кога цената ќе се смени, ти праќа мејл (ако е поставен Gmail во Ловец → ✉️). Пумпите може да продаваат и малку поевтино.</p>
+  <p class="hint" id="st"></p>
+  <a class="btn sec" href="https://www.erc.org.mk/" target="_blank" rel="noopener" style="text-decoration:none;display:block;text-align:center">Отвори РКЕ ↗</a>
+</details>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=0)=>Number(n).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:Math.max(d,2)});
+const dmk=s=>{const[y,m,d]=s.split('-');return d+'.'+m+'.'+y};
+let D=null;
+function ch(a,b){if(b==null||a===b)return'';const x=a-b;return'<span class="ch '+(x>0?'up':'dn')+'">'+(x>0?'▲ +':'▼ ')+fmt(x)+'</span>'}
+function calc(){if(!D)return;const k=$('fu').value,p=D.now[k],l=+$('lt').value||0;$('cr').innerHTML=l&&p?l+' л × '+fmt(p)+' ден = <b>'+fmt(Math.round(l*p))+' ден.</b>':''}
+function draw(d){D=d;const H=d.hist||[],P=H.length>1?H[H.length-2].p:{},N=d.now||{},last=H.length?H[H.length-1].d:null;
+  $('hero').innerHTML='<div class="sub" style="margin:0">Актуелни цени (ден/литар)</div><div class="two"><div><span class="sub">Бензин 95</span><b>'+fmt(N.bs95)+'</b>'+ch(N.bs95,P.bs95)+'</div><div><span class="sub">Дизел</span><b>'+fmt(N.dizel)+'</b>'+ch(N.dizel,P.dizel)+'</div></div>'+
+    '<div class="sub" style="margin-top:8px">'+(H.length>1?'Важат од: '+dmk(last):'Проверено: '+new Date(d.updated).toLocaleDateString('de-DE'))+'</div>';
+  $('ls').innerHTML=Object.entries(d.names).filter(([k])=>N[k]!=null).map(([k,n])=>'<div class="item"><div class="m"><b>'+esc(n)+'</b><small>ден/'+esc(d.units[k])+'</small></div><span class="v">'+fmt(N[k])+ch(N[k],P[k])+'</span></div>').join('')+
+    (N.struja?'<div class="item"><div class="m"><b>⚡ Струја (домаќинства, висока тарифа до 210 kWh)</b><small>ден/kWh</small></div><span class="v">'+fmt(N.struja,2)+'</span></div>':'');
+  $('fu').innerHTML=['bs95','dizel','bs98'].filter(k=>N[k]).map(k=>'<option value="'+k+'">'+esc(d.names[k])+'</option>').join('');calc();
+  const MES=['јануари','февруари','март','април','мај','јуни','јули','август','септември','октомври','ноември','декември'],DEN=['недела','понеделник','вторник','среда','четврток','петок','сабота'];
+  if(H.length<2)$('nx').innerHTML='РКЕ ги менува цените на секои <b>2 недели</b>, обично во понеделник. Уште не сум видел промена — кога ќе се смени, ќе добиеш мејл и ќе пишува тука.';
+  else if(last){const n=new Date(last);n.setDate(n.getDate()+14);while(n<new Date(Date.now()-864e5))n.setDate(n.getDate()+14);
+    $('nx').innerHTML='Последна промена: <b>'+dmk(last)+'</b>. Следната одлука се очекува околу <b>'+DEN[n.getDay()]+', '+n.getDate()+' '+MES[n.getMonth()]+'</b> (на секои 2 недели). Ќе добиеш мејл кога ќе се смени.'}
+  $('hs').innerHTML='<span class="h">Датум</span><span class="h">Бензин 95</span><span class="h">Дизел</span>'+H.slice().reverse().slice(0,20).map(h=>'<span>'+dmk(h.d)+'</span><span>'+fmt(h.p.bs95)+'</span><span>'+fmt(h.p.dizel)+'</span>').join('');
+  $('hn').textContent=H.length<2?'Историјата се собира од денес — секоја нова одлука ќе се појави тука.':'';
+  $('st').textContent='Состојба: '+(d.st||'')+' · проверено '+new Date(d.updated).toLocaleString('de-DE');
+  try{localStorage.setItem('gorivo-sum',JSON.stringify({b:N.bs95,d:N.dizel}))}catch(e){}}
+$('lt').oninput=calc;$('fu').onchange=calc;
+fetch('lovec/gorivo.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(draw).catch(()=>{$('hero').innerHTML='<div class="sub" style="margin:0">Не можам да ги вчитам цените. Пробај пак.</div>'});
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

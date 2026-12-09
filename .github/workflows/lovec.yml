@@ -6,7 +6,7 @@ on:
   workflow_dispatch: {}      # и рачно, од табот Actions
   push:                      # веднаш штом ќе додадеш сајт во апликацијата
     branches: [main]
-    paths: ['lovec/sites/**', 'lovec/shops/**']
+    paths: ['lovec/sites/**', 'lovec/shops/**', 'lovec/watch/**']
 
 permissions:
   contents: write
@@ -47,6 +47,13 @@ jobs:
           LOVEC_MAIL_TO: ${{ secrets.LOVEC_MAIL_TO }}
           SHOP_MAIL_PCT: ${{ vars.SHOP_MAIL_PCT }}
         run: python3 lovec/shops.py
+      - name: Гориво, курс, маркети, следи производ
+        env:
+          LOVEC_SMTP_USER: ${{ secrets.LOVEC_SMTP_USER }}
+          LOVEC_SMTP_PASS: ${{ secrets.LOVEC_SMTP_PASS }}
+          LOVEC_MAIL_TO: ${{ secrets.LOVEC_MAIL_TO }}
+          MONEY_ALERT_PCT: ${{ vars.MONEY_ALERT_PCT }}
+        run: python3 lovec/info.py
       - name: Зачувај
         run: |
           git config user.name "lovec-bot"

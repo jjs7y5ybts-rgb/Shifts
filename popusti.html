@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-09 21:00">
+<meta name="appv" content="2026-12-09 23:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Попусти — техника во македонски продавници</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -43,6 +43,14 @@ ol.st2{padding-left:20px;margin:6px 0}ol.st2 li{margin:6px 0;line-height:1.5}
   <button class="btn" id="na">➕ Додај продавница</button>
   <p class="hint" id="nh"></p>
   <div class="list" id="ml"></div>
+</details>
+<details id="watch" style="margin:0 0 12px"><summary>🔔 Следи производ</summary>
+  <p class="hint" style="color:var(--ink)">Напиши што бараш и до која цена. Роботот на секои 3 часа го бара во сите продавници и маркети и ти праќа мејл кога ќе го најде по таа цена или поевтино.</p>
+  <label class="f">Што бараш<input id="wq" placeholder="пр. samsung tv 55, iphone 16, кафе" autocomplete="off"></label>
+  <label class="f" style="margin-top:8px">Највисока цена (ден.)<input id="wm" type="number" inputmode="numeric" placeholder="пр. 30000" min="1"></label>
+  <button class="btn" id="wa">🔔 Следи</button>
+  <p class="hint">Пиши зборови како што пишува на продавницата (марка, модел). Сите зборови мора да се во името.</p>
+  <div class="list" id="wl"></div>
 </details>
 <div class="hero" id="hero"><div class="sub" style="margin:0">Се вчитува…</div></div>
 <input type="search" id="q" placeholder="🔍 Барај: телевизор, Samsung, перална…" autocomplete="off" style="margin-top:12px">
@@ -103,7 +111,28 @@ $('na').onclick=async()=>{let u=$('nu').value.trim();if(!u)return;if(!/^https?:\
     if(!r||!r.ok){alert(r&&r.status===422?'Веќе е додадена.':'Не успеав ('+(r?r.status:'нема интернет')+').');return}}
   else window.open(GH+'/new/main?filename='+encodeURIComponent(f)+'&value='+encodeURIComponent(val),'_blank','noopener');
   const P=JSON.parse(localStorage.getItem('popusti-pend')||'[]');P.push({u,n,t:Date.now()});localStorage.setItem('popusti-pend',JSON.stringify(P.slice(-20)));$('nu').value='';$('nn').value='';mine()};
-chips();mine();
+/* следи производ */
+let W=null;
+function wlist(){const P=JSON.parse(localStorage.getItem('popusti-wpend')||'[]'),ws=W?W.watches:[],have=new Set(ws.map(w=>w.file));
+  $('wl').innerHTML=ws.map(w=>{const b=w.matches[0];
+    return'<div class="item"><div class="m"><b>'+esc(w.q)+(w.max?' · до '+den(w.max):'')+'</b>'+
+      (b?'<small style="color:var(--ok);font-weight:700">✅ '+w.n+' по твоја цена · најевтино '+den(b.price)+' во '+esc(b.store)+'</small><small><a href="'+esc(b.url)+'" target="_blank" rel="noopener" style="color:var(--ac)">'+esc(b.name.slice(0,70))+' ↗</a></small>'
+        :w.cheapest?'<small>Најевтино сега: '+den(w.cheapest)+' ('+w.any+' производи) — над твојата цена</small>':'<small>Уште не е најдено во продавниците.</small>')+
+      '</div><a class="x" style="display:grid;place-items:center;text-decoration:none" data-wdel="'+esc(w.file)+'" href="'+GH+'/delete/main/'+encodeURI(w.file)+'" target="_blank" rel="noopener" aria-label="Престани да следиш">✕</a></div>'}).join('')+
+    P.filter(p=>!have.has(p.f)&&Date.now()-p.t<864e5).map(p=>'<div class="item"><div class="m"><b>'+esc(p.q)+'</b><small>⏳ чека проверка (~10 мин)</small></div></div>').join('')||'<div class="hint">Уште не следиш ништо.</div>'}
+$('wl').addEventListener('click',async e=>{const a=e.target.closest('[data-wdel]');if(!a||!TK())return;e.preventDefault();if(!confirm('Да престанам да го следам?'))return;
+  const g=await api(a.dataset.wdel).catch(()=>null);if(!g||!g.ok){alert('Не можам да го најдам.');return}
+  const r=await api(a.dataset.wdel,{method:'DELETE',body:JSON.stringify({message:'Попусти: престани да следиш',sha:(await g.json()).sha})});
+  if(r.ok){a.closest('.item').style.opacity=.4}else alert('Не успеав ('+r.status+').')});
+$('wa').onclick=async()=>{const q=$('wq').value.trim(),m=+$('wm').value||0;if(!q){$('wq').focus();return}
+  const f='lovec/watch/'+(q.toLowerCase().replace(/[^a-z0-9а-џ]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'p')+'-'+Date.now().toString(36)+'.txt',val=q+'\n'+(m||'')+'\n';
+  if(TK()){$('wa').disabled=true;const r=await api(f,{method:'PUT',body:JSON.stringify({message:'Попусти: следи '+q,content:b64(val)})}).catch(()=>null);$('wa').disabled=false;
+    if(!r||!r.ok){alert('Не успеав ('+(r?r.status:'нема интернет')+').');return}}
+  else window.open(GH+'/new/main?filename='+encodeURIComponent(f)+'&value='+encodeURIComponent(val),'_blank','noopener');
+  const P=JSON.parse(localStorage.getItem('popusti-wpend')||'[]');P.push({q,f,t:Date.now()});localStorage.setItem('popusti-wpend',JSON.stringify(P.slice(-20)));$('wq').value='';$('wm').value='';wlist()};
+if(location.hash==='#watch')$('watch').open=true;
+fetch('lovec/watch.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{W=d;wlist()}).catch(()=>{});
+chips();mine();wlist();
 fetch('lovec/shops.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;$('mp').textContent=d.mailPct;
   try{localStorage.setItem('popusti-sum',JSON.stringify({n:d.items.filter(o=>o.disc>=30).length,best:Math.round((d.items[0]||{}).disc||0)}))}catch(e){}
   chips();list();mine()}).catch(()=>{$('hero').innerHTML='<div class="sub" style="margin:0">Не можам да ги вчитам попустите. Пробај пак.</div>'});
