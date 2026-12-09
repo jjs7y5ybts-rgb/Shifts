@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 08:00">
+<meta name="appv" content="2026-12-10 09:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Маркети — акции</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -66,6 +66,14 @@ a.lf{display:flex;justify-content:space-between;align-items:center;text-decorati
   <div id="kr"></div>
   <p class="hint">Напиши што купуваш, а јас ќе пресметам каде е најевтино за целата кошничка. 💡 Додај количина (1л, 500г, 1кг) за да се споредуваат исти пакувања — инаку се зема најевтиното пакување. Цените се од ценовниците на маркетите и можат малку да се разликуваат во продавница.</p>
 </div>
+<details id="watch" class="card" style="margin:0 0 12px"><summary>🔔 Следи производ</summary>
+  <p class="hint" style="color:var(--ink)">Напиши што бараш и до која цена. Роботот на секои 3 часа го бара во сите маркети (и продавници) и ти праќа известување на телефон кога ќе го најде по таа цена.</p>
+  <label class="f">Што бараш<input id="wq" placeholder="пр. кафе паскалин, масло 1л, јајца" autocomplete="off"></label>
+  <label class="f" style="margin-top:8px">Највисока цена (ден.)<input id="wm" type="number" inputmode="numeric" placeholder="пр. 60" min="1"></label>
+  <button class="btn" id="wa">🔔 Следи</button>
+  <p class="hint">Сите зборови мора да се во името на производот. Листата е иста како во Попусти → Следи производ.</p>
+  <div class="list" id="wl"></div>
+</details>
 <div id="cmp" hidden>
   <input type="search" id="cq" placeholder="🔍 Пр. кафе јакобс, масло 1л, млеко" autocomplete="off">
   <div class="flt" id="cs"></div>
@@ -84,7 +92,7 @@ a.lf{display:flex;justify-content:space-between;align-items:center;text-decorati
 </div>
 <h2 style="font-size:17px;margin:18px 0 6px">📰 Летоци</h2>
 <div class="list" id="lf"></div>
-<p class="hint">🔔 Сакаш да те известам кога нешто ќе падне под твоја цена? Додај го во <a href="popusti.html#watch">Попусти → Следи производ</a> — гледа и во маркетите.</p>
+<p class="hint">🔔 Сакаш да те известам кога нешто ќе падне под твоја цена? Отвори „🔔 Следи производ“ најгоре, или притисни 🔔 до производ во Кошничката.</p>
 <details><summary>ℹ️ Од каде се цените</summary>
   <p class="hint" style="color:var(--ink)">Маркетите по закон мора да имаат јавен ценовник со редовна цена и цена со попуст. Роботот двапати дневно ги чита ценовниците на <b>Веро</b> (Веро 8, Џон Кенеди – Чаир), <b>Рамстор</b> (Север – Чаир), <b>КАМ</b> (Север – Бутел) <b>Тинекс</b> (Карпош 3 — единствениот Тинекс со објавен ценовник) и <b>Жито</b> (Бутел 1) и ги вади само производите на акција. Избрани се маркетите најблиску до Бутел. Акциите се речиси исти во сите маркети од ист синџир. <b>SPAR</b> (поранешен Кит-Го) го прикажува ценовникот само со скрипта, па за него има линк до каталогот.</p>
   <div class="list" id="st"></div>
@@ -149,7 +157,7 @@ function pick(q){const raw=q.toLowerCase().replace(',','.');const am=raw.match(/
   for(const k in best)best[k]=best[k].o;return best}
 function bask(){const B=S.bask;
   $('kc').innerHTML=QUICK.filter(q=>!B.some(b=>b.q===q)).map(q=>'<button class="chip" data-kq="'+esc(q)+'">+ '+esc(q)+'</button>').join('');
-  $('kl').innerHTML=B.map((b,i)=>'<div class="bi"><div><b>'+esc(b.q)+'</b><small id="kx'+i+'"></small></div><div class="qn"><button data-km="'+i+'">−</button><span>'+b.n+'</span><button data-kp="'+i+'">+</button></div><button data-kd="'+i+'" aria-label="Избриши">✕</button></div>').join('')||'<div class="empty">Кошничката е празна. Додај производи горе или со копчињата.</div>';
+  $('kl').innerHTML=B.map((b,i)=>'<div class="bi"><div><b>'+esc(b.q)+'</b><small id="kx'+i+'"></small></div><div class="qn"><button data-kw="'+i+'" aria-label="Следи" title="Следи ја цената">🔔</button><button data-km="'+i+'">−</button><span>'+b.n+'</span><button data-kp="'+i+'">+</button></div><button data-kd="'+i+'" aria-label="Избриши">✕</button></div>').join('')||'<div class="empty">Кошничката е празна. Додај производи горе или со копчињата.</div>';
   if(!B.length||!C){$('kh').hidden=true;$('kr').innerHTML='';return}
   const P=B.map(b=>pick(b.q)),shops=Object.keys(C.shops).filter(k=>!coff[k]);
   B.forEach((b,i)=>{const m=Object.values(P[i]).sort((x,y)=>x.p-y.p)[0];$('kx'+i).textContent=m?'најевтино '+den(m.p)+' во '+C.shops[m.k].name:'⚠️ не го најдов — пробај друг збор'});
@@ -183,6 +191,7 @@ function kadd(q,n){q=(q||'').trim();if(!q)return;const e=S.bask.find(b=>b.q.toLo
 $('ka').onclick=()=>{kadd($('kq').value,Math.max(1,+$('kn').value||1));$('kq').value='';$('kn').value=1;$('ks').hidden=true};
 $('kq').onkeydown=e=>{if(e.key==='Enter')$('ka').click()};
 $('bk').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.kw!==undefined){const b=S.bask[+d.kw],m=($('kx'+d.kw).textContent.match(/(\d+(?:[.,]\d+)?) ден/)||[])[1];$('wq').value=b.q;$('wm').value=m?Math.floor(parseFloat(m.replace(',','.'))*0.9):'';$('watch').open=true;$('watch').scrollIntoView({behavior:'smooth'});return}
   if(d.ks){$('kq').value=d.ks;return $('ka').click()}
   if(d.kq)return kadd(d.kq,1);const i=+(d.km??d.kp??d.kd);if(isNaN(i))return;
   if(d.kd!==undefined)S.bask.splice(i,1);else if(d.kp!==undefined)S.bask[i].n++;else S.bask[i].n=Math.max(1,S.bask[i].n-1);save();bask()});
@@ -190,6 +199,31 @@ function tab(c){c=c||'';$('tA').setAttribute('aria-pressed',!c);$('tC').setAttri
   if(c==='c'){loadC();$('cq').focus()}if(c==='k'){bask();loadC().then(bask)}try{sessionStorage.setItem('mk-tab',c)}catch(e){}}
 $('tA').onclick=()=>tab('');$('tC').onclick=()=>tab('c');$('tK').onclick=()=>tab('k');
 {const h=location.hash,t=sessionStorage.getItem('mk-tab');tab(h==='#sporedi'?'c':h==='#koshnicka'?'k':t==='1'?'c':t||'')}
+/* 🔔 следи производ — истите датотеки како во Попусти (lovec/watch/*.txt) */
+const REPO=(location.hostname.endsWith('github.io')?location.hostname.split('.')[0]+'/'+(location.pathname.split('/')[1]||'Shifts'):'jjs7y5ybts-rgb/Shifts'),GH='https://github.com/'+REPO;
+const TK=()=>{try{return localStorage.getItem('lovec-gh')||''}catch(e){return''}};
+const api=(path,opt={})=>fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+TK(),Accept:'application/vnd.github+json'}}));
+const b64=t=>btoa(unescape(encodeURIComponent(t)));
+let W=null;
+function wlist(){const P=JSON.parse(localStorage.getItem('popusti-wpend')||'[]'),ws=W?W.watches:[],have=new Set(ws.map(w=>w.file));
+  $('wl').innerHTML=ws.map(w=>{const b=w.matches[0];
+    return'<div class="item"><div class="m"><b>'+esc(w.q)+(w.max?' · до '+den(w.max):'')+'</b>'+
+      (b?'<small style="color:var(--ok);font-weight:700">✅ '+w.n+' по твоја цена · најевтино '+den(b.price)+' во '+esc(b.store)+'</small><small>'+esc(b.name.slice(0,70))+'</small>'
+        :w.cheapest?'<small>Најевтино сега: '+den(w.cheapest)+' ('+w.any+' производи) — над твојата цена</small>':'<small>Уште не е најдено.</small>')+
+      '</div><a class="x" style="display:grid;place-items:center;text-decoration:none" data-wdel="'+esc(w.file)+'" href="'+GH+'/delete/main/'+encodeURI(w.file)+'" target="_blank" rel="noopener" aria-label="Престани да следиш">✕</a></div>'}).join('')+
+    P.filter(p=>!have.has(p.f)&&Date.now()-p.t<864e5).map(p=>'<div class="item"><div class="m"><b>'+esc(p.q)+'</b><small>⏳ чека проверка (~10 мин)</small></div></div>').join('')||'<div class="hint">Уште не следиш ништо.</div>'}
+$('wl').addEventListener('click',async e=>{const a=e.target.closest('[data-wdel]');if(!a||!TK())return;e.preventDefault();if(!confirm('Да престанам да го следам?'))return;
+  const g=await api(a.dataset.wdel).catch(()=>null);if(!g||!g.ok){alert('Не можам да го најдам.');return}
+  const r=await api(a.dataset.wdel,{method:'DELETE',body:JSON.stringify({message:'Маркети: престани да следиш',sha:(await g.json()).sha})});
+  if(r.ok){a.closest('.item').style.opacity=.4}else alert('Не успеав ('+r.status+').')});
+$('wa').onclick=async()=>{const q=$('wq').value.trim(),m=+$('wm').value||0;if(!q){$('wq').focus();return}
+  const f='lovec/watch/'+(q.toLowerCase().replace(/[^a-z0-9а-џ]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'p')+'-'+Date.now().toString(36)+'.txt',val=q+'\n'+(m||'')+'\n';
+  if(TK()){$('wa').disabled=true;const r=await api(f,{method:'PUT',body:JSON.stringify({message:'Маркети: следи '+q,content:b64(val)})}).catch(()=>null);$('wa').disabled=false;
+    if(!r||!r.ok){alert('Не успеав ('+(r?r.status:'нема интернет')+').');return}}
+  else window.open(GH+'/new/main?filename='+encodeURIComponent(f)+'&value='+encodeURIComponent(val),'_blank','noopener');
+  const P=JSON.parse(localStorage.getItem('popusti-wpend')||'[]');P.push({q,f,t:Date.now()});localStorage.setItem('popusti-wpend',JSON.stringify(P.slice(-20)));$('wq').value='';$('wm').value='';wlist()};
+if(location.hash==='#watch')$('watch').open=true;
+fetch('lovec/watch.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{W=d;wlist()}).catch(()=>{});wlist();
 chips();
 fetch('lovec/marketi.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;
   try{localStorage.setItem('marketi-sum',JSON.stringify({n:d.items.filter(o=>o.disc>=30).length,best:Math.round((d.items[0]||{}).disc||0)}))}catch(e){}
