@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-09 21:45">
+<meta name="appv" content="2026-12-09 22:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -435,9 +435,14 @@ try{localStorage.removeItem('karticki-v1')}catch(e){}
     let old=0;for(let i=1;i<=12;i++){const d=new Date(nw.getFullYear(),nw.getMonth()-i,1),x=budBills(d.getFullYear(),d.getMonth()+1)||[];old+=x.filter(b=>!b.paid).length}
     if(old)add('🧾','smetki.html','<b class="no">'+old+(old===1?' неплатена сметка':' неплатени сметки')+'</b> од минати месеци','')}catch(e){}
   try{const D=JSON.parse(localStorage.getItem('dok-v1'));if(D&&D.docs){const t0=new Date();t0.setHours(0,0,0,0);
-    D.docs.forEach(d=>{const n=Math.round((new Date(d.e+'T00:00:00')-t0)/864e5);if(n<0)add('🪪','dokumenti.html','<b class="no">'+esc(d.n)+' е истечен</b>','од '+sdate(d.e)+' '+d.e.slice(0,4));else if(n<=num(d.r||30))add('🪪','dokumenti.html','<b class="wr">'+esc(d.n)+'</b> истекува за '+n+(n===1?' ден':' дена'),'на '+sdate(d.e)+' '+d.e.slice(0,4))})}}catch(e){}
+    D.docs.forEach(d=>{const n=Math.round((new Date(d.e+'T00:00:00')-t0)/864e5);if(n<0)add('🪪','dokumenti.html','<b class="no">'+esc(d.n)+' е истечен</b>','од '+sdate(d.e)+' '+d.e.slice(0,4));else if(n<=Math.max(num(d.r||60),60))add('🪪','dokumenti.html','<b class="wr">'+esc(d.n)+'</b> истекува за '+n+(n===1?' ден':' дена'),'на '+sdate(d.e)+' '+d.e.slice(0,4))})}}catch(e){}
   try{const Z=budSum(budLoad(),nw.getFullYear(),nw.getMonth()+1);if(Z.inc){const left=new Date(nw.getFullYear(),nw.getMonth()+1,0).getDate()-dd+1;
     add('💰','budzet.html',Z.free<0?'<b class="no">Во минус си '+den(-Z.free)+'</b>':'<b>Остануваат '+den(Z.free)+'</b>',Z.free>0?'околу '+den(Z.free/left)+' на ден, '+left+(left===1?' ден':' дена')+' до крајот на месецот':'овој месец')}}catch(e){}
+  try{const M=JSON.parse(localStorage.getItem('motor-v1'));if(M){const t0=new Date();t0.setHours(12,0,0,0);const dy=k=>Math.round((new Date(k+'T12:00')-t0)/864e5);
+    (M.docs||[]).filter(d=>d.d).forEach(d=>{const n=dy(d.d);if(n<0)add('🏍️','motor.html','<b class="no">Мотор: '+esc(d.n)+' е истечено</b>','од '+sdate(d.d)+' '+d.d.slice(0,4));else if(n<=60)add('🏍️','motor.html','<b class="wr">Мотор: '+esc(d.n)+'</b> истекува за '+n+(n===1?' ден':' дена'),'на '+sdate(d.d)+' '+d.d.slice(0,4))});
+    const km=num(M.km),due=(M.items||[]).filter(it=>it.last&&(it.mo||0)>=1||it.last&&(it.km||0)>=1000).map(it=>{const rk=it.km?it.last.km+it.km-km:1e9,rd=it.mo?dy(it.last.d)+Math.round(it.mo*30.44):1e9;return{it,rk,rd,late:rk<0||rd<0,soon:(it.km&&rk<=Math.max(300,it.km*0.1))||(it.mo&&rd<=14)}}).filter(x=>x.late||x.soon).sort((a,b)=>(b.late-a.late)||(a.rk-b.rk));
+    if(due.length){const x=due[0],t=x.late?(x.rk<0?'задоцнето '+(-x.rk)+' km':'задоцнето '+(-x.rd)+' дена'):(x.rk<1e9&&x.rk<=Math.max(300,x.it.km*0.1)?'уште '+x.rk+' km':'уште '+x.rd+' дена');
+      add('🔧','motor.html','<b class="'+(x.late?'no':'wr')+'">Сервис: '+esc(x.it.n)+'</b> '+t,due.length>1?'и уште '+(due.length-1)+' за сервис':'')}}}catch(e){}
   try{const K=JSON.parse(localStorage.getItem('park-v1'));if(K&&K.cur){const c=K.cur,d=new Date(c.t),tm=d.toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),day=d.toDateString()===new Date().toDateString()?tm:d.toLocaleDateString('mk-MK',{day:'numeric',month:'numeric'})+' '+tm;
     let x='';if(c.until){const mm=Math.ceil((c.until-Date.now())/60000);x=mm<=0?' · <b class="no">платеното истече</b>':mm<=30?' · <b class="wr">истекува за '+mm+' мин</b>':' · платено до '+new Date(c.until).toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}
     add(c.veh==='moto'?'🏍️':'🚗','parking.html','<b>'+(c.veh==='moto'?'Моторот е паркиран':'Колата е паркирана')+'</b> од '+day+x,c.note?esc(c.note):(c.lat?'📍 локацијата е зачувана, допри за насоки':''))}}catch(e){}
@@ -462,6 +467,12 @@ try{localStorage.removeItem('karticki-v1')}catch(e){}
   const h='<a href="gorivo.html" data-fuel><span class="i">⛽</span><span class="x" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px">'+parts.join(' · ')+' <small style="display:inline">ден</small></span><span class="ch">›</span></a>';
   const w=()=>{const ok=t.querySelector('.ok'),air=t.querySelector('a[href="vozduh.html"]'),f0=t.querySelector('a');(air||f0)?(air||f0).insertAdjacentHTML('afterend',h):t.insertAdjacentHTML('afterbegin',h);if(ok&&t.querySelectorAll('a').length>2)ok.remove()};
   setTimeout(w,400)}catch(e){}})();
+/* бела техника и кино во картичката Денес */
+(async()=>{const t=$('today');if(!t||t.hidden)return;const R=[],row=(ic,href,h)=>R.push('<a href="'+href+'"><span class="i">'+ic+'</span><span class="x">'+h+'</span><span class="ch">›</span></a>'),q='?'+Math.floor(Date.now()/6e5);
+  try{const S=await (await fetch('lovec/shops.json'+q)).json(),it=(S.items||[]).filter(o=>o.disc>=60).sort((a,b)=>b.disc-a.disc);if(it.length)row('🏷','popusti.html','<b>Бела техника:</b> '+it.length+(it.length===1?' производ':' производи')+' над 60% попуст'+(it.length===1?'':' · до −'+Math.round(it[0].disc)+'%'))}catch(e){}
+  try{const K=await (await fetch('lovec/kino.json'+q)).json(),d0=new Date(),k=x=>x.toISOString().slice(0,10),td=k(new Date(d0-d0.getTimezoneOffset()*6e4)),y=k(new Date(d0-d0.getTimezoneOffset()*6e4-864e5));
+    const nw=(K.movies||[]).filter(m=>m.start===td||m.start===y);if(nw.length)row('🎬','kino.html','<b>Ново во кино:</b> '+nw.map(m=>esc(m.title)).join(', '))}catch(e){}
+  if(!R.length)return;setTimeout(()=>{const ok=t.querySelector('.ok');ok?ok.insertAdjacentHTML('beforebegin',R.join('')):t.insertAdjacentHTML('beforeend',R.join(''));if(ok&&t.querySelectorAll('a').length>2)ok.remove()},500)})();
 /* верзија и освежување */
 $('ver').textContent='Верзија: '+((document.querySelector('meta[name=appv]')||{}).content||'—');
 $('upd').onclick=async()=>{$('upd').textContent='Се освежува…';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
