@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-09 23:00">
+<meta name="appv" content="2026-12-09 23:45">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Гориво — цени од РКЕ</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -15,7 +15,7 @@
 .hero .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .hero .two b{display:block;font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
 .ch{font-size:13px;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:6px}
-.ch.up{background:var(--nob,#ffe3e3);color:var(--no)}.ch.dn{background:var(--okb,#d3f9d8);color:var(--ok)}
+.ch.up{background:#ffe3e3;color:#c92a2a}.ch.dn{background:#d3f9d8;color:#2b8a3e}.ch.eq{background:light-dark(#e9ecef,#2b2f36);color:var(--mut)}.hero .ch{display:inline-block;margin:4px 0 0}.hero .ch.eq{background:rgba(255,255,255,.25);color:#fff}.hs .ch{font-size:11.5px;padding:1px 6px;margin-left:4px}
 .hs{font-size:14px;display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 12px;margin-top:8px;font-variant-numeric:tabular-nums}
 .hs .h{color:var(--mut);font-size:12.5px}
 </style>
@@ -38,7 +38,7 @@
   <b>📅 Кога се менуваат цените?</b>
   <p class="hint" id="nx" style="color:var(--ink)"></p>
 </div>
-<div class="card"><b>📈 Историја на промени</b><div class="hs" id="hs"></div><p class="hint" id="hn"></p></div>
+<div class="card"><b>📈 Историја на промени</b><p class="hint" style="margin:4px 0 0">▲ поскапување · ▼ поевтинување (ден. во однос на претходната одлука)</p><div class="hs" id="hs"></div><p class="hint" id="hn"></p></div>
 <details><summary>ℹ️ Од каде се цените</summary>
   <p class="hint" style="color:var(--ink)">Највисоките малопродажни цени ги одредува <b>Регулаторната комисија за енергетика (РКЕ)</b>, обично на секои <b>две недели</b>, во понеделник. Роботот ја проверува нивната страница на секои 3 часа. Кога цената ќе се смени, ти праќа мејл (ако е поставен Gmail во Ловец → ✉️). Пумпите може да продаваат и малку поевтино.</p>
   <p class="hint" id="st"></p>
@@ -51,7 +51,7 @@ const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,
 const fmt=(n,d=0)=>Number(n).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:Math.max(d,2)});
 const dmk=s=>{const[y,m,d]=s.split('-');return d+'.'+m+'.'+y};
 let D=null;
-function ch(a,b){if(b==null||a===b)return'';const x=a-b;return'<span class="ch '+(x>0?'up':'dn')+'">'+(x>0?'▲ +':'▼ ')+fmt(x)+'</span>'}
+function ch(a,b,short){if(a==null)return'';if(b==null||a===b)return short?'':'<span class="ch eq" title="без промена од последната одлука">＝ 0</span>';const x=a-b;return'<span class="ch '+(x>0?'up':'dn')+'" title="во однос на претходната одлука">'+(x>0?'▲ +':'▼ −')+fmt(Math.abs(x))+'</span>'}
 function calc(){if(!D)return;const k=$('fu').value,p=D.now[k],l=+$('lt').value||0;$('cr').innerHTML=l&&p?l+' л × '+fmt(p)+' ден = <b>'+fmt(Math.round(l*p))+' ден.</b>':''}
 function draw(d){D=d;const H=d.hist||[],P=H.length>1?H[H.length-2].p:{},N=d.now||{},last=H.length?H[H.length-1].d:null;
   $('hero').innerHTML='<div class="sub" style="margin:0">Актуелни цени (ден/литар)</div><div class="two"><div><span class="sub">Бензин 95</span><b>'+fmt(N.bs95)+'</b>'+ch(N.bs95,P.bs95)+'</div><div><span class="sub">Дизел</span><b>'+fmt(N.dizel)+'</b>'+ch(N.dizel,P.dizel)+'</div></div>'+
@@ -63,7 +63,7 @@ function draw(d){D=d;const H=d.hist||[],P=H.length>1?H[H.length-2].p:{},N=d.now|
   if(H.length<2)$('nx').innerHTML='РКЕ ги менува цените на секои <b>2 недели</b>, обично во понеделник. Уште не сум видел промена — кога ќе се смени, ќе добиеш мејл и ќе пишува тука.';
   else if(last){const n=new Date(last);n.setDate(n.getDate()+14);while(n<new Date(Date.now()-864e5))n.setDate(n.getDate()+14);
     $('nx').innerHTML='Последна промена: <b>'+dmk(last)+'</b>. Следната одлука се очекува околу <b>'+DEN[n.getDay()]+', '+n.getDate()+' '+MES[n.getMonth()]+'</b> (на секои 2 недели). Ќе добиеш мејл кога ќе се смени.'}
-  $('hs').innerHTML='<span class="h">Датум</span><span class="h">Бензин 95</span><span class="h">Дизел</span>'+H.slice().reverse().slice(0,20).map(h=>'<span>'+dmk(h.d)+'</span><span>'+fmt(h.p.bs95)+'</span><span>'+fmt(h.p.dizel)+'</span>').join('');
+  $('hs').innerHTML='<span class="h">Датум</span><span class="h">Бензин 95</span><span class="h">Дизел</span>'+H.map((h,i)=>[h,H[i-1]]).reverse().slice(0,20).map(([h,o])=>'<span>'+dmk(h.d)+'</span><span>'+fmt(h.p.bs95)+(o?ch(h.p.bs95,o.p.bs95,1):'')+'</span><span>'+fmt(h.p.dizel)+(o?ch(h.p.dizel,o.p.dizel,1):'')+'</span>').join('');
   $('hn').textContent=H.length<2?'Историјата се собира од денес — секоја нова одлука ќе се појави тука.':'';
   $('st').textContent='Состојба: '+(d.st||'')+' · проверено '+new Date(d.updated).toLocaleString('de-DE');
   try{localStorage.setItem('gorivo-sum',JSON.stringify({b:N.bs95,d:N.dizel}))}catch(e){}}
