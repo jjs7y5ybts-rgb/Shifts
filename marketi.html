@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 04:00">
+<meta name="appv" content="2026-12-10 07:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Маркети — акции</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -24,8 +24,8 @@
 .of .pr s{color:var(--mut);font-size:13px}
 .dp{display:inline-block;font-weight:800;font-size:13px;border-radius:99px;padding:2px 9px;background:var(--warnb);color:var(--warn);margin-top:4px}
 .dp.hot{background:#e03131;color:#fff}.dp.mid{background:#fd7e14;color:#fff}
-.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:14px;padding:4px;margin-bottom:12px}
-.tabs2 button{border:0;background:none;padding:10px;border-radius:10px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--card);border-radius:14px;padding:4px;margin-bottom:12px}
+.tabs2 button{border:0;background:none;padding:10px 4px;font-size:14px;border-radius:10px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer}
 .tabs2 button[aria-pressed=true]{background:var(--ac);color:#fff}
 .best{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
 .best div{background:var(--card);border:1px solid light-dark(#eceef1,#25282e);border-radius:14px;padding:8px 10px;font-size:13px;color:var(--mut)}
@@ -36,6 +36,16 @@
 .cr.top{border:2px solid var(--ac)}
 .sc{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 7px;color:#fff}
 .empty{color:var(--mut);text-align:center;padding:26px 10px;line-height:1.5}
+#bk .add{display:grid;grid-template-columns:1fr 64px auto;gap:6px}
+.bi{background:var(--card);border-radius:14px;padding:8px 12px;display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+.bi b{font-weight:600}.bi small{display:block;color:var(--mut);font-size:12px;line-height:1.35}
+.bi button{border:0;background:none;font-size:18px;cursor:pointer;color:var(--mut);padding:2px 4px}
+.qn{display:flex;align-items:center;gap:2px}.qn span{min-width:22px;text-align:center;font-weight:700}
+.sr{background:var(--card);border:1px solid light-dark(#eceef1,#25282e);border-radius:16px;padding:12px 14px;margin-top:8px}
+.sr.win{border:2px solid var(--ac)}.sr summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}
+.sr summary::-webkit-details-marker{display:none}.sr .tot{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.sr .ln{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:5px 0;border-top:1px dashed light-dark(#e5e7eb,#2b2f36)}
+.sr .ln span{color:var(--mut)}.sr .miss{color:#e03131;font-size:13px;margin-top:4px}
 a.lf{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--ink)}
 </style>
 </head>
@@ -43,7 +53,15 @@ a.lf{display:flex;justify-content:space-between;align-items:center;text-decorati
 <div class="wrap">
 <a class="back" href="./">‹ Почетна</a>
 <h1>🛒 Маркети</h1>
-<div class="tabs2"><button id="tA" aria-pressed="true">🏷 Акции</button><button id="tC" aria-pressed="false">⚖️ Спореди цени</button></div>
+<div class="tabs2"><button id="tA" aria-pressed="true">🏷 Акции</button><button id="tC" aria-pressed="false">⚖️ Спореди</button><button id="tK" aria-pressed="false">🧺 Кошничка</button></div>
+<div id="bk" hidden>
+  <div class="add"><input id="kq" placeholder="Пр. млеко 1л, кафе 200г, јајца" autocomplete="off" enterkeyhint="done"><input id="kn" type="number" inputmode="numeric" min="1" max="99" value="1" aria-label="Количина"><button class="btn" id="ka" style="width:auto;padding:0 16px">➕</button></div>
+  <div class="flt" id="kc"></div>
+  <div class="list" id="kl" style="margin-top:10px"></div>
+  <div class="hero" id="kh" style="margin-top:12px" hidden></div>
+  <div id="kr"></div>
+  <p class="hint">Напиши што купуваш, а јас ќе пресметам каде е најевтино за целата кошничка. 💡 Додај количина (1л, 500г, 1кг) за да се споредуваат исти пакувања — инаку се зема најевтиното пакување. Цените се од ценовниците на маркетите и можат малку да се разликуваат во продавница.</p>
+</div>
 <div id="cmp" hidden>
   <input type="search" id="cq" placeholder="🔍 Пр. кафе јакобс, масло 1л, млеко" autocomplete="off">
   <div class="flt" id="cs"></div>
@@ -101,7 +119,7 @@ function loadC(){if(!cload){$('ch').textContent='Се вчитуваат цен�
   $('cs').innerHTML=Object.entries(d.shops).map(([k,v])=>'<button class="chip" data-cs="'+k+'" aria-pressed="true">'+esc(v.name)+' <small>'+v.n.toLocaleString('de-DE')+'</small></button>').join('');
   $('ch').textContent='Вчитани '+C.list.length.toLocaleString('de-DE')+' цени. Пиши производ.';cmp()}).catch(()=>{cload=null;$('ch').textContent='Не можам да ги вчитам цените. Пробај пак.'})}return cload}
 function unit(n,p){n=n.toUpperCase().replace(',','.');let m=n.match(/(\d+)\s*[XХ×*]\s*(\d+(?:\.\d+)?)\s*(КГ|KG|ГР|Г|GR|G|МЛ|ML|Л|L)(?![A-ZА-Ш])/)||n.match(/()(\d+(?:\.\d+)?)\s*(КГ|KG|ГР|Г|GR|G|МЛ|ML|Л|L)(?![A-ZА-Ш])/);if(!m)return null;
-  let q=parseFloat(m[2])*(m[1]?+m[1]:1);const u=m[3];if(!q)return null;const kg=/КГ|KG|Л|L/.test(u)&&!/МЛ|ML/.test(u)?q:q/1000;if(kg<0.005||kg>50)return null;return{v:p/kg,l:/Л|L|МЛ|ML/.test(u)?'л':'кг'}}
+  let q=parseFloat(m[2])*(m[1]?+m[1]:1);const u=m[3];if(!q)return null;const kg=/КГ|KG|Л|L/.test(u)&&!/МЛ|ML/.test(u)?q:q/1000;if(kg<0.005||kg>50)return null;return{v:p/kg,kg,l:/Л|L|МЛ|ML/.test(u)?'л':'кг'}}
 function cmp(){if(!C)return;const q=norm($('cq').value).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(w=>w.length>1);
   if(!q.length){$('cl').innerHTML='';$('cb').innerHTML='';$('cm').hidden=true;return}
   const L=C.list.filter(o=>!coff[o.k]&&q.every(w=>o.s.includes(' '+w)));
@@ -113,8 +131,44 @@ function cmp(){if(!C)return;const q=norm($('cq').value).replace(/[^a-z0-9]+/g,' 
   $('ch').textContent=L.length?L.length+' производи'+(byU?' · подредени по цена за кг/л, за фер споредба':' · подредени по цена'):''}
 let ct;$('cq').oninput=()=>{clearTimeout(ct);ct=setTimeout(()=>{cshow=30;loadC().then(cmp)},200)};$('cq').onfocus=loadC;$('cm').onclick=()=>{cshow+=30;cmp()};
 $('cs').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;e.stopPropagation();coff[b.dataset.cs]=!coff[b.dataset.cs];b.setAttribute('aria-pressed',!coff[b.dataset.cs]);cmp()});
-function tab(c){$('tA').setAttribute('aria-pressed',!c);$('tC').setAttribute('aria-pressed',c);$('cmp').hidden=!c;$('sales').hidden=c;if(c){loadC();$('cq').focus()}try{sessionStorage.setItem('mk-tab',c?1:'')}catch(e){}}
-$('tA').onclick=()=>tab(false);$('tC').onclick=()=>tab(true);if(location.hash==='#sporedi'||sessionStorage.getItem('mk-tab'))tab(true);
+/* 🧺 паметна кошничка */
+S.bask=S.bask||[];
+const QUICK=['млеко 1л','леб 500г','јајца','кафе 100г','масло 1л','шеќер 1кг','брашно 1кг','јогурт','сирење','пилешко','тестенини 500г','ориз 1кг','тоалетна хартија','детергент'];
+function pick(q){const raw=q.toLowerCase().replace(',','.');const am=raw.match(/(\d+(?:\.\d+)?)\s*(кг|kg|гр|г|gr|g|мл|ml|л|l)(?![a-zа-ш])/);
+  let kg=null;if(am){const n=parseFloat(am[1]),u=am[2];kg=/кг|kg/.test(u)||/^(л|l)$/.test(u)?n:n/1000}
+  const w=norm(am?raw.replace(am[0],' '):raw).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(x=>x.length>1);if(!w.length)return{};
+  let M=C.list.filter(o=>!coff[o.k]&&w.every(x=>o.s.includes(' '+x))&&(!kg||o.u&&Math.abs(o.u.kg-kg)/kg<=.15));
+  // предност: име што почнува со зборот > цели зборови > почеток на збор („јајца“ → јајца, не „фиде со јајца“; „леб“ ≠ „лебни трошки“)
+  const tier=o=>o.s.startsWith(' '+w[0]+' ')?0:w.every(x=>o.s.includes(' '+x+' '))&&o.s.split(' ').slice(1,4).includes(w[0])?1:2;
+  M=M.filter(o=>!/ (so|sos|vkus|aroma) /.test(o.s.split(' '+w[0])[0]+' '));   // „фиде СО јајца“, „чипс СО ВКУС на…“ не се тоа
+  const best={};M.forEach(o=>{const t=tier(o),c=best[o.k];if(!c||t<c.t||t===c.t&&o.p<c.o.p)best[o.k]={t,o}});
+  for(const k in best)best[k]=best[k].o;return best}
+function bask(){const B=S.bask;
+  $('kc').innerHTML=QUICK.filter(q=>!B.some(b=>b.q===q)).map(q=>'<button class="chip" data-kq="'+esc(q)+'">+ '+esc(q)+'</button>').join('');
+  $('kl').innerHTML=B.map((b,i)=>'<div class="bi"><div><b>'+esc(b.q)+'</b><small id="kx'+i+'"></small></div><div class="qn"><button data-km="'+i+'">−</button><span>'+b.n+'</span><button data-kp="'+i+'">+</button></div><button data-kd="'+i+'" aria-label="Избриши">✕</button></div>').join('')||'<div class="empty">Кошничката е празна. Додај производи горе или со копчињата.</div>';
+  if(!B.length||!C){$('kh').hidden=true;$('kr').innerHTML='';return}
+  const P=B.map(b=>pick(b.q)),shops=Object.keys(C.shops).filter(k=>!coff[k]);
+  B.forEach((b,i)=>{const m=Object.values(P[i]).sort((x,y)=>x.p-y.p)[0];$('kx'+i).textContent=m?'најевтино '+den(m.p)+' во '+C.shops[m.k].name:'⚠️ не го најдов — пробај друг збор'});
+  const R=shops.map(k=>{let t=0,ln=[],miss=[];B.forEach((b,i)=>{const o=P[i][k];if(o){t+=o.p*b.n;ln.push([b,o])}else if(Object.keys(P[i]).length)miss.push(b.q)});return{k,t,ln,miss}}).filter(x=>x.ln.length)
+    .sort((a,b)=>a.miss.length-b.miss.length||a.t-b.t);
+  let mix=0,mixn=0;B.forEach((b,i)=>{const m=Object.values(P[i]).sort((x,y)=>x.p-y.p)[0];if(m){mix+=m.p*b.n;mixn++}});
+  const full=R.filter(x=>!x.miss.length),w=full[0],worst=full[full.length-1];
+  $('kh').hidden=false;$('kh').innerHTML=w?'<div class="sub" style="margin:0">Најевтино за целата кошничка</div><div class="big" style="margin-top:6px">'+esc(C.shops[w.k].name)+' · '+den(Math.round(w.t))+'</div><div class="row2">'+
+    (full.length>1?'<span>💰 заштедуваш '+den(Math.round(worst.t-w.t))+' наспроти '+esc(C.shops[worst.k].name)+'</span>':'')+(mixn===B.length&&mix<w.t-20?'<span>🔀 ако купуваш по маркети: '+den(Math.round(mix))+'</span>':'')+'</div>'
+    :'<div class="sub" style="margin:0">Ниту еден маркет ги нема сите производи — види подолу што фали.</div>';
+  $('kr').innerHTML=R.map((x,i)=>'<details class="sr'+(x===w?' win':'')+'"><summary><span><span class="sc" style="background:'+COL[x.k]+'">'+esc(C.shops[x.k].name)+'</span>'+(x===w?' 🏆':'')+'</span><span class="tot">'+den(Math.round(x.t))+'</span></summary>'+
+    x.ln.map(([b,o])=>'<div class="ln"><span>'+esc(o.n)+(b.n>1?' × '+b.n:'')+(o.o?' · <b style="color:#e03131">акција</b>':'')+'</span><b>'+den(Math.round(o.p*b.n*100)/100)+'</b></div>').join('')+
+    (x.miss.length?'<div class="miss">Нема: '+esc(x.miss.join(', '))+'</div>':'')+'</details>').join('')}
+function kadd(q,n){q=(q||'').trim();if(!q)return;const e=S.bask.find(b=>b.q.toLowerCase()===q.toLowerCase());if(e)e.n+=n;else S.bask.push({q,n});save();loadC().then(bask);bask()}
+$('ka').onclick=()=>{kadd($('kq').value,Math.max(1,+$('kn').value||1));$('kq').value='';$('kn').value=1};
+$('kq').onkeydown=e=>{if(e.key==='Enter')$('ka').click()};
+$('bk').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.kq)return kadd(d.kq,1);const i=+(d.km??d.kp??d.kd);if(isNaN(i))return;
+  if(d.kd!==undefined)S.bask.splice(i,1);else if(d.kp!==undefined)S.bask[i].n++;else S.bask[i].n=Math.max(1,S.bask[i].n-1);save();bask()});
+function tab(c){c=c||'';$('tA').setAttribute('aria-pressed',!c);$('tC').setAttribute('aria-pressed',c==='c');$('tK').setAttribute('aria-pressed',c==='k');$('cmp').hidden=c!=='c';$('bk').hidden=c!=='k';$('sales').hidden=!!c;
+  if(c==='c'){loadC();$('cq').focus()}if(c==='k'){bask();loadC().then(bask)}try{sessionStorage.setItem('mk-tab',c)}catch(e){}}
+$('tA').onclick=()=>tab('');$('tC').onclick=()=>tab('c');$('tK').onclick=()=>tab('k');
+{const h=location.hash,t=sessionStorage.getItem('mk-tab');tab(h==='#sporedi'?'c':h==='#koshnicka'?'k':t==='1'?'c':t||'')}
 chips();
 fetch('lovec/marketi.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;
   try{localStorage.setItem('marketi-sum',JSON.stringify({n:d.items.filter(o=>o.disc>=30).length,best:Math.round((d.items[0]||{}).disc||0)}))}catch(e){}
