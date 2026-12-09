@@ -19,6 +19,7 @@ import smtplib
 import ssl
 import sys
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from email.mime.text import MIMEText
@@ -523,10 +524,104 @@ def kino(now):
     print('кино:', len(out), 'филмови,', sum(len(x['sessions']) for x in out), 'термини', file=sys.stderr)
 
 
+# ---------------- 🎉 Настани (karti.com.mk — јавната листа на нивната почетна) + кафани (OpenStreetMap) ----------------
+MES = {'јануари': 1, 'февруари': 2, 'март': 3, 'април': 4, 'мај': 5, 'јуни': 6, 'јули': 7, 'август': 8, 'септември': 9,
+       'октомври': 10, 'ноември': 11, 'декември': 12}
+KCAT = {'concerts': 'Концерт', 'festivals': 'Фестивал', 'theater': 'Театар', 'deca_mladinci': 'Театар', 'turski': 'Театар',
+        'philharmonic': 'Филхармонија', 'opera': 'Опера и балет', 'sport': 'Спорт', 'other': 'Друго'}
+
+
+def events(now):
+    base = 'https://www.karti.com.mk/'
+    if not robots(base).can_fetch(UA, base):
+        print('настани: robots.txt не дозволува', file=sys.stderr)
+        return
+    h = get(base)
+    out, seen = [], set()
+    for m in re.finditer(r'<a class="k_event_link([^"]*)"\s+href=([^\s>]+)[^>]*>(.*?)</a>', h, re.S):
+        cls, href, b = m.group(1).split(), m.group(2).strip('"\''), m.group(3)
+        title = text(re.search(r'event-title[^>]*>(.*?)</h2>', b, re.S).group(1)) if 'event-title' in b else ''
+        dt = re.search(r'k-events-event-date">\s*([\d\-–]+)(?:&nbsp;|\s)*<span class="mm">([^<]+)</span>(?:&nbsp;|\s)*<span class="yy">(\d{4})', b)
+        venue = re.search(r'venue-details">(.*?)</div>', b, re.S)
+        cost = re.search(r'class="cost">(.*?)</span>', b, re.S)
+        img = re.search(r'<img[^>]+src=([^\s>]+)', b)
+        if not title or href in seen:
+            continue
+        seen.add(href)
+        d = None
+        if dt and dt.group(2).strip().lower() in MES:
+            day = int(re.split(r'[-–]', dt.group(1))[0])
+            try:
+                d = datetime(int(dt.group(3)), MES[dt.group(2).strip().lower()], day).date().isoformat()
+            except ValueError:
+                d = None
+        if d and d < now.date().isoformat():
+            continue
+        cats = [KCAT[c] for c in cls if c in KCAT]
+        out.append({'t': title, 'd': d, 'days': dt.group(1) if dt else '', 'venue': text(venue.group(1)) if venue else '',
+                    'price': text(cost.group(1)) if cost else '', 'cat': cats[0] if cats else 'Друго',
+                    'url': base + href, 'img': base + img.group(1).strip('"\'') if img else ''})
+    out.sort(key=lambda e: e['d'] or '9999')
+    old = load('nastani.json')
+    if not out and old.get('ev'):
+        print('настани: празно — ги чувам претходните', file=sys.stderr)
+        return
+    dump('nastani.json', {'updated': now.isoformat()[:16] + 'Z', 'src': base, 'ev': out, 'kafani': old.get('kafani') or [],
+                          'kupd': old.get('kupd')})
+    print('настани:', len(out), file=sys.stderr)
+
+
+def kafani(now):
+    """Кафани во Скопје од OpenStreetMap — еднаш неделно (Overpass, а ако не одговара — Nominatim)."""
+    old = load('nastani.json')
+    if old.get('kupd') and (now - datetime.fromisoformat(old['kupd'].replace('Z', '+00:00'))).total_seconds() < 6 * 86400 and old.get('kafani'):
+        return
+    rx = '[Кк]афана|[Kk]afana|[Kk]afeana|[Кк]афеана|[Мм]еана|[Mm]eana|[Тт]аверна|[Tt]averna|[Kk]afanica|[Кк]афаница'
+    found = {}
+
+    def add(name, lat, lon, tg, area=''):
+        if not name or not lat or not (re.search(rx, name) or tg.get('live_music') == 'yes'):
+            return
+        k = norm(name)
+        if k in found:
+            return
+        found[k] = {'n': name.strip(), 'lat': round(float(lat), 5), 'lon': round(float(lon), 5), 'area': area,
+                    'oh': tg.get('opening_hours', ''), 'ph': tg.get('phone') or tg.get('contact:phone', ''),
+                    'web': tg.get('website') or tg.get('contact:website') or tg.get('contact:instagram') or tg.get('contact:facebook', ''),
+                    'live': tg.get('live_music', '') == 'yes', 'cui': tg.get('cuisine', '')}
+    q = ('[out:json][timeout:60];area["name:en"="Skopje"]["boundary"="administrative"]->.a;'
+         '(nwr["amenity"~"restaurant|bar|pub|nightclub"]["name"~"' + rx + '"](area.a);'
+         'nwr["amenity"~"restaurant|bar|pub|nightclub"]["live_music"="yes"](area.a););out center tags;')
+    try:
+        req = urllib.request.Request('https://overpass-api.de/api/interpreter', data=urllib.parse.urlencode({'data': q}).encode(),
+                                     headers={'User-Agent': UA})
+        for e in json.load(urllib.request.urlopen(req, timeout=90)).get('elements', []):
+            c = e.get('center') or e
+            add(e.get('tags', {}).get('name'), c.get('lat'), c.get('lon'), e.get('tags', {}))
+    except Exception as e:
+        print('кафани: overpass', str(e)[:80], file=sys.stderr)
+    for term in ('кафана Скопје', 'kafana Skopje', 'kafeana Skopje', 'меана Скопје', 'taverna Skopje'):
+        try:
+            u = 'https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode(
+                {'q': term, 'format': 'json', 'limit': 50, 'extratags': 1, 'addressdetails': 1})
+            for e in json.loads(get(u)):
+                a = e.get('address') or {}
+                add(e.get('name'), e.get('lat'), e.get('lon'), e.get('extratags') or {}, a.get('suburb') or a.get('city_district') or a.get('quarter', ''))
+        except Exception as e:
+            print('кафани: nominatim', str(e)[:80], file=sys.stderr)
+        time.sleep(1.5)
+    if not found:
+        return
+    old['kafani'] = sorted(found.values(), key=lambda x: x['n'])
+    old['kupd'] = now.isoformat()[:16] + 'Z'
+    dump('nastani.json', old)
+    print('кафани:', len(found), file=sys.stderr)
+
+
 def main():
     now = datetime.now(timezone.utc)
-    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'markets', 'food', 'watch']
-    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('markets', markets), ('food', food), ('watch', watch)):
+    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'events', 'kafani', 'markets', 'food', 'watch']
+    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('events', events), ('kafani', kafani), ('markets', markets), ('food', food), ('watch', watch)):
         if name in which:
             try:
                 fn(now)
