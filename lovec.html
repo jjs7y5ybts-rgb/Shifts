@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-09 12:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ловец — акциски и last minute патувања</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+:root{--ac:#d9480f}
+.hero{background:linear-gradient(135deg,#e8590c,#c2255c)}
+.hero .row2{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14px;opacity:.95}
+.flt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-bottom:2px}.flt::-webkit-scrollbar{display:none}
+.flt .chip{flex:none}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.of{background:var(--card);border:1px solid light-dark(#eceef1,#25282e);border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px}
+.of h3{margin:0;font-size:17px;line-height:1.25}
+.of .st{color:#f59f00;font-size:13px;letter-spacing:1px}
+.of .meta{grid-column:1/-1;color:var(--mut);font-size:13.5px;line-height:1.45}
+.of .pr{text-align:right;white-space:nowrap}
+.of .pr b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
+.of .pr s{color:var(--mut);font-size:13px}
+.of .bt{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.dp{display:inline-block;font-weight:800;font-size:14px;border-radius:99px;padding:3px 10px;background:var(--warnb);color:var(--warn)}
+.dp.hot{background:#e03131;color:#fff}.dp.mid{background:#fd7e14;color:#fff}
+.lm{display:inline-block;font-size:11.5px;font-weight:700;background:#1971c2;color:#fff;border-radius:99px;padding:2px 8px;margin-left:4px;vertical-align:2px}
+a.go{color:var(--ac);font-weight:700;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.ag{font-size:13px;color:var(--mut)}
+.empty{color:var(--mut);text-align:center;padding:26px 10px;line-height:1.5}
+.more{margin-top:12px}
+ol.st2{padding-left:20px;margin:6px 0}ol.st2 li{margin:6px 0;line-height:1.5}
+code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>🎯 Ловец</h1>
+<div class="hero" id="hero"><div class="sub" style="margin:0">Се вчитува…</div></div>
+
+<input type="search" id="q" placeholder="🔍 Барај хотел, место, држава…" autocomplete="off" style="margin-top:12px">
+<div class="flt" id="fp"></div>
+<div class="flt" id="fc"></div>
+<div class="flt" id="fs"></div>
+<div class="list" id="ls"></div>
+<button class="btn sec more" id="mo" hidden>Прикажи уште</button>
+
+<details id="how"><summary>✉️ Мејл известување и како работи</summary>
+  <p class="hint" style="color:var(--ink)">Робот на GitHub ги проверува агенциите <b>на секои 4 часа</b> и ги зачувува понудите тука. Попустот е од старата цена што ја покажува агенцијата, или од највисоката цена што роботот ја видел за истата понуда.</p>
+  <p class="hint" style="color:var(--ink)">Кога попустот е <b id="mp">40</b>% или повеќе, ти праќа мејл (еднаш за секоја понуда). За тоа еднаш постави:</p>
+  <ol class="st2">
+    <li>Во Gmail: <b>Google профил → Security → 2-Step Verification</b> (вклучи), па <b>App passwords</b> → направи лозинка „Lovec“ (16 букви).</li>
+    <li>На GitHub, во репото <b>Shifts → Settings → Secrets and variables → Actions → New repository secret</b>, додај три:
+      <br><code>LOVEC_SMTP_USER</code> = твојот Gmail
+      <br><code>LOVEC_SMTP_PASS</code> = 16-те букви од чекор 1
+      <br><code>LOVEC_MAIL_TO</code> = каде да стига мејлот</li>
+    <li>Готово. Пробај веднаш: <b>Actions → Ловец → Run workflow</b>.</li>
+  </ol>
+  <p class="hint">Лозинката никогаш не ја пишувај во чат или во апликацијата, само во GitHub Secrets. Цените се за бројот лица наведен во понудата; провери на сајтот на агенцијата пред да резервираш.</p>
+</details>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='lovec-v1';let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=Object.assign({min:20,cty:'',lm:false,site:''},S||{});const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let D=null,shown=40;
+const day=s=>{const d=new Date(s+'T00:00:00');return isNaN(d)?'':d.getDate()+'.'+(d.getMonth()+1)+'.'};
+const dleft=s=>Math.round((new Date(s+'T00:00:00')-new Date(new Date().toDateString()))/864e5);
+const eur=n=>Math.round(n).toLocaleString('de-DE')+' €';
+const ago=iso=>{const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?'пред '+m+' мин':m<1440?'пред '+Math.round(m/60)+' ч':'пред '+Math.round(m/1440)+' дена'};
+const PCTS=[0,20,30,40,50];
+function chips(){
+  $('fp').innerHTML=PCTS.map(p=>'<button class="chip" data-p="'+p+'" aria-pressed="'+(S.min===p)+'">'+(p?p+'%+':'Сите')+'</button>').join('')+'<button class="chip" data-lm aria-pressed="'+S.lm+'">⏱ Last minute (до 21 ден)</button>';
+  if(!D)return;
+  const off=D.offers.filter(live);const cs={};off.forEach(o=>cs[o.country]=(cs[o.country]||0)+1);
+  $('fc').innerHTML='<button class="chip" data-c="" aria-pressed="'+(!S.cty)+'">🌍 Сите држави</button>'+Object.entries(cs).sort((a,b)=>b[1]-a[1]).map(([c,n])=>'<button class="chip" data-c="'+esc(c)+'" aria-pressed="'+(S.cty===c)+'">'+esc(c)+' <small>'+n+'</small></button>').join('');
+  $('fs').innerHTML='<button class="chip" data-s="" aria-pressed="'+(!S.site)+'">Сите агенции</button>'+Object.entries(D.sites).map(([k,v])=>'<button class="chip" data-s="'+k+'" aria-pressed="'+(S.site===k)+'">'+esc(v.name)+'</button>').join('')}
+const live=o=>o.checkIn&&dleft(o.checkIn)>=0;
+function list(){if(!D)return;const q=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const L=D.offers.filter(o=>live(o)&&o.disc>=S.min&&(!S.cty||o.country===S.cty)&&(!S.site||o.site===S.site)&&(!S.lm||dleft(o.checkIn)<=21)&&q.every(w=>(o.hotel+' '+o.place+' '+o.country+' '+o.package+' '+o.agency).toLowerCase().includes(w)));
+  $('ls').innerHTML=L.slice(0,shown).map(o=>{const dl=dleft(o.checkIn);const c=o.disc>=D.mailPct?'hot':o.disc>=25?'mid':'';
+    return'<div class="of"><div><h3>'+esc(o.hotel)+' <span class="st">'+'★'.repeat(Math.round(o.stars||0))+'</span></h3></div>'+
+    '<div class="pr"><b>'+eur(o.price)+'</b>'+(o.disc>0?'<s>'+eur(o.ref)+'</s>':'')+'</div>'+
+    '<div class="meta">📍 '+esc([o.place,o.country].filter(Boolean).join(', '))+'<br>📅 '+day(o.checkIn)+' · '+o.nights+' ноќи'+(dl<=21?'<span class="lm">за '+dl+' '+(dl===1?'ден':'дена')+'</span>':'')+'<br>🍽 '+esc(o.board)+(o.flight?' · ✈️ авион':'')+' · 👥 '+o.persons+' лица</div>'+
+    '<div class="bt">'+(o.disc>0?'<span class="dp '+c+'">−'+Math.round(o.disc)+'%</span>':'<span></span>')+'<span class="ag">'+esc(o.agency)+'</span><a class="go" href="'+esc(o.url)+'" target="_blank" rel="noopener">Отвори ↗</a></div></div>'}).join('')||'<div class="empty">Нема понуди со овие филтри.<br>Пробај помал попуст или „Сите држави“.</div>';
+  $('mo').hidden=L.length<=shown;$('mo').textContent='Прикажи уште ('+(L.length-shown)+')';
+  const all=D.offers.filter(live),hot=all.filter(o=>o.disc>=D.mailPct).length,best=all[0];
+  $('hero').innerHTML='<div class="sub" style="margin:0">Понуди со '+(S.min?S.min+'%+ ':'')+'попуст</div><div class="big" style="margin-top:6px">'+L.length+'</div><div class="sub">'+(best&&best.disc>0?'Најголем попуст: <b>−'+Math.round(best.disc)+'%</b> · '+esc(best.hotel)+', '+esc(best.place):'Нема попусти во моментов')+'</div>'+
+    '<div class="row2"><span>🔥 '+hot+' над '+D.mailPct+'%</span><span>🔄 '+ago(D.updated)+'</span><span>'+all.length+' понуди вкупно</span></div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
+  if('p' in b.dataset)S.min=+b.dataset.p;else if('lm' in b.dataset)S.lm=!S.lm;else if('c' in b.dataset)S.cty=b.dataset.c;else if('s' in b.dataset)S.site=b.dataset.s;else return;
+  shown=40;save();chips();list()});
+$('q').oninput=()=>{shown=40;list()};$('mo').onclick=()=>{shown+=40;list()};
+chips();
+fetch('lovec/data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;$('mp').textContent=d.mailPct;
+  try{localStorage.setItem('lovec-sum',JSON.stringify({n:d.offers.filter(live).filter(o=>o.disc>=30).length,best:Math.round((d.offers[0]||{}).disc||0)}))}catch(e){}
+  chips();list()}).catch(()=>{$('hero').innerHTML='<div class="sub" style="margin:0">Не можам да ги вчитам понудите. Провери интернет и пробај пак.</div>'});
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>
