@@ -2,9 +2,9 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-09 10:00">
+<meta name="appv" content="2026-12-09 11:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Проценка на оглас — дали е под пазарна цена</title>
+<title>Проценка на оглас — кола или мотор под пазарна цена</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -90,15 +90,15 @@ const KEY='procena-v1';
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 D=Object.assign({ads:[],thr:10,age:12,src:'Пазар3'},D||{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
-const MAKES=['Alfa Romeo','Audi','BMW','Chevrolet','Citroen','Dacia','Fiat','Ford','Honda','Hyundai','Jeep','Kia','Land Rover','Mazda','Mercedes','Mini','Mitsubishi','Nissan','Opel','Peugeot','Porsche','Renault','Seat','Skoda','Smart','Subaru','Suzuki','Tesla','Toyota','Volvo','VW'];
-const ALIAS={'volkswagen':'VW','vw':'VW','фолксваген':'VW','mercedes-benz':'Mercedes','mercedes benz':'Mercedes','мерцедес':'Mercedes','бмв':'BMW','ауди':'Audi','опел':'Opel','шкода':'Skoda','škoda':'Skoda','пежо':'Peugeot','рено':'Renault','форд':'Ford','фиат':'Fiat','тојота':'Toyota','хјундаи':'Hyundai','киа':'Kia','ситроен':'Citroen','дачиа':'Dacia','сеат':'Seat','мазда':'Mazda','нисан':'Nissan'};
+const MAKES=['Alfa Romeo','Audi','BMW','Chevrolet','Citroen','Dacia','Fiat','Ford','Honda','Hyundai','Jeep','Kia','Land Rover','Mazda','Mercedes','Mini','Mitsubishi','Nissan','Opel','Peugeot','Porsche','Renault','Seat','Skoda','Smart','Subaru','Suzuki','Tesla','Toyota','Volvo','VW','Aprilia','Ducati','Harley-Davidson','Kawasaki','KTM','MV Agusta','Piaggio','Royal Enfield','Triumph','Vespa','Yamaha','Kymco','SYM','Benelli','CFMoto'];
+const ALIAS={'volkswagen':'VW','vw':'VW','фолксваген':'VW','mercedes-benz':'Mercedes','mercedes benz':'Mercedes','мерцедес':'Mercedes','бмв':'BMW','ауди':'Audi','опел':'Opel','шкода':'Skoda','škoda':'Skoda','пежо':'Peugeot','рено':'Renault','форд':'Ford','фиат':'Fiat','тојота':'Toyota','хјундаи':'Hyundai','киа':'Kia','ситроен':'Citroen','дачиа':'Dacia','сеат':'Seat','мазда':'Mazda','нисан':'Nissan','јамаха':'Yamaha','кавасаки':'Kawasaki','дукати':'Ducati','хонда':'Honda','сузуки':'Suzuki','harley':'Harley-Davidson','веспа':'Vespa'};
 const SRC=['Пазар3','Реклама5','Друго'];
 const num=v=>{const n=parseFloat(String(v??'').replace(/[^\d.,]/g,'').replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?n:null};
 const eur=n=>n==null?'—':Math.round(n).toLocaleString('mk-MK').replace(/,/g,'.')+' €';
 const kmf=n=>n==null?'':Math.round(n/1000)+' илј. км';
 const norm=s=>String(s||'').toLowerCase().trim();
 const mkey=s=>{const m=norm(s);return ALIAS[m]?norm(ALIAS[m]):m};
-const md1=s=>norm(s).split(/[\s\-\/]+/)[0]||'';
+const md1=s=>norm(s).split(/[\s\/]+/)[0]||'';
 const yrNow=new Date().getFullYear();
 const fresh=a=>!D.age||(Date.now()-new Date(a.date))/864e5<=D.age*30.5;
 
