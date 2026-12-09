@@ -567,7 +567,8 @@ def events(now):
         print('настани: празно — ги чувам претходните', file=sys.stderr)
         return
     dump('nastani.json', {'updated': now.isoformat()[:16] + 'Z', 'src': base, 'ev': out, 'kafani': old.get('kafani') or [],
-                          'kupd': old.get('kupd'), 'kafici': old.get('kafici') or [], 'cupd': old.get('cupd')})
+                          'kupd': old.get('kupd'), 'kafici': old.get('kafici') or [], 'cupd': old.get('cupd'),
+                          'kajak': old.get('kajak') or [], 'jupd': old.get('jupd'), 'kextra': old.get('kextra') or []})
     print('настани:', len(out), file=sys.stderr)
 
 
@@ -677,10 +678,96 @@ def kafici(now):
     print('кафичи:', len(found), {t: sum(1 for x in found.values() if x['t'] == t) for t in ('cafe', 'bar', 'club')}, file=sys.stderr)
 
 
+def kajak(now):
+    """Телефони (и места што ги нема на мапата) од kajak.mk — јавен водич; еднаш неделно, бавно."""
+    old = load('nastani.json')
+    if old.get('jupd') and (now - datetime.fromisoformat(old['jupd'].replace('Z', '+00:00'))).total_seconds() < 6 * 86400 and old.get('kajak'):
+        return phones(old)
+    base = 'https://kajak.mk/'
+    rb = robots(base)
+    urls = [u for u in re.findall(r'<loc>(https://kajak\.mk/gastronomija/[^<]+)</loc>', get(base + 'sitemap.xml', 120)) if 'skopje' in u]
+    urls = sorted(set(urls), key=lambda u: u.endswith('-en'))            # македонските прво
+    out, tels = [], set()
+    for u in urls:
+        if not rb.can_fetch(UA, u):
+            continue
+        try:
+            h = get(u)
+        except Exception:
+            continue
+        time.sleep(DELAY)
+        for b in re.findall(r'<script[^>]*application/ld\+json[^>]*>(.*?)</script>', h, re.S):
+            try:
+                j = json.loads(b)
+            except Exception:
+                continue
+            for x in (j if isinstance(j, list) else j.get('@graph', [j])):
+                if not isinstance(x, dict) or x.get('@type') in ('BreadcrumbList', 'TravelAgency', 'WebSite', 'Organization') or not x.get('telephone'):
+                    continue
+                tel = re.sub(r'[^\d+]', '', x['telephone'])
+                if tel.startswith('0'):
+                    tel = '+389' + tel[1:]
+                if tel in tels:
+                    continue
+                tels.add(tel)
+                loc = (x.get('address') or {}).get('addressLocality', '') if isinstance(x.get('address'), dict) else ''
+                g = re.match(r'\s*(4[12]\.\d+)\s*,\s*(2[0-2]\.\d+)', loc or '')
+                name = re.sub(r'\s*[:\-–]\s*(Скопје|Skopje).*$', '', x.get('name', '')).strip()
+                out.append({'n': name, 'ph': tel, 'url': u, 'typ': x.get('@type', ''),
+                            'lat': float(g.group(1)) if g else None, 'lon': float(g.group(2)) if g else None})
+    if not out:
+        return phones(old)
+    old['kajak'], old['jupd'] = out, now.isoformat()[:16] + 'Z'
+    print('kajak:', len(out), 'места со телефон', file=sys.stderr)
+    phones(old)
+
+
+def phones(d):
+    """Им дава телефон на кафаните и кафичите што немаат, по име (и близина); додава места што фалат."""
+    K = d.get('kajak') or []
+    if not K:
+        return
+    key = lambda n: re.sub(r'\b(kafana|kafeana|restoran|restaurant|caffe|cafe|kafe|bar|pub|gostilnica|bistro|lounge|i|and)\b', ' ', norm(n)).split()
+    def match(item):
+        a = set(key(item['n']))
+        best = None
+        for k in K:
+            b = set(key(k['n']))
+            if not a or not b or not (a <= b or b <= a):
+                continue
+            if item.get('lat') and k.get('lat') and abs(item['lat'] - k['lat']) + abs(item['lon'] - k['lon']) > 0.02:
+                continue
+            best = k
+            break
+        return best
+    used, n = set(), 0
+    for lst in ('kafani', 'kafici'):
+        for it in d.get(lst) or []:
+            m = match(it)
+            if m:
+                used.add(m['ph'])
+                if not it.get('ph'):
+                    it['ph'] = m['ph']
+                    n += 1
+                it.setdefault('kj', m['url'])
+    extra = []
+    for k in K:
+        if k['ph'] in used:
+            continue
+        nn = norm(k['n'])
+        t = 'kafana' if re.search(r'kafan|kafean|mean|mehan|gostilnic|tavern|skara|skar', nn) else \
+            'club' if re.search(r'club|klub|disko|disco', nn) else 'bar' if re.search(r'\bbar\b|pub|lounge|wine|vin', nn) else \
+            'cafe' if re.search(r'kafe|cafe|caffe|coffee|kafi|slatk|pastry|bakery', nn) else 'rest'
+        extra.append({'n': k['n'], 'ph': k['ph'], 'lat': k['lat'], 'lon': k['lon'], 't': t, 'kj': k['url'], 'area': ''})
+    d['kextra'] = extra
+    dump('nastani.json', d)
+    print('телефони: додадени', n, '· нови места', len(extra), file=sys.stderr)
+
+
 def main():
     now = datetime.now(timezone.utc)
-    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'events', 'kafani', 'kafici', 'markets', 'food', 'watch']
-    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('events', events), ('kafani', kafani), ('kafici', kafici), ('markets', markets), ('food', food), ('watch', watch)):
+    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'events', 'kafani', 'kafici', 'kajak', 'markets', 'food', 'watch']
+    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('events', events), ('kafani', kafani), ('kafici', kafici), ('kajak', kajak), ('markets', markets), ('food', food), ('watch', watch)):
         if name in which:
             try:
                 fn(now)
