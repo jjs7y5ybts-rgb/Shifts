@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 05:00">
+<meta name="appv" content="2026-12-10 06:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Пат — гориво и патарини</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -29,9 +29,9 @@ select{width:100%}
 <h1>🛣 Пат</h1>
 <div class="card" style="margin-top:0">
   <div class="sw">
-    <label class="f">Од<select id="a"></select></label>
+    <label class="f">Од<input id="a" list="pl" autocomplete="off" enterkeyhint="done" placeholder="Пиши место…"></label>
     <button id="swap" aria-label="Замени">⇄</button>
-    <label class="f">До<select id="b"></select></label>
+    <label class="f">До<input id="b" list="pl" autocomplete="off" enterkeyhint="done" placeholder="Пиши место…"></label><datalist id="pl"></datalist>
   </div>
   <div class="seg2" id="opt"></div>
   <div class="g2" style="margin-top:10px">
@@ -43,6 +43,7 @@ select{width:100%}
 <div class="card" id="det"></div>
 <details><summary>ℹ️ Како се пресметува</summary>
   <p class="hint" style="color:var(--ink)">Далечината е по главните патишта (приближно, ±10%). Горивото е по актуелната цена од РКЕ (⛽ Гориво). Патарините се од ценовникот на АМСМ, за избраната категорија. Роботот го проверува секој ден. Ако на патот има наплатна станица во двете насоки, се плаќа еднаш во секоја насока.</p>
+  <p class="hint" style="color:var(--ink)">Можеш да напишеш и место што го нема во листата (село, плажа, хотел, адреса). Тогаш се бара на мапа (OpenStreetMap), километрите се по вистинскиот пат, а патарините се сметаат до најблиското познато место. Тоа што ќе го напишеш се праќа само до OpenStreetMap за да се најде местото.</p>
   <p class="hint" id="src"></p>
 </details>
 </div>
@@ -64,6 +65,15 @@ const E=[['Скопје','Петровец',20,'Петровец'],['Петро�
  ['Лариса','Волос',60,'Грција: Волос',1.6],['Лариса','Атина',350,'Грција: Лариса – Атина',24],['Солун','Неа Муданија',60,''],['Неа Муданија','Калитеа (Касандра)',25,''],['Неа Муданија','Никити (Ситонија)',40,''],
  ['Солун','Аспровалта',80,'Грција: Егнатија (Солун – Аспровалта)',2.4],['Аспровалта','Кавала',85,'Грција: Егнатија (до Кавала)',3.4],['Меџитлија (граница)','Лерин',15,''],['Лерин','Костур',65,''],
  ['Деве Баир (граница)','Ќустендил',25,'Бугарија: е-винетка (недела)',8,1],['Ќустендил','Софија',90,''],['Ќафасан (граница)','Елбасан',60,''],['Елбасан','Тирана',50,''],['Тирана','Драч',35,'']];
+const XY={'Скопје':[41.998,21.431],'Петровец':[41.94,21.62],'Велес':[41.715,21.775],'Градско':[41.578,21.94],'Неготино':[41.485,22.09],'Демир Капија':[41.405,22.245],'Гевгелија':[41.141,22.502],
+ 'Миладиновци':[41.99,21.65],'Куманово':[42.132,21.714],'Свети Николе':[41.865,21.94],'Штип':[41.745,22.195],'Тетово':[42.01,20.97],'Гостивар':[41.795,20.91],'Кичево':[41.513,20.96],'Охрид':[41.117,20.8],
+ 'Струга':[41.178,20.678],'Ресен':[41.089,21.012],'Битола':[41.03,21.335],'Прилеп':[41.346,21.554],'Крушево':[41.37,21.25],'Кавадарци':[41.433,22.012],'Кочани':[41.916,22.41],'Радовиш':[41.638,22.465],
+ 'Струмица':[41.437,22.643],'Валандово':[41.317,22.56],'Дојран':[41.186,22.72],'Крива Паланка':[42.202,22.33],'Делчево':[41.967,22.775],'Берово':[41.705,22.855],'Маврово':[41.69,20.75],'Дебар':[41.524,20.524],
+ 'Блаце (граница)':[42.23,21.38],'Табановце (граница)':[42.21,21.7],'Аеродром Скопје':[41.961,21.621],'Св. Наум':[40.914,20.74],'Деве Баир (граница)':[42.2,22.43],'Меџитлија (граница)':[40.97,21.4],
+ 'Богородица (граница)':[41.12,22.55],'Ќафасан (граница)':[41.155,20.59],'Прешево':[42.31,21.65],'Врање':[42.55,21.9],'Ниш':[43.32,21.9],'Белград':[44.79,20.45],'Нови Сад':[45.25,19.84],'Евзони':[41.1,22.56],
+ 'Солун':[40.64,22.94],'Катерини':[40.27,22.5],'Паралија':[40.27,22.6],'Лептокарија':[40.06,22.56],'Лариса':[39.64,22.42],'Волос':[39.36,22.94],'Атина':[37.98,23.73],'Неа Муданија':[40.24,23.28],
+ 'Калитеа (Касандра)':[40.08,23.45],'Никити (Ситонија)':[40.22,23.67],'Аспровалта':[40.72,23.71],'Кавала':[40.94,24.41],'Лерин':[40.78,21.41],'Костур':[40.52,21.27],'Ќустендил':[42.28,22.69],'Софија':[42.7,23.32],
+ 'Елбасан':[41.11,20.08],'Тирана':[41.33,19.82],'Драч':[41.32,19.45]};
 const HIDE=['Петровец','Миладиновци','Градско','Евзони','Прешево'];
 const CO={'🇷🇸 Србија':['Врање','Ниш','Белград','Нови Сад'],'🇬🇷 Грција':['Солун','Катерини','Паралија','Лептокарија','Лариса','Волос','Атина','Неа Муданија','Калитеа (Касандра)','Никити (Ситонија)','Аспровалта','Кавала','Лерин','Костур'],
  '🇧🇬 Бугарија':['Ќустендил','Софија'],'🇦🇱 Албанија':['Елбасан','Тирана','Драч']};
@@ -81,29 +91,53 @@ const DEFT={'Петровец':40,'Отовица':80,'Стоби':60,'Деми�
 const CM={car:1,moto:.5,van:1.6};
 const etoll=e=>e[4]!==undefined?Math.round(e[4]*EUR*(e[5]?1:CM[S.cat])):toll(e[3]);
 const toll=st=>{const t=TO[st];return t?t[S.cat]:S.cat==='car'?DEFT[st]||0:Math.round((DEFT[st]||0)*(S.cat==='moto'?.55:1.5))};
+const ALL=new Set(E.flatMap(e=>[e[0],e[1]]));
+const known=t=>{t=(t||'').trim().toLowerCase();return [...ALL].find(n=>n.toLowerCase()===t||n.toLowerCase().replace(/ \(.*\)/,'')===t)};
+let GEO={};try{GEO=JSON.parse(localStorage.getItem('pat-geo'))||{}}catch(e){}
+const near=([la,lo])=>Object.entries(XY).filter(([n])=>!HIDE.includes(n)).map(([n,[a,b]])=>[n,(a-la)**2+((b-lo)*Math.cos(la*Math.PI/180))**2]).sort((x,y)=>x[1]-y[1])[0][0];
+const LT=Object.fromEntries([...'абвгдѓежзѕијклљмнњопрстќуфхцчџш'].map((c,i)=>[c,['a','b','v','g','d','gj','e','zh','z','dz','i','j','k','l','lj','m','n','nj','o','p','r','s','t','kj','u','f','h','c','ch','dzh','sh'][i]]));
+const lat2=q=>[...q].map(c=>{const l=LT[c.toLowerCase()];return l===undefined?c:c===c.toLowerCase()?l:l[0].toUpperCase()+l.slice(1)}).join('');
+async function geo(q){const k=q.trim().toLowerCase();if(GEO[k])return GEO[k];
+  const f=x=>fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=mk&countrycodes=mk,rs,gr,bg,al,xk,me,tr&q='+encodeURIComponent(x)).then(r=>r.json());
+  let j=await f(q);const lat=lat2(q);if(!j[0]&&lat!==q)j=await f(lat);
+  if(!j[0])return null;const g={c:[+j[0].lat,+j[0].lon],l:q.trim().replace(/^./,c=>c.toUpperCase())};GEO[k]=g;try{localStorage.setItem('pat-geo',JSON.stringify(GEO))}catch(e){}return g}
+let RT=null,busy=0;
+async function resolve(){const id=++busy,a=S.a.trim(),b=S.b.trim(),ka=known(a),kb=known(b);
+  if(!a||!b){RT={err:'Напиши од каде и до каде.'};return calc()}
+  if(ka&&kb){RT={...path(ka,kb),a:ka,b:kb};return calc()}
+  RT={wait:1};calc();
+  try{const A=ka?{c:XY[ka],l:ka,k:ka}:await geo(a),B=kb?{c:XY[kb],l:kb,k:kb}:await geo(b);if(id!==busy)return;
+    if(!A||!B){RT={err:'Не го најдов „'+(!A?a:b)+'“ на мапа. Пробај поинаку (пр. „Никити, Грција“).'};return calc()}
+    const na=A.k||near(A.c),nb=B.k||near(B.c),g=path(na,nb);
+    const o=await fetch('https://router.project-osrm.org/route/v1/driving/'+A.c[1]+','+A.c[0]+';'+B.c[1]+','+B.c[0]+'?overview=false').then(r=>r.json()).catch(()=>({}));if(id!==busy)return;
+    const km=o.routes&&o.routes[0]?Math.round(o.routes[0].distance/1000):Math.round(g.km*1.1);
+    RT={km,steps:na===nb?[]:g.steps,nodes:[A.k?A.l:A.l+' (близу '+na+')',...g.nodes.slice(1,-1),B.k?B.l:B.l+' (близу '+nb+')'].filter((x,i,L)=>i===0||x!==L[i-1]),a:A.l,b:B.l,map:!o.routes?'км се приближни (мапата не одговори)':'км по мапа'}}
+  catch(e){if(id===busy)RT={err:'Нема интернет или мапата не одговара. Пробај повторно.'}}
+  if(id===busy)calc()}
 function calc(){
   $('opt').innerHTML=[['back','🔁 Оди и врати се',S.back],['bs95','⛽ Бензин',S.fuel==='bs95'],['dizel','⛽ Дизел',S.fuel==='dizel'],['car','🚗 Кола',S.cat==='car'],['moto','🏍 Мотор',S.cat==='moto'],['van','🚐 Комбе',S.cat==='van']]
     .map(([k,l,on])=>'<button class="chip" data-o="'+k+'" aria-pressed="'+on+'">'+l+'</button>').join('');
-  if(S.a===S.b){$('hero').innerHTML='<div class="sub" style="margin:0">Избери различни места.</div>';$('det').innerHTML='';return}
-  const r=path(S.a,S.b),mult=S.back?2:1,km=r.km*mult,lit=km*S.cons/100,fp=FU[S.fuel]||(S.fuel==='dizel'?88:84),fuel=lit*fp;
+  if(!RT||RT.wait||RT.err){$('hero').innerHTML='<div class="sub" style="margin:0">'+(RT&&RT.err?esc(RT.err):'⏳ Го барам местото на мапа…')+'</div>';$('det').innerHTML='';return}
+  if(RT.a===RT.b||!RT.km){$('hero').innerHTML='<div class="sub" style="margin:0">Избери различни места.</div>';$('det').innerHTML='';return}
+  const r=RT,mult=S.back?2:1,km=r.km*mult,lit=km*S.cons/100,fp=FU[S.fuel]||(S.fuel==='dizel'?88:84),fuel=lit*fp;
   const T=r.steps.filter(e=>e[3]).map(e=>({st:e[3],seg:e[0]+' – '+e[1],p:etoll(e),eur:e[4],once:e[5]}));const tolls=T.reduce((a,t)=>a+t.p*(t.once?1:mult),0),tot=fuel+tolls;
-  const abr=r.nodes.some(x=>ABR.has(x)||/граница/.test(x));
-  $('hero').innerHTML='<div class="sub" style="margin:0">'+esc(S.a)+' → '+esc(S.b)+(S.back?' и назад':'')+'</div><div class="big" style="margin-top:6px">'+fmt(Math.round(tot/10)*10)+' ден.</div>'+
+  const abr=!!r.map||r.nodes.some(x=>ABR.has(x)||/граница/.test(x));
+  $('hero').innerHTML='<div class="sub" style="margin:0">'+esc(r.a)+' → '+esc(r.b)+(S.back?' и назад':'')+'</div><div class="big" style="margin-top:6px">'+fmt(Math.round(tot/10)*10)+' ден.</div>'+
     '<div class="row2"><span>📏 '+fmt(km)+' км</span><span>⛽ '+fmt(Math.round(fuel))+' ден.</span><span>🛣 '+fmt(tolls)+' ден. патарини</span>'+(S.ppl>1?'<span>👥 '+fmt(Math.round(tot/S.ppl/10)*10)+' ден. по човек</span>':'')+'</div>';
-  $('det').innerHTML='<b>Детали</b><div class="route">Пат: '+esc(r.nodes.filter(x=>!HIDE.includes(x)).join(' → '))+'</div>'+
+  $('det').innerHTML='<b>Детали</b><div class="route">Пат: '+esc(r.nodes.filter(x=>!HIDE.includes(x)).join(' → '))+(r.map?' · '+esc(r.map):'')+'</div>'+
     '<div class="tl"><span>Гориво: '+fmt(lit,1)+' л × '+fmt(fp)+' ден.</span><b>'+fmt(Math.round(fuel))+' ден.</b></div>'+
     (T.length?T.map(t=>'<div class="tl"><span>🛣 '+esc(t.st)+' <small style="color:var(--mut)">('+(t.eur!==undefined?'≈ '+fmt(t.p/EUR,1)+' €':esc(t.seg))+')</small>'+(S.back&&!t.once?' × 2':'')+'</span><b>'+fmt(t.p*(t.once?1:mult))+' ден.</b></div>').join(''):'<div class="tl"><span>🛣 Нема патарини на овој пат</span><b>0</b></div>')+
     '<div class="tl" style="border:0;font-size:16px"><span><b>Вкупно</b></span><b>'+fmt(Math.round(tot))+' ден.</b></div>'+
     (S.ppl>1?'<div class="tl" style="border:0"><span>Поделено на '+S.ppl+'</span><b>'+fmt(Math.round(tot/S.ppl))+' ден. по човек</b></div>':'')+
     (abr?'<p class="hint" style="margin:8px 0 0">🌍 Патарините во странство се приближни (во евра, по курс '+fmt(EUR,1)+'). Горивото е сметано по македонска цена — во Грција и Србија е поскапо, па наполни пред граница. За Бугарија треба е-винетка (купува се на bgtoll.bg).</p>':'')}
-$('a').innerHTML=$('b').innerHTML='<optgroup label="🇲🇰 Македонија">'+N.map(n=>'<option>'+esc(n)+'</option>').join('')+'</optgroup>'+
-  Object.entries(CO).map(([c,L])=>'<optgroup label="'+c+'">'+L.map(n=>'<option>'+esc(n)+'</option>').join('')+'</optgroup>').join('');
+$('pl').innerHTML=[...N,...Object.values(CO).flat()].map(n=>'<option value="'+esc(n)+'">').join('');
 $('a').value=S.a;$('b').value=S.b;$('cons').value=S.cons;$('ppl').value=S.ppl;
-$('a').onchange=()=>{S.a=$('a').value;save();calc()};$('b').onchange=()=>{S.b=$('b').value;save();calc()};
-$('swap').onclick=()=>{[S.a,S.b]=[S.b,S.a];$('a').value=S.a;$('b').value=S.b;save();calc()};
+const typed=(k,now)=>{S[k]=$(k).value;save();if(now||known(S[k]))resolve()};
+['a','b'].forEach(k=>{$(k).oninput=()=>typed(k);$(k).onchange=()=>typed(k,1);$(k).onfocus=()=>$(k).select();$(k).onkeydown=e=>{if(e.key==='Enter')$(k).blur()}});
+$('swap').onclick=()=>{[S.a,S.b]=[S.b,S.a];$('a').value=S.a;$('b').value=S.b;save();resolve()};
 $('cons').oninput=()=>{S.cons=+$('cons').value||7;save();calc()};$('ppl').oninput=()=>{S.ppl=Math.max(1,+$('ppl').value||1);save();calc()};
 $('opt').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;if(o==='back')S.back=!S.back;else if(o==='bs95'||o==='dizel')S.fuel=o;else{S.cat=o;if(o==='moto'&&S.cons>6)S.cons=5,$('cons').value=5}save();calc()};
-calc();
+resolve();
 Promise.all([fetch('lovec/gorivo.json?t='+Date.now()).then(r=>r.json()).catch(()=>({})),fetch('lovec/patarini.json?t='+Date.now()).then(r=>r.json()).catch(()=>({})),fetch('lovec/pari.json?t='+Date.now()).then(r=>r.json()).catch(()=>({}))]).then(([g,t,m])=>{
   FU=g.now||{};TO=t.st||{};if(m.eurMkd)EUR=m.eurMkd;$('src').textContent='Цени: гориво '+(g.updated?new Date(g.updated).toLocaleDateString('de-DE'):'—')+' (РКЕ) · патарини '+(t.updated?new Date(t.updated).toLocaleDateString('de-DE'):'вградени')+' (АМСМ).';calc()});
 }
