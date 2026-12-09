@@ -11,6 +11,8 @@
 import glob
 import html as H
 import json
+import subprocess
+import tempfile
 import os
 import re
 import smtplib
@@ -217,7 +219,7 @@ def sale(store, name, reg, new, cat, kind, period, url):
     reg, new = round(reg, 2), round(new, 2)
     return {'shop': store[0], 'store': store[1], 'name': re.sub(r'\s+', ' ', name)[:100], 'cat': cat.title()[:60],
             'old': reg, 'price': new, 'disc': round((reg - new) / reg * 100, 1), 'kind': kind[:40],
-            'until': period.split('-')[-1].strip()[:12], 'url': url}
+            'until': (re.findall(r'\d{1,2}[./]\d{1,2}[./]\d{4}', period) or [''])[-1], 'url': url}
 
 
 def vero():
@@ -244,6 +246,73 @@ def ramstore():
     return out, f'✅ {len(out)} производи на акција'
 
 
+def kam():
+    base = 'https://kam.com.mk/'
+    if not robots(base).can_fetch(UA, base + 'ceni-vo-marketi.nspx'):
+        return [], '⛔ robots.txt не дозволува'
+    req = urllib.request.Request(base + 'ShopsWeb/LoadShopList', data=b'{}', method='POST', headers={
+        'User-Agent': UA, 'Accept': 'application/json', 'Content-Type': 'application/json', 'Referer': base + 'ceni-vo-marketi.nspx'})
+    shops = json.loads(urllib.request.urlopen(req, timeout=60).read().decode('utf-8'))
+    shop = next((x for x in shops if x['Id'] == 95 and x.get('ShopFiles')), None) or next(x for x in shops if x.get('ShopFiles') and x.get('City') == 'Скопје')
+    time.sleep(DELAY)
+    pdf = urllib.request.urlopen(urllib.request.Request(base + shop['ShopFiles'][0]['RelativePath'], headers={'User-Agent': UA}), timeout=120).read()
+    with tempfile.NamedTemporaryFile(suffix='.pdf') as f:
+        f.write(pdf); f.flush()
+        txt = subprocess.run(['pdftotext', '-layout', f.name, '-'], capture_output=True, text=True, timeout=120).stdout
+    lines, out = txt.splitlines(), []
+    for i, ln in enumerate(lines):
+        m = re.search(r'(\d+)ден\.\s+(\d+)ден\.\s+(\S.*?)\s{2,}(\d\d\.\d\d\.\d{4})', ln)
+        n = re.match(r'\s*(\S.*?)\s{2,}\d+ден\.', ln)
+        if not (m and n):
+            continue
+        name = n.group(1)
+        for nx in lines[i + 1:i + 3]:      # името често продолжува во следниот ред
+            c = re.match(r'\s{0,14}(\S.*?)(?:\s{2,}|$)', nx)
+            if c and nx.strip() and not re.search(r'\d+ден\.', c.group(1)) and len(nx) - len(nx.lstrip()) < 14:
+                name += ' ' + c.group(1)
+                break
+        until = re.search(r'до\b.*?(\d\d\.\d\d\.\d{4})', ' '.join(lines[i:i + 3]))
+        o = sale(('kam', 'КАМ'), name, m.group(1), m.group(2), '', m.group(3), until.group(1) if until else '', base + 'akcii.nspx')
+        if o:
+            out.append(o)
+    return out, f"✅ {len(out)} производи на акција ({shop['Name']})"
+
+
+def tinex():
+    base, org = 'https://ceni.tinex.mk/', 511       # Тинекс Карпош 3 (има објавен ценовник)
+    if not robots(base).can_fetch(UA, base + 'index.php'):
+        return [], '⛔ robots.txt не дозволува'
+    out, last = [], 1
+    for pg in range(1, 120):
+        h = None
+        for t in range(3):      # повторно пробај ако врската падне
+            try:
+                u = f'{base}index.php?org={org}&perPage=100&page={pg}'
+                try:
+                    h = get(u)
+                except Exception:   # некои TLS поставки не се согласуваат со Python — пробај со curl
+                    h = subprocess.run(['curl', '-sfL', '-m', '60', '-A', UA, u], capture_output=True, text=True, timeout=90, check=True).stdout
+                break
+            except Exception:
+                time.sleep(10 * (t + 1))
+        if h is None:
+            if out:
+                return out, f'⚠️ {len(out)} производи (прочитани {pg - 1} од {last} страници)'
+            raise RuntimeError('не одговара')
+        if pg == 1:
+            last = max([int(x) for x in re.findall(r'page=(\d+)', h)] or [1])
+        for c in re.finditer(r'<tr[^>]*>(.*?)</tr>', h, re.S):
+            r = [H.unescape(re.sub(r'<[^>]+>', ' ', x)).strip() for x in re.findall(r'<td[^>]*>(.*?)</td>', c.group(1), re.S)]
+            if len(r) >= 9 and r[6]:
+                o = sale(('tinex', 'Тинекс'), r[0], r[5], r[6].split('Попуст')[0], '', r[7], r[8], 'https://www.tinex.com.mk/akcii')
+                if o:
+                    out.append(o)
+        if pg >= last:
+            break
+        time.sleep(DELAY)
+    return out, f'✅ {len(out)} производи на акција (Карпош 3)'
+
+
 LEAFLETS = [
     {'name': 'Веро — неделни промоции', 'url': 'https://vero.com.mk/nedelni-promocii/'},
     {'name': 'Рамстор — акции', 'url': 'https://ramstore.com.mk/akcii/'},
@@ -251,6 +320,8 @@ LEAFLETS = [
     {'name': 'Тинекс — седум дена добра цена', 'url': 'https://www.tinex.com.mk/sedumdenadobracena'},
     {'name': 'КАМ — актуелен леток', 'url': 'https://kam.com.mk/letok.nspx'},
     {'name': 'КАМ — акции', 'url': 'https://kam.com.mk/akcii.nspx'},
+    {'name': 'SPAR (поранешен Кит-Го) — каталог', 'url': 'https://spar.mk/catalog'},
+    {'name': 'SPAR (поранешен Кит-Го) — ценовник по маркет', 'url': 'https://spar.mk/pricelist'},
 ]
 
 
@@ -260,7 +331,7 @@ def markets(now):
         print('маркети: свежо, прескокнувам', file=sys.stderr)
         return
     items, status = [], {}
-    for sid, name, fn in (('vero', 'Веро', vero), ('ramstore', 'Рамстор', ramstore)):
+    for sid, name, fn in (('vero', 'Веро', vero), ('ramstore', 'Рамстор', ramstore), ('kam', 'КАМ', kam), ('tinex', 'Тинекс', tinex)):
         try:
             lst, st = fn()
         except Exception as e:
@@ -271,8 +342,7 @@ def markets(now):
         status[sid] = {'name': name, 'n': len(lst), 'st': st}
         items += lst
         print('маркети', sid, st, file=sys.stderr)
-    for sid, name, why in (('tinex', 'Тинекс', 'ценовникот е во слики (Wix) — само линк до акциите'),
-                           ('kam', 'КАМ', 'ценовникот се вчитува со скрипта — само линк до летокот')):
+    for sid, name, why in (('spar', 'SPAR / Кит-Го', 'ценовникот се вчитува со скрипта — само линк до каталогот'),):
         status[sid] = {'name': name, 'n': 0, 'st': 'ℹ️ ' + why}
     items.sort(key=lambda o: -o['disc'])
     dump('marketi.json', {'updated': now.isoformat()[:16] + 'Z', 'shops': status, 'items': items, 'leaflets': LEAFLETS})

@@ -18,7 +18,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -53,7 +53,9 @@ jobs:
           LOVEC_SMTP_PASS: ${{ secrets.LOVEC_SMTP_PASS }}
           LOVEC_MAIL_TO: ${{ secrets.LOVEC_MAIL_TO }}
           MONEY_ALERT_PCT: ${{ vars.MONEY_ALERT_PCT }}
-        run: python3 lovec/info.py
+        run: |
+          command -v pdftotext >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils >/dev/null)
+          python3 lovec/info.py
       - name: Зачувај
         run: |
           git config user.name "lovec-bot"
