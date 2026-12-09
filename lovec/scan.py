@@ -25,8 +25,10 @@ OUT = os.path.join(HERE, 'data.json')
 # Агенции со ист систем за резервации: понудите се во страницата како JSON
 # (HotelListContainer.load({...})) со стара цена, нова цена и процент попуст.
 SITES = [
-    {'id': 'bigblue', 'name': 'Big Blue', 'home': 'https://bigblue.rs/'},
-    {'id': 'kontiki', 'name': 'Kon Tiki', 'home': 'https://kontiki.rs/'},
+    {'id': 'fibula', 'name': 'Fibula', 'land': 'mk', 'home': 'https://www.fibula.mk/', 'kind': 'fibula',
+     'pages': ['https://www.fibula.mk/promo/last-minite']},
+    {'id': 'bigblue', 'name': 'Big Blue', 'land': 'rs', 'home': 'https://bigblue.rs/'},
+    {'id': 'kontiki', 'name': 'Kon Tiki', 'land': 'rs', 'home': 'https://kontiki.rs/'},
 ]
 PRIO = re.compile(r'last|minut|specijal|akcij|popust|rotator|kompletna|hit|super|nova-godina', re.I)
 SKIP = re.compile(r'\.(css|js|png|jpe?g|gif|svg|ico|pdf|webp|xml)(\?|$)|/(kontakt|o-nama|vize|prijava|login|blog|karijera|uslovi|politika)|mailto:|tel:|javascript:', re.I)
@@ -96,6 +98,50 @@ def parse(html, site, url):
     return res
 
 
+def parse_fibula(html, site, url):
+    """Fibula (Скопје): last minute страницата е обичен HTML; цената е по лице, без стара цена."""
+    import html as H
+    t = re.sub(r'<script.*?</script>|<style.*?</style>', '', html, flags=re.S)
+    lines = [H.unescape(x).strip() for x in re.sub(r'<[^>]+>', '\n', t).split('\n')]
+    lines = [x for x in lines if x]
+    hrefs = [H.unescape(h) for h in re.findall(r'href="(/charter/[^"]+)"', html)]
+    slug = lambda n: re.sub(r'[^a-z0-9]+', '-', n.lower().replace('&', 'and')).strip('-')
+    res = []
+    for i, x in enumerate(lines):
+        if x != 'по лице' or i + 1 >= len(lines) or i < 9:
+            continue
+        m = re.match(r'^€\s*([\d.,]+)$', lines[i + 1])
+        if not m:
+            continue
+        b = lines[i - 9:i]   # возрасни, ноќи, соба, датум, исхрана, аеродром, хотел, место, исхрана
+        ad = re.match(r'(\d+)\s*Возрасни', b[0]); nt = re.match(r'(\d+)\s*Ноќи', b[1])
+        dt = re.match(r'(\d\d)\.(\d\d)\.(\d{4})', b[3])
+        if not (ad and nt and dt):
+            continue
+        pp = int(re.sub(r'[.,]', '', m.group(1)))
+        n = int(ad.group(1))
+        place, _, country = b[7].partition(',')
+        res.append({
+            'site': site['id'], 'agency': site['name'], 'hotel': b[6], 'stars': None,
+            'place': place.strip(), 'country': country.strip(), 'package': 'Last minute',
+            'checkIn': f'{dt.group(3)}-{dt.group(2)}-{dt.group(1)}', 'nights': int(nt.group(1)),
+            'board': b[4], 'room': b[2], 'persons': n, 'flight': 'Airport' in b[5] or 'Аеродром' in b[5],
+            'from': b[5], 'price': round(pp * n), 'old': None, 'pct': 0, 'cur': 'EUR',
+            'url': next((urljoin(url, h) for h in hrefs if '/' + slug(b[6]) + '--' in h and dt.group(3) + '-' + dt.group(2) + '-' + dt.group(1) in h), url),
+        })
+    return res
+
+
+CTRY = {'turska': 'Турција', 'turkey': 'Турција', 'grcka': 'Грција', 'grčka': 'Грција', 'greece': 'Грција',
+        'egipat': 'Египет', 'egypt': 'Египет', 'tunis': 'Тунис', 'tunisia': 'Тунис', 'spanija': 'Шпанија', 'španija': 'Шпанија',
+        'spain': 'Шпанија', 'italija': 'Италија', 'italy': 'Италија', 'kipar': 'Кипар', 'cyprus': 'Кипар',
+        'crna gora': 'Црна Гора', 'montenegro': 'Црна Гора', 'ujedinjeni arapski emirati': 'ОАЕ (Дубаи)', 'uae': 'ОАЕ (Дубаи)',
+        'united arab emirates': 'ОАЕ (Дубаи)', 'malta': 'Малта', 'albanija': 'Албанија', 'albania': 'Албанија',
+        'tajland': 'Тајланд', 'thailand': 'Тајланд', 'maldivi': 'Малдиви', 'maldives': 'Малдиви', 'bugarska': 'Бугарија',
+        'bulgaria': 'Бугарија', 'hrvatska': 'Хрватска', 'croatia': 'Хрватска', 'portugal': 'Португалија', 'maroko': 'Мароко',
+        'zanzibar': 'Занзибар', 'tanzanija': 'Танзанија', 'srbija': 'Србија', 'austrija': 'Австрија', 'francuska': 'Франција'}
+
+
 def key(o):
     return '|'.join(str(o.get(k)) for k in ('site', 'hotel', 'checkIn', 'nights', 'room', 'board', 'persons'))
 
@@ -104,6 +150,17 @@ def scan_site(site):
     rp = robots(site['home'])
     ok = lambda u: rp.can_fetch(UA, u)
     found, seen_pages = [], 0
+    if site.get('kind') == 'fibula':
+        for u in site['pages']:
+            if not ok(u):
+                continue
+            try:
+                found += parse_fibula(get(u), site, u); seen_pages += 1
+            except Exception as e:
+                print(site['id'], u, e, file=sys.stderr)
+            time.sleep(DELAY)
+        print(site['id'], seen_pages, 'страници,', len(found), 'понуди', file=sys.stderr)
+        return found, 'ок' if found else 'нема понуди'
     try:
         home = get(site['home'])
     except Exception as e:
@@ -162,9 +219,10 @@ def main():
     offers, status = [], {}
     for s in SITES:
         lst, st = scan_site(s)
-        status[s['id']] = {'name': s['name'], 'n': len(lst), 'st': st}
+        status[s['id']] = {'name': s['name'], 'land': s.get('land', ''), 'n': len(lst), 'st': st}
         offers += lst
     for o in offers:
+        o['country'] = CTRY.get(o['country'].lower(), o['country'])
         k = key(o)
         h = hist.get(k) or [o['price'], o['old'] or o['price'], now.isoformat()[:10]]
         h[0] = min(h[0], o['price'])

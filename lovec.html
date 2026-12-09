@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-09 12:00">
+<meta name="appv" content="2026-12-09 15:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ловец — акциски и last minute патувања</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -23,6 +23,7 @@
 .of .pr{text-align:right;white-space:nowrap}
 .of .pr b{display:block;font-size:21px;font-variant-numeric:tabular-nums}
 .of .pr s{color:var(--mut);font-size:13px}
+.of .pr .pp{display:block;color:var(--mut);font-size:12.5px}
 .of .bt{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
 .dp{display:inline-block;font-weight:800;font-size:14px;border-radius:99px;padding:3px 10px;background:var(--warnb);color:var(--warn)}
 .dp.hot{background:#e03131;color:#fff}.dp.mid{background:#fd7e14;color:#fff}
@@ -42,6 +43,7 @@ code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding
 <div class="hero" id="hero"><div class="sub" style="margin:0">Се вчитува…</div></div>
 
 <input type="search" id="q" placeholder="🔍 Барај хотел, место, држава…" autocomplete="off" style="margin-top:12px">
+<div class="seg" id="fl" style="margin-top:12px"></div>
 <div class="flt" id="fp"></div>
 <div class="flt" id="fc"></div>
 <div class="flt" id="fs"></div>
@@ -66,31 +68,36 @@ code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='lovec-v1';let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=Object.assign({min:20,cty:'',lm:false,site:''},S||{});const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+S=Object.assign({min:20,cty:'',lm:false,site:'',land:''},S||{});const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let D=null,shown=40;
 const day=s=>{const d=new Date(s+'T00:00:00');return isNaN(d)?'':d.getDate()+'.'+(d.getMonth()+1)+'.'};
 const dleft=s=>Math.round((new Date(s+'T00:00:00')-new Date(new Date().toDateString()))/864e5);
 const eur=n=>Math.round(n).toLocaleString('de-DE')+' €';
 const ago=iso=>{const m=Math.round((Date.now()-new Date(iso))/6e4);return m<60?'пред '+m+' мин':m<1440?'пред '+Math.round(m/60)+' ч':'пред '+Math.round(m/1440)+' дена'};
 const PCTS=[0,20,30,40,50];
+const LAND={fibula:'mk',bigblue:'rs',kontiki:'rs'};
+const land=id=>(D&&D.sites[id]&&D.sites[id].land)||LAND[id]||'';
+const inLand=o=>!S.land||land(o.site)===S.land;
 function chips(){
+  $('fl').innerHTML=[['','🌐 Двете'],['mk','🇲🇰 Македонија'],['rs','🇷🇸 Србија']].map(([k,t])=>'<button data-l="'+k+'" aria-pressed="'+(S.land===k)+'">'+t+'</button>').join('');
   $('fp').innerHTML=PCTS.map(p=>'<button class="chip" data-p="'+p+'" aria-pressed="'+(S.min===p)+'">'+(p?p+'%+':'Сите')+'</button>').join('')+'<button class="chip" data-lm aria-pressed="'+S.lm+'">⏱ Last minute (до 21 ден)</button>';
   if(!D)return;
-  const off=D.offers.filter(live);const cs={};off.forEach(o=>cs[o.country]=(cs[o.country]||0)+1);
+  const off=D.offers.filter(o=>live(o)&&inLand(o));const cs={};off.forEach(o=>cs[o.country]=(cs[o.country]||0)+1);
   $('fc').innerHTML='<button class="chip" data-c="" aria-pressed="'+(!S.cty)+'">🌍 Сите држави</button>'+Object.entries(cs).sort((a,b)=>b[1]-a[1]).map(([c,n])=>'<button class="chip" data-c="'+esc(c)+'" aria-pressed="'+(S.cty===c)+'">'+esc(c)+' <small>'+n+'</small></button>').join('');
-  $('fs').innerHTML='<button class="chip" data-s="" aria-pressed="'+(!S.site)+'">Сите агенции</button>'+Object.entries(D.sites).map(([k,v])=>'<button class="chip" data-s="'+k+'" aria-pressed="'+(S.site===k)+'">'+esc(v.name)+'</button>').join('')}
+  $('fs').innerHTML='<button class="chip" data-s="" aria-pressed="'+(!S.site)+'">Сите агенции</button>'+Object.entries(D.sites).filter(([k])=>!S.land||land(k)===S.land).map(([k,v])=>'<button class="chip" data-s="'+k+'" aria-pressed="'+(S.site===k)+'">'+esc(v.name)+'</button>').join('')}
 const live=o=>o.checkIn&&dleft(o.checkIn)>=0;
 function list(){if(!D)return;const q=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
-  const L=D.offers.filter(o=>live(o)&&o.disc>=S.min&&(!S.cty||o.country===S.cty)&&(!S.site||o.site===S.site)&&(!S.lm||dleft(o.checkIn)<=21)&&q.every(w=>(o.hotel+' '+o.place+' '+o.country+' '+o.package+' '+o.agency).toLowerCase().includes(w)));
+  const L=D.offers.filter(o=>live(o)&&inLand(o)&&o.disc>=S.min&&(!S.cty||o.country===S.cty)&&(!S.site||o.site===S.site)&&(!S.lm||dleft(o.checkIn)<=21)&&q.every(w=>(o.hotel+' '+o.place+' '+o.country+' '+o.package+' '+o.agency).toLowerCase().includes(w)));
   $('ls').innerHTML=L.slice(0,shown).map(o=>{const dl=dleft(o.checkIn);const c=o.disc>=D.mailPct?'hot':o.disc>=25?'mid':'';
     return'<div class="of"><div><h3>'+esc(o.hotel)+' <span class="st">'+'★'.repeat(Math.round(o.stars||0))+'</span></h3></div>'+
-    '<div class="pr"><b>'+eur(o.price)+'</b>'+(o.disc>0?'<s>'+eur(o.ref)+'</s>':'')+'</div>'+
-    '<div class="meta">📍 '+esc([o.place,o.country].filter(Boolean).join(', '))+'<br>📅 '+day(o.checkIn)+' · '+o.nights+' ноќи'+(dl<=21?'<span class="lm">за '+dl+' '+(dl===1?'ден':'дена')+'</span>':'')+'<br>🍽 '+esc(o.board)+(o.flight?' · ✈️ авион':'')+' · 👥 '+o.persons+' лица</div>'+
+    '<div class="pr"><b>'+eur(o.price)+'</b>'+(o.disc>0?'<s>'+eur(o.ref)+'</s>':'')+'<small class="pp">'+eur(o.price/(o.persons||1))+' / лице</small></div>'+
+    '<div class="meta">📍 '+esc([o.place,o.country].filter(Boolean).join(', '))+'<br>📅 '+day(o.checkIn)+' · '+o.nights+' ноќи '+(dl<=21?'<span class="lm">за '+dl+' '+(dl===1?'ден':'дена')+'</span>':'')+'<br>🍽 '+esc(o.board)+(o.flight?' · ✈️ '+(o.from&&/skopje|скопје/i.test(o.from)?'од Скопје':'авион'):'')+' · 👥 '+o.persons+' лица</div>'+
     '<div class="bt">'+(o.disc>0?'<span class="dp '+c+'">−'+Math.round(o.disc)+'%</span>':'<span></span>')+'<span class="ag">'+esc(o.agency)+'</span><a class="go" href="'+esc(o.url)+'" target="_blank" rel="noopener">Отвори ↗</a></div></div>'}).join('')||'<div class="empty">Нема понуди со овие филтри.<br>Пробај помал попуст или „Сите држави“.</div>';
   $('mo').hidden=L.length<=shown;$('mo').textContent='Прикажи уште ('+(L.length-shown)+')';
-  const all=D.offers.filter(live),hot=all.filter(o=>o.disc>=D.mailPct).length,best=all[0];
+  const all=D.offers.filter(o=>live(o)&&inLand(o)),hot=all.filter(o=>o.disc>=D.mailPct).length,best=all[0];
   $('hero').innerHTML='<div class="sub" style="margin:0">Понуди со '+(S.min?S.min+'%+ ':'')+'попуст</div><div class="big" style="margin-top:6px">'+L.length+'</div><div class="sub">'+(best&&best.disc>0?'Најголем попуст: <b>−'+Math.round(best.disc)+'%</b> · '+esc(best.hotel)+', '+esc(best.place):'Нема попусти во моментов')+'</div>'+
     '<div class="row2"><span>🔥 '+hot+' над '+D.mailPct+'%</span><span>🔄 '+ago(D.updated)+'</span><span>'+all.length+' понуди вкупно</span></div>'}
+$('fl').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.land=b.dataset.l;if(S.site&&land(S.site)!==S.land&&S.land)S.site='';S.cty='';shown=40;save();chips();list()};
 document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
   if('p' in b.dataset)S.min=+b.dataset.p;else if('lm' in b.dataset)S.lm=!S.lm;else if('c' in b.dataset)S.cty=b.dataset.c;else if('s' in b.dataset)S.site=b.dataset.s;else return;
   shown=40;save();chips();list()});
