@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-09 21:30">
+<meta name="appv" content="2026-12-09 21:45">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -438,7 +438,9 @@ try{localStorage.removeItem('karticki-v1')}catch(e){}
     D.docs.forEach(d=>{const n=Math.round((new Date(d.e+'T00:00:00')-t0)/864e5);if(n<0)add('🪪','dokumenti.html','<b class="no">'+esc(d.n)+' е истечен</b>','од '+sdate(d.e)+' '+d.e.slice(0,4));else if(n<=num(d.r||30))add('🪪','dokumenti.html','<b class="wr">'+esc(d.n)+'</b> истекува за '+n+(n===1?' ден':' дена'),'на '+sdate(d.e)+' '+d.e.slice(0,4))})}}catch(e){}
   try{const Z=budSum(budLoad(),nw.getFullYear(),nw.getMonth()+1);if(Z.inc){const left=new Date(nw.getFullYear(),nw.getMonth()+1,0).getDate()-dd+1;
     add('💰','budzet.html',Z.free<0?'<b class="no">Во минус си '+den(-Z.free)+'</b>':'<b>Остануваат '+den(Z.free)+'</b>',Z.free>0?'околу '+den(Z.free/left)+' на ден, '+left+(left===1?' ден':' дена')+' до крајот на месецот':'овој месец')}}catch(e){}
-  try{const K=JSON.parse(localStorage.getItem('park-v1'));if(K&&K.cur&&K.cur.until){const mm=Math.ceil((K.cur.until-Date.now())/60000);if(mm<=30)add('🅿️','parking.html',mm>0?'<b class="wr">Паркингот истекува</b> за '+mm+' мин':'<b class="no">Платениот паркинг истече</b>','')}}catch(e){}
+  try{const K=JSON.parse(localStorage.getItem('park-v1'));if(K&&K.cur){const c=K.cur,d=new Date(c.t),tm=d.toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),day=d.toDateString()===new Date().toDateString()?tm:d.toLocaleDateString('mk-MK',{day:'numeric',month:'numeric'})+' '+tm;
+    let x='';if(c.until){const mm=Math.ceil((c.until-Date.now())/60000);x=mm<=0?' · <b class="no">платеното истече</b>':mm<=30?' · <b class="wr">истекува за '+mm+' мин</b>':' · платено до '+new Date(c.until).toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}
+    add(c.veh==='moto'?'🏍️':'🚗','parking.html','<b>'+(c.veh==='moto'?'Моторот е паркиран':'Колата е паркирана')+'</b> од '+day+x,c.note?esc(c.note):(c.lat?'📍 локацијата е зачувана, допри за насоки':''))}}catch(e){}
   $('today').innerHTML=L.join('')+(L.length<=1?'<div class="ok">Ништо друго итно денес ✓</div>':'')}
 /* воздух во картичката Денес */
 (async()=>{try{let lo={lat:42.061,lon:21.409,n:'Горно Оризари'};try{const V=JSON.parse(localStorage.getItem('vozduh-v1'));if(V&&V.loc&&!/Моја|📍/.test(V.loc.n))lo={...V.loc,n:V.loc.n.replace('🏠 ','')}}catch(e){}
