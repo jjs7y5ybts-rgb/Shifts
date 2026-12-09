@@ -23,6 +23,7 @@ async function pagesToRead() {
 
 const items = new Map();
 let ok = 0, err = '';
+const debug = [];
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
 await page.route(/\.(png|jpe?g|webp|gif|svg|woff2?)(\?|$)/, r => r.abort());
@@ -44,14 +45,16 @@ for (const u of await pagesToRead()) {
       if (!prev || price < prev.price) items.set(c.href, { name, price, old: old && old > price ? old : null, url: c.href });
     }
     ok++;
-    console.error('setec', u, cards.length);
+    const body = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 160));
+    debug.push({ u, cards: cards.length, title: await page.title(), body });
+    console.error('setec', u, cards.length, '|', body);
   } catch (e) { err = e.message.slice(0, 80); console.error('setec', u, err); }
   await sleep(3000);
 }
 await browser.close();
 const list = [...items.values()];
 writeFileSync(OUT, JSON.stringify({
-  updated: new Date().toISOString(), pages: ok, items: list,
+  updated: new Date().toISOString(), pages: ok, items: list, debug,
   st: list.length ? '✅ ' + list.length + ' производи' : (ok ? '⚠️ страниците се отворија, но не најдов цени' : '❌ не се отвора: ' + err),
 }));
 console.error('setec вкупно', list.length);

@@ -245,16 +245,26 @@ def main():
             else:
                 lst, pages = sh['crawl'](sh, ok)
                 st = '✅ ' + str(len(lst)) + ' производи'
+        except urllib.error.HTTPError as e:
+            lst, pages, st = [], 0, ('❌ сајтот го одби роботот од GitHub (грешка ' + str(e.code) + ')') if e.code in (401, 403, 429, 503) else '❌ грешка ' + str(e.code)
+            print(sh['id'], 'HTTP', e.code, file=sys.stderr)
         except Exception as e:
             lst, pages, st = [], 0, '❌ грешка: ' + str(e)[:60]
+            print(sh['id'], 'грешка', e, file=sys.stderr)
+        failed = not lst and st.startswith('❌')
         uniq = {}
         for o in lst:
             k = key(o)
             if k not in uniq or o['price'] < uniq[k]['price']:
                 uniq[k] = o
         lst = list(uniq.values())
-        if not sh.get('custom'):
+        if not sh.get('custom') and not failed:
             st = '✅ ' + str(len(lst)) + ' производи' if lst else '⚠️ нема производи'
+        if failed:   # привремено не успеа: ги задржувам последните познати (до 24 часа)
+            prev = [o for o in old.get('items') or [] if o.get('shop') == sh['id']]
+            if prev and (now - datetime.fromisoformat(old['updated'].replace('Z', '+00:00'))).total_seconds() < 86400:
+                lst = prev
+                st += ' — прикажани се цените од претходната проверка'
         status[sh['id']] = {'name': sh['name'], 'n': len(lst), 'st': st, 'pages': pages}
         if sh.get('custom'):
             status[sh['id']].update(url=sh['home'], file=sh['file'], custom=True)
