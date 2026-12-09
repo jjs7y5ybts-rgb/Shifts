@@ -63,4 +63,4 @@ jobs:
           git add lovec/*.json
           git diff --cached --quiet && exit 0
           git commit -m "Ловец: нови понуди и попусти"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          for i in 1 2 3; do git pull --rebase -X theirs -q && git push -q && break; git rebase --abort 2>/dev/null; sleep 5; done

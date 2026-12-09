@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 17:00">
+<meta name="appv" content="2026-12-10 18:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Настани и кафани — Скопје</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -116,7 +116,7 @@ function hours(oh,now){ // враќа {open, until} или null ако не зн
   if(!rules.length)return null;const d=now.getDay(),mins=now.getHours()*60+now.getMinutes();
   for(const r of rules){if(r.days.has(d)&&mins>=r.s&&mins<r.e)return{open:1,until:r.txt};if(r.days.has((d+6)%7)&&mins+1440<r.e)return{open:1,until:r.txt}}
   return{open:0}}
-const TI={cafe:'☕ Кафич',bar:'🍸 Бар',club:'🪩 Дискотека'};
+const TI={cafe:'☕ Кафич',bar:'🍸 Бар',club:'🪩 Дискотека',rest:'🍽 Ресторан',kafana:'🍻 Кафана'};
 function card(k){const map='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(k.lat?k.lat+','+k.lon:k.q||k.n+' кафана Скопје');
     const web=k.web?(/^https?:/.test(k.web)?k.web:'https://www.instagram.com/'+k.web.replace(/^@/,'')+'/'):'';
     const ig='https://www.instagram.com/explore/search/keyword/?q='+encodeURIComponent(k.n.replace(/["„“]/g,''));
@@ -126,15 +126,15 @@ function card(k){const map='https://www.google.com/maps/search/?api=1&query='+en
     (S.note[k.n]?'<div class="note">📝 '+esc(S.note[k.n])+'</div>':'')+
     '<div class="bt"><a href="'+map+'" target="_blank" rel="noopener">🗺 Мапа</a>'+(k.ph?'<a href="tel:'+esc(k.ph.split(';')[0].replace(/\s/g,''))+'">📞 Јави се</a>':'')+
     (web?'<a href="'+esc(web)+'" target="_blank" rel="noopener">🔗 Страна</a>':'<a href="'+ig+'" target="_blank" rel="noopener">📸 Instagram</a>')+
-    '<button data-note="'+esc(k.n)+'">✏️ Белешка</button>'+(k.own?'<button data-del="'+esc(k.n)+'">🗑</button>':'')+'</div></div>'}
+    (k.kj?'<a href="'+esc(k.kj)+'" target="_blank" rel="noopener">ℹ️ Повеќе</a>':'')+'<button data-note="'+esc(k.n)+'">✏️ Белешка</button>'+(k.own?'<button data-del="'+esc(k.n)+'">🗑</button>':'')+'</div></div>'}
 function kfs(){const now=new Date(),q=($('kq').value||'').toLowerCase().trim();
-  const all=[...S.own.map(k=>Object.assign({own:1},k)),...EXTRA.filter(x=>!D.kafani.some(k=>k.n===x.n)),...D.kafani];
+  const all=[...S.own.map(k=>Object.assign({own:1},k)),...EXTRA.filter(x=>!D.kafani.some(k=>k.n===x.n)),...D.kafani,...(D.kextra||[]).filter(k=>k.t==='kafana'||k.t==='rest')];
   $('kfl').innerHTML=[['','Сите'],['fav','⭐ Омилени'],['open','🟢 Отворено сега']].map(([k,l])=>'<button class="chip" data-kf="'+k+'" aria-pressed="'+(S.kf===k)+'">'+l+'</button>').join('');
   let L=all.map(k=>Object.assign({},k,{h:hours(k.oh,now)})).filter(k=>(!q||(k.n+' '+(k.area||'')+' '+(S.note[k.n]||'')).toLowerCase().includes(q))&&(S.kf!=='fav'||S.fav[k.n])&&(S.kf!=='open'||k.h&&k.h.open));
   L.sort((a,b)=>(!!S.fav[b.n]-!!S.fav[a.n])||((b.h&&b.h.open?1:0)-(a.h&&a.h.open?1:0))||a.n.localeCompare(b.n,'mk'));
   $('lk').innerHTML=L.map(card).join('')||'<div class="empty">Нема кафани со ова. Додај своја подолу.</div>'}
 function cfs(){const now=new Date(),q=($('cq').value||'').toLowerCase().trim();
-  const all=[...S.cown.map(k=>Object.assign({own:1,oc:1},k)),...(D.kafici||[])];
+  const all=[...S.cown.map(k=>Object.assign({own:1,oc:1},k)),...(D.kafici||[]),...(D.kextra||[]).filter(k=>['cafe','bar','club'].includes(k.t))];
   const cnt=t=>all.filter(k=>k.t===t).length;
   $('cty').innerHTML=[['','Сите',all.length],['cafe','☕ Кафичи',cnt('cafe')],['bar','🍸 Барови',cnt('bar')],['club','🪩 Дискотеки',cnt('club')]].map(([k,l,n])=>'<button class="chip" data-ct="'+k+'" aria-pressed="'+(S.ct===k)+'">'+l+' <small>'+n+'</small></button>').join('');
   $('cfl').innerHTML=[['','Сите'],['fav','⭐ Омилени'],['open','🟢 Отворено сега']].map(([k,l])=>'<button class="chip" data-cf="'+k+'" aria-pressed="'+(S.cf===k)+'">'+l+'</button>').join('');
@@ -158,7 +158,7 @@ function tab(k){k=k||'';$('tE').setAttribute('aria-pressed',!k);$('tK').setAttri
 $('tE').onclick=()=>tab('');$('tK').onclick=()=>tab('k');$('tC').onclick=()=>tab('c');
 {const h=location.hash,t=sessionStorage.getItem('ns-tab');tab(h==='#kafani'?'k':h==='#kafici'?'c':t==='1'?'k':t||'')}
 evs();kfs();cfs();
-fetch('lovec/nastani.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;D.ev=d.ev||[];D.kafani=d.kafani||[];D.kafici=d.kafici||[];evs();kfs();cfs()})
+fetch('lovec/nastani.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;D.ev=d.ev||[];D.kafani=d.kafani||[];D.kafici=d.kafici||[];D.kextra=d.kextra||[];evs();kfs();cfs()})
   .catch(()=>{$('hero').innerHTML='<div class="sub" style="margin:0">Не можам да ги вчитам настаните. Пробај пак.</div>'});
 }
 </script>
