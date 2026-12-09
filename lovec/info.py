@@ -619,6 +619,8 @@ def kafani(now):
         time.sleep(1.5)
     if not found:
         return
+    for k in old.get('kafani') or []:              # ако мапата не одговорила — не ги губам претходните
+        found.setdefault(norm(k['n']), k)
     old['kafani'] = sorted(found.values(), key=lambda x: x['n'])
     old['kupd'] = now.isoformat()[:16] + 'Z'
     dump('nastani.json', old)
@@ -678,6 +680,8 @@ def kafici(now):
             time.sleep(1.5)
     if not found:
         return
+    for k in old.get('kafici') or []:
+        found.setdefault(norm(k['n']) + str(round(k['lat'], 3)), k)
     old['kafici'] = sorted(found.values(), key=lambda x: x['n'].lower())
     old['cupd'] = now.isoformat()[:16] + 'Z'
     dump('nastani.json', old)
