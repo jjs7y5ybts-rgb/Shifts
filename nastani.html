@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 18:00">
+<meta name="appv" content="2026-12-10 19:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Настани и кафани — Скопје</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -107,6 +107,14 @@ function evs(){const today=new Date(),t0=iso(today),wk=iso(new Date(+today+7*864
 const EXTRA=[{n:'Кафана Ка',area:'Центар · бул. Митрополит Теодосиј Гологанов',ph:'+38923214350',q:'Kafana Ka, Bulevar Mitropolit Teodosij Gologanov, Skopje'},
  {n:'Бистро Јужна пруга',area:'Центар · кај Железничка, бул. Кузман Јосифовски Питу',ph:'+38971496639',live:true,web:'https://www.facebook.com/61554419572949',q:'Bistro Juzna Pruga, Skopje'},
  {n:'Ресторан Биен',area:'Аеродром · ул. Владимир Комаров 11а',ph:'+38970822799',web:'restaurant.bien',lat:41.99157,lon:21.45241,oh:'Su-We 09:00-24:00, Th-Sa 09:00-01:00'}];
+/* кафичи/барови што ги нема на мапата + телефони што ги нема таму */
+const CEXTRA=[{n:'Intermezzo Music Bar',t:'bar',area:'Центар · бул. Митрополит Теодосиј Гологанов 37',ph:'+38970268454',oh:'Su-Th 08:00-24:00, Fr-Sa 08:00-01:00',web:'https://night.intermezzo.mk/',q:'Intermezzo Music Bar Skopje',live:true}];
+const PH={'Casa Cubana':'+38971310404'};
+const fix=k=>PH[k.n]&&!k.ph?Object.assign({},k,{ph:PH[k.n]}):k;
+function pool(t){return t==='k'?[...S.own,...EXTRA,...D.kafani,...(D.kextra||[]).filter(k=>k.t==='kafana'||k.t==='rest')]:[...S.cown,...CEXTRA,...(D.kafici||[]),...(D.kextra||[]).filter(k=>['cafe','bar','club'].includes(k.t))]}
+function other(q,t){if(!q)return'';const L=pool(t).filter(k=>(k.n+' '+(k.area||'')+' '+(S.note[k.n]||'')).toLowerCase().includes(q));if(!L.length)return'';
+  const[f,to,lab]=t==='c'?['kq','cq','☕ Кафичи и барови']:['cq','kq','🍻 Кафани и ресторани'];
+  return'<button class="btn sec" style="margin-top:8px" data-go="'+t+'">+ '+L.length+' во '+lab+': '+esc(L.slice(0,3).map(k=>k.n).join(', '))+(L.length>3?'…':'')+'</button>'}
 const DY=['Su','Mo','Tu','We','Th','Fr','Sa'];
 function hours(oh,now){ // враќа {open, until} или null ако не знам
   if(!oh)return null;const rules=[];
@@ -128,24 +136,25 @@ function card(k){const map='https://www.google.com/maps/search/?api=1&query='+en
     (web?'<a href="'+esc(web)+'" target="_blank" rel="noopener">🔗 Страна</a>':'<a href="'+ig+'" target="_blank" rel="noopener">📸 Instagram</a>')+
     (k.kj?'<a href="'+esc(k.kj)+'" target="_blank" rel="noopener">ℹ️ Повеќе</a>':'')+'<button data-note="'+esc(k.n)+'">✏️ Белешка</button>'+(k.own?'<button data-del="'+esc(k.n)+'">🗑</button>':'')+'</div></div>'}
 function kfs(){const now=new Date(),q=($('kq').value||'').toLowerCase().trim();
-  const all=[...S.own.map(k=>Object.assign({own:1},k)),...EXTRA.filter(x=>!D.kafani.some(k=>k.n===x.n)),...D.kafani,...(D.kextra||[]).filter(k=>k.t==='kafana'||k.t==='rest')];
+  const all=[...S.own.map(k=>Object.assign({own:1},k)),...EXTRA.filter(x=>!D.kafani.some(k=>k.n===x.n)),...D.kafani,...(D.kextra||[]).filter(k=>k.t==='kafana'||k.t==='rest')].map(fix);
   $('kfl').innerHTML=[['','Сите'],['fav','⭐ Омилени'],['open','🟢 Отворено сега']].map(([k,l])=>'<button class="chip" data-kf="'+k+'" aria-pressed="'+(S.kf===k)+'">'+l+'</button>').join('');
   let L=all.map(k=>Object.assign({},k,{h:hours(k.oh,now)})).filter(k=>(!q||(k.n+' '+(k.area||'')+' '+(S.note[k.n]||'')).toLowerCase().includes(q))&&(S.kf!=='fav'||S.fav[k.n])&&(S.kf!=='open'||k.h&&k.h.open));
   L.sort((a,b)=>(!!S.fav[b.n]-!!S.fav[a.n])||((b.h&&b.h.open?1:0)-(a.h&&a.h.open?1:0))||a.n.localeCompare(b.n,'mk'));
-  $('lk').innerHTML=L.map(card).join('')||'<div class="empty">Нема кафани со ова. Додај своја подолу.</div>'}
+  $('lk').innerHTML=L.map(card).join('')||'<div class="empty">Нема кафани со ова. Додај своја подолу.</div>';$('lk').insertAdjacentHTML('beforeend',other(q,'c'))}
 function cfs(){const now=new Date(),q=($('cq').value||'').toLowerCase().trim();
-  const all=[...S.cown.map(k=>Object.assign({own:1,oc:1},k)),...(D.kafici||[]),...(D.kextra||[]).filter(k=>['cafe','bar','club'].includes(k.t))];
+  const all=[...S.cown.map(k=>Object.assign({own:1,oc:1},k)),...CEXTRA.filter(x=>!(D.kafici||[]).some(k=>k.n===x.n)),...(D.kafici||[]),...(D.kextra||[]).filter(k=>['cafe','bar','club'].includes(k.t))].map(fix);
   const cnt=t=>all.filter(k=>k.t===t).length;
   $('cty').innerHTML=[['','Сите',all.length],['cafe','☕ Кафичи',cnt('cafe')],['bar','🍸 Барови',cnt('bar')],['club','🪩 Дискотеки',cnt('club')]].map(([k,l,n])=>'<button class="chip" data-ct="'+k+'" aria-pressed="'+(S.ct===k)+'">'+l+' <small>'+n+'</small></button>').join('');
   $('cfl').innerHTML=[['','Сите'],['fav','⭐ Омилени'],['open','🟢 Отворено сега']].map(([k,l])=>'<button class="chip" data-cf="'+k+'" aria-pressed="'+(S.cf===k)+'">'+l+'</button>').join('');
   let L=all.map(k=>Object.assign({},k,{h:hours(k.oh,now)})).filter(k=>(!S.ct||k.t===S.ct)&&(!q||(k.n+' '+(k.area||'')+' '+(S.note[k.n]||'')).toLowerCase().includes(q))&&(S.cf!=='fav'||S.fav[k.n])&&(S.cf!=='open'||k.h&&k.h.open));
   L.sort((a,b)=>(!!S.fav[b.n]-!!S.fav[a.n])||((b.h&&b.h.open?1:0)-(a.h&&a.h.open?1:0))||a.n.localeCompare(b.n,'mk'));
-  $('lc').innerHTML=L.slice(0,cshow).map(card).join('')||'<div class="empty">'+(D.kafici&&D.kafici.length?'Нема такви. Додај свој подолу.':'Се вчитува…')+'</div>';
+  $('lc').innerHTML=L.slice(0,cshow).map(card).join('')||'<div class="empty">'+(D.kafici&&D.kafici.length?'Нема такви. Додај свој подолу.':'Се вчитува…')+'</div>';$('lc').insertAdjacentHTML('beforeend',other(q,'k'))
   $('cmo').hidden=L.length<=cshow;$('cmo').textContent='Прикажи уште ('+(L.length-cshow)+')'}
 $('cmo').onclick=()=>{cshow+=40;cfs()};$('cq').oninput=()=>{cshow=40;cfs()};
 $('cb').onclick=()=>{const n=$('cn').value.trim();if(!n)return $('cn').focus();S.cown.push({n,t:$('ct').value,area:$('ca').value.trim()});if($('co').value.trim())S.note[n]=$('co').value.trim();
   $('cn').value=$('ca').value=$('co').value='';save();cfs()};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.go){const[f,to]=d.go==='c'?['kq','cq']:['cq','kq'];$(to).value=$(f).value;tab(d.go);cshow=40;kfs();cfs();return}
   if('w' in d)S.w=d.w;else if('c' in d)S.c=d.c;else if('kf' in d)S.kf=d.kf;else if('ct' in d){S.ct=d.ct;cshow=40}else if('cf' in d){S.cf=d.cf;cshow=40}
   else if(d.fav){S.fav[d.fav]?delete S.fav[d.fav]:S.fav[d.fav]=1}
   else if(d.note){const v=prompt('Белешка за '+d.note+' (пр. жива музика петок, резервација на …):',S.note[d.note]||'');if(v===null)return;v.trim()?S.note[d.note]=v.trim():delete S.note[d.note]}
