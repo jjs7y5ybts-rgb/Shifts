@@ -190,7 +190,6 @@ SHOPS = [
     {'id': 'ekupi', 'name': 'еКупи', 'home': 'https://www.ekupi.mk/', 'crawl': crawl_ekupi},
 ]
 NOT_POSSIBLE = {
-    'setec': {'name': 'Сетек', 'st': '❌ цените се вчитуваат подоцна, ги нема во страницата'},
     'anhoch': {'name': 'Анхоч', 'st': '❌ сајтот има заштита од роботи'},
 }
 
@@ -261,6 +260,19 @@ def main():
             status[sh['id']].update(url=sh['home'], file=sh['file'], custom=True)
         print(sh['id'], pages, 'страници,', len(lst), 'производи', file=sys.stderr)
         items += lst
+    # Сетек: го чита setec.mjs со вистински прелистувач (пред овој чекор во GitHub Actions)
+    try:
+        sj = json.load(open(os.path.join(HERE, 'setec.json'), encoding='utf-8'))
+        fresh = (now - datetime.fromisoformat(sj['updated'].replace('Z', '+00:00'))).total_seconds() < 6 * 3600
+        sh = {'id': 'setec', 'name': 'Сетек'}
+        lst = [x for x in (item(sh, o['name'], o.get('old'), o['price'], o['url']) for o in sj.get('items', [])) if x] if fresh else []
+        status['setec'] = {'name': 'Сетек', 'n': len(lst), 'st': sj.get('st', '') if fresh else '⚠️ нема свежо читање', 'pages': sj.get('pages', 0)}
+        items += lst
+        print('setec', len(lst), 'производи', file=sys.stderr)
+    except FileNotFoundError:
+        status['setec'] = {'name': 'Сетек', 'n': 0, 'st': '⏳ уште не е прочитан'}
+    except Exception as e:
+        status['setec'] = {'name': 'Сетек', 'n': 0, 'st': '❌ грешка: ' + str(e)[:60]}
     for k, v in NOT_POSSIBLE.items():
         status[k] = dict(v, n=0)
     today = now.date().isoformat()
