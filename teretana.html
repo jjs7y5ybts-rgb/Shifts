@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 02:00">
+<meta name="appv" content="2026-12-10 04:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Теретана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -357,7 +357,7 @@ $('sview').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;G.shop.
 function renderShop(){$('sdays').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===G.shop.days));$('sview').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===G.shop.v));$('menuV').hidden=G.shop.v!=='m';$('shopV').hidden=G.shop.v==='m';renderMenu();
   const L=shopItems(),done=L.filter(x=>G.shop.chk[x.k]).length,tot=L.reduce((a,x)=>a+x.c,0),inb=L.filter(x=>G.shop.chk[x.k]).reduce((a,x)=>a+x.c,0);
   $('ssum').textContent=done+' од '+L.length+' во кошничката · вкупно ≈ '+den(Math.round(tot/10)*10);$('sedit').textContent=G.shop.ep?'Готово со цените':'Уреди цени';
-  $('scost').innerHTML='<div class="cost"><span>Вкупно за '+G.shop.days+' дена</span><b class="big">≈ '+den(Math.round(tot/10)*10)+'</b><span>По ден</span><b>≈ '+den(Math.round(tot/G.shop.days/10)*10)+'</b><span>Во кошничката</span><b>≈ '+den(Math.round(inb/10)*10)+'</b><span>Уште за купување</span><b>≈ '+den(Math.round(tot/10)*10-Math.round(inb/10)*10)+'</b></div><p class="hint" style="margin:8px 0 0">🛒 Цените се просек од ценовниците на маркетите (Веро, Рамстор, КАМ, Тинекс), освежени двапати дневно, по количината што ја трошиш (не по цело пакување). Свежото месо од месарница (мелено, стек, мисирка, пастрмка, ослич) не е во ценовниците, па е приближно. Со „Уреди цени“ внесуваш свои цени.'+(Object.keys(G.shop.pr||{}).some(own)?' <a href="#" id="sclr" style="color:var(--ac)">Врати ги цените од маркетите</a>':'')+'</p>';
+  $('scost').innerHTML='<div class="cost"><span>Вкупно за '+G.shop.days+' дена</span><b class="big">≈ '+den(Math.round(tot/10)*10)+'</b><span>По ден</span><b>≈ '+den(Math.round(tot/G.shop.days/10)*10)+'</b><span>Во кошничката</span><b>≈ '+den(Math.round(inb/10)*10)+'</b><span>Уште за купување</span><b>≈ '+den(Math.round(tot/10)*10-Math.round(inb/10)*10)+'</b></div><p class="hint" style="margin:8px 0 0">🛒 Цените се просек од ценовниците на маркетите (Веро, Рамстор, КАМ, Тинекс, Жито), освежени двапати дневно, по количината што ја трошиш (не по цело пакување). Свежото месо од месарница (мелено, стек, мисирка, пастрмка, ослич) не е во ценовниците, па е приближно. Со „Уреди цени“ внесуваш свои цени.'+(Object.keys(G.shop.pr||{}).some(own)?' <a href="#" id="sclr" style="color:var(--ac)">Врати ги цените од маркетите</a>':'')+'</p>';
   const PS=['chk','tur','min','stk','sal','hak','trt','tun','egg','urd','grk','why','bea','mlk','yog','kas'].map(k=>{const x=ING[k],gp=x[2]==='g'||x[2]==='ml'?price(k)/1000:price(k)/x[3];return{n:x[0],c:gp/(x[5]/100)*100}}).filter(x=>isFinite(x.c)&&x.c>0).sort((a,b)=>a.c-b.c);
   $('sprot').innerHTML=PS.map(x=>'<div class="item"><div class="m"><b>'+esc(x.n)+'</b></div><span class="v">'+den(x.c)+'</span></div>').join('');
   $('shide').textContent=G.shop.hide?'Покажи ги штиклираните':'Скриј ги штиклираните';

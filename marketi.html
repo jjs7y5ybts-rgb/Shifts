@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 01:00">
+<meta name="appv" content="2026-12-10 04:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Маркети — акции</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -64,7 +64,7 @@ a.lf{display:flex;justify-content:space-between;align-items:center;text-decorati
 <div class="list" id="lf"></div>
 <p class="hint">🔔 Сакаш да те известам кога нешто ќе падне под твоја цена? Додај го во <a href="popusti.html#watch">Попусти → Следи производ</a> — гледа и во маркетите.</p>
 <details><summary>ℹ️ Од каде се цените</summary>
-  <p class="hint" style="color:var(--ink)">Маркетите по закон мора да имаат јавен ценовник со редовна цена и цена со попуст. Роботот двапати дневно ги чита ценовниците на <b>Веро</b> (Веро 8, Џон Кенеди – Чаир), <b>Рамстор</b> (Север – Чаир), <b>КАМ</b> (Север – Бутел) и <b>Тинекс</b> (Карпош 3 — единствениот Тинекс со објавен ценовник) и ги вади само производите на акција. Избрани се маркетите најблиску до Бутел. Акциите се речиси исти во сите маркети од ист синџир. <b>SPAR</b> (поранешен Кит-Го) го прикажува ценовникот само со скрипта, па за него има линк до каталогот.</p>
+  <p class="hint" style="color:var(--ink)">Маркетите по закон мора да имаат јавен ценовник со редовна цена и цена со попуст. Роботот двапати дневно ги чита ценовниците на <b>Веро</b> (Веро 8, Џон Кенеди – Чаир), <b>Рамстор</b> (Север – Чаир), <b>КАМ</b> (Север – Бутел) <b>Тинекс</b> (Карпош 3 — единствениот Тинекс со објавен ценовник) и <b>Жито</b> (Бутел 1) и ги вади само производите на акција. Избрани се маркетите најблиску до Бутел. Акциите се речиси исти во сите маркети од ист синџир. <b>SPAR</b> (поранешен Кит-Го) го прикажува ценовникот само со скрипта, па за него има линк до каталогот.</p>
   <div class="list" id="st"></div>
 </details>
 </div>
@@ -94,7 +94,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)re
   if('p' in b.dataset)S.min=+b.dataset.p;else if('s' in b.dataset)S.shop=b.dataset.s;else return;shown=40;save();chips();list()});
 $('q').oninput=()=>{shown=40;list()};$('mo').onclick=()=>{shown+=40;list()};
 /* ⚖️ споредба на цени — сите цени се вчитуваат дури кога ќе ги побараш */
-const COL={vero:'#e03131',ramstore:'#f08c00',kam:'#1971c2',tinex:'#2f9e44'};
+const COL={vero:'#e03131',ramstore:'#f08c00',kam:'#1971c2',tinex:'#2f9e44',zito:'#c2255c'};
 let C=null,cload=null,cshow=30,coff={};
 function loadC(){if(!cload){$('ch').textContent='Се вчитуваат цените…';cload=fetch('lovec/ceni.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   C={shops:d.shops,list:[]};for(const[k,L]of Object.entries(d.p||{}))for(const[n,p,o]of L)C.list.push({k,n,p,o,s:' '+norm(n).replace(/[^a-z0-9]+/g,' ')+' ',u:unit(n,p)});

@@ -306,12 +306,19 @@ TINEX_PAGES = 18     # нивниот сервер прекинува по ~20 �
 TSTATE = 'tinex-state.json'
 
 
-def tinex():
+PAGED = {   # ценовници на „proverkanaceni“ — ист систем, се читаат во делови
+    'tinex': {'base': 'https://ceni.tinex.mk/', 'org': 511, 'where': 'Карпош 3', 'url': 'https://www.tinex.com.mk/akcii'},
+    'zito': {'base': 'https://zito.proverkanaceni.mk/', 'org': 8, 'where': 'Бутел 1', 'url': 'https://zito.com.mk/'},
+}
+
+
+def paged(sid):
     """Чита до TINEX_PAGES страници од каде што застанало минатиот пат. Кога ќе стигне до крај, враќа (акции, сите, статус)."""
-    base, org = 'https://ceni.tinex.mk/', 511       # Тинекс Карпош 3 (единствениот со објавен ценовник)
+    c = PAGED[sid]
+    base, org, sf = c['base'], c['org'], TSTATE if sid == 'tinex' else sid + '-state.json'
     if not robots(base).can_fetch(UA, base + 'index.php'):
         return None, None, '⛔ robots.txt не дозволува'
-    st = load(TSTATE)
+    st = load(sf)
     start, part, allp, last = st.get('page') or 1, st.get('items') or [], st.get('all') or [], st.get('last') or 1
     if start == 1:
         part, allp = [], []
@@ -324,24 +331,24 @@ def tinex():
             except Exception:   # некои TLS поставки не се согласуваат со Python — пробај со curl
                 h = subprocess.run(['curl', '-sfL', '-m', '60', '-A', UA, u], capture_output=True, text=True, timeout=90, check=True).stdout
         except Exception:
-            dump(TSTATE, {'page': pg, 'items': part, 'all': allp, 'last': last})
+            dump(sf, {'page': pg, 'items': part, 'all': allp, 'last': last})
             return None, None, f'⏳ се чита во делови: {pg - 1} од {last} страници'
         if pg == 1:
             last = max([int(x) for x in re.findall(r'page=(\d+)', h)] or [1])
         for r in rows(h, 6):
             o = None
             if len(r) >= 9 and r[6]:
-                o = sale(('tinex', 'Тинекс'), r[0], r[5], r[6].split('Попуст')[0], '', r[7], r[8], 'https://www.tinex.com.mk/akcii')
+                o = sale((sid, NAMES[sid]), r[0], r[5], r[6].split('Попуст')[0], '', r[7], r[8], c['url'])
                 if o:
                     part.append(o)
             x = one(r[0], r[1], o)
             if x:
                 allp.append(x)
         if pg >= last:
-            dump(TSTATE, {})
-            return part, allp, f'✅ {len(part)} на акција од {len(allp)} производи (Карпош 3)'
+            dump(sf, {})
+            return part, allp, f'✅ {len(part)} на акција од {len(allp)} производи ({c["where"]})'
         time.sleep(DELAY * 2)
-    dump(TSTATE, {'page': pg + 1, 'items': part, 'all': allp, 'last': last})
+    dump(sf, {'page': pg + 1, 'items': part, 'all': allp, 'last': last})
     return None, None, f'⏳ се чита во делови: {pg} од {last} страници'
 
 
@@ -352,10 +359,11 @@ LEAFLETS = [
     {'name': 'Тинекс — седум дена добра цена', 'url': 'https://www.tinex.com.mk/sedumdenadobracena'},
     {'name': 'КАМ — актуелен леток', 'url': 'https://kam.com.mk/letok.nspx'},
     {'name': 'КАМ — акции', 'url': 'https://kam.com.mk/akcii.nspx'},
+    {'name': 'Жито — акции и флаери', 'url': 'https://zito.com.mk/'},
     {'name': 'SPAR (поранешен Кит-Го) — каталог', 'url': 'https://spar.mk/catalog'},
     {'name': 'SPAR (поранешен Кит-Го) — ценовник по маркет', 'url': 'https://spar.mk/pricelist'},
 ]
-NAMES = {'vero': 'Веро', 'ramstore': 'Рамстор', 'kam': 'КАМ', 'tinex': 'Тинекс'}
+NAMES = {'vero': 'Веро', 'ramstore': 'Рамстор', 'kam': 'КАМ', 'tinex': 'Тинекс', 'zito': 'Жито'}
 
 
 def markets(now):
@@ -366,15 +374,18 @@ def markets(now):
     stamp = now.isoformat()[:16] + 'Z'
     fresh = old.get('updated') and (now - datetime.fromisoformat(old['updated'].replace('Z', '+00:00'))).total_seconds() < MARKET_EVERY_H * 3600
     todo = [] if fresh else [('vero', vero), ('ramstore', ramstore), ('kam', kam)]
-    tdone = old.get('tinexDone')
-    if load(TSTATE) or not tdone or (now - datetime.fromisoformat(tdone.replace('Z', '+00:00'))).total_seconds() > MARKET_EVERY_H * 3600:
-        todo.append(('tinex', tinex))   # Тинекс: секое пуштање чита дел, додека не го прочита целиот ценовник
+    pdone = old.get('pagedDone') or {'tinex': old.get('tinexDone')}
+    for sid in PAGED:   # секое пуштање чита дел, додека не го прочита целиот ценовник
+        sf = TSTATE if sid == 'tinex' else sid + '-state.json'
+        d = pdone.get(sid)
+        if load(sf) or not d or (now - datetime.fromisoformat(d.replace('Z', '+00:00'))).total_seconds() > MARKET_EVERY_H * 3600:
+            todo.append((sid, lambda sid=sid: paged(sid)))
     for sid, fn in todo:
         try:
             sl, al, st = fn()
         except Exception as e:
             sl, al, st = [], [], '❌ грешка: ' + str(e)[:60]
-        if sl is None:                       # Тинекс уште чита
+        if sl is None:                       # уште чита во делови
             n = len([o for o in items if o['shop'] == sid])
             st += f' (прикажани се {n} од претходно)' if n else ''
         elif not al and allp.get(sid):       # празно или грешка — ги чувам претходните
@@ -383,14 +394,14 @@ def markets(now):
             items = [o for o in items if o['shop'] != sid] + sl
             allp[sid] = al
             cst[sid] = {'name': NAMES[sid], 'n': len(al), 'd': stamp}
-            if sid == 'tinex':
-                tdone = stamp
+            if sid in PAGED:
+                pdone[sid] = stamp
         status[sid] = {'name': NAMES[sid], 'n': len([o for o in items if o['shop'] == sid]), 'st': st}
         print('маркети', sid, st, file=sys.stderr)
     status['spar'] = {'name': 'SPAR / Кит-Го', 'n': 0, 'st': 'ℹ️ ценовникот се вчитува со скрипта — само линк до каталогот'}
     items.sort(key=lambda o: -o['disc'])
     dump('marketi.json', {'updated': old['updated'] if fresh else stamp, 'shops': status, 'items': items,
-                          'leaflets': LEAFLETS, 'tinexDone': tdone})
+                          'leaflets': LEAFLETS, 'pagedDone': pdone, 'tinexDone': pdone.get('tinex')})
     if todo:
         dump('ceni.json', {'updated': stamp, 'shops': cst, 'p': allp})
 
@@ -419,7 +430,7 @@ def watch(now):
     pool = []
     for o in load('shops.json').get('items') or []:
         pool.append(dict(o, src='Попусти', _n=' ' + norm(o['name'] + ' ' + o.get('store', '')) + ' '))
-    URL = {'vero': 'https://vero.com.mk/', 'ramstore': 'https://ramstore.com.mk/', 'kam': 'https://kam.com.mk/', 'tinex': 'https://www.tinex.com.mk/'}
+    URL = {'vero': 'https://vero.com.mk/', 'ramstore': 'https://ramstore.com.mk/', 'kam': 'https://kam.com.mk/', 'tinex': 'https://www.tinex.com.mk/', 'zito': 'https://zito.com.mk/'}
     for sid, lst in (load('ceni.json').get('p') or {}).items():   # сите цени во маркетите
         for nm, pr, od in lst:
             pool.append({'name': nm, 'store': NAMES.get(sid, sid), 'price': pr, 'old': od or None, 'url': URL.get(sid, ''),
