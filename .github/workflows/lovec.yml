@@ -4,6 +4,9 @@ on:
   schedule:
     - cron: '17 */4 * * *'   # на секои 4 часа
   workflow_dispatch: {}      # и рачно, од табот Actions
+  push:                      # веднаш штом ќе додадеш сајт во апликацијата
+    branches: [main]
+    paths: ['lovec/sites/**']
 
 permissions:
   contents: write
