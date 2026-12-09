@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 03:00">
+<meta name="appv" content="2026-12-10 05:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Пат — гориво и патарини</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -19,6 +19,7 @@ select{width:100%}
 .route{font-size:13.5px;color:var(--mut);line-height:1.6;margin-top:6px}
 .seg2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.tl b{white-space:nowrap;margin-left:8px}
 .tl{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px dashed light-dark(#e5e7eb,#2b2f36)}
 </style>
 </head>
@@ -56,40 +57,55 @@ const E=[['Скопје','Петровец',20,'Петровец'],['Петро�
  ['Битола','Прилеп',45,''],['Прилеп','Велес',85,''],['Прилеп','Крушево',30,''],['Неготино','Кавадарци',10,''],['Кавадарци','Прилеп',75,''],['Штип','Кочани',30,''],['Штип','Радовиш',35,''],
  ['Радовиш','Струмица',30,''],['Струмица','Валандово',30,''],['Валандово','Гевгелија',30,''],['Валандово','Дојран',20,''],['Куманово','Крива Паланка',60,''],['Кочани','Делчево',50,''],
  ['Делчево','Берово',35,''],['Струмица','Берово',60,''],['Гостивар','Маврово',40,''],['Маврово','Дебар',35,''],['Струга','Дебар',55,''],['Скопје','Блаце (граница)',20,''],['Куманово','Табановце (граница)',10,''],
- ['Велес','Штип',45,''],['Скопје','Аеродром Скопје',20,''],['Охрид','Св. Наум',30,''],['Крива Паланка','Деве Баир (граница)',15,''],['Битола','Меџитлија (граница)',15,''],['Гевгелија','Богородица (граница)',5,'']];
-const N=[...new Set(E.flatMap(e=>[e[0],e[1]]))].filter(x=>!['Петровец','Миладиновци','Градско'].includes(x)).sort((a,b)=>a.localeCompare(b,'mk'));
+ ['Велес','Штип',45,''],['Скопје','Аеродром Скопје',20,''],['Охрид','Св. Наум',30,''],['Крива Паланка','Деве Баир (граница)',15,''],['Битола','Меџитлија (граница)',15,''],['Гевгелија','Богородица (граница)',5,''],['Струга','Ќафасан (граница)',15,''],
+ /* странство: [од, до, км, патарина, евра за кола, еднаш] — приближно */
+ ['Табановце (граница)','Прешево',10,''],['Прешево','Врање',35,'Србија: Прешево – Врање',2.5],['Врање','Ниш',110,'Србија: Врање – Ниш',5],['Ниш','Белград',240,'Србија: Ниш – Белград',10],['Белград','Нови Сад',95,'Србија: Белград – Нови Сад',3],
+ ['Богородица (граница)','Евзони',3,''],['Евзони','Солун',75,'Грција: Евзони – Солун',2.4],['Солун','Катерини',70,'Грција: Малгара',3],['Катерини','Паралија',7,''],['Катерини','Лептокарија',30,'Грција: Лептокарија',2.6],['Лептокарија','Лариса',55,'Грција: Макрихори',3],
+ ['Лариса','Волос',60,'Грција: Волос',1.6],['Лариса','Атина',350,'Грција: Лариса – Атина',24],['Солун','Неа Муданија',60,''],['Неа Муданија','Калитеа (Касандра)',25,''],['Неа Муданија','Никити (Ситонија)',40,''],
+ ['Солун','Аспровалта',80,'Грција: Егнатија (Солун – Аспровалта)',2.4],['Аспровалта','Кавала',85,'Грција: Егнатија (до Кавала)',3.4],['Меџитлија (граница)','Лерин',15,''],['Лерин','Костур',65,''],
+ ['Деве Баир (граница)','Ќустендил',25,'Бугарија: е-винетка (недела)',8,1],['Ќустендил','Софија',90,''],['Ќафасан (граница)','Елбасан',60,''],['Елбасан','Тирана',50,''],['Тирана','Драч',35,'']];
+const HIDE=['Петровец','Миладиновци','Градско','Евзони','Прешево'];
+const CO={'🇷🇸 Србија':['Врање','Ниш','Белград','Нови Сад'],'🇬🇷 Грција':['Солун','Катерини','Паралија','Лептокарија','Лариса','Волос','Атина','Неа Муданија','Калитеа (Касандра)','Никити (Ситонија)','Аспровалта','Кавала','Лерин','Костур'],
+ '🇧🇬 Бугарија':['Ќустендил','Софија'],'🇦🇱 Албанија':['Елбасан','Тирана','Драч']};
+const ABR=new Set(Object.values(CO).flat());
+const N=[...new Set(E.flatMap(e=>[e[0],e[1]]))].filter(x=>!HIDE.includes(x)&&!ABR.has(x)).sort((a,b)=>a.localeCompare(b,'mk'));
 N.splice(N.indexOf('Скопје'),1);N.unshift('Скопје');
 const KEY='pat-v1';let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=Object.assign({a:'Скопје',b:'Охрид',cons:7,ppl:1,back:true,fuel:'bs95',cat:'car'},S||{});const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let FU={},TO={};
+let FU={},TO={},EUR=61.5;
 function path(a,b){const D={},P={},Q=new Set(E.flatMap(e=>[e[0],e[1]]));Q.forEach(n=>D[n]=1e9);D[a]=0;
   while(Q.size){let u=null;Q.forEach(n=>{if(u===null||D[n]<D[u])u=n});Q.delete(u);if(u===b)break;
     E.forEach(e=>{const[x,y,k]=e;const v=x===u?y:y===u?x:null;if(v&&Q.has(v)&&D[u]+k<D[v]){D[v]=D[u]+k;P[v]=[u,e]}})}
   const steps=[],nodes=[b];let c=b;while(c!==a&&P[c]){steps.unshift(P[c][1]);c=P[c][0];nodes.unshift(c)}return{km:D[b],steps,nodes}}
 const DEFT={'Петровец':40,'Отовица':80,'Стоби':60,'Демир Капија':80,'Гевгелија':100,'Миладиновци':40,'Романовце':60,'Преод':70,'Кадрифаково':50,'Желино':40,'Гостивар':30};
+const CM={car:1,moto:.5,van:1.6};
+const etoll=e=>e[4]!==undefined?Math.round(e[4]*EUR*(e[5]?1:CM[S.cat])):toll(e[3]);
 const toll=st=>{const t=TO[st];return t?t[S.cat]:S.cat==='car'?DEFT[st]||0:Math.round((DEFT[st]||0)*(S.cat==='moto'?.55:1.5))};
 function calc(){
   $('opt').innerHTML=[['back','🔁 Оди и врати се',S.back],['bs95','⛽ Бензин',S.fuel==='bs95'],['dizel','⛽ Дизел',S.fuel==='dizel'],['car','🚗 Кола',S.cat==='car'],['moto','🏍 Мотор',S.cat==='moto'],['van','🚐 Комбе',S.cat==='van']]
     .map(([k,l,on])=>'<button class="chip" data-o="'+k+'" aria-pressed="'+on+'">'+l+'</button>').join('');
   if(S.a===S.b){$('hero').innerHTML='<div class="sub" style="margin:0">Избери различни места.</div>';$('det').innerHTML='';return}
   const r=path(S.a,S.b),mult=S.back?2:1,km=r.km*mult,lit=km*S.cons/100,fp=FU[S.fuel]||(S.fuel==='dizel'?88:84),fuel=lit*fp;
-  const T=r.steps.filter(e=>e[3]).map(e=>({st:e[3],seg:e[0]+' – '+e[1],p:toll(e[3])}));const tolls=T.reduce((a,t)=>a+t.p,0)*mult,tot=fuel+tolls;
+  const T=r.steps.filter(e=>e[3]).map(e=>({st:e[3],seg:e[0]+' – '+e[1],p:etoll(e),eur:e[4],once:e[5]}));const tolls=T.reduce((a,t)=>a+t.p*(t.once?1:mult),0),tot=fuel+tolls;
+  const abr=r.nodes.some(x=>ABR.has(x)||/граница/.test(x));
   $('hero').innerHTML='<div class="sub" style="margin:0">'+esc(S.a)+' → '+esc(S.b)+(S.back?' и назад':'')+'</div><div class="big" style="margin-top:6px">'+fmt(Math.round(tot/10)*10)+' ден.</div>'+
     '<div class="row2"><span>📏 '+fmt(km)+' км</span><span>⛽ '+fmt(Math.round(fuel))+' ден.</span><span>🛣 '+fmt(tolls)+' ден. патарини</span>'+(S.ppl>1?'<span>👥 '+fmt(Math.round(tot/S.ppl/10)*10)+' ден. по човек</span>':'')+'</div>';
-  $('det').innerHTML='<b>Детали</b><div class="route">Пат: '+esc(r.nodes.filter(x=>!['Петровец','Миладиновци','Градско'].includes(x)).join(' → '))+'</div>'+
+  $('det').innerHTML='<b>Детали</b><div class="route">Пат: '+esc(r.nodes.filter(x=>!HIDE.includes(x)).join(' → '))+'</div>'+
     '<div class="tl"><span>Гориво: '+fmt(lit,1)+' л × '+fmt(fp)+' ден.</span><b>'+fmt(Math.round(fuel))+' ден.</b></div>'+
-    (T.length?T.map(t=>'<div class="tl"><span>🛣 '+esc(t.st)+' <small style="color:var(--mut)">('+esc(t.seg)+')</small>'+(S.back?' × 2':'')+'</span><b>'+fmt(t.p*mult)+' ден.</b></div>').join(''):'<div class="tl"><span>🛣 Нема патарини на овој пат</span><b>0</b></div>')+
+    (T.length?T.map(t=>'<div class="tl"><span>🛣 '+esc(t.st)+' <small style="color:var(--mut)">('+(t.eur!==undefined?'≈ '+fmt(t.p/EUR,1)+' €':esc(t.seg))+')</small>'+(S.back&&!t.once?' × 2':'')+'</span><b>'+fmt(t.p*(t.once?1:mult))+' ден.</b></div>').join(''):'<div class="tl"><span>🛣 Нема патарини на овој пат</span><b>0</b></div>')+
     '<div class="tl" style="border:0;font-size:16px"><span><b>Вкупно</b></span><b>'+fmt(Math.round(tot))+' ден.</b></div>'+
-    (S.ppl>1?'<div class="tl" style="border:0"><span>Поделено на '+S.ppl+'</span><b>'+fmt(Math.round(tot/S.ppl))+' ден. по човек</b></div>':'')}
-$('a').innerHTML=$('b').innerHTML=N.map(n=>'<option>'+esc(n)+'</option>').join('');
+    (S.ppl>1?'<div class="tl" style="border:0"><span>Поделено на '+S.ppl+'</span><b>'+fmt(Math.round(tot/S.ppl))+' ден. по човек</b></div>':'')+
+    (abr?'<p class="hint" style="margin:8px 0 0">🌍 Патарините во странство се приближни (во евра, по курс '+fmt(EUR,1)+'). Горивото е сметано по македонска цена — во Грција и Србија е поскапо, па наполни пред граница. За Бугарија треба е-винетка (купува се на bgtoll.bg).</p>':'')}
+$('a').innerHTML=$('b').innerHTML='<optgroup label="🇲🇰 Македонија">'+N.map(n=>'<option>'+esc(n)+'</option>').join('')+'</optgroup>'+
+  Object.entries(CO).map(([c,L])=>'<optgroup label="'+c+'">'+L.map(n=>'<option>'+esc(n)+'</option>').join('')+'</optgroup>').join('');
 $('a').value=S.a;$('b').value=S.b;$('cons').value=S.cons;$('ppl').value=S.ppl;
 $('a').onchange=()=>{S.a=$('a').value;save();calc()};$('b').onchange=()=>{S.b=$('b').value;save();calc()};
 $('swap').onclick=()=>{[S.a,S.b]=[S.b,S.a];$('a').value=S.a;$('b').value=S.b;save();calc()};
 $('cons').oninput=()=>{S.cons=+$('cons').value||7;save();calc()};$('ppl').oninput=()=>{S.ppl=Math.max(1,+$('ppl').value||1);save();calc()};
 $('opt').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;if(o==='back')S.back=!S.back;else if(o==='bs95'||o==='dizel')S.fuel=o;else{S.cat=o;if(o==='moto'&&S.cons>6)S.cons=5,$('cons').value=5}save();calc()};
 calc();
-Promise.all([fetch('lovec/gorivo.json?t='+Date.now()).then(r=>r.json()).catch(()=>({})),fetch('lovec/patarini.json?t='+Date.now()).then(r=>r.json()).catch(()=>({}))]).then(([g,t])=>{
-  FU=g.now||{};TO=t.st||{};$('src').textContent='Цени: гориво '+(g.updated?new Date(g.updated).toLocaleDateString('de-DE'):'—')+' (РКЕ) · патарини '+(t.updated?new Date(t.updated).toLocaleDateString('de-DE'):'вградени')+' (АМСМ).';calc()});
+Promise.all([fetch('lovec/gorivo.json?t='+Date.now()).then(r=>r.json()).catch(()=>({})),fetch('lovec/patarini.json?t='+Date.now()).then(r=>r.json()).catch(()=>({})),fetch('lovec/pari.json?t='+Date.now()).then(r=>r.json()).catch(()=>({}))]).then(([g,t,m])=>{
+  FU=g.now||{};TO=t.st||{};if(m.eurMkd)EUR=m.eurMkd;$('src').textContent='Цени: гориво '+(g.updated?new Date(g.updated).toLocaleDateString('de-DE'):'—')+' (РКЕ) · патарини '+(t.updated?new Date(t.updated).toLocaleDateString('de-DE'):'вградени')+' (АМСМ).';calc()});
 }
 </script>
 <script src="upd.js"></script>
