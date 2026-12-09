@@ -32,12 +32,29 @@ for (const u of await pagesToRead()) {
     await page.goto(u, { waitUntil: 'networkidle', timeout: 90000 });
     for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 2500); await sleep(800); }
     await sleep(1500);
-    const cards = await page.$$eval('a[href]', as => as.map(a => ({ href: a.href, text: a.innerText || '', alt: (a.querySelector('img') || {}).alt || '' }))
-      .filter(x => /ден/.test(x.text)));
+    // секоја цена во „ден“ → најблиската „картичка“ околу неа што има линк до производ
+    const cards = await page.evaluate(() => {
+      const out = [], seen = new Set();
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = walker.nextNode())) {
+        if (!/\d\s*ден/.test(n.textContent)) continue;
+        let el = n.parentElement;
+        for (let i = 0; i < 8 && el; i++, el = el.parentElement) {
+          const a = el.querySelector('a[href]') || el.closest('a[href]');
+          const t = el.innerText || '';
+          if (a && t.length > 20 && t.length < 700) {
+            if (!seen.has(el)) { seen.add(el); out.push({ href: a.href, text: t, alt: (el.querySelector('img') || {}).alt || '' }); }
+            break;
+          }
+        }
+      }
+      return out;
+    });
     for (const c of cards) {
       const ps = [...new Set([...c.text.matchAll(/(\d{1,3}(?:[.,]\d{3})+|\d{3,7})\s*ден/g)].map(m => parseInt(m[1].replace(/[.,]/g, ''), 10)))].filter(x => x >= 50);
-      if (!ps.length) continue;
-      const lines = c.text.split('\n').map(s => s.trim()).filter(s => s.length > 8 && !/ден|%|рати|кошничка|цена/i.test(s));
+      if (!ps.length || ps.length > 3) continue;
+      const lines = c.text.split('\n').map(s => s.trim()).filter(s => s.length > 8 && !/ден|%|рати|кошничка|цена|залиха/i.test(s));
       const name = (lines.sort((a, b) => b.length - a.length)[0] || c.alt || '').slice(0, 120);
       if (!name) continue;
       const price = Math.min(...ps), old = ps.length > 1 ? Math.max(...ps) : null;
@@ -46,7 +63,7 @@ for (const u of await pagesToRead()) {
     }
     ok++;
     const body = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 160));
-    debug.push({ u, cards: cards.length, title: await page.title(), body });
+    debug.push({ u, cards: cards.length, sample: cards.slice(0, 2).map(c => c.text.replace(/\s+/g, ' ').slice(0, 160)) });
     console.error('setec', u, cards.length, '|', body);
   } catch (e) { err = e.message.slice(0, 80); console.error('setec', u, err); }
   await sleep(3000);
