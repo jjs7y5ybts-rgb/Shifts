@@ -275,7 +275,7 @@ def kam():
     shops = json.loads(urllib.request.urlopen(req, timeout=60).read().decode('utf-8'))
     shop = next((x for x in shops if x['Id'] == 13 and x.get('ShopFiles')), None) or next(x for x in shops if x.get('ShopFiles') and x.get('City') == 'Скопје')
     time.sleep(DELAY)
-    pdf = urllib.request.urlopen(urllib.request.Request(base + shop['ShopFiles'][0]['RelativePath'], headers={'User-Agent': UA}), timeout=120).read()
+    pdf = urllib.request.urlopen(urllib.request.Request(base + shop['ShopFiles'][0]['RelativePath'], headers={'User-Agent': UA, 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded'}), timeout=120).read()
     with tempfile.NamedTemporaryFile(suffix='.pdf') as f:
         f.write(pdf); f.flush()
         txt = subprocess.run(['pdftotext', '-layout', f.name, '-'], capture_output=True, text=True, timeout=120).stdout
@@ -595,7 +595,7 @@ def kafani(now):
          'nwr["amenity"~"restaurant|bar|pub|nightclub"]["live_music"="yes"](area.a););out center tags;')
     try:
         req = urllib.request.Request('https://overpass-api.de/api/interpreter', data=urllib.parse.urlencode({'data': q}).encode(),
-                                     headers={'User-Agent': UA})
+                                     headers={'User-Agent': UA, 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded'})
         for e in json.load(urllib.request.urlopen(req, timeout=90)).get('elements', []):
             c = e.get('center') or e
             add(e.get('tags', {}).get('name'), c.get('lat'), c.get('lon'), e.get('tags', {}))
@@ -645,7 +645,7 @@ def kafici(now):
     q = f'[out:json][timeout:90];nwr["amenity"~"^(cafe|bar|pub|nightclub|biergarten)$"]["name"]({S},{W},{N},{E});out center tags;'
     try:
         req = urllib.request.Request('https://overpass-api.de/api/interpreter', data=urllib.parse.urlencode({'data': q}).encode(),
-                                     headers={'User-Agent': UA})
+                                     headers={'User-Agent': UA, 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded'})
         for e in json.load(urllib.request.urlopen(req, timeout=120)).get('elements', []):
             add(e, e.get('tags', {}), e.get('tags', {}).get('amenity'))
     except Exception as e:
