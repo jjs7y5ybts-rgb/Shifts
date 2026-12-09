@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-09 17:00">
+<meta name="appv" content="2026-12-09 18:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ловец — акциски и last minute патувања</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -56,7 +56,19 @@ code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding
   <div class="g2" style="margin-top:8px"><label class="f">Име (не мора)<input id="nn" placeholder="пр. Агенција X" autocomplete="off"></label>
   <label class="f">Од каде<select id="nl"><option value="">автоматски</option><option value="mk">🇲🇰 Македонија</option><option value="rs">🇷🇸 Србија</option></select></label></div>
   <button class="btn" id="na">➕ Додај сајт</button>
-  <p class="hint">Ќе се отвори GitHub: само притисни зеленото копче <b>„Commit changes“</b>. По 10-ина минути роботот ќе го провери сајтот и тука ќе пишува дали работи.</p>
+  <p class="hint" id="nh"></p>
+  <details id="tk" style="background:var(--bg);margin-top:10px"><summary id="tks">🔑 Поврзи со GitHub (еднаш) — за додавање без потврда</summary>
+    <ol class="st2">
+      <li>Отвори <a class="go" style="display:inline" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → нов token ↗</a></li>
+      <li><b>Token name:</b> Lovec · <b>Expiration:</b> 1 година</li>
+      <li><b>Repository access:</b> Only select repositories → <b>Shifts</b></li>
+      <li><b>Permissions → Repository → Contents:</b> Read and write</li>
+      <li><b>Generate token</b>, копирај го и залепи го тука:</li>
+    </ol>
+    <input id="tkv" type="password" placeholder="github_pat_…" autocomplete="off">
+    <div class="g2"><button class="btn" id="tkb">Зачувај</button><button class="btn sec" id="tkx">Исклучи</button></div>
+    <p class="hint">Клучот останува само на овој телефон (не оди во резервната копија) и може да менува само во твоето Shifts репо. Не го праќај никому.</p>
+  </details>
   <div class="list" id="ml"></div>
 </details>
 <details id="how"><summary>✉️ Мејл известување и како работи</summary>
@@ -118,17 +130,37 @@ const slug=u=>{try{const x=new URL(u);return(x.hostname.replace(/^www\./,'')+x.p
 function mine(){const P=JSON.parse(localStorage.getItem('lovec-pend')||'[]');
   const C=D?Object.entries(D.sites).filter(([k,v])=>v.custom):[];const have=new Set(C.map(([k,v])=>v.url));
   const pend=P.filter(p=>!have.has(p.u)&&Date.now()-p.t<864e5);
-  $('ml').innerHTML=C.map(([k,v])=>'<div class="item"><div class="m"><b>'+esc(v.name)+'</b><small>'+esc(v.st)+'</small><small style="word-break:break-all">'+esc(v.url)+'</small></div><a class="x" style="display:grid;place-items:center;text-decoration:none" href="'+GH+'/delete/main/'+encodeURI(v.file)+'" target="_blank" rel="noopener" aria-label="Избриши">✕</a></div>').join('')+
-    pend.map(p=>'<div class="item"><div class="m"><b>'+esc(p.n||p.u)+'</b><small>⏳ чека проверка (ако си притиснал „Commit changes“)</small></div></div>').join('')||'<div class="hint">Уште немаш додадено сајт.</div>'}
-$('na').onclick=()=>{let u=$('nu').value.trim();if(!/^https?:\/\//.test(u))u='https://'+u;let ok=false;try{new URL(u);ok=/\./.test(new URL(u).hostname)}catch(e){}
+  $('ml').innerHTML=C.map(([k,v])=>'<div class="item"><div class="m"><b>'+esc(v.name)+'</b><small>'+esc(v.st)+'</small><small style="word-break:break-all">'+esc(v.url)+'</small></div><a class="x" style="display:grid;place-items:center;text-decoration:none" data-del="'+esc(v.file)+'" href="'+GH+'/delete/main/'+encodeURI(v.file)+'" target="_blank" rel="noopener" aria-label="Избриши">✕</a></div>').join('')+
+    pend.map(p=>'<div class="item"><div class="m"><b>'+esc(p.n||p.u)+'</b><small>'+(TK()?'⏳ додаден — чека проверка (~10 мин)':'⏳ чека проверка (ако си притиснал „Commit changes“)')+'</small></div></div>').join('')||'<div class="hint">Уште немаш додадено сајт.</div>'}
+const TK=()=>{try{return localStorage.getItem('lovec-gh')||''}catch(e){return''}};
+const api=(path,opt={})=>fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+TK(),Accept:'application/vnd.github+json'}}));
+const b64=t=>btoa(unescape(encodeURIComponent(t)));
+function tkUI(){const on=!!TK();$('tks').textContent=on?'🔑 Поврзано со GitHub ✓':'🔑 Поврзи со GitHub (еднаш) — за додавање без потврда';$('tkx').hidden=!on;
+  $('nh').innerHTML=on?'Сајтот се додава веднаш. За 10-ина минути роботот ќе го провери и тука ќе пишува дали работи.':'Ќе се отвори GitHub: притисни зеленото <b>„Commit changes“</b>. Или поврзи се еднаш подолу и ќе се додава автоматски.'}
+$('tkb').onclick=async()=>{const v=$('tkv').value.trim();if(!v)return;try{localStorage.setItem('lovec-gh',v)}catch(e){}
+  const r=await fetch('https://api.github.com/repos/'+REPO,{headers:{Authorization:'Bearer '+v}}).catch(()=>null);
+  if(!r||!r.ok){localStorage.removeItem('lovec-gh');alert('Клучот не работи ('+(r?r.status:'нема интернет')+'). Провери дали е за Shifts и има Contents: Read and write.');return}
+  $('tkv').value='';tkUI();$('tk').open=false;alert('Поврзано ✓')};
+$('tkx').onclick=()=>{if(confirm('Да го тргнам клучот од овој телефон?')){localStorage.removeItem('lovec-gh');tkUI()}};
+$('ml').addEventListener('click',async e=>{const a=e.target.closest('[data-del]');if(!a||!TK())return;e.preventDefault();
+  if(!confirm('Да го тргнам овој сајт од Ловец?'))return;const f=a.dataset.del;
+  const g=await api(f).catch(()=>null);if(!g||!g.ok){alert('Не можам да го најдам ('+(g?g.status:'нема интернет')+').');return}
+  const sha=(await g.json()).sha;const r=await api(f,{method:'DELETE',body:JSON.stringify({message:'Ловец: тргни сајт',sha})});
+  if(r.ok){a.closest('.item').style.opacity=.4;a.closest('.item').querySelector('small').textContent='🗑 тргнат — исчезнува по следната проверка'}else alert('Не успеав ('+r.status+').')});
+$('na').onclick=async()=>{let u=$('nu').value.trim();if(!/^https?:\/\//.test(u))u='https://'+u;let ok=false;try{new URL(u);ok=/\./.test(new URL(u).hostname)}catch(e){}
   if(!ok){alert('Провери ја адресата.');return}
   const n=$('nn').value.trim()||new URL(u).hostname.replace(/^www\./,''),l=$('nl').value;
   const val=u+'\n'+n+(l?'\n'+l:'')+'\n';
-  window.open(GH+'/new/main?filename='+encodeURIComponent('lovec/sites/'+slug(u)+'.txt')+'&value='+encodeURIComponent(val),'_blank','noopener');
+  const f='lovec/sites/'+slug(u)+'.txt';
+  if(TK()){$('na').disabled=true;$('na').textContent='Се додава…';
+    const r=await api(f,{method:'PUT',body:JSON.stringify({message:'Ловец: нов сајт '+n,content:b64(val)})}).catch(()=>null);
+    $('na').disabled=false;$('na').textContent='➕ Додај сајт';
+    if(!r||!r.ok){alert(r&&r.status===422?'Овој сајт веќе е додаден.':'Не успеав ('+(r?r.status:'нема интернет')+'). Можеби клучот истекол — поврзи се пак.');return}}
+  else window.open(GH+'/new/main?filename='+encodeURIComponent(f)+'&value='+encodeURIComponent(val),'_blank','noopener');
   const P=JSON.parse(localStorage.getItem('lovec-pend')||'[]');P.push({u,n,t:Date.now()});localStorage.setItem('lovec-pend',JSON.stringify(P.slice(-20)));
   $('nu').value='';$('nn').value='';mine()};
 $('q').oninput=()=>{shown=40;list()};$('mo').onclick=()=>{shown+=40;list()};
-chips();mine();
+chips();mine();tkUI();
 fetch('lovec/data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;$('mp').textContent=d.mailPct;
   try{localStorage.setItem('lovec-sum',JSON.stringify({n:d.offers.filter(live).filter(o=>o.disc>=30).length,best:Math.round((d.offers[0]||{}).disc||0)}))}catch(e){}
   chips();list();mine()}).catch(()=>{$('hero').innerHTML='<div class="sub" style="margin:0">Не можам да ги вчитам понудите. Провери интернет и пробај пак.</div>'});
