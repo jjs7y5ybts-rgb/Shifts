@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-09 18:00">
+<meta name="appv" content="2026-12-09 19:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Воздух</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -36,7 +36,7 @@
 <div class="wrap">
 <a class="back" href="./">‹ Почетна</a>
 <h1>Воздух</h1>
-<div class="card loc"><b id="locN">Скопје</b><button class="btn sm sec" id="locG">📍 Каде сум</button><button class="btn sm sec" id="locE">Друг град</button></div>
+<div class="card loc"><b id="locN">Скопје</b><button class="btn sm sec" id="locG">📍 Каде сум</button><button class="btn sm sec" id="locH">🏠 Дома</button><button class="btn sm sec" id="locE">Друг град</button></div>
 <div class="card" id="locS" hidden><input id="locQ" placeholder="Пребарај град…" autocomplete="off"><div class="gs" id="locR"></div></div>
 <div class="hero" id="hero"><div class="sub">Се вчитува…</div></div>
 <div class="g2" id="wx"></div>
@@ -49,12 +49,14 @@
 <p class="hint" id="upd"></p>
 <details><summary>Од каде се податоците</summary>
 <p class="hint">Температура, притисок, ветер и прогноза за загадување: <b>Open-Meteo</b> (бесплатно, без клуч). Измерено загадување: сензорите на <b>pulse.eco</b> и државните мерни станици (МЖСПП), кои роботот ги собира на секои 3 часа.</p>
+<p class="hint">🔔 Ако воздухот во Горно Оризари стане многу лош (индекс 80 или повеќе), добиваш известување на телефон, најмногу еднаш на ден.</p>
 <p class="hint">Индексот е Европскиот индекс за квалитет на воздух (EAQI): 0–20 добар, 20–40 прифатлив, 40–60 умерен, 60–80 лош, 80–100 многу лош, над 100 екстремно лош. Нормата за PM10 е 50 µg/m³ дневно.</p></details>
 </div>
 <script>
 const $=id=>document.getElementById(id),SK='vozduh-v1';
 let V={};try{V=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
-if(!V.loc)V.loc={lat:41.997,lon:21.428,n:'Скопје'};
+const HOME={lat:42.061,lon:21.409,n:'🏠 Горно Оризари'};
+if(!V.loc)V.loc=HOME;
 const save=()=>localStorage.setItem(SK,JSON.stringify(V));
 const CAT=[['Добар','Воздухот е чист. Слободно надвор, отвори прозорци.'],['Прифатлив','Во ред е за надвор. Чувствителните нека внимаваат.'],['Умерен','Може надвор, но без напорно трчање подолго време.'],['Лош','Намали го времето надвор. Не тренирај надвор, затвори ги прозорците.'],['Многу лош','Остани внатре колку може. Затворени прозорци, прочистувач ако имаш. Надвор маска FFP2.'],['Екстремно лош','Не излегувај без потреба. Маска FFP2 надвор, деца и постари дома.']];
 const cat=a=>a==null?-1:a<20?0:a<40?1:a<60?2:a<80?3:a<100?4:5;
@@ -120,8 +122,9 @@ async function load(){
 function here(){if(!navigator.geolocation){load();return}
   navigator.geolocation.getCurrentPosition(async p=>{const lat=+p.coords.latitude.toFixed(3),lon=+p.coords.longitude.toFixed(3);V.loc={lat,lon,n:'Моја локација'};save();load();
     try{const j=await (await fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=14&accept-language=mk&lat='+lat+'&lon='+lon)).json(),a=j.address||{};const n=a.suburb||a.neighbourhood||a.city_district||a.village||a.town||a.city;if(n){V.loc.n='📍 '+n+(a.city&&a.city!==n?', '+a.city:'');save();$('locN').textContent=V.loc.n}}catch(e){}
-  },()=>load(),{timeout:15000,maximumAge:3e5})}
+  },()=>{if(V.loc.n==='Моја локација'||/^📍/.test(V.loc.n))V.loc=HOME;load()},{timeout:15000,maximumAge:3e5})}
 $('locG').onclick=here;
+$('locH').onclick=()=>{V.loc=HOME;save();load()};
 $('locE').onclick=()=>{$('locS').hidden=!$('locS').hidden;$('locQ').focus()};
 let qT;$('locQ').oninput=()=>{clearTimeout(qT);const q=$('locQ').value.trim();if(q.length<2){$('locR').innerHTML='';return}
   qT=setTimeout(async()=>{try{const j=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name='+encodeURIComponent(q))).json(),R=j.results||[];

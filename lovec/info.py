@@ -11,6 +11,7 @@
 import glob
 import html as H
 import json
+import math
 import subprocess
 import tempfile
 import os
@@ -27,7 +28,7 @@ from email.mime.text import MIMEText
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from scan import UA, DELAY, robots  # noqa: E402
-from notify import push, flush  # noqa: E402
+from notify import push, flush, setting  # noqa: E402
 
 EUR_MKD = 61.5          # фиксен курс (НБРМ го држи околу 61,5)
 OZ = 31.1034768         # грамови во тројанска унца
@@ -774,6 +775,24 @@ def phones(d):
     print('телефони: додадени', n, '· нови места', len(extra), file=sys.stderr)
 
 
+
+def eaqi(pm25, pm10):
+    """Европски индекс за квалитет на воздух од PM2.5 и PM10."""
+    B = {'pm25': [0, 10, 20, 25, 50, 75], 'pm10': [0, 20, 40, 50, 100, 150]}
+    out = 0
+    for k, v in (('pm25', pm25), ('pm10', pm10)):
+        if v is None:
+            continue
+        b = B[k]
+        s = 100 + (v - b[5]) / b[5] * 50
+        for i in range(1, 6):
+            if v < b[i]:
+                s = (i - 1) * 20 + 20 * (v - b[i - 1]) / (b[i] - b[i - 1])
+                break
+        out = max(out, s)
+    return round(out)
+
+
 PULSE = ['skopje', 'bitola', 'tetovo', 'kumanovo', 'ohrid', 'strumica', 'stip', 'veles', 'gostivar', 'kicevo', 'kocani', 'kavadarci', 'prilep', 'struga', 'radovis', 'delcevo']
 
 
@@ -804,8 +823,27 @@ def vozduh(now):
             k['t'] = max(k['t'], x['stamp'][:16])
         out += list(by.values())
         time.sleep(1)
-    if out:
-        dump('vozduh.json', {'upd': now.isoformat(timespec='minutes'), 's': out})
+    if not out:
+        return
+    al = old.get('al', '')
+    la, lo, place = setting('vozduhHome', [42.061, 21.409, 'Горно Оризари'])
+    near = [x for x in out if (x.get('pm10') is not None or x.get('pm25') is not None)
+            and math.hypot((x['la'] - la) * 111, (x['lo'] - lo) * 83) < 3
+            and (now - datetime.fromisoformat(x['t'] + '+00:00')).total_seconds() < 4 * 3600]
+    if near:
+        def avg(k):
+            v = [x[k] for x in near if x.get(k) is not None]
+            return sum(v) / len(v) if v else None
+        idx = eaqi(avg('pm25'), avg('pm10'))
+        day = now.astimezone(timezone(timedelta(hours=1))).date().isoformat()
+        print('воздух дома:', place, idx)
+        if idx >= setting('vozduhMin', 80) and al != day:
+            lab = 'многу лош' if idx < 100 else 'екстремно лош'
+            msg = 'Индекс %d (%s). PM10 %s, PM2.5 %s µg/m³ (норма 50 / 25). Затвори прозорци, не тренирај надвор.' % (
+                idx, lab, round(avg('pm10')) if avg('pm10') else '–', round(avg('pm25')) if avg('pm25') else '–')
+            if push('vozduh', '🌫 Загаден воздух: ' + place, msg, 'vozduh.html'):
+                al = day
+    dump('vozduh.json', {'upd': now.isoformat(timespec='minutes'), 'al': al, 's': out})
     print('воздух:', len(out), 'сензори')
 
 
