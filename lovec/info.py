@@ -464,10 +464,58 @@ def food(now):
     print('храна:', len(r), 'намирници со маркет цена', file=sys.stderr)
 
 
+# ---------------- 🛣 Патарини (АМСМ) ----------------
+def tolls(now):
+    old = load('patarini.json')
+    if old.get('updated') and (now - datetime.fromisoformat(old['updated'].replace('Z', '+00:00'))).total_seconds() < 20 * 3600:
+        return
+    url = 'https://amsm.mk/sostojba-na-patishta/patarini-vo-republika-severna-makedonija/'
+    if not robots('https://amsm.mk/').can_fetch(UA, url):
+        return
+    st = {}
+    for c in rows(get(url), 4):
+        m = re.match(r'(.+?)\((.+?)\)$', c[0])
+        if m and num(c[2]):
+            st[m.group(2).strip()] = {'seg': m.group(1).strip(), 'moto': num(c[1]), 'car': num(c[2]), 'van': num(c[3])}
+    if len(st) >= 8:
+        dump('patarini.json', {'updated': now.isoformat()[:16] + 'Z', 'src': url, 'st': st})
+    print('патарини:', len(st), 'наплатни станици', file=sys.stderr)
+
+
+# ---------------- 🎬 Кино (Cineplexx Скопје — јавната програма од нивниот сајт) ----------------
+def kino(now):
+    base = 'https://app.cineplexx.mk/api/'
+    movies = json.loads(get(base + 'v2/movies?location=all'))
+    out = []
+    for m in movies:
+        if str(m.get('isScheduledAtCinema')) != 'True':
+            continue
+        time.sleep(DELAY)
+        try:
+            ss = json.loads(get(f"{base}v3/moviesweb/{m['id']}/sessions?location=all"))
+        except Exception:
+            ss = []
+        sessions = []
+        for day in ss:
+            for x in day.get('sessions') or []:
+                tech = ' '.join(re.findall(r"'([^']+)'", str(x.get('technologies') or '')))
+                sessions.append({'t': x['showtime'][:16], 'hall': x.get('screenName', ''), 'tech': tech, 'st': x.get('status', '')})
+        sessions.sort(key=lambda x: x['t'])
+        genres = re.findall(r"'([^']+)'", str(m.get('genres') or ''))
+        out.append({'id': m['id'], 'title': m.get('titleCalculated') or m.get('title', '').lstrip('+'),
+                    'orig': m.get('titleOriginalCalculated') or '', 'poster': m.get('posterImage') or '',
+                    'genres': genres, 'len': int(m.get('runTime') or 0), 'age': m.get('rating') or '',
+                    'start': m.get('startDate') or '', 'rate': round(float(m.get('avgRating') or 0), 1),
+                    'url': 'https://www.cineplexx.mk/film/' + (m.get('shortURL') or ''), 'sessions': sessions[:80]})
+    out.sort(key=lambda x: (not x['sessions'], x['sessions'][0]['t'] if x['sessions'] else 'z'))
+    dump('kino.json', {'updated': now.isoformat()[:16] + 'Z', 'cinema': 'Cineplexx Скопје (Skopje City Mall)', 'movies': out})
+    print('кино:', len(out), 'филмови,', sum(len(x['sessions']) for x in out), 'термини', file=sys.stderr)
+
+
 def main():
     now = datetime.now(timezone.utc)
-    which = sys.argv[1:] or ['fuel', 'money', 'markets', 'food', 'watch']
-    for name, fn in (('fuel', fuel), ('money', money), ('markets', markets), ('food', food), ('watch', watch)):
+    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'markets', 'food', 'watch']
+    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('markets', markets), ('food', food), ('watch', watch)):
         if name in which:
             try:
                 fn(now)

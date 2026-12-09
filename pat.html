@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-10 03:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пат — гориво и патарини</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+:root{--ac:#1c7ed6}
+.hero{background:linear-gradient(135deg,#339af0,#1864ab)}
+.hero .row2{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:14px;opacity:.95}
+.sw{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+.sw button{height:44px;width:44px;border-radius:12px;border:0;background:var(--card);font-size:20px;cursor:pointer}
+select{width:100%}
+.route{font-size:13.5px;color:var(--mut);line-height:1.6;margin-top:6px}
+.seg2{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.tl{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;border-bottom:1px dashed light-dark(#e5e7eb,#2b2f36)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>🛣 Пат</h1>
+<div class="card" style="margin-top:0">
+  <div class="sw">
+    <label class="f">Од<select id="a"></select></label>
+    <button id="swap" aria-label="Замени">⇄</button>
+    <label class="f">До<select id="b"></select></label>
+  </div>
+  <div class="seg2" id="opt"></div>
+  <div class="g2" style="margin-top:10px">
+    <label class="f">Потрошувачка (л/100 км)<input id="cons" type="number" inputmode="decimal" step="0.1" min="2" max="30"></label>
+    <label class="f">Луѓе во колата<input id="ppl" type="number" inputmode="numeric" min="1" max="9"></label>
+  </div>
+</div>
+<div class="hero" id="hero" style="margin-top:12px"><div class="sub" style="margin:0">Се вчитуваат цените…</div></div>
+<div class="card" id="det"></div>
+<details><summary>ℹ️ Како се пресметува</summary>
+  <p class="hint" style="color:var(--ink)">Далечината е по главните патишта (приближно, ±10%). Горивото е по актуелната цена од РКЕ (⛽ Гориво). Патарините се од ценовникот на АМСМ, за избраната категорија. Роботот го проверува секој ден. Ако на патот има наплатна станица во двете насоки, се плаќа еднаш во секоја насока.</p>
+  <p class="hint" id="src"></p>
+</details>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=0)=>Number(n).toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+/* патишта: [од, до, км, наплатна станица] — главни правци во Македонија */
+const E=[['Скопје','Петровец',20,'Петровец'],['Петровец','Велес',35,'Отовица'],['Велес','Градско',25,'Стоби'],['Градско','Неготино',20,''],['Неготино','Демир Капија',15,'Демир Капија'],['Демир Капија','Гевгелија',45,'Гевгелија'],
+ ['Скопје','Миладиновци',15,'Миладиновци'],['Миладиновци','Куманово',20,'Романовце'],['Миладиновци','Свети Николе',40,'Преод'],['Свети Николе','Штип',25,'Кадрифаково'],
+ ['Скопје','Тетово',45,'Желино'],['Тетово','Гостивар',25,'Гостивар'],['Гостивар','Кичево',45,''],['Кичево','Охрид',60,''],['Охрид','Струга',15,''],['Охрид','Ресен',35,''],['Ресен','Битола',35,''],
+ ['Битола','Прилеп',45,''],['Прилеп','Велес',85,''],['Прилеп','Крушево',30,''],['Неготино','Кавадарци',10,''],['Кавадарци','Прилеп',75,''],['Штип','Кочани',30,''],['Штип','Радовиш',35,''],
+ ['Радовиш','Струмица',30,''],['Струмица','Валандово',30,''],['Валандово','Гевгелија',30,''],['Валандово','Дојран',20,''],['Куманово','Крива Паланка',60,''],['Кочани','Делчево',50,''],
+ ['Делчево','Берово',35,''],['Струмица','Берово',60,''],['Гостивар','Маврово',40,''],['Маврово','Дебар',35,''],['Струга','Дебар',55,''],['Скопје','Блаце (граница)',20,''],['Куманово','Табановце (граница)',10,''],
+ ['Велес','Штип',45,''],['Скопје','Аеродром Скопје',20,''],['Охрид','Св. Наум',30,''],['Крива Паланка','Деве Баир (граница)',15,''],['Битола','Меџитлија (граница)',15,''],['Гевгелија','Богородица (граница)',5,'']];
+const N=[...new Set(E.flatMap(e=>[e[0],e[1]]))].filter(x=>!['Петровец','Миладиновци','Градско'].includes(x)).sort((a,b)=>a.localeCompare(b,'mk'));
+N.splice(N.indexOf('Скопје'),1);N.unshift('Скопје');
+const KEY='pat-v1';let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=Object.assign({a:'Скопје',b:'Охрид',cons:7,ppl:1,back:true,fuel:'bs95',cat:'car'},S||{});const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let FU={},TO={};
+function path(a,b){const D={},P={},Q=new Set(E.flatMap(e=>[e[0],e[1]]));Q.forEach(n=>D[n]=1e9);D[a]=0;
+  while(Q.size){let u=null;Q.forEach(n=>{if(u===null||D[n]<D[u])u=n});Q.delete(u);if(u===b)break;
+    E.forEach(e=>{const[x,y,k]=e;const v=x===u?y:y===u?x:null;if(v&&Q.has(v)&&D[u]+k<D[v]){D[v]=D[u]+k;P[v]=[u,e]}})}
+  const steps=[],nodes=[b];let c=b;while(c!==a&&P[c]){steps.unshift(P[c][1]);c=P[c][0];nodes.unshift(c)}return{km:D[b],steps,nodes}}
+const DEFT={'Петровец':40,'Отовица':80,'Стоби':60,'Демир Капија':80,'Гевгелија':100,'Миладиновци':40,'Романовце':60,'Преод':70,'Кадрифаково':50,'Желино':40,'Гостивар':30};
+const toll=st=>{const t=TO[st];return t?t[S.cat]:S.cat==='car'?DEFT[st]||0:Math.round((DEFT[st]||0)*(S.cat==='moto'?.55:1.5))};
+function calc(){
+  $('opt').innerHTML=[['back','🔁 Оди и врати се',S.back],['bs95','⛽ Бензин',S.fuel==='bs95'],['dizel','⛽ Дизел',S.fuel==='dizel'],['car','🚗 Кола',S.cat==='car'],['moto','🏍 Мотор',S.cat==='moto'],['van','🚐 Комбе',S.cat==='van']]
+    .map(([k,l,on])=>'<button class="chip" data-o="'+k+'" aria-pressed="'+on+'">'+l+'</button>').join('');
+  if(S.a===S.b){$('hero').innerHTML='<div class="sub" style="margin:0">Избери различни места.</div>';$('det').innerHTML='';return}
+  const r=path(S.a,S.b),mult=S.back?2:1,km=r.km*mult,lit=km*S.cons/100,fp=FU[S.fuel]||(S.fuel==='dizel'?88:84),fuel=lit*fp;
+  const T=r.steps.filter(e=>e[3]).map(e=>({st:e[3],seg:e[0]+' – '+e[1],p:toll(e[3])}));const tolls=T.reduce((a,t)=>a+t.p,0)*mult,tot=fuel+tolls;
+  $('hero').innerHTML='<div class="sub" style="margin:0">'+esc(S.a)+' → '+esc(S.b)+(S.back?' и назад':'')+'</div><div class="big" style="margin-top:6px">'+fmt(Math.round(tot/10)*10)+' ден.</div>'+
+    '<div class="row2"><span>📏 '+fmt(km)+' км</span><span>⛽ '+fmt(Math.round(fuel))+' ден.</span><span>🛣 '+fmt(tolls)+' ден. патарини</span>'+(S.ppl>1?'<span>👥 '+fmt(Math.round(tot/S.ppl/10)*10)+' ден. по човек</span>':'')+'</div>';
+  $('det').innerHTML='<b>Детали</b><div class="route">Пат: '+esc(r.nodes.filter(x=>!['Петровец','Миладиновци','Градско'].includes(x)).join(' → '))+'</div>'+
+    '<div class="tl"><span>Гориво: '+fmt(lit,1)+' л × '+fmt(fp)+' ден.</span><b>'+fmt(Math.round(fuel))+' ден.</b></div>'+
+    (T.length?T.map(t=>'<div class="tl"><span>🛣 '+esc(t.st)+' <small style="color:var(--mut)">('+esc(t.seg)+')</small>'+(S.back?' × 2':'')+'</span><b>'+fmt(t.p*mult)+' ден.</b></div>').join(''):'<div class="tl"><span>🛣 Нема патарини на овој пат</span><b>0</b></div>')+
+    '<div class="tl" style="border:0;font-size:16px"><span><b>Вкупно</b></span><b>'+fmt(Math.round(tot))+' ден.</b></div>'+
+    (S.ppl>1?'<div class="tl" style="border:0"><span>Поделено на '+S.ppl+'</span><b>'+fmt(Math.round(tot/S.ppl))+' ден. по човек</b></div>':'')}
+$('a').innerHTML=$('b').innerHTML=N.map(n=>'<option>'+esc(n)+'</option>').join('');
+$('a').value=S.a;$('b').value=S.b;$('cons').value=S.cons;$('ppl').value=S.ppl;
+$('a').onchange=()=>{S.a=$('a').value;save();calc()};$('b').onchange=()=>{S.b=$('b').value;save();calc()};
+$('swap').onclick=()=>{[S.a,S.b]=[S.b,S.a];$('a').value=S.a;$('b').value=S.b;save();calc()};
+$('cons').oninput=()=>{S.cons=+$('cons').value||7;save();calc()};$('ppl').oninput=()=>{S.ppl=Math.max(1,+$('ppl').value||1);save();calc()};
+$('opt').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;if(o==='back')S.back=!S.back;else if(o==='bs95'||o==='dizel')S.fuel=o;else{S.cat=o;if(o==='moto'&&S.cons>6)S.cons=5,$('cons').value=5}save();calc()};
+calc();
+Promise.all([fetch('lovec/gorivo.json?t='+Date.now()).then(r=>r.json()).catch(()=>({})),fetch('lovec/patarini.json?t='+Date.now()).then(r=>r.json()).catch(()=>({}))]).then(([g,t])=>{
+  FU=g.now||{};TO=t.st||{};$('src').textContent='Цени: гориво '+(g.updated?new Date(g.updated).toLocaleDateString('de-DE'):'—')+' (РКЕ) · патарини '+(t.updated?new Date(t.updated).toLocaleDateString('de-DE'):'вградени')+' (АМСМ).';calc()});
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

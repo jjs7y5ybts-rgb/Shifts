@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-10 03:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кино — програма во Скопје</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+:root{--ac:#c2255c}
+.hero{background:linear-gradient(135deg,#e64980,#5f3dc4)}
+.flt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-bottom:2px}.flt::-webkit-scrollbar{display:none}
+.flt .chip{flex:none}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.mv{background:var(--card);border-radius:18px;padding:12px;display:grid;grid-template-columns:84px 1fr;gap:12px;border:1px solid light-dark(#eceef1,#25282e)}
+.mv img{width:84px;height:124px;object-fit:cover;border-radius:10px;background:light-dark(#e9ecef,#2b2f36)}
+.mv h3{margin:0;font-size:16.5px;line-height:1.25}
+.mv .meta{font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.4}
+.tm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tm a{font-size:13.5px;font-weight:700;padding:5px 9px;border-radius:9px;background:light-dark(#f1f3f5,#25282e);color:var(--ink);text-decoration:none;font-variant-numeric:tabular-nums}
+.tm a small{font-weight:500;color:var(--mut);margin-left:3px}
+.tm a.past{opacity:.35;text-decoration:line-through}
+.tm a.red{box-shadow:inset 0 0 0 1.5px #e03131}
+.bt{display:flex;gap:12px;margin-top:8px;font-size:13.5px}
+.bt a,.bt button{color:var(--ac);font-weight:700;text-decoration:none;background:none;border:0;padding:0;font:inherit;font-weight:700;cursor:pointer}
+.empty{color:var(--mut);text-align:center;padding:26px 10px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>🎬 Кино</h1>
+<div class="hero" id="hero"><div class="sub" style="margin:0">Се вчитува…</div></div>
+<div class="flt" id="fd"></div>
+<div class="flt" id="fh"></div>
+<div class="list" id="ls" style="margin-top:12px"></div>
+<details><summary>ℹ️ Од каде е програмата</summary>
+  <p class="hint" style="color:var(--ink)">Програмата е од <b>Cineplexx Скопје</b> (Skopje City Mall), од нивниот сајт. Роботот ја освежува на секои 3 часа. Билет се купува на нивниот сајт или во апликацијата Cineplexx. <b>➕ Во „Што гледаме“</b> го додава филмот во твојата листа. Кино Милениум нема објавена програма што може да се прочита.</p>
+  <p class="hint" id="st"></p>
+</details>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEN=['Нед','Пон','Вто','Сре','Чет','Пет','Саб'];
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let D=null,day=ymd(new Date()),from=0;
+let F;try{F=JSON.parse(localStorage.getItem('film-v1'))}catch(e){}
+function dayLbl(s){const t=ymd(new Date()),tm=ymd(new Date(Date.now()+864e5)),d=new Date(s+'T12:00');return s===t?'Денес':s===tm?'Утре':DEN[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.'}
+function chips(){if(!D)return;const days=[...new Set(D.movies.flatMap(m=>m.sessions.map(x=>x.t.slice(0,10))))].sort().filter(x=>x>=ymd(new Date()));
+  if(!days.includes(day))day=days[0]||day;
+  $('fd').innerHTML=days.slice(0,10).map(d=>'<button class="chip" data-d="'+d+'" aria-pressed="'+(d===day)+'">'+dayLbl(d)+'</button>').join('');
+  $('fh').innerHTML=[[0,'Цел ден'],[17,'По 17ч'],[20,'По 20ч']].map(([h,l])=>'<button class="chip" data-h="'+h+'" aria-pressed="'+(from===h)+'">'+l+'</button>').join('')}
+function list(){if(!D)return;const now=new Date(),inList=new Set(((F&&F.list)||[]).map(x=>x.t.toLowerCase()));
+  const L=D.movies.map(m=>({m,s:m.sessions.filter(x=>x.t.slice(0,10)===day&&+x.t.slice(11,13)>=from)})).filter(x=>x.s.length);
+  $('ls').innerHTML=L.map(({m,s})=>'<div class="mv">'+(m.poster?'<img loading="lazy" src="'+esc(m.poster)+'" alt="" onerror="this.style.visibility=\'hidden\'">':'<div></div>')+'<div><h3>'+esc(m.title)+'</h3>'+
+    '<div class="meta">'+[m.orig&&m.orig.toLowerCase()!==m.title.toLowerCase()?esc(m.orig):'',m.genres.slice(0,3).map(esc).join(', '),m.len?Math.floor(m.len/60)+'ч '+(m.len%60)+'мин':'',m.age?esc(m.age.replace(/.*категорија,?\s*/,'')):'',m.rate?'⭐ '+m.rate:''].filter(Boolean).join(' · ')+'</div>'+
+    '<div class="tm">'+s.map(x=>{const t=new Date(x.t),past=t<now;return'<a href="'+esc(m.url)+'?date='+day+'&location=all" target="_blank" rel="noopener" class="'+(past?'past':'')+(x.st==='red'?' red':'')+'" title="'+esc(x.hall)+'">'+x.t.slice(11,16)+(x.tech&&x.tech!=='2D'?'<small>'+esc(x.tech)+'</small>':'')+'</a>'}).join('')+'</div>'+
+    '<div class="bt"><a href="'+esc(m.url)+'" target="_blank" rel="noopener">🎟 Билети ↗</a>'+(inList.has(m.title.toLowerCase())?'<span style="color:var(--mut)">✓ во „Што гледаме“</span>':'<button data-add="'+esc(m.id)+'">➕ Во „Што гледаме“</button>')+'</div></div></div>').join('')||'<div class="empty">Нема проекции за овој избор.</div>';
+  const nx=D.movies.flatMap(m=>m.sessions.map(x=>({m,x}))).filter(o=>new Date(o.x.t)>now).sort((a,b)=>a.x.t<b.x.t?-1:1)[0];
+  $('hero').innerHTML='<div class="sub" style="margin:0">'+dayLbl(day)+' во Cineplexx Скопје</div><div class="big" style="margin-top:6px">'+L.length+' филмови</div><div class="sub">'+(nx?'Следна проекција: <b>'+nx.x.t.slice(11,16)+'</b> · '+esc(nx.m.title):'')+'</div>'}
+document.addEventListener('click',e=>{const c=e.target.closest('.chip');if(c){if('d' in c.dataset)day=c.dataset.d;else if('h' in c.dataset)from=+c.dataset.h;chips();list();return}
+  const a=e.target.closest('[data-add]');if(a&&D){const m=D.movies.find(x=>x.id===a.dataset.add);if(!m)return;
+    try{F=JSON.parse(localStorage.getItem('film-v1'))}catch(x){}F=Object.assign({list:[],done:[],ft:999,fm:[],fw:''},F||{});
+    F.list.unshift({id:Date.now(),t:m.title,type:'f',len:m.len||0,src:'Кино Cineplexx',mood:[],who:[],note:''});localStorage.setItem('film-v1',JSON.stringify(F));list()}});
+fetch('lovec/kino.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;$('st').textContent='Освежено: '+new Date(d.updated).toLocaleString('de-DE');
+  try{localStorage.setItem('kino-sum',JSON.stringify({n:d.movies.filter(m=>m.sessions.some(x=>x.t.slice(0,10)===ymd(new Date()))).length}))}catch(e){}chips();list()})
+  .catch(()=>{$('hero').innerHTML='<div class="sub" style="margin:0">Не можам да ја вчитам програмата. Пробај пак.</div>'});
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>
