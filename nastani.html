@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 11:00">
+<meta name="appv" content="2026-12-10 12:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Настани и кафани — Скопје</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -89,7 +89,7 @@ function evs(){const today=new Date(),t0=iso(today),wk=iso(new Date(+today+7*864
   try{localStorage.setItem('nastani-sum',JSON.stringify({n:n7}))}catch(e){}}
 /* 🍻 кафани */
 /* вградени кафани што ги нема на мапата (мапата ги бара по име) */
-const EXTRA=[{n:'Јужна пруга',area:'Скопје',q:'Јужна пруга кафана Скопје'}];
+const EXTRA=[];
 const DY=['Su','Mo','Tu','We','Th','Fr','Sa'];
 function hours(oh,now){ // враќа {open, until} или null ако не знам
   if(!oh)return null;const rules=[];
