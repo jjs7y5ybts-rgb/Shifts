@@ -410,7 +410,10 @@ def main():
     hits = [o for o in offers if o['disc'] >= MAIL_PCT and o['k'] not in mailed and (not o['checkIn'] or o['checkIn'] >= now.date().isoformat())]
     if hits:
         try:
-            if send_mail(hits[:25]):
+            from notify import push
+            ok = push('lovec', f'🎯 {len(hits)} понуди со голем попуст' if len(hits) > 1 else f"🎯 −{hits[0]['disc']:.0f}% {hits[0]['hotel']}",
+                      '\n'.join(f"−{o['disc']:.0f}% {o['hotel']} · {o['price']} € · {o['agency']}" for o in hits[:6]), 'lovec.html')
+            if send_mail(hits[:25]) or ok:
                 for o in hits[:25]:
                     mailed[o['k']] = now.isoformat()[:16]
         except Exception as e:

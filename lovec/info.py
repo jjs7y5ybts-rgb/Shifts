@@ -27,6 +27,7 @@ from email.mime.text import MIMEText
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from scan import UA, DELAY, robots  # noqa: E402
+from notify import push, flush  # noqa: E402
 
 EUR_MKD = 61.5          # фиксен курс (НБРМ го држи околу 61,5)
 OZ = 31.1034768         # грамови во тројанска унца
@@ -128,6 +129,7 @@ def fuel(now):
                 if lines:
                     mail('⛽ Нови цени на гориво', 'Регулаторната комисија ги смени цените:\n\n' + '\n'.join(lines)
                          + '\n\nИзвор: https://www.erc.org.mk/')
+                    push('fuel', '⛽ Нови цени на гориво', '\n'.join(lines), 'gorivo.html')
         data.update(st='✅ ок', names={k: n for k, n, _ in FUELS}, units=units, now=p, hist=hist[-60:])
     except Exception as e:
         data['st'] = '❌ ' + str(e)[:80]
@@ -196,6 +198,8 @@ def money(now):
             new.append({'k': k, 'sym': sym, 'name': nm, 'd': d1, 'v': v1, 'ch': round(ch, 2), 'why': why})
     if new:
         unit = lambda a: 'ден/грам' if a['sym'] in ('XAU', 'XAG') else 'ден'
+        push('money', '💶 ' + ', '.join(a['name'] for a in new),
+             '\n'.join(f"{a['name']}: {a['v']:.2f} {'ден/г' if a['sym'] in ('XAU', 'XAG') else 'ден'} — {a['why']}" for a in new), 'pari.html')
         mail('💶 Необично движење: ' + ', '.join(a['name'] for a in new),
              '\n'.join(f"{a['name']}: {a['v']:.2f} {unit(a)} — {a['why']}" for a in new)
              + '\n\nОва е само информација, не совет за купување или продавање.')
@@ -457,7 +461,9 @@ def watch(now):
                 hits.append((q, mx, o, k))
     if hits:
         body = '\n'.join(f"„{q}“" + (f" (до {mx:g} ден)" if mx else '') + f": {o['name']} — {o['price']:g} ден · {o['store']}\n   {o['url']}" for q, mx, o, k in hits[:30])
-        if mail(f'🔔 Следи производ: {len(hits)} по твојата цена', 'Најдов производи по цената што ја сакаш:\n\n' + body):
+        short = '\n'.join(f"{o['name'][:50]} — {o['price']:g} ден · {o['store']}" for q, mx, o, k in hits[:6]) + (f'\n… и уште {len(hits) - 6}' if len(hits) > 6 else '')
+        ok = push('watch', f'🔔 {len(hits)} по твојата цена' if len(hits) > 1 else f"🔔 {hits[0][2]['name'][:60]}", short, 'popusti.html#watch')
+        if mail(f'🔔 Следи производ: {len(hits)} по твојата цена', 'Најдов производи по цената што ја сакаш:\n\n' + body) or ok:
             for *_, k in hits[:30]:
                 mailed[k] = now.isoformat()[:16]
     keep = {w['file'] for w in ws}
@@ -773,6 +779,7 @@ def main():
                 fn(now)
             except Exception as e:
                 print(name, 'грешка:', e, file=sys.stderr)
+    flush()
 
 
 if __name__ == '__main__':
