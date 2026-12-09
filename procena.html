@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-09 10:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проценка на оглас — дали е под пазарна цена</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+:root{--ac:#2b8a3e}
+.hero{background:#495057;transition:background .25s}
+.hero.good{background:#2b8a3e}.hero.ok{background:#b07d00}.hero.bad{background:#c92a2a}
+.hero .row2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:14px;opacity:.95}
+.hero .tag{display:inline-block;background:rgba(255,255,255,.2);border-radius:99px;padding:4px 12px;font-weight:700;font-size:15px;margin-bottom:8px}
+.paste{display:flex;gap:8px;margin-top:10px}.paste .btn{margin:0;flex:none;width:auto;padding:0 16px}
+.it{background:var(--card);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;border:1px solid light-dark(#eceef1,#25282e)}
+.it small{display:block;color:var(--mut);font-size:13px}.it .v{font-weight:700;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.it .v small{font-weight:500}
+.d{font-weight:700;font-size:13px;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.d.good{background:var(--okb);color:var(--ok)}.d.ok{background:var(--warnb);color:var(--warn)}.d.bad{background:var(--nob);color:var(--no)}
+.empty{color:var(--mut);text-align:center;padding:22px 10px;line-height:1.5}
+.src{display:flex;gap:6px;flex-wrap:wrap}
+a.lk{color:var(--ac)}
+.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Проценка на оглас</h1>
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-t="chk">🔍 Провери</button>
+  <button role="tab" aria-selected="false" data-t="deal">🟢 Под цена</button>
+  <button role="tab" aria-selected="false" data-t="all">📋 Сите огласи</button>
+</div>
+
+<section id="chk" role="tabpanel">
+  <div class="hero" id="hero"></div>
+  <div class="card">
+    <b>Брзо: залепи го насловот од огласот</b>
+    <div class="paste"><input id="pt" placeholder="пр. VW Golf 7 1.6 TDI 2016 185.000 km 9.500€" autocomplete="off"><button class="btn sec" id="pb">Пополни</button></div>
+    <p class="hint">Ги препознава марката, годината, километрите и цената. Провери дали е точно.</p>
+  </div>
+  <div class="card">
+    <div class="g2">
+      <label class="f">Марка<input id="mk" list="mkl" placeholder="VW" autocomplete="off"></label>
+      <label class="f">Модел<input id="md" list="mdl" placeholder="Golf 7" autocomplete="off"></label>
+    </div>
+    <div class="g3" style="margin-top:10px">
+      <label class="f">Година<input id="yr" inputmode="numeric" placeholder="2016"></label>
+      <label class="f">Км<input id="km" inputmode="numeric" placeholder="185000"></label>
+      <label class="f">Цена €<input id="pr" inputmode="numeric" placeholder="9500"></label>
+    </div>
+    <div class="g2" style="margin-top:10px">
+      <label class="f">Гориво<select id="fu"><option value="">—</option><option>Дизел</option><option>Бензин</option><option>Бензин/Гас</option><option>Хибрид</option><option>Електрика</option></select></label>
+      <label class="f">Менувач<select id="gb"><option value="">—</option><option>Рачен</option><option>Автомат</option></select></label>
+    </div>
+    <label class="f" style="margin-top:10px">Од каде<div class="src" id="src"></div></label>
+    <label class="f" style="margin-top:10px">Линк (не мора)<input id="url" type="url" placeholder="https://www.pazar3.mk/oglas/…" autocomplete="off"></label>
+    <button class="btn" id="sv">💾 Зачувај во мојата база</button>
+    <button class="btn sec" id="cl">Исчисти</button>
+    <p class="hint">Секој зачуван оглас ја прави проценката поточна. Зачувувај ги и обичните, не само евтините.</p>
+  </div>
+  <details><summary>⚙️ Поставки</summary>
+    <label class="f">Колку под пазарот е „добра цена“? (%)<input id="thr" inputmode="numeric"></label>
+    <label class="f" style="margin-top:10px">Користи огласи од последните (месеци)<input id="age" inputmode="numeric"></label>
+    <p class="hint">Пазарната цена е средна цена од слични огласи (иста марка и модел, гориво, ±2 години), приближно прилагодена за разликата во годината и километрите.</p>
+  </details>
+</section>
+
+<section id="deal" role="tabpanel" hidden>
+  <p class="hint" id="dh"></p>
+  <div class="list" id="dl"></div>
+</section>
+
+<section id="all" role="tabpanel" hidden>
+  <input type="search" id="q" placeholder="🔍 Барај марка, модел, година…" autocomplete="off">
+  <div class="kpis" id="kp"></div>
+  <div class="list" id="al"></div>
+</section>
+<datalist id="mkl"></datalist><datalist id="mdl"></datalist>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='procena-v1';
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+D=Object.assign({ads:[],thr:10,age:12,src:'Пазар3'},D||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const MAKES=['Alfa Romeo','Audi','BMW','Chevrolet','Citroen','Dacia','Fiat','Ford','Honda','Hyundai','Jeep','Kia','Land Rover','Mazda','Mercedes','Mini','Mitsubishi','Nissan','Opel','Peugeot','Porsche','Renault','Seat','Skoda','Smart','Subaru','Suzuki','Tesla','Toyota','Volvo','VW'];
+const ALIAS={'volkswagen':'VW','vw':'VW','фолксваген':'VW','mercedes-benz':'Mercedes','mercedes benz':'Mercedes','мерцедес':'Mercedes','бмв':'BMW','ауди':'Audi','опел':'Opel','шкода':'Skoda','škoda':'Skoda','пежо':'Peugeot','рено':'Renault','форд':'Ford','фиат':'Fiat','тојота':'Toyota','хјундаи':'Hyundai','киа':'Kia','ситроен':'Citroen','дачиа':'Dacia','сеат':'Seat','мазда':'Mazda','нисан':'Nissan'};
+const SRC=['Пазар3','Реклама5','Друго'];
+const num=v=>{const n=parseFloat(String(v??'').replace(/[^\d.,]/g,'').replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.'));return isFinite(n)?n:null};
+const eur=n=>n==null?'—':Math.round(n).toLocaleString('mk-MK').replace(/,/g,'.')+' €';
+const kmf=n=>n==null?'':Math.round(n/1000)+' илј. км';
+const norm=s=>String(s||'').toLowerCase().trim();
+const mkey=s=>{const m=norm(s);return ALIAS[m]?norm(ALIAS[m]):m};
+const md1=s=>norm(s).split(/[\s\-\/]+/)[0]||'';
+const yrNow=new Date().getFullYear();
+const fresh=a=>!D.age||(Date.now()-new Date(a.date))/864e5<=D.age*30.5;
+
+/* Пазарна цена: слични огласи, прилагодени кон годината и км на дадениот */
+function market(t,skipId){
+  if(!t.mk||!t.md||!t.yr)return null;
+  let pool=D.ads.filter(a=>a.id!==skipId&&fresh(a)&&mkey(a.mk)===mkey(t.mk)&&md1(a.md)===md1(t.md)&&a.yr&&a.price);
+  let fuelNote=false;
+  if(t.fu){const f=pool.filter(a=>!a.fu||a.fu===t.fu);if(f.length>=3||f.length===pool.length)pool=f;else fuelNote=true}
+  let near=pool.filter(a=>Math.abs(a.yr-t.yr)<=1);if(near.length<3)near=pool.filter(a=>Math.abs(a.yr-t.yr)<=2);
+  if(!near.length)return{n:0};
+  const adj=near.map(a=>{let p=a.price*Math.pow(1.08,t.yr-a.yr);
+    if(a.km!=null&&t.km!=null){const f=Math.max(-.2,Math.min(.2,(a.km-t.km)/10000*.015));p*=1+f}
+    if(t.gb&&a.gb&&t.gb!==a.gb)p*=t.gb==='Автомат'?1.07:1/1.07;return p}).sort((x,y)=>x-y);
+  const m=adj.length%2?adj[(adj.length-1)/2]:(adj[adj.length/2-1]+adj[adj.length/2])/2;
+  return{n:adj.length,med:m,lo:adj[0],hi:adj[adj.length-1],fuelNote}}
+const verdict=(p,m)=>{const d=(p-m)/m*100;return{d,c:d<=-D.thr?'good':d>=D.thr?'bad':'ok'}};
+const vtxt={good:'🟢 Под пазарна цена',ok:'🟡 Нормална цена',bad:'🔴 Скапо'};
+const pct=d=>(d>0?'+':'−')+Math.abs(Math.round(d))+'%';
+const title=a=>[a.mk,a.md].filter(Boolean).join(' ');
+
+/* форма */
+const F=['mk','md','yr','km','pr','fu','gb','url'];
+const cur=()=>({mk:$('mk').value.trim(),md:$('md').value.trim(),yr:num($('yr').value),km:num($('km').value),price:num($('pr').value),fu:$('fu').value,gb:$('gb').value,url:$('url').value.trim(),src:D.src});
+function hero(){const t=cur(),h=$('hero');h.className='hero';
+  if(!t.mk||!t.md||!t.yr){h.innerHTML='<div class="sub" style="margin:0">Внеси марка, модел и година на огласот што го гледаш</div><div class="big" style="margin-top:8px">?</div><div class="sub">'+(D.ads.length?'Во базата имаш '+D.ads.length+' огласи.':'Базата е празна. Секој оглас што ќе го зачуваш служи за споредба.')+'</div>';return}
+  const m=market(t);
+  if(!m||!m.n){h.innerHTML='<span class="tag">Нема споредба</span><div class="sub">Немаш зачувано сличен '+esc(title(t))+' ('+t.yr+' ±2). Зачувај го овој и уште неколку, па ќе има проценка.</div>';return}
+  let top='<div class="sub" style="margin:0">Пазарна цена (средно од '+m.n+' '+(m.n===1?'оглас':'огласи')+')</div><div class="big" style="margin-top:6px">'+eur(m.med)+'</div>';
+  let rest='<div class="row2"><span>Опсег: '+eur(m.lo)+' – '+eur(m.hi)+'</span>'+(m.n<3?'<span>⚠️ малку податоци</span>':'')+(m.fuelNote?'<span>⚠️ споредено и со друго гориво</span>':'')+'</div>';
+  if(t.price){const v=verdict(t.price,m.med);h.classList.add(v.c);
+    top='<span class="tag">'+vtxt[v.c]+' '+pct(v.d)+'</span>'+top+'<div class="sub">Овој оглас: <b>'+eur(t.price)+'</b> · '+(v.d<0?'поевтин за '+eur(m.med-t.price):'поскап за '+eur(t.price-m.med))+'</div>'}
+  h.innerHTML=top+rest}
+F.forEach(k=>$(k).addEventListener('input',()=>{hero();if(k==='mk')mdl()}));
+function mdl(){const k=mkey($('mk').value);$('mdl').innerHTML=[...new Set(D.ads.filter(a=>mkey(a.mk)===k).map(a=>a.md))].map(x=>'<option value="'+esc(x)+'">').join('')}
+function lists(){$('mkl').innerHTML=[...new Set(MAKES.concat(D.ads.map(a=>a.mk)))].sort().map(x=>'<option value="'+esc(x)+'">').join('');mdl()}
+function srcs(){$('src').innerHTML=SRC.map(s=>'<button type="button" class="chip" aria-pressed="'+(D.src===s)+'" style="'+(D.src===s?'background:var(--ac);color:#fff;border-color:var(--ac)':'')+'" data-s="'+s+'">'+s+'</button>').join('')}
+$('src').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;D.src=b.dataset.s;save();srcs()};
+
+/* залепи наслов */
+$('pb').onclick=()=>{const s=$('pt').value;if(!s.trim())return;let r=s;
+  const lw=norm(s);let mk=MAKES.find(m=>new RegExp('(^|[^a-zа-ш])'+norm(m).replace(/ /g,'[ -]')+'($|[^a-zа-ш])','i').test(lw));
+  if(!mk){const a=Object.keys(ALIAS).find(k=>lw.includes(k));if(a)mk=ALIAS[a]}
+  if(!mk){const a=[...new Set(D.ads.map(x=>x.mk))].find(m=>lw.includes(norm(m)));if(a)mk=a}
+  const pm=s.match(/(?<!\d)(\d{1,3}(?:[.,\s]\d{3})+|\d+)\s*(€|eur|евр|евра|euro)/i)||s.match(/(€)\s*(?<!\d)(\d{1,3}(?:[.,\s]\d{3})+|\d+)/i);
+  let price=null;if(pm){price=num(pm[1]==='€'?pm[2]:pm[1]);r=r.replace(pm[0],' ')}
+  const km=r.match(/(?<!\d)(\d{1,3}(?:[.,\s]\d{3})+|\d+)\s*(000\s*)?(km|км)/i);let kmv=null;if(km){kmv=num(km[1]);if(km[2]||kmv<1000)kmv*=1000;r=r.replace(km[0],' ')}
+  const y=r.match(/\b(19[89]\d|20[0-3]\d)\b/);
+  if(mk)$('mk').value=mk;
+  if(mk){let rest=r;const re=new RegExp(norm(mk).replace(/ /g,'[ -]'),'i');rest=rest.replace(re,' ');Object.keys(ALIAS).forEach(k=>{if(ALIAS[k]===mk)rest=rest.replace(new RegExp(k,'i'),' ')});
+    if(y)rest=rest.replace(y[0],' ');rest=rest.replace(/\b(дизел|бензин|diesel|benzin|tdi|hdi|dci|cdi|cdti|tdci|automatic|автомат)\b/ig,m=>/tdi|hdi|dci|cdi|cdti|tdci/i.test(m)?m:' ').replace(/[,|·]+/g,' ').replace(/\s+/g,' ').trim();
+    if(rest)$('md').value=rest.split(' ').slice(0,4).join(' ')}
+  if(y)$('yr').value=y[0];if(kmv)$('km').value=Math.round(kmv);if(price)$('pr').value=Math.round(price);
+  if(/дизел|diesel|tdi|hdi|dci|cdi|crdi|tdci|cdti|\bd\b/i.test(s))$('fu').value='Дизел';else if(/бензин|benzin|tsi|tfsi|petrol/i.test(s))$('fu').value='Бензин';else if(/хибрид|hybrid/i.test(s))$('fu').value='Хибрид';
+  if(/автомат|automatic|dsg|\bat\b/i.test(s))$('gb').value='Автомат';
+  mdl();hero()};
+
+$('sv').onclick=()=>{const t=cur();
+  if(!t.mk||!t.md||!t.yr||!t.price){alert('Потребни се барем марка, модел, година и цена.');return}
+  if(t.yr<1970||t.yr>yrNow+1){alert('Провери ја годината.');return}
+  D.ads.unshift(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),date:new Date().toISOString()},t));save();lists();
+  const keep={mk:$('mk').value,md:$('md').value};$('cl').click();$('mk').value=keep.mk;$('md').value=keep.md;mdl();hero();
+  toast('Зачувано ✓ ('+D.ads.length+' во базата)')};
+$('cl').onclick=()=>{F.forEach(k=>$(k).value='');$('pt').value='';hero()};
+function toast(t){const e=document.createElement('div');e.className='alert ok';e.textContent=t;e.style.cssText='position:fixed;left:16px;right:16px;bottom:20px;max-width:640px;margin:auto;z-index:9;background:var(--okb)';document.body.appendChild(e);setTimeout(()=>e.remove(),1800)}
+
+/* поставки */
+$('thr').value=D.thr;$('age').value=D.age;
+$('thr').oninput=()=>{const v=num($('thr').value);if(v>0&&v<90){D.thr=v;save();hero()}};
+$('age').oninput=()=>{const v=num($('age').value);if(v>=1&&v<=120){D.age=v;save();hero()}};
+
+/* листи */
+function row(a,m){const v=m&&m.n?verdict(a.price,m.med):null;
+  return'<div class="it"><div><b>'+esc(title(a))+' '+a.yr+'</b><small>'+[kmf(a.km),a.fu,a.gb,a.src,(d=>d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear())(new Date(a.date))].filter(Boolean).map(esc).join(' · ')+(a.url?' · <a class="lk" href="'+esc(a.url)+'" target="_blank" rel="noopener">отвори ↗</a>':'')+'</small></div>'+
+  '<div class="v">'+eur(a.price)+(v?'<small><span class="d '+v.c+'">'+pct(v.d)+'</span></small>':'<small style="color:var(--mut)">нема споредба</small>')+'</div><button class="x" data-x="'+a.id+'" aria-label="Избриши">✕</button></div>'}
+function deals(){const L=D.ads.filter(fresh).map(a=>({a,m:market(a,a.id)})).filter(x=>x.m&&x.m.n>=2&&verdict(x.a.price,x.m.med).c==='good').sort((x,y)=>verdict(x.a.price,x.m.med).d-verdict(y.a.price,y.m.med).d);
+  $('dh').textContent='Зачувани огласи што се '+D.thr+'% или повеќе под пазарната цена (споредени со останатите во базата).';
+  $('dl').innerHTML=L.length?L.map(x=>row(x.a,x.m)).join(''):'<div class="empty">Уште нема огласи под цена.<br>Зачувувај огласи во „Провери“: кога ќе има доволно слични, тука ќе ги гледаш евтините.</div>'}
+function all(){const q=norm($('q').value).split(/\s+/).filter(Boolean);
+  const L=D.ads.filter(a=>{const s=norm([a.mk,a.md,a.yr,a.fu,a.gb,a.src].join(' '));return q.every(w=>s.includes(w))});
+  const models=new Set(D.ads.map(a=>mkey(a.mk)+'|'+md1(a.md))).size;
+  $('kp').innerHTML='<div class="kpi">Огласи<b>'+D.ads.length+'</b></div><div class="kpi">Модели<b>'+models+'</b></div><div class="kpi">Последни '+D.age+' мес.<b>'+D.ads.filter(fresh).length+'</b></div>';
+  $('al').innerHTML=L.length?L.map(a=>row(a,market(a,a.id))).join(''):'<div class="empty">'+(D.ads.length?'Ништо не одговара на пребарувањето.':'Базата е празна.')+'</div>'}
+$('q').oninput=all;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const a=D.ads.find(x=>x.id===b.dataset.x);
+  if(a&&confirm('Да го избришам '+title(a)+' '+a.yr+' ('+eur(a.price)+')?')){D.ads=D.ads.filter(x=>x!==a);save();lists();deals();all();hero()}});
+
+/* табови */
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==b.dataset.t);
+  if(b.dataset.t==='deal')deals();if(b.dataset.t==='all')all()};
+srcs();lists();hero();
+}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>
