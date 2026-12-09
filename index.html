@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-09 18:00">
+<meta name="appv" content="2026-12-09 20:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -440,6 +440,17 @@ try{localStorage.removeItem('karticki-v1')}catch(e){}
     add('💰','budzet.html',Z.free<0?'<b class="no">Во минус си '+den(-Z.free)+'</b>':'<b>Остануваат '+den(Z.free)+'</b>',Z.free>0?'околу '+den(Z.free/left)+' на ден, '+left+(left===1?' ден':' дена')+' до крајот на месецот':'овој месец')}}catch(e){}
   try{const K=JSON.parse(localStorage.getItem('park-v1'));if(K&&K.cur&&K.cur.until){const mm=Math.ceil((K.cur.until-Date.now())/60000);if(mm<=30)add('🅿️','parking.html',mm>0?'<b class="wr">Паркингот истекува</b> за '+mm+' мин':'<b class="no">Платениот паркинг истече</b>','')}}catch(e){}
   $('today').innerHTML=L.join('')+(L.length<=1?'<div class="ok">Ништо друго итно денес ✓</div>':'')}
+/* воздух во картичката Денес */
+(async()=>{try{let lo={lat:42.061,lon:21.409,n:'Горно Оризари'};try{const V=JSON.parse(localStorage.getItem('vozduh-v1'));if(V&&V.loc&&!/Моја|📍/.test(V.loc.n))lo={...V.loc,n:V.loc.n.replace('🏠 ','')}}catch(e){}
+  const P=await (await fetch('lovec/vozduh.json?'+Math.floor(Date.now()/6e5))).json(),B={pm25:[0,10,20,25,50,75],pm10:[0,20,40,50,100,150]};
+  const sub=(k,v)=>{if(v==null)return 0;const b=B[k];for(let i=1;i<6;i++)if(v<b[i])return (i-1)*20+20*(v-b[i-1])/(b[i]-b[i-1]);return 100+(v-b[5])/b[5]*50};
+  const N=(P.s||[]).filter(x=>(x.pm10!=null||x.pm25!=null)&&Math.hypot((x.la-lo.lat)*111,(x.lo-lo.lon)*83)<3&&Date.now()-new Date(x.t+'Z')<6*36e5);if(!N.length)return;
+  const av=k=>{const v=N.map(x=>x[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null},i=Math.round(Math.max(sub('pm25',av('pm25')),sub('pm10',av('pm10'))));
+  const c=i<20?0:i<40?1:i<60?2:i<80?3:i<100?4:5,lab=['Добар','Прифатлив','Умерен','Лош','Многу лош','Екстремно лош'][c],col=['#0ca678','#37b24d','#f59f00','#e8590c','#c92a2a','#862e9c'][c];
+  const t=$('today');if(!t||t.hidden)return;const ok=t.querySelector('.ok');
+  const h='<a href="vozduh.html"><span class="i" style="background:'+col+';color:#fff;font-size:13px;font-weight:800">'+i+'</span><span class="x"><b style="color:'+col+'">Воздух: '+lab.toLowerCase()+'</b><small>индекс '+i+' · '+lo.n+(c>=3?' · затвори прозорци':'')+'</small></span><span class="ch">›</span></a>';
+  const f=t.querySelector('a');if(f)f.insertAdjacentHTML('afterend',h);else t.insertAdjacentHTML('afterbegin',h);
+  if(ok&&t.querySelectorAll('a').length>2)ok.remove()}catch(e){}})();
 /* верзија и освежување */
 $('ver').textContent='Верзија: '+((document.querySelector('meta[name=appv]')||{}).content||'—');
 $('upd').onclick=async()=>{$('upd').textContent='Се освежува…';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
