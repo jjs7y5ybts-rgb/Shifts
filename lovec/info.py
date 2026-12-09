@@ -294,7 +294,7 @@ def tinex():
                     h = subprocess.run(['curl', '-sfL', '-m', '60', '-A', UA, u], capture_output=True, text=True, timeout=90, check=True).stdout
                 break
             except Exception:
-                time.sleep(10 * (t + 1))
+                time.sleep((30, 90, 180)[t])   # серверот бара пауза — чекам подолго
         if h is None:
             if out:
                 return out, f'⚠️ {len(out)} производи (прочитани {pg - 1} од {last} страници)'
@@ -309,7 +309,7 @@ def tinex():
                     out.append(o)
         if pg >= last:
             break
-        time.sleep(DELAY)
+        time.sleep(DELAY * 2)    # побавно: нивниот сервер прекинува при брзо читање
     return out, f'✅ {len(out)} производи на акција (Карпош 3)'
 
 
