@@ -35,11 +35,10 @@ for (const u of await pagesToRead()) {
     // секоја цена во „ден“ → најблиската „картичка“ околу неа што има линк до производ
     const cards = await page.evaluate(() => {
       const out = [], seen = new Set();
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      let n;
-      while ((n = walker.nextNode())) {
-        if (!/\d\s*ден/.test(n.textContent)) continue;
-        let el = n.parentElement;
+      // елементи чиј текст е само цена, пр. „29.999 ден“ (и кога бројот и „ден“ се во посебни делови)
+      const priceEls = [...document.querySelectorAll('body *')].filter(e => e.children.length <= 3 && /^\s*\d{1,3}(?:[.,\s]\d{3})*\s*(?:ден|МКД|MKD)\.?\s*$/i.test(e.innerText || ''));
+      for (const pe of priceEls) {
+        let el = pe.parentElement;
         for (let i = 0; i < 8 && el; i++, el = el.parentElement) {
           const a = el.querySelector('a[href]') || el.closest('a[href]');
           const t = el.innerText || '';
@@ -52,7 +51,7 @@ for (const u of await pagesToRead()) {
       return out;
     });
     for (const c of cards) {
-      const ps = [...new Set([...c.text.matchAll(/(\d{1,3}(?:[.,]\d{3})+|\d{3,7})\s*ден/g)].map(m => parseInt(m[1].replace(/[.,]/g, ''), 10)))].filter(x => x >= 50);
+      const ps = [...new Set([...c.text.matchAll(/(\d{1,3}(?:[.,\s]\d{3})+|\d{3,7})\s*(?:ден|МКД|MKD)/gi)].map(m => parseInt(m[1].replace(/[.,]/g, ''), 10)))].filter(x => x >= 50);
       if (!ps.length || ps.length > 3) continue;
       const lines = c.text.split('\n').map(s => s.trim()).filter(s => s.length > 8 && !/ден|%|рати|кошничка|цена|залиха/i.test(s));
       const name = (lines.sort((a, b) => b.length - a.length)[0] || c.alt || '').slice(0, 120);
@@ -63,7 +62,9 @@ for (const u of await pagesToRead()) {
     }
     ok++;
     const body = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 160));
-    debug.push({ u, cards: cards.length, sample: cards.slice(0, 2).map(c => c.text.replace(/\s+/g, ' ').slice(0, 160)) });
+    const txt = await page.evaluate(() => document.body.innerText);
+    const di = txt.search(/ден|МКД/i);
+    debug.push({ u, cards: cards.length, denCount: (txt.match(/ден/g) || []).length, around: di >= 0 ? txt.slice(Math.max(0, di - 120), di + 40).replace(/\s+/g, ' ') : txt.slice(0, 200).replace(/\s+/g, ' '), sample: cards.slice(0, 2).map(c => c.text.replace(/\s+/g, ' ').slice(0, 160)) });
     console.error('setec', u, cards.length, '|', body);
   } catch (e) { err = e.message.slice(0, 80); console.error('setec', u, err); }
   await sleep(3000);
