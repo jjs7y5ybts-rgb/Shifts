@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-09 20:00">
+<meta name="appv" content="2026-12-09 20:15">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -448,7 +448,7 @@ try{localStorage.removeItem('karticki-v1')}catch(e){}
   const av=k=>{const v=N.map(x=>x[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null},i=Math.round(Math.max(sub('pm25',av('pm25')),sub('pm10',av('pm10'))));
   const c=i<20?0:i<40?1:i<60?2:i<80?3:i<100?4:5,lab=['Добар','Прифатлив','Умерен','Лош','Многу лош','Екстремно лош'][c],col=['#0ca678','#37b24d','#f59f00','#e8590c','#c92a2a','#862e9c'][c];
   const t=$('today');if(!t||t.hidden)return;const ok=t.querySelector('.ok');
-  const h='<a href="vozduh.html"><span class="i" style="background:'+col+';color:#fff;font-size:13px;font-weight:800">'+i+'</span><span class="x"><b style="color:'+col+'">Воздух: '+lab.toLowerCase()+'</b><small>индекс '+i+' · '+lo.n+(c>=3?' · затвори прозорци':'')+'</small></span><span class="ch">›</span></a>';
+  const h='<a href="vozduh.html"><span class="i" style="background:'+col+';color:#fff;font-size:13px;font-weight:800">'+i+'</span><span class="x"><b style="color:'+col+'">Воздух: '+lab.toLowerCase()+'</b></span><span class="ch">›</span></a>';
   const f=t.querySelector('a');if(f)f.insertAdjacentHTML('afterend',h);else t.insertAdjacentHTML('afterbegin',h);
   if(ok&&t.querySelectorAll('a').length>2)ok.remove()}catch(e){}})();
 /* верзија и освежување */
