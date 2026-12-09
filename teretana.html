@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 16:00">
+<meta name="appv" content="2026-12-10 02:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Теретана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -330,7 +330,11 @@ const MEP=idx('2026-11-30');
 /* приближни цени во денари: по kg (g), по L (ml), по парче (ком) или конзерва; секоја може да се смени */
 const DEFP={chk:400,tur:650,min:550,stk:1100,sal:1600,hak:450,trt:500,tun:120,egg:10,mlk:75,yog:80,grk:350,urd:300,kas:600,brd:140,oat:180,ric:120,pas:120,bea:200,pot:40,ban:11,apl:9,tom:18,cuc:30,sld:100,oni:5,pep:150,veg:250,pas2:160,oil:700,pb:600,hon:700,wal:900,why:2000,cre:2500};
 const PU={g:'kg',ml:'L','ком':'ком','конз':'конз.'};
-const price=k=>{const v=(G.shop.pr||{})[k];return v!=null&&v!==''?n(v):DEFP[k]||0};
+let MK={};
+const own=k=>{const v=(G.shop.pr||{})[k];return v!=null&&v!==''};
+const price=k=>own(k)?n(G.shop.pr[k]):MK[k]?MK[k].v:DEFP[k]||0;
+/* цени од ценовниците на маркетите (роботот ги пресметува двапати дневно) */
+fetch('lovec/hrana.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{MK=d.p||{};try{renderShop()}catch(e){}}).catch(()=>{});
 const den=v=>fmt(v)+' ден.';
 const dayMenu=i=>MDAYS[((i-MEP)%7+7)%7];
 function mealTot(mk){const t=[0,0,0,0];MEAL[mk][1].forEach(([k,a])=>{const x=ING[k],g=a*x[3];for(let j=0;j<4;j++)t[j]+=g*x[4+j]/100});return t}
@@ -342,7 +346,7 @@ function shopItems(){const d=G.shop.days,tot={};for(let i=TI;i<TI+d;i++)dayMenu(
   const order=Object.keys(ING).filter(k=>k!=='cre').concat('cre');return order.filter(k=>tot[k]).map(k=>{const x=ING[k],v=tot[k],u=x[2];let q;
     if(u==='ком')q=Math.ceil(v-0.01)+' ком';else if(u==='конз')q=Math.ceil(v-0.01)+' конзерви';else q=fq(v,u);
     const c=(u==='g'||u==='ml')?v/1000*price(k):Math.ceil(v-0.01)*price(k);
-    return{k,pk_:k,sh:x[1],n:x[0],q,c,pu:fmt(price(k))+' ден./'+PU[u],pk:x[8]?Math.ceil(v/x[8]-0.01)+' × '+x[9]:'',note:x[10]}}).concat(G.shop.extra.map((e,i)=>({k:'x'+i+':'+e.n,sh:'Друго',n:e.n,q:e.q||'',c:n(e.p),pu:'',pk:'',note:'',xi:i})))}
+    const m=MK[k]&&!own(k)?MK[k]:null;return{k,pk_:k,sh:x[1],n:x[0],q,c,pu:fmt(price(k))+' ден./'+PU[u],pk:x[8]?Math.ceil(v/x[8]-0.01)+' × '+x[9]:'',note:[x[10],m?'🛒 најевтино: '+m.min.s+' '+fmt(m.min.v)+' ден./'+PU[u]:own(k)?'✏️ твоја цена':''].filter(Boolean).join(' · ')}}).concat(G.shop.extra.map((e,i)=>({k:'x'+i+':'+e.n,sh:'Друго',n:e.n,q:e.q||'',c:n(e.p),pu:'',pk:'',note:'',xi:i})))}
 function renderMenu(){let h='';for(let i=TI;i<TI+G.shop.days;i++){const dm=dayMenu(i),T4=[0,0,0,0];const ts=dm.map(mk=>{const t=mealTot(mk);t.forEach((v,j)=>T4[j]+=v);return t});const[wd,dd]=dayLabel(i),dt=new Date(fromIdx(i)+'T12:00');
     h+='<details class="mday"'+(i===TI?' open':'')+'><summary><b>'+(i===TI?'Денес':['Недела','Понеделник','Вторник','Среда','Четврток','Петок','Сабота'][dt.getDay()])+' '+dd+'.'+(dt.getMonth()+1)+'</b><small>'+fmt(T4[0])+' kcal · '+fmt(T4[1])+' g протеини</small></summary>'+
     dm.map((mk,j)=>'<div class="ml"><div class="h"><b>'+MLAB[j]+': '+esc(MEAL[mk][0])+'</b><span>'+fmt(ts[j][0])+' kcal · '+fmt(ts[j][1])+' g</span></div><p>'+esc(ingTxt(mk))+'</p>'+(i===TI?'<button class="chip" data-ma="'+mk+'">+ во исхрана денес</button>':'')+'</div>').join('')+
@@ -353,7 +357,7 @@ $('sview').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;G.shop.
 function renderShop(){$('sdays').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===G.shop.days));$('sview').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===G.shop.v));$('menuV').hidden=G.shop.v!=='m';$('shopV').hidden=G.shop.v==='m';renderMenu();
   const L=shopItems(),done=L.filter(x=>G.shop.chk[x.k]).length,tot=L.reduce((a,x)=>a+x.c,0),inb=L.filter(x=>G.shop.chk[x.k]).reduce((a,x)=>a+x.c,0);
   $('ssum').textContent=done+' од '+L.length+' во кошничката · вкупно ≈ '+den(Math.round(tot/10)*10);$('sedit').textContent=G.shop.ep?'Готово со цените':'Уреди цени';
-  $('scost').innerHTML='<div class="cost"><span>Вкупно за '+G.shop.days+' дена</span><b class="big">≈ '+den(Math.round(tot/10)*10)+'</b><span>По ден</span><b>≈ '+den(Math.round(tot/G.shop.days/10)*10)+'</b><span>Во кошничката</span><b>≈ '+den(Math.round(inb/10)*10)+'</b><span>Уште за купување</span><b>≈ '+den(Math.round(tot/10)*10-Math.round(inb/10)*10)+'</b></div><p class="hint" style="margin:8px 0 0">Цените се приближни, по количината што ја трошиш (не по цело пакување). Притисни „Уреди цени“ и внеси ги цените од твојот маркет.</p>';
+  $('scost').innerHTML='<div class="cost"><span>Вкупно за '+G.shop.days+' дена</span><b class="big">≈ '+den(Math.round(tot/10)*10)+'</b><span>По ден</span><b>≈ '+den(Math.round(tot/G.shop.days/10)*10)+'</b><span>Во кошничката</span><b>≈ '+den(Math.round(inb/10)*10)+'</b><span>Уште за купување</span><b>≈ '+den(Math.round(tot/10)*10-Math.round(inb/10)*10)+'</b></div><p class="hint" style="margin:8px 0 0">🛒 Цените се просек од ценовниците на маркетите (Веро, Рамстор, КАМ, Тинекс), освежени двапати дневно, по количината што ја трошиш (не по цело пакување). Свежото месо од месарница (мелено, стек, мисирка, пастрмка, ослич) не е во ценовниците, па е приближно. Со „Уреди цени“ внесуваш свои цени.'+(Object.keys(G.shop.pr||{}).some(own)?' <a href="#" id="sclr" style="color:var(--ac)">Врати ги цените од маркетите</a>':'')+'</p>';
   const PS=['chk','tur','min','stk','sal','hak','trt','tun','egg','urd','grk','why','bea','mlk','yog','kas'].map(k=>{const x=ING[k],gp=x[2]==='g'||x[2]==='ml'?price(k)/1000:price(k)/x[3];return{n:x[0],c:gp/(x[5]/100)*100}}).filter(x=>isFinite(x.c)&&x.c>0).sort((a,b)=>a.c-b.c);
   $('sprot').innerHTML=PS.map(x=>'<div class="item"><div class="m"><b>'+esc(x.n)+'</b></div><span class="v">'+den(x.c)+'</span></div>').join('');
   $('shide').textContent=G.shop.hide?'Покажи ги штиклираните':'Скриј ги штиклираните';
@@ -363,6 +367,7 @@ function renderShop(){$('sdays').querySelectorAll('button').forEach(b=>b.setAttr
 $('sdays').onclick=e=>{const b=e.target.closest('[data-v]');if(b){G.shop.days=+b.dataset.v;save();renderShop()}};
 $('slist').addEventListener('change',e=>{if(e.target.dataset.pr){G.shop.pr[e.target.dataset.pr]=n(e.target.value);save();renderShop();return}const k=e.target.dataset.sk;if(k==null)return;if(e.target.checked)G.shop.chk[k]=1;else delete G.shop.chk[k];save();renderShop()});
 $('slist').addEventListener('click',e=>{const b=e.target.closest('[data-xd]');if(b){e.preventDefault();const i=+b.dataset.xd,x=G.shop.extra[i];G.shop.extra.splice(i,1);G.shop.chk={};save();renderShop()}});
+document.addEventListener('click',e=>{if(e.target.id==='sclr'){e.preventDefault();G.shop.pr={};save();renderShop()}});
 $('sedit').onclick=()=>{G.shop.ep=G.shop.ep?0:1;save();renderShop()};
 $('shide').onclick=()=>{G.shop.hide=G.shop.hide?0:1;save();renderShop()};
 $('sreset').onclick=()=>{if(!Object.keys(G.shop.chk).length||confirm('Да се тргнат сите штиклирања?')){G.shop.chk={};save();renderShop()}};

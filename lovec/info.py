@@ -454,10 +454,20 @@ def watch(now):
     print('следи:', len(ws), 'производи,', len(hits), 'нови погодоци', file=sys.stderr)
 
 
+def food(now):
+    import hrana
+    c = load('ceni.json')
+    if not c.get('p'):
+        return
+    r = hrana.prices(c['p'], NAMES)
+    dump('hrana.json', {'updated': c.get('updated'), 'p': r})
+    print('храна:', len(r), 'намирници со маркет цена', file=sys.stderr)
+
+
 def main():
     now = datetime.now(timezone.utc)
-    which = sys.argv[1:] or ['fuel', 'money', 'markets', 'watch']
-    for name, fn in (('fuel', fuel), ('money', money), ('markets', markets), ('watch', watch)):
+    which = sys.argv[1:] or ['fuel', 'money', 'markets', 'food', 'watch']
+    for name, fn in (('fuel', fuel), ('money', money), ('markets', markets), ('food', food), ('watch', watch)):
         if name in which:
             try:
                 fn(now)
