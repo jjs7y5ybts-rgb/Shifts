@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-09 20:45">
+<meta name="appv" content="2026-12-09 21:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -452,6 +452,14 @@ try{localStorage.removeItem('karticki-v1')}catch(e){}
   const h='<a href="vozduh.html"><span class="i" style="background:'+col+';color:#fff;font-size:13px;font-weight:800">'+i+'</span><span class="x"><b style="color:'+col+'">Воздух: '+lab.toLowerCase()+'</b></span><span class="ch">›</span></a>';
   const f=t.querySelector('a');if(f)f.insertAdjacentHTML('afterend',h);else t.insertAdjacentHTML('afterbegin',h);
   if(ok&&t.querySelectorAll('a').length>2)ok.remove()}catch(e){}})();
+/* гориво во картичката Денес: само кога се смениле цените во последните 3 дена */
+(async()=>{try{const G=await (await fetch('lovec/gorivo.json?'+Math.floor(Date.now()/6e5))).json(),H=G.hist||[];if(H.length<2)return;
+  const L=H[H.length-1],O=H[H.length-2];if((Date.now()-new Date(L.d+'T00:00:00'))/864e5>3)return;
+  const f=v=>String(+v.toFixed(2)).replace('.',','),parts=[['bs95','БС-95'],['dizel','Дизел'],['bs98','БС-98']].filter(([k])=>L.p[k]!=null&&O.p[k]!=null&&L.p[k]!==O.p[k]).map(([k,n])=>{const d=L.p[k]-O.p[k];return n+' '+f(L.p[k])+' <b class="'+(d>0?'no':'')+'" style="'+(d<0?'color:#2f9e44':'')+'">('+(d>0?'+':'−')+f(Math.abs(d))+')</b>'});
+  if(!parts.length)return;const t=$('today');if(!t||t.hidden)return;
+  const h='<a href="gorivo.html" data-fuel><span class="i">⛽</span><span class="x"><b>Гориво:</b> '+parts.join(' · ')+'</span><span class="ch">›</span></a>';
+  const w=()=>{const ok=t.querySelector('.ok'),air=t.querySelector('a[href="vozduh.html"]'),f0=t.querySelector('a');(air||f0)?(air||f0).insertAdjacentHTML('afterend',h):t.insertAdjacentHTML('afterbegin',h);if(ok&&t.querySelectorAll('a').length>2)ok.remove()};
+  setTimeout(w,400)}catch(e){}})();
 /* верзија и освежување */
 $('ver').textContent='Верзија: '+((document.querySelector('meta[name=appv]')||{}).content||'—');
 $('upd').onclick=async()=>{$('upd').textContent='Се освежува…';try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
