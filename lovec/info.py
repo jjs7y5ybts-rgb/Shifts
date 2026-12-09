@@ -224,26 +224,26 @@ def sale(store, name, reg, new, cat, kind, period, url):
 
 def vero():
     base, out = 'https://pricelist.vero.com.mk/', []
-    if not robots(base).can_fetch(UA, base + '89_1.html'):
+    if not robots(base).can_fetch(UA, base + '106_1.html'):
         return [], '⛔ robots.txt не дозволува'
-    for i in range(1, 25):      # продавница ВЕРО 1 (Аеродром); акциите се на првите страници
-        h = get(f'{base}89_{i}.html')
+    for i in range(1, 25):      # ВЕРО 8 (Џон Кенеди, Чаир) — најблиску до Бутел; акциите се на првите страници
+        h = get(f'{base}106_{i}.html')
         got = [sale(('vero', 'Веро'), c[0], c[5], c[6], c[4], c[8], c[9], 'https://vero.com.mk/nedelni-promocii/') for c in rows(h)]
         got = [x for x in got if x]
         out += got
-        if not got or f'89_{i + 1}.html' not in h:
+        if not got or f'106_{i + 1}.html' not in h:
             break
         time.sleep(DELAY)
-    return out, f'✅ {len(out)} производи на акција'
+    return out, f'✅ {len(out)} производи на акција (Веро 8, Чаир)'
 
 
 def ramstore():
-    url = 'https://ramstore.com.mk/marketi/ramstore-vardar/'
+    url = 'https://ramstore.com.mk/marketi/ramstore-sever/'   # Рамстор Север (Чаир)
     if not robots('https://ramstore.com.mk/').can_fetch(UA, url):
         return [], '⛔ robots.txt не дозволува'
     h = get(url, timeout=120)
     out = [x for x in (sale(('ramstore', 'Рамстор'), c[0], c[5], c[6], c[3], c[8], c[9], 'https://ramstore.com.mk/akcii/') for c in rows(h)) if x]
-    return out, f'✅ {len(out)} производи на акција'
+    return out, f'✅ {len(out)} производи на акција (Рамстор Север)'
 
 
 def kam():
@@ -253,7 +253,7 @@ def kam():
     req = urllib.request.Request(base + 'ShopsWeb/LoadShopList', data=b'{}', method='POST', headers={
         'User-Agent': UA, 'Accept': 'application/json', 'Content-Type': 'application/json', 'Referer': base + 'ceni-vo-marketi.nspx'})
     shops = json.loads(urllib.request.urlopen(req, timeout=60).read().decode('utf-8'))
-    shop = next((x for x in shops if x['Id'] == 95 and x.get('ShopFiles')), None) or next(x for x in shops if x.get('ShopFiles') and x.get('City') == 'Скопје')
+    shop = next((x for x in shops if x['Id'] == 13 and x.get('ShopFiles')), None) or next(x for x in shops if x.get('ShopFiles') and x.get('City') == 'Скопје')
     time.sleep(DELAY)
     pdf = urllib.request.urlopen(urllib.request.Request(base + shop['ShopFiles'][0]['RelativePath'], headers={'User-Agent': UA}), timeout=120).read()
     with tempfile.NamedTemporaryFile(suffix='.pdf') as f:
@@ -278,39 +278,42 @@ def kam():
     return out, f"✅ {len(out)} производи на акција ({shop['Name']})"
 
 
-def tinex():
-    base, org = 'https://ceni.tinex.mk/', 511       # Тинекс Карпош 3 (има објавен ценовник)
+TINEX_PAGES = 18     # нивниот сервер прекинува по ~20 барања, па читам во делови
+
+
+def tinex(state):
+    """Чита до TINEX_PAGES страници од каде што застанало минатиот пат. Враќа (готови производи или None, статус)."""
+    base, org = 'https://ceni.tinex.mk/', 511       # Тинекс Карпош 3 (единствениот со објавен ценовник)
     if not robots(base).can_fetch(UA, base + 'index.php'):
-        return [], '⛔ robots.txt не дозволува'
-    out, last = [], 1
-    for pg in range(1, 120):
-        h = None
-        for t in range(3):      # повторно пробај ако врската падне
+        return None, '⛔ robots.txt не дозволува'
+    start = state.get('page') or 1
+    part = state.get('items') or [] if start > 1 else []
+    last = state.get('last') or 1
+    pg = start
+    for pg in range(start, start + TINEX_PAGES):
+        u = f'{base}index.php?org={org}&perPage=100&page={pg}'
+        try:
             try:
-                u = f'{base}index.php?org={org}&perPage=100&page={pg}'
-                try:
-                    h = get(u)
-                except Exception:   # некои TLS поставки не се согласуваат со Python — пробај со curl
-                    h = subprocess.run(['curl', '-sfL', '-m', '60', '-A', UA, u], capture_output=True, text=True, timeout=90, check=True).stdout
-                break
-            except Exception:
-                time.sleep((30, 90, 180)[t])   # серверот бара пауза — чекам подолго
-        if h is None:
-            if out:
-                return out, f'⚠️ {len(out)} производи (прочитани {pg - 1} од {last} страници)'
-            raise RuntimeError('не одговара')
-        if pg == 1:
+                h = get(u)
+            except Exception:   # некои TLS поставки не се согласуваат со Python — пробај со curl
+                h = subprocess.run(['curl', '-sfL', '-m', '60', '-A', UA, u], capture_output=True, text=True, timeout=90, check=True).stdout
+        except Exception:
+            state.update(page=pg, items=part, last=last)
+            return None, f'⏳ се чита во делови: {pg - 1} од {last} страници'
+        if pg == 1 or not state.get('last'):
             last = max([int(x) for x in re.findall(r'page=(\d+)', h)] or [1])
         for c in re.finditer(r'<tr[^>]*>(.*?)</tr>', h, re.S):
             r = [H.unescape(re.sub(r'<[^>]+>', ' ', x)).strip() for x in re.findall(r'<td[^>]*>(.*?)</td>', c.group(1), re.S)]
             if len(r) >= 9 and r[6]:
                 o = sale(('tinex', 'Тинекс'), r[0], r[5], r[6].split('Попуст')[0], '', r[7], r[8], 'https://www.tinex.com.mk/akcii')
                 if o:
-                    out.append(o)
+                    part.append(o)
         if pg >= last:
-            break
-        time.sleep(DELAY * 2)    # побавно: нивниот сервер прекинува при брзо читање
-    return out, f'✅ {len(out)} производи на акција (Карпош 3)'
+            state.clear()
+            return part, f'✅ {len(part)} производи на акција (Карпош 3)'
+        time.sleep(DELAY * 2)
+    state.update(page=pg + 1, items=part, last=last)
+    return None, f'⏳ се чита во делови: {pg} од {last} страници'
 
 
 LEAFLETS = [
@@ -327,25 +330,42 @@ LEAFLETS = [
 
 def markets(now):
     old = load('marketi.json')
-    if old.get('updated') and (now - datetime.fromisoformat(old['updated'].replace('Z', '+00:00'))).total_seconds() < MARKET_EVERY_H * 3600:
-        print('маркети: свежо, прескокнувам', file=sys.stderr)
-        return
-    items, status = [], {}
-    for sid, name, fn in (('vero', 'Веро', vero), ('ramstore', 'Рамстор', ramstore), ('kam', 'КАМ', kam), ('tinex', 'Тинекс', tinex)):
+    status = old.get('shops') or {}
+    items = old.get('items') or []
+    fresh = old.get('updated') and (now - datetime.fromisoformat(old['updated'].replace('Z', '+00:00'))).total_seconds() < MARKET_EVERY_H * 3600
+    if not fresh:
+        for sid, name, fn in (('vero', 'Веро', vero), ('ramstore', 'Рамстор', ramstore), ('kam', 'КАМ', kam)):
+            prev = [o for o in items if o['shop'] == sid]
+            try:
+                lst, st = fn()
+            except Exception as e:
+                lst, st = [], '❌ грешка: ' + str(e)[:60]
+            if not lst and prev:      # празно или грешка — ги чувам претходните
+                lst, st = prev, st.replace('✅ 0 производи на акција', '⚠️ страницата беше празна') + ' — прикажани се претходните'
+            status[sid] = {'name': name, 'n': len(lst), 'st': st}
+            items = [o for o in items if o['shop'] != sid] + lst
+            print('маркети', sid, st, file=sys.stderr)
+        status['spar'] = {'name': 'SPAR / Кит-Го', 'n': 0, 'st': 'ℹ️ ценовникот се вчитува со скрипта — само линк до каталогот'}
+    # Тинекс: секое пуштање чита дел, додека не го прочита целиот ценовник
+    tstate = old.get('tinexState') or {}
+    tdone = old.get('tinexDone')
+    if tstate or not tdone or (now - datetime.fromisoformat(tdone.replace('Z', '+00:00'))).total_seconds() > MARKET_EVERY_H * 3600:
         try:
-            lst, st = fn()
+            lst, st = tinex(tstate)
         except Exception as e:
-            lst, st = [], '❌ грешка: ' + str(e)[:60]
-            prev = [o for o in old.get('items') or [] if o['shop'] == sid]
-            if prev:
-                lst, st = prev, st + ' — прикажани се претходните'
-        status[sid] = {'name': name, 'n': len(lst), 'st': st}
-        items += lst
-        print('маркети', sid, st, file=sys.stderr)
-    for sid, name, why in (('spar', 'SPAR / Кит-Го', 'ценовникот се вчитува со скрипта — само линк до каталогот'),):
-        status[sid] = {'name': name, 'n': 0, 'st': 'ℹ️ ' + why}
+            lst, st = None, '❌ грешка: ' + str(e)[:60]
+        if lst is not None:
+            items = [o for o in items if o['shop'] != 'tinex'] + lst
+            tdone = now.isoformat()[:16] + 'Z'
+        else:
+            n = len([o for o in items if o['shop'] == 'tinex'])
+            if n:
+                st += f' (прикажани се {n} од претходно)'
+        status['tinex'] = {'name': 'Тинекс', 'n': len([o for o in items if o['shop'] == 'tinex']), 'st': st}
+        print('маркети tinex', st, file=sys.stderr)
     items.sort(key=lambda o: -o['disc'])
-    dump('marketi.json', {'updated': now.isoformat()[:16] + 'Z', 'shops': status, 'items': items, 'leaflets': LEAFLETS})
+    dump('marketi.json', {'updated': now.isoformat()[:16] + 'Z' if not fresh else old['updated'], 'shops': status, 'items': items,
+                          'leaflets': LEAFLETS, 'tinexState': tstate, 'tinexDone': tdone})
 
 
 # ---------------- 🔔 Следи производ ----------------
