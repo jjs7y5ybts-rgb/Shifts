@@ -38,6 +38,11 @@ def _cfg():
     return c
 
 
+def setting(name, default=None):
+    """Поставка од lovec/notify.json (пр. popustiPct — од колку % попуст да стигне известување)."""
+    return _cfg().get(name, default)
+
+
 def _send(topic, title, msg, page='', tag='', prio=3):
     body = {'topic': topic, 'title': title[:120], 'message': msg[:3500], 'priority': prio, 'click': APP + page}
     if tag:

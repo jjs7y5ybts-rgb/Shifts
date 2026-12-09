@@ -304,12 +304,13 @@ def main():
     hits = [o for o in items if o['disc'] >= MAIL_PCT and o['k'] not in mailed]
     if hits:
         try:
-            from notify import push
-            ok = push('popusti', f'🏷 {len(hits)} големи попусти' if len(hits) > 1 else f"🏷 −{hits[0]['disc']:.0f}% {hits[0]['name'][:50]}",
-                      '\n'.join(f"−{o['disc']:.0f}% {o['name'][:50]} · {o['price']:,} ден · {o['store']}".replace(',', '.') for o in hits[:6]), 'popusti.html')
-            if send_mail(hits[:30]) or ok:
-                for o in hits[:30]:
-                    mailed[o['k']] = now.isoformat()[:16]
+            from notify import push, setting
+            top = [o for o in hits if o['disc'] >= setting('popustiPct', 60)]      # на телефон само големите
+            ok = push('popusti', f'🏷 {len(top)} производи над {setting("popustiPct", 60):g}% попуст' if len(top) > 1 else f"🏷 −{top[0]['disc']:.0f}% {top[0]['name'][:50]}",
+                      '\n'.join(f"−{o['disc']:.0f}% {o['name'][:50]} · {o['price']:,} ден · {o['store']}".replace(',', '.') for o in top[:6]), 'popusti.html') if top else False
+            sent = send_mail(hits[:30])
+            for o in (hits[:30] if sent else top[:30] if ok else []):
+                mailed[o['k']] = now.isoformat()[:16]
         except Exception as e:
             print('мејл грешка:', e, file=sys.stderr)
     json.dump({'updated': now.isoformat()[:16] + 'Z', 'mailPct': MAIL_PCT, 'shops': status, 'items': items,
