@@ -774,10 +774,45 @@ def phones(d):
     print('телефони: додадени', n, '· нови места', len(extra), file=sys.stderr)
 
 
+PULSE = ['skopje', 'bitola', 'tetovo', 'kumanovo', 'ohrid', 'strumica', 'stip', 'veles', 'gostivar', 'kicevo', 'kocani', 'kavadarci', 'prilep', 'struga', 'radovis', 'delcevo']
+
+
+def vozduh(now):
+    """Мерења од сензорите на pulse.eco (отворени податоци) за страницата Воздух."""
+    old = load('vozduh.json')
+    out = []
+    for c in PULSE:
+        try:
+            names = {x['sensorId']: x.get('description') or '' for x in json.loads(get('https://%s.pulse.eco/rest/sensor' % c, 20))}
+            cur = json.loads(get('https://%s.pulse.eco/rest/current' % c, 20))
+        except Exception as e:
+            print('pulse', c, e, file=sys.stderr)
+            out += [x for x in old.get('s', []) if x.get('c') == c]
+            continue
+        by = {}
+        for x in cur:
+            try:
+                t = datetime.fromisoformat(x['stamp'].replace('Z', '+00:00'))
+                if (now - t).total_seconds() > 6 * 3600:
+                    continue
+                la, lo = map(float, x['position'].split(','))
+                v = float(x['value'])
+            except Exception:
+                continue
+            k = by.setdefault(x['sensorId'], {'c': c, 'n': names.get(x['sensorId'], '')[:60], 'la': round(la, 4), 'lo': round(lo, 4), 't': x['stamp'][:16]})
+            k[x['type']] = v
+            k['t'] = max(k['t'], x['stamp'][:16])
+        out += list(by.values())
+        time.sleep(1)
+    if out:
+        dump('vozduh.json', {'upd': now.isoformat(timespec='minutes'), 's': out})
+    print('воздух:', len(out), 'сензори')
+
+
 def main():
     now = datetime.now(timezone.utc)
-    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'events', 'kafani', 'kafici', 'kajak', 'markets', 'food', 'watch']
-    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('events', events), ('kafani', kafani), ('kafici', kafici), ('kajak', kajak), ('markets', markets), ('food', food), ('watch', watch)):
+    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'events', 'kafani', 'kafici', 'kajak', 'markets', 'food', 'watch', 'vozduh']
+    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('events', events), ('kafani', kafani), ('kafici', kafici), ('kajak', kajak), ('markets', markets), ('food', food), ('watch', watch), ('vozduh', vozduh)):
         if name in which:
             try:
                 fn(now)
