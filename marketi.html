@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 09:00">
+<meta name="appv" content="2026-12-09 20:45">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Маркети — акции</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -71,7 +71,7 @@ a.lf{display:flex;justify-content:space-between;align-items:center;text-decorati
   <label class="f">Што бараш<input id="wq" placeholder="пр. кафе паскалин, масло 1л, јајца" autocomplete="off"></label>
   <label class="f" style="margin-top:8px">Највисока цена (ден.)<input id="wm" type="number" inputmode="numeric" placeholder="пр. 60" min="1"></label>
   <button class="btn" id="wa">🔔 Следи</button>
-  <p class="hint">Сите зборови мора да се во името на производот. Листата е иста како во Попусти → Следи производ.</p>
+  <p class="hint">Сите зборови мора да се во името на производот. Листата е иста како во Бела техника → Следи производ.</p>
   <div class="list" id="wl"></div>
 </details>
 <div id="cmp" hidden>
@@ -199,7 +199,7 @@ function tab(c){c=c||'';$('tA').setAttribute('aria-pressed',!c);$('tC').setAttri
   if(c==='c'){loadC();$('cq').focus()}if(c==='k'){bask();loadC().then(bask)}try{sessionStorage.setItem('mk-tab',c)}catch(e){}}
 $('tA').onclick=()=>tab('');$('tC').onclick=()=>tab('c');$('tK').onclick=()=>tab('k');
 {const h=location.hash,t=sessionStorage.getItem('mk-tab');tab(h==='#sporedi'?'c':h==='#koshnicka'?'k':t==='1'?'c':t||'')}
-/* 🔔 следи производ — истите датотеки како во Попусти (lovec/watch/*.txt) */
+/* 🔔 следи производ — истите датотеки како во Бела техника (lovec/watch/*.txt) */
 const REPO=(location.hostname.endsWith('github.io')?location.hostname.split('.')[0]+'/'+(location.pathname.split('/')[1]||'Shifts'):'jjs7y5ybts-rgb/Shifts'),GH='https://github.com/'+REPO;
 const TK=()=>{try{return localStorage.getItem('lovec-gh')||''}catch(e){return''}};
 const api=(path,opt={})=>fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+TK(),Accept:'application/vnd.github+json'}}));

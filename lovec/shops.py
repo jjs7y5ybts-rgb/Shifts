@@ -218,9 +218,9 @@ def send_mail(hits):
         return False
     body = 'Големи попусти во продавниците:\n\n' + '\n'.join(
         f"−{o['disc']:.0f}%  {o['name']}\n   {o['price']:,} ден. (пред: {o['ref']:,} ден.) · {o['store']}\n   {o['url']}\n".replace(',', '.')
-        for o in hits) + '\nСите: отвори „Попусти“ во апликацијата.'
+        for o in hits) + '\nСите: отвори „Бела техника“ во апликацијата.'
     msg = MIMEText(body, 'plain', 'utf-8')
-    msg['Subject'] = f"🏷 Попусти: {len(hits)} производи со над {MAIL_PCT:.0f}% попуст"
+    msg['Subject'] = f"🏷 Бела техника: {len(hits)} производи со над {MAIL_PCT:.0f}% попуст"
     msg['From'], msg['To'] = user, to
     with smtplib.SMTP_SSL(os.environ.get('LOVEC_SMTP_HOST') or 'smtp.gmail.com', 465, context=ssl.create_default_context()) as s:
         s.login(user, pw)

@@ -435,7 +435,7 @@ def watch(now):
     mailed = old.get('mailed') or {}
     pool = []
     for o in load('shops.json').get('items') or []:
-        pool.append(dict(o, src='Попусти', _n=' ' + norm(o['name'] + ' ' + o.get('store', '')) + ' '))
+        pool.append(dict(o, src='Бела техника', _n=' ' + norm(o['name'] + ' ' + o.get('store', '')) + ' '))
     URL = {'vero': 'https://vero.com.mk/', 'ramstore': 'https://ramstore.com.mk/', 'kam': 'https://kam.com.mk/', 'tinex': 'https://www.tinex.com.mk/', 'zito': 'https://zito.com.mk/'}
     for sid, lst in (load('ceni.json').get('p') or {}).items():   # сите цени во маркетите
         for nm, pr, od in lst:
