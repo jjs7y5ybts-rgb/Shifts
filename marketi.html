@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 00:10">
+<meta name="appv" content="2026-12-10 01:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Маркети — акции</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -24,6 +24,17 @@
 .of .pr s{color:var(--mut);font-size:13px}
 .dp{display:inline-block;font-weight:800;font-size:13px;border-radius:99px;padding:2px 9px;background:var(--warnb);color:var(--warn);margin-top:4px}
 .dp.hot{background:#e03131;color:#fff}.dp.mid{background:#fd7e14;color:#fff}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:14px;padding:4px;margin-bottom:12px}
+.tabs2 button{border:0;background:none;padding:10px;border-radius:10px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer}
+.tabs2 button[aria-pressed=true]{background:var(--ac);color:#fff}
+.best{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.best div{background:var(--card);border:1px solid light-dark(#eceef1,#25282e);border-radius:14px;padding:8px 10px;font-size:13px;color:var(--mut)}
+.best div b{display:block;color:var(--ink);font-size:18px}.best div.win{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.cr{background:var(--card);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.cr h3{margin:0;font-size:14.5px;font-weight:600;line-height:1.3}.cr .meta{font-size:12.5px;color:var(--mut)}
+.cr .pr{text-align:right;white-space:nowrap}.cr .pr b{font-size:17px;font-variant-numeric:tabular-nums}.cr .pr s{display:block;font-size:12px;color:var(--mut)}
+.cr.top{border:2px solid var(--ac)}
+.sc{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 7px;color:#fff}
 .empty{color:var(--mut);text-align:center;padding:26px 10px;line-height:1.5}
 a.lf{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--ink)}
 </style>
@@ -32,12 +43,23 @@ a.lf{display:flex;justify-content:space-between;align-items:center;text-decorati
 <div class="wrap">
 <a class="back" href="./">‹ Почетна</a>
 <h1>🛒 Маркети</h1>
+<div class="tabs2"><button id="tA" aria-pressed="true">🏷 Акции</button><button id="tC" aria-pressed="false">⚖️ Спореди цени</button></div>
+<div id="cmp" hidden>
+  <input type="search" id="cq" placeholder="🔍 Пр. кафе јакобс, масло 1л, млеко" autocomplete="off">
+  <div class="flt" id="cs"></div>
+  <p class="hint" id="ch">Пиши производ и ќе ги видиш цените во сите маркети, од најевтино. Цените се од ценовниците што маркетите ги објавуваат.</p>
+  <div class="best" id="cb"></div>
+  <div class="list" id="cl" style="margin-top:10px"></div>
+  <button class="btn sec" id="cm" hidden style="margin-top:12px">Прикажи уште</button>
+</div>
+<div id="sales">
 <div class="hero" id="hero"><div class="sub" style="margin:0">Се вчитува…</div></div>
 <input type="search" id="q" placeholder="🔍 Барај: кафе, детергент, масло…" autocomplete="off" style="margin-top:12px">
 <div class="flt" id="fp"></div>
 <div class="flt" id="fs"></div>
 <div class="list" id="ls"></div>
 <button class="btn sec" id="mo" hidden style="margin-top:12px">Прикажи уште</button>
+</div>
 <h2 style="font-size:17px;margin:18px 0 6px">📰 Летоци</h2>
 <div class="list" id="lf"></div>
 <p class="hint">🔔 Сакаш да те известам кога нешто ќе падне под твоја цена? Додај го во <a href="popusti.html#watch">Попусти → Следи производ</a> — гледа и во маркетите.</p>
@@ -71,6 +93,28 @@ function list(){if(!D)return;const q=norm($('q').value).split(/\s+/).filter(Bool
 document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
   if('p' in b.dataset)S.min=+b.dataset.p;else if('s' in b.dataset)S.shop=b.dataset.s;else return;shown=40;save();chips();list()});
 $('q').oninput=()=>{shown=40;list()};$('mo').onclick=()=>{shown+=40;list()};
+/* ⚖️ споредба на цени — сите цени се вчитуваат дури кога ќе ги побараш */
+const COL={vero:'#e03131',ramstore:'#f08c00',kam:'#1971c2',tinex:'#2f9e44'};
+let C=null,cload=null,cshow=30,coff={};
+function loadC(){if(!cload){$('ch').textContent='Се вчитуваат цените…';cload=fetch('lovec/ceni.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
+  C={shops:d.shops,list:[]};for(const[k,L]of Object.entries(d.p||{}))for(const[n,p,o]of L)C.list.push({k,n,p,o,s:' '+norm(n).replace(/[^a-z0-9]+/g,' ')+' ',u:unit(n,p)});
+  $('cs').innerHTML=Object.entries(d.shops).map(([k,v])=>'<button class="chip" data-cs="'+k+'" aria-pressed="true">'+esc(v.name)+' <small>'+v.n.toLocaleString('de-DE')+'</small></button>').join('');
+  $('ch').textContent='Вчитани '+C.list.length.toLocaleString('de-DE')+' цени. Пиши производ.';cmp()}).catch(()=>{cload=null;$('ch').textContent='Не можам да ги вчитам цените. Пробај пак.'})}return cload}
+function unit(n,p){n=n.toUpperCase().replace(',','.');let m=n.match(/(\d+)\s*[XХ×*]\s*(\d+(?:\.\d+)?)\s*(КГ|KG|ГР|Г|GR|G|МЛ|ML|Л|L)(?![A-ZА-Ш])/)||n.match(/()(\d+(?:\.\d+)?)\s*(КГ|KG|ГР|Г|GR|G|МЛ|ML|Л|L)(?![A-ZА-Ш])/);if(!m)return null;
+  let q=parseFloat(m[2])*(m[1]?+m[1]:1);const u=m[3];if(!q)return null;const kg=/КГ|KG|Л|L/.test(u)&&!/МЛ|ML/.test(u)?q:q/1000;if(kg<0.005||kg>50)return null;return{v:p/kg,l:/Л|L|МЛ|ML/.test(u)?'л':'кг'}}
+function cmp(){if(!C)return;const q=norm($('cq').value).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(w=>w.length>1);
+  if(!q.length){$('cl').innerHTML='';$('cb').innerHTML='';$('cm').hidden=true;return}
+  const L=C.list.filter(o=>!coff[o.k]&&q.every(w=>o.s.includes(' '+w)));
+  const byU=L.filter(o=>o.u).length>=L.length/2;L.sort((a,b)=>byU&&a.u&&b.u?a.u.v-b.u.v:(a.u&&!b.u&&byU?-1:!a.u&&b.u&&byU?1:a.p-b.p));
+  const best={};L.forEach(o=>{if(byU&&!o.u)return;const v=byU?o.u.v:o.p;if(!best[o.k]||v<best[o.k].v)best[o.k]={v,o}});const W=Object.entries(best).sort((a,b)=>a[1].v-b[1].v);
+  $('cb').innerHTML=W.map(([k,b],i)=>'<div class="'+(i?'':'win')+'">'+(i?'':'🏆 ')+esc(C.shops[k].name)+'<b>'+den(b.o.p)+'</b>'+(byU&&b.o.u?Math.round(b.o.u.v)+' ден/'+b.o.u.l:'')+'</div>').join('');
+  $('cl').innerHTML=L.slice(0,cshow).map((o,i)=>'<div class="cr'+(i?'':' top')+'"><div><h3>'+esc(o.n)+'</h3><div class="meta"><span class="sc" style="background:'+COL[o.k]+'">'+esc(C.shops[o.k].name)+'</span>'+(o.u?' · '+Math.round(o.u.v)+' ден/'+o.u.l:'')+(o.o?' · <b style="color:#e03131">акција</b>':'')+'</div></div><div class="pr"><b>'+den(o.p)+'</b>'+(o.o?'<s>'+den(o.o)+'</s>':'')+'</div></div>').join('')||'<div class="empty">Нема такви производи. Пробај друг збор (пр. „кафе“ наместо „кафиња“).</div>';
+  $('cm').hidden=L.length<=cshow;$('cm').textContent='Прикажи уште ('+(L.length-cshow)+')';
+  $('ch').textContent=L.length?L.length+' производи'+(byU?' · подредени по цена за кг/л, за фер споредба':' · подредени по цена'):''}
+let ct;$('cq').oninput=()=>{clearTimeout(ct);ct=setTimeout(()=>{cshow=30;loadC().then(cmp)},200)};$('cq').onfocus=loadC;$('cm').onclick=()=>{cshow+=30;cmp()};
+$('cs').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;e.stopPropagation();coff[b.dataset.cs]=!coff[b.dataset.cs];b.setAttribute('aria-pressed',!coff[b.dataset.cs]);cmp()});
+function tab(c){$('tA').setAttribute('aria-pressed',!c);$('tC').setAttribute('aria-pressed',c);$('cmp').hidden=!c;$('sales').hidden=c;if(c){loadC();$('cq').focus()}try{sessionStorage.setItem('mk-tab',c?1:'')}catch(e){}}
+$('tA').onclick=()=>tab(false);$('tC').onclick=()=>tab(true);if(location.hash==='#sporedi'||sessionStorage.getItem('mk-tab'))tab(true);
 chips();
 fetch('lovec/marketi.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;
   try{localStorage.setItem('marketi-sum',JSON.stringify({n:d.items.filter(o=>o.disc>=30).length,best:Math.round((d.items[0]||{}).disc||0)}))}catch(e){}
