@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-09 20:15">
+<meta name="appv" content="2026-12-09 20:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -444,8 +444,9 @@ try{localStorage.removeItem('karticki-v1')}catch(e){}
 (async()=>{try{let lo={lat:42.061,lon:21.409,n:'Горно Оризари'};try{const V=JSON.parse(localStorage.getItem('vozduh-v1'));if(V&&V.loc&&!/Моја|📍/.test(V.loc.n))lo={...V.loc,n:V.loc.n.replace('🏠 ','')}}catch(e){}
   const P=await (await fetch('lovec/vozduh.json?'+Math.floor(Date.now()/6e5))).json(),B={pm25:[0,10,20,25,50,75],pm10:[0,20,40,50,100,150]};
   const sub=(k,v)=>{if(v==null)return 0;const b=B[k];for(let i=1;i<6;i++)if(v<b[i])return (i-1)*20+20*(v-b[i-1])/(b[i]-b[i-1]);return 100+(v-b[5])/b[5]*50};
-  const N=(P.s||[]).filter(x=>(x.pm10!=null||x.pm25!=null)&&Math.hypot((x.la-lo.lat)*111,(x.lo-lo.lon)*83)<3&&Date.now()-new Date(x.t+'Z')<6*36e5);if(!N.length)return;
-  const av=k=>{const v=N.map(x=>x[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null},i=Math.round(Math.max(sub('pm25',av('pm25')),sub('pm10',av('pm10'))));
+  let Z=null;try{Z=JSON.parse(localStorage.getItem('vozduh-sum'))}catch(e){}
+  const N=(P.s||[]).filter(x=>(x.pm10!=null||x.pm25!=null)&&Math.hypot((x.la-lo.lat)*111,(x.lo-lo.lon)*83)<3&&Date.now()-new Date(x.t+'Z')<6*36e5);const fresh=Z&&Z.i!=null&&Date.now()-Z.at<2*36e5;if(!N.length&&!fresh)return;
+  const av=k=>{const v=N.map(x=>x[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null},i=fresh?Z.i:Math.round(Math.max(sub('pm25',av('pm25')),sub('pm10',av('pm10'))));
   const c=i<20?0:i<40?1:i<60?2:i<80?3:i<100?4:5,lab=['Добар','Прифатлив','Умерен','Лош','Многу лош','Екстремно лош'][c],col=['#0ca678','#37b24d','#f59f00','#e8590c','#c92a2a','#862e9c'][c];
   const t=$('today');if(!t||t.hidden)return;const ok=t.querySelector('.ok');
   const h='<a href="vozduh.html"><span class="i" style="background:'+col+';color:#fff;font-size:13px;font-weight:800">'+i+'</span><span class="x"><b style="color:'+col+'">Воздух: '+lab.toLowerCase()+'</b></span><span class="ch">›</span></a>';
