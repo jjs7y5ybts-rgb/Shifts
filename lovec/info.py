@@ -970,10 +970,65 @@ def patista(now):
     print('патишта:', len(secs), 'делови,', d['pub'], file=sys.stderr)
 
 
+# ---------------- 💊 Аптеки во Скопје (OpenStreetMap) — еднаш неделно ----------------
+def apteki(now):
+    old = load('apteki.json')
+    if old.get('upd') and (now - datetime.fromisoformat(old['upd'].replace('Z', '+00:00'))).total_seconds() < 6 * 86400 and len(old.get('a') or []) > 30:
+        return
+    S, W, N, E = 41.94, 21.32, 42.06, 21.56
+    found = {}
+
+    def add(e, tg, area=''):
+        name = (tg.get('name') or e.get('name') or '').strip()
+        lat, lon = float(e.get('lat') or (e.get('center') or {}).get('lat') or 0), float(e.get('lon') or (e.get('center') or {}).get('lon') or 0)
+        if not name or not (S < lat < N and W < lon < E):
+            return
+        k = norm(name) + str(round(lat, 3)) + str(round(lon, 3))
+        if k in found:
+            return
+        found[k] = {'n': name, 'lat': round(lat, 5), 'lon': round(lon, 5), 'area': area,
+                    'oh': tg.get('opening_hours', ''), 'ph': tg.get('phone') or tg.get('contact:phone', '')}
+    q = f'[out:json][timeout:90];nwr["amenity"="pharmacy"]({S},{W},{N},{E});out center tags;'
+    try:
+        req = urllib.request.Request('https://overpass-api.de/api/interpreter', data=urllib.parse.urlencode({'data': q}).encode(),
+                                     headers={'User-Agent': UA, 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded'})
+        for e in json.load(urllib.request.urlopen(req, timeout=120)).get('elements', []):
+            add(e, e.get('tags', {}))
+    except Exception as e:
+        print('аптеки: overpass', str(e)[:80], file=sys.stderr)
+    if len(found) < 60:
+        qs = [(t, None) for t in ('аптека Скопје', 'pharmacy Skopje', 'Зегин', 'Еурофарм аптека', 'Виола аптека', 'Ремедиум', 'Аптека Бутел', 'аптека Гази Баба')]
+        dy, dx = (N - S) / 3, (E - W) / 3
+        for i in range(3):
+            for j in range(3):
+                vb = f'{W + j * dx},{S + (i + 1) * dy},{W + (j + 1) * dx},{S + i * dy}'
+                qs += [('аптека', vb), ('pharmacy', vb)]
+        for term, vb in qs:
+            prm = {'q': term, 'format': 'json', 'limit': 50, 'extratags': 1, 'addressdetails': 1, 'countrycodes': 'mk'}
+            if vb:
+                prm.update({'viewbox': vb, 'bounded': 1})
+            try:
+                for e in json.loads(get('https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode(prm))):
+                    if e.get('type') != 'pharmacy':
+                        continue
+                    a = e.get('address') or {}
+                    add(e, dict(e.get('extratags') or {}, name=e.get('name')), a.get('suburb') or a.get('city_district') or a.get('quarter', ''))
+            except Exception as e:
+                print('аптеки: nominatim', str(e)[:80], file=sys.stderr)
+            time.sleep(1.5)
+    if not found:
+        return
+    for k in old.get('a') or []:
+        found.setdefault(norm(k['n']) + str(round(k['lat'], 3)) + str(round(k['lon'], 3)), k)
+    lst = sorted(found.values(), key=lambda x: x['n'].lower())
+    dump('apteki.json', {'upd': now.isoformat()[:16] + 'Z', 'a': lst})
+    print('аптеки:', len(lst), '24/7:', sum(1 for x in lst if '24/7' in x['oh']), file=sys.stderr)
+
+
 def main():
     now = datetime.now(timezone.utc)
-    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'events', 'kafani', 'kafici', 'kajak', 'markets', 'food', 'watch', 'vozduh', 'vesti', 'patista']
-    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('events', events), ('kafani', kafani), ('kafici', kafici), ('kajak', kajak), ('markets', markets), ('food', food), ('watch', watch), ('vozduh', vozduh), ('vesti', vesti), ('patista', patista)):
+    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'events', 'kafani', 'kafici', 'kajak', 'markets', 'food', 'watch', 'vozduh', 'vesti', 'patista', 'apteki']
+    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('events', events), ('kafani', kafani), ('kafici', kafici), ('kajak', kajak), ('markets', markets), ('food', food), ('watch', watch), ('vozduh', vozduh), ('vesti', vesti), ('patista', patista), ('apteki', apteki)):
         if name in which:
             try:
                 fn(now)
