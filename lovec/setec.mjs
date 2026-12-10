@@ -43,7 +43,7 @@ for (const u of await pagesToRead()) {
           const a = el.querySelector('a[href]') || el.closest('a[href]');
           const t = el.innerText || '';
           if (a && t.length > 20 && t.length < 700) {
-            if (!seen.has(el)) { seen.add(el); out.push({ href: a.href, text: t, alt: (el.querySelector('img') || {}).alt || '' }); }
+            if (!seen.has(el)) { seen.add(el); { const im = el.querySelector('img'); out.push({ href: a.href, text: t, alt: (im || {}).alt || '', img: im ? (im.currentSrc || im.src || im.dataset.src || '') : '' }); } }
             break;
           }
         }
@@ -61,7 +61,7 @@ for (const u of await pagesToRead()) {
       if (!name) continue;
       const price = club || Math.min(...ps), old = reg || (ps.length > 1 ? Math.max(...ps) : null);
       const prev = items.get(c.href);
-      if (!prev || price < prev.price) items.set(c.href, { name, price, old: old && old > price ? old : null, url: c.href });
+      if (!prev || price < prev.price) items.set(c.href, { name, price, old: old && old > price ? old : null, url: c.href, img: /^https:/.test(c.img) ? c.img : '' });
     }
     ok++;
     const body = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 160));

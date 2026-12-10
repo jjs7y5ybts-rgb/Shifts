@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 10:00">
+<meta name="appv" content="2026-12-10 21:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Бела техника — попусти во македонски продавници</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -30,6 +30,9 @@ a.go{color:var(--ac);font-weight:700;text-decoration:none;min-height:36px;displa
 .ag{font-size:13px;color:var(--mut)}
 .empty{color:var(--mut);text-align:center;padding:26px 10px;line-height:1.5}
 ol.st2{padding-left:20px;margin:6px 0}ol.st2 li{margin:6px 0;line-height:1.5}
+.of.im{grid-template-columns:72px 1fr auto}.of.im .bt{grid-column:1/-1}
+.of .ph{grid-row:span 1;width:72px;height:72px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.of .ph img{max-width:100%;max-height:100%;object-fit:contain}
 </style>
 </head>
 <body>
@@ -65,6 +68,7 @@ ol.st2{padding-left:20px;margin:6px 0}ol.st2 li{margin:6px 0;line-height:1.5}
 </details>
 </div>
 <script>
+function noImg(e){const c=e.closest('.of');if(c)c.classList.remove('im');e.parentNode.remove()}
 {
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='popusti-v1';let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -79,7 +83,7 @@ function chips(){
 function list(){if(!D)return;const q=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
   const L=D.items.filter(o=>o.disc>=S.min&&(!S.shop||o.shop===S.shop)&&(!S.low||o.low)&&q.every(w=>(o.name+' '+o.store+' '+(o.cat||'')).toLowerCase().includes(w)));
   $('ls').innerHTML=L.slice(0,shown).map(o=>{const c=o.disc>=D.mailPct?'hot':o.disc>=25?'mid':'';
-    return'<div class="of"><div><h3>'+esc(o.name)+'</h3><div class="meta">'+esc(o.store)+(o.cat?' · '+esc(o.cat):'')+(o.low&&o.disc>0?'<span class="low">најниска досега</span>':'')+'</div></div>'+
+    return'<div class="of'+(o.img?' im':'')+'">'+(o.img?'<a class="ph" href="'+esc(o.url)+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="'+esc(o.img)+'" alt="" loading="lazy" decoding="async" onerror="noImg(this)"></a>':'')+'<div><h3>'+esc(o.name)+'</h3><div class="meta">'+esc(o.store)+(o.cat?' · '+esc(o.cat):'')+(o.low&&o.disc>0?'<span class="low">најниска досега</span>':'')+'</div></div>'+
     '<div class="pr"><b>'+den(o.price)+'</b>'+(o.disc>0?'<s>'+den(o.ref)+'</s>':'')+'</div>'+
     '<div class="bt">'+(o.disc>0?'<span class="dp '+c+'">−'+Math.round(o.disc)+'%</span>':'<span></span>')+(o.disc>0?'<span class="ag">заштеда '+den(o.ref-o.price)+'</span>':'<span></span>')+'<a class="go" href="'+esc(o.url)+'" target="_blank" rel="noopener">Отвори ↗</a></div></div>'}).join('')||'<div class="empty">Нема производи со овие филтри.</div>';
   $('mo').hidden=L.length<=shown;$('mo').textContent='Прикажи уште ('+(L.length-shown)+')';

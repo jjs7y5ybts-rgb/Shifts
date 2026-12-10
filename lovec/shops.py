@@ -23,11 +23,14 @@ MAX_PAGES = 40
 mkd = lambda v: int(re.sub(r'[.,\s]', '', v)) if v else None
 
 
-def item(shop, name, old, new, url, cat=''):
+def item(shop, name, old, new, url, cat='', img=''):
     if not new or new <= 0:
         return None
-    return {'shop': shop['id'], 'store': shop['name'], 'name': clean(name)[:120], 'cat': cat,
-            'price': new, 'old': old if old and old > new else None, 'url': url}
+    o = {'shop': shop['id'], 'store': shop['name'], 'name': clean(name)[:120], 'cat': cat,
+         'price': new, 'old': old if old and old > new else None, 'url': url}
+    if img and img.startswith('https://'):
+        o['img'] = img[:300]
+    return o
 
 
 # ---------------- Нептун: производите се JSON во страницата ----------------
@@ -49,8 +52,10 @@ def parse_neptun(html, shop, url):
             mine = [u for u in urls if u != cu]
             if mine:
                 purl = 'https://www.neptun.mk/categories/' + cu + '/' + mine[0]
+        im = re.search(r'"(?:Thumbnail|Image|Picture|Photo)[A-Za-z]*":"([^"]+?\.(?:jpe?g|png|webp))"', seg, re.I)
+        img = urljoin('https://www.neptun.mk/', im.group(1).replace('\\/', '/')) if im else ''
         it = item(shop, json.loads('"' + m.group(2) + '"'), round(float(rp.group(1))), round(float(ap.group(1))), purl,
-                  cat.group(1) if cat and cat.lastindex == 2 else '')
+                  cat.group(1) if cat and cat.lastindex == 2 else '', img)
         if it:
             res.append(it)
     return res
@@ -76,7 +81,9 @@ def crawl_neptun(shop, ok):
 # ---------------- Техномаркет: обичен HTML (редовна + smart цена) ----------------
 def parse_tehnomarket(html, shop, url):
     res = []
-    for b in html.split('class="product-name"')[1:]:
+    parts = html.split('class="product-name"')
+    for n, b in enumerate(parts[1:]):
+        im = re.findall(r"url\('(https://[^']+\.(?:jpe?g|png|webp))'\)", parts[n][-2500:])
         b = b[:2500]
         nm = re.search(r'title="([^"]+)"', b)
         lk = re.search(r'href="([^"]+/product/[^"]+)"', b)
@@ -84,7 +91,7 @@ def parse_tehnomarket(html, shop, url):
         if not nm or not ps:
             continue
         old, new = (ps[0], ps[1]) if len(ps) > 1 and ps[1] < ps[0] else (None, ps[0])
-        it = item(shop, H.unescape(nm.group(1)), old, new, lk.group(1) if lk else url)
+        it = item(shop, H.unescape(nm.group(1)), old, new, lk.group(1) if lk else url, '', im[-1] if im else '')
         if it:
             res.append(it)
     return res
@@ -111,7 +118,8 @@ def crawl_tehnomarket(shop, ok):
 def parse_ekupi(html, shop, url):
     res = []
     for m in re.finditer(r"\[\s*'(EK\d+)'\s*,\s*'((?:[^'\\]|\\.)*)'\s*,\s*'([\d.,]*)'\s*,\s*'([\d.,]+)'", html):
-        it = item(shop, m.group(2).replace("\\'", "'"), mkd(m.group(3)), mkd(m.group(4)), 'https://www.ekupi.mk/mk/p/' + m.group(1))
+        it = item(shop, m.group(2).replace("\\'", "'"), mkd(m.group(3)), mkd(m.group(4)), 'https://www.ekupi.mk/mk/p/' + m.group(1), '',
+                  'https://yekupi.blob.core.windows.net/ekupimk/300Wx300H/' + m.group(1) + '_1.image')
         if it:
             res.append(it)
     return res
@@ -275,7 +283,7 @@ def main():
         sj = json.load(open(os.path.join(HERE, 'setec.json'), encoding='utf-8'))
         fresh = (now - datetime.fromisoformat(sj['updated'].replace('Z', '+00:00'))).total_seconds() < 6 * 3600
         sh = {'id': 'setec', 'name': 'Сетек'}
-        lst = [x for x in (item(sh, o['name'], o.get('old'), o['price'], o['url']) for o in sj.get('items', [])) if x] if fresh else []
+        lst = [x for x in (item(sh, o['name'], o.get('old'), o['price'], o['url'], '', o.get('img', '')) for o in sj.get('items', [])) if x] if fresh else []
         status['setec'] = {'name': 'Сетек', 'n': len(lst), 'st': sj.get('st', '') if fresh else '⚠️ нема свежо читање', 'pages': sj.get('pages', 0)}
         items += lst
         print('setec', len(lst), 'производи', file=sys.stderr)
