@@ -847,10 +847,78 @@ def vozduh(now):
     print('воздух:', len(out), 'сензори')
 
 
+# ---------------- 📰 Вести (RSS од Time.mk, кој ги собира сите македонски медиуми) ----------------
+NEWS = [('makedonija', 'Македонија'), ('skopje', 'Скопје'), ('ekonomija', 'Економија'), ('svet', 'Свет'),
+        ('sport', 'Спорт'), ('zdravje', 'Здравје'), ('avto', 'Авто'), ('magazin', 'Магазин')]
+
+
+def vesti(now):
+    old = load('vesti.json')
+    seen = {x['u']: x for x in old.get('it') or []}
+    rp = robots('https://time.mk/')
+    st = []
+    for cid, cname in NEWS:
+        url = 'https://time.mk/rss/' + cid
+        if not rp.can_fetch(UA, url):
+            st.append(cname + ': robots.txt не дозволува')
+            continue
+        try:
+            x = get(url, 30)
+        except Exception as e:
+            st.append(f'{cname}: {str(e)[:40]}')
+            continue
+        for it in re.findall(r'<item>(.*?)</item>', x, re.S):
+            def tag(t):
+                m = re.search(r'<%s>(.*?)</%s>' % (t, t), it, re.S)
+                return H.unescape(re.sub(r'<!\[CDATA\[|\]\]>', '', m.group(1))).strip() if m else ''
+            u, t = tag('link'), tag('title')
+            if not u or not t:
+                continue
+            src = ''
+            if ' | ' in t:
+                t, src = t.rsplit(' | ', 1)
+            try:
+                d = datetime.strptime(tag('pubDate'), '%a, %d %b %Y %H:%M:%S %z').astimezone(timezone.utc).isoformat()[:16] + 'Z'
+            except Exception:
+                d = now.isoformat()[:16] + 'Z'
+            o = seen.get(u) or {'u': u, 't': t[:200], 's': src[:40], 'd': d, 'c': []}
+            if cname not in o['c']:
+                o['c'].append(cname)
+            seen[u] = o
+        time.sleep(1)
+    lim = (now - timedelta(days=3)).isoformat()[:16] + 'Z'
+    items = sorted((o for o in seen.values() if o['d'] >= lim), key=lambda o: o['d'], reverse=True)[:700]
+    # 🔔 клучни зборови (lovec/vesti/*.txt, секој ред е една тема; сите зборови од редот мора да ги има во насловот)
+    kws = []
+    for path in sorted(glob.glob(os.path.join(HERE, 'vesti', '*.txt'))):
+        kws += [ln.strip() for ln in open(path, encoding='utf-8').read().splitlines() if ln.strip() and not ln.startswith('#')]
+    sent = set(old.get('sent') or [])
+    hits = []
+    if old.get('it'):          # прв пат не праќам ништо (сите би биле „нови“)
+        for o in items:
+            if o['u'] in sent:
+                continue
+            n = ' ' + norm(o['t']) + ' '
+            for k in kws:
+                w = norm(k).split()
+                if w and all(has(a, n) for a in w):
+                    hits.append((k, o))
+                    break
+    if hits:
+        short = '\n'.join(f"• {o['t'][:90]}" + (f" ({o['s']})" if o['s'] else '') for k, o in hits[:5]) + (f'\n… и уште {len(hits) - 5}' if len(hits) > 5 else '')
+        title = '📰 ' + (hits[0][1]['t'][:80] if len(hits) == 1 else f'{len(hits)} вести за: ' + ', '.join(sorted({k for k, o in hits}))[:60])
+        if push('vesti', title, short, 'vesti.html'):
+            sent |= {o['u'] for k, o in hits}
+    keep = {o['u'] for o in items}
+    dump('vesti.json', {'upd': now.isoformat()[:16] + 'Z', 'cats': [c for _, c in NEWS], 'kw': kws, 'st': st,
+                        'it': items, 'sent': sorted(sent & keep)})
+    print('вести:', len(items), 'наслови,', len(hits), 'по клучен збор', st, file=sys.stderr)
+
+
 def main():
     now = datetime.now(timezone.utc)
-    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'events', 'kafani', 'kafici', 'kajak', 'markets', 'food', 'watch', 'vozduh']
-    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('events', events), ('kafani', kafani), ('kafici', kafici), ('kajak', kajak), ('markets', markets), ('food', food), ('watch', watch), ('vozduh', vozduh)):
+    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'events', 'kafani', 'kafici', 'kajak', 'markets', 'food', 'watch', 'vozduh', 'vesti']
+    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('events', events), ('kafani', kafani), ('kafici', kafici), ('kajak', kajak), ('markets', markets), ('food', food), ('watch', watch), ('vozduh', vozduh), ('vesti', vesti)):
         if name in which:
             try:
                 fn(now)

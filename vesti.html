@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-10 20:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вести</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+:root{--ac:#c92a2a}
+.flt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:10px;padding-bottom:2px}.flt::-webkit-scrollbar{display:none}
+.flt .chip{flex:none}
+.chip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--mut);font-size:14px;margin:-4px 0 6px}
+.day{font-size:14px;font-weight:700;color:var(--mut);margin:18px 2px 6px}
+.nw{display:block;text-decoration:none;color:var(--ink);padding:11px 2px;border-top:1px solid var(--line)}
+.nw:first-of-type{border-top:0}
+.nw h3{margin:0;font-size:16.5px;line-height:1.35;font-weight:500}
+.nw.new h3{font-weight:700}
+.nw .m{margin-top:4px;font-size:13px;color:var(--mut);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nw .s{font-weight:700;color:var(--ink);opacity:.8}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ac);display:inline-block}
+.kw{display:inline-block;font-size:12px;font-weight:700;background:var(--ac);color:#fff;border-radius:99px;padding:1px 8px}
+.kwl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.kwl span{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:3px 4px 3px 12px;font-size:14px}
+.kwl button{border:0;background:none;color:var(--mut);font-size:15px;min-width:32px;min-height:32px;cursor:pointer}
+.row{display:flex;gap:8px;margin-top:8px}.row .btn{margin:0;width:auto;padding:0 18px;min-height:44px;font-size:15px}
+.empty{color:var(--mut);text-align:center;padding:26px 10px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Вести</h1>
+<div class="top"><span id="cnt">Се вчитува…</span><span id="upd"></span></div>
+<input type="search" id="q" placeholder="🔍 Барај во насловите" autocomplete="off">
+<div class="flt" id="cats"></div>
+<details id="kwd"><summary>🔔 Извести ме за…</summary>
+  <p class="hint" style="color:var(--ink)">Кога ќе излезе вест што ги има сите зборови од темата во насловот, ти стигнува известување на телефон. Роботот проверува на секои 3 часа.</p>
+  <div class="kwl" id="kwl"></div>
+  <div class="row"><input id="kwi" placeholder="пр. Горно Оризари, цена струја" autocomplete="off"><button class="btn" id="kwa">Додај</button></div>
+  <p class="hint" id="kwh"></p>
+</details>
+<div id="list"></div>
+<p class="hint">Насловите се од Time.mk, кој ги собира вестите од сите македонски медиуми. Со допир се отвора целата вест.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const SK='vesti-v1';let S={};try{S=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
+S=Object.assign({cat:'Сите',seen:0},S);const save=()=>localStorage.setItem(SK,JSON.stringify(S));
+const last=S.seen||0;S.seen=Date.now();save();
+const REPO=(location.hostname.endsWith('github.io')?location.hostname.split('.')[0]+'/'+(location.pathname.split('/')[1]||'Shifts'):'jjs7y5ybts-rgb/Shifts'),GH='https://github.com/'+REPO,KF='lovec/vesti/kw.txt';
+const TK=()=>{try{return localStorage.getItem('lovec-gh')||''}catch(e){return''}};
+const api=(opt={})=>fetch('https://api.github.com/repos/'+REPO+'/contents/'+KF,Object.assign({},opt,{headers:{Authorization:'Bearer '+TK(),Accept:'application/vnd.github+json'}}));
+const b64=t=>btoa(unescape(encodeURIComponent(t)));
+const lat=s=>s.toLowerCase().replace(/[ѓ]/g,'г').replace(/[ќ]/g,'к');
+let D={it:[],kw:[],cats:[]},KW=[];
+function ago(d){const m=Math.round((Date.now()-new Date(d))/6e4);return m<1?'сега':m<60?'пред '+m+' мин':m<24*60?'пред '+Math.round(m/60)+' ч':new Date(d).toLocaleDateString('mk-MK',{day:'numeric',month:'numeric'})}
+function dayName(d){const t=new Date(d),n=new Date(),k=x=>x.toDateString();if(k(t)===k(n))return'Денес';const y=new Date(n-864e5);if(k(t)===k(y))return'Вчера';return t.toLocaleDateString('mk-MK',{weekday:'long',day:'numeric',month:'long'})}
+const kwHit=t=>{const n=' '+lat(t)+' ';return KW.find(k=>{const w=lat(k).split(/\s+/).filter(Boolean);return w.length&&w.every(a=>n.includes(a))})};
+function cats(){const C=['Сите',...(D.cats||[])];$('cats').innerHTML=C.map(c=>'<button class="chip" aria-pressed="'+(S.cat===c)+'" data-c="'+esc(c)+'">'+esc(c)+'</button>').join('')}
+function list(){const q=lat($('q').value.trim()),w=q.split(/\s+/).filter(Boolean);
+  const L=D.it.filter(o=>(S.cat==='Сите'||o.c.includes(S.cat))&&(!w.length||w.every(a=>lat(o.t+' '+o.s).includes(a))));
+  const nn=D.it.filter(o=>new Date(o.d)>last).length;
+  $('cnt').textContent=D.it.length?L.length+' наслови'+(last&&nn?' · '+nn+' нови':''):'Нема вести';
+  let h='',cur='';
+  for(const o of L.slice(0,250)){const dn=dayName(o.d);if(dn!==cur){if(cur)h+='</div>';h+='<div class="day">'+esc(dn)+'</div><div class="card" style="padding:2px 14px">';cur=dn}
+    const k=kwHit(o.t),isNew=last&&new Date(o.d)>last;
+    h+='<a class="nw'+(isNew?' new':'')+'" href="'+esc(o.u)+'" target="_blank" rel="noopener"><h3>'+esc(o.t)+'</h3><div class="m">'+(isNew?'<i class="dot" aria-label="ново"></i>':'')+(o.s?'<span class="s">'+esc(o.s)+'</span>':'')+'<span>'+ago(o.d)+'</span>'+(k?'<span class="kw">🔔 '+esc(k)+'</span>':'')+'</div></a>'}
+  if(cur)h+='</div>';
+  $('list').innerHTML=h||'<div class="empty">'+(w.length?'Нема наслов со „'+esc($('q').value)+'“.':'Нема вести во оваа тема.')+'</div>'}
+function kws(){$('kwl').innerHTML=KW.map((k,i)=>'<span>'+esc(k)+'<button data-d="'+i+'" aria-label="Тргни '+esc(k)+'">✕</button></span>').join('')||'<span style="border:0;padding:0;color:var(--mut)">Уште нема теми.</span>';
+  $('kwh').textContent=TK()?'':'Промените се зачувуваат на GitHub: ќе се отвори страница каде што само притискаш „Commit changes“.'}
+async function saveKW(){const body='# Клучни зборови за известување од Вести. Секој ред е една тема.\n# Сите зборови од редот мора да ги има во насловот.\n'+KW.join('\n')+'\n';
+  if(!TK()){window.open(GH+'/edit/main/'+KF,'_blank','noopener');try{await navigator.clipboard.writeText(body)}catch(e){}alert('Ја копирав новата листа. На GitHub избриши го стариот текст, залепи и притисни „Commit changes“.');return}
+  try{const g=await api();const sha=g.ok?(await g.json()).sha:undefined;const r=await api({method:'PUT',body:JSON.stringify({message:'Вести: клучни зборови',content:b64(body),sha})});if(!r.ok)throw r.status;$('kwh').textContent='✓ Зачувано. Важи од следната проверка.'}catch(e){alert('Не успеав да зачувам ('+e+').')}}
+$('kwa').onclick=()=>{const v=$('kwi').value.trim();if(!v){$('kwi').focus();return}if(!KW.includes(v))KW.push(v);$('kwi').value='';kws();list();saveKW()};
+$('kwi').onkeydown=e=>{if(e.key==='Enter')$('kwa').click()};
+$('kwl').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;KW.splice(+b.dataset.d,1);kws();list();saveKW()};
+$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.cat=b.dataset.c;save();cats();list()};
+$('q').oninput=list;
+fetch('lovec/vesti.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{D=d;KW=(d.kw||[]).slice();
+  $('upd').textContent=d.upd?'освежено '+ago(d.upd):'';cats();kws();list();
+  try{const k=D.it.filter(o=>kwHit(o.t)&&Date.now()-new Date(o.d)<864e5).length;localStorage.setItem('vesti-sum',JSON.stringify({n:D.it.filter(o=>Date.now()-new Date(o.d)<864e5).length,k,t:(D.it[0]||{}).t||'',at:Date.now()}))}catch(e){}
+}).catch(()=>{$('cnt').textContent='';$('list').innerHTML='<div class="empty">Не можам да ги вчитам вестите. Провери интернет и пробај пак.</div>'});
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

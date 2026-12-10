@@ -16,7 +16,7 @@ APP = 'https://jjs7y5ybts-rgb.github.io/Shifts/'
 TZ = ZoneInfo('Europe/Skopje')
 DEF = {'kinds': {'fuel': True, 'money': True, 'watch': True, 'lovec': True, 'popusti': False},
        'quiet': [23, 8], 'max': 5}
-ICON = {'fuel': 'fuelpump', 'money': 'euro', 'watch': 'bell', 'lovec': 'palm_tree', 'popusti': 'label', 'vozduh': 'fog'}
+ICON = {'fuel': 'fuelpump', 'money': 'euro', 'watch': 'bell', 'lovec': 'palm_tree', 'popusti': 'label', 'vozduh': 'fog', 'vesti': 'newspaper'}
 
 
 def _load(name, d):
