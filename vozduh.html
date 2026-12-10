@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-09 19:30">
+<meta name="appv" content="2026-12-10 10:15">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Воздух</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -15,7 +15,7 @@
 .hero.k0{background:#0ca678}.hero.k1{background:#37b24d}.hero.k2{background:#f59f00}.hero.k3{background:#e8590c}.hero.k4{background:#c92a2a}.hero.k5{background:#862e9c}
 .big{font-size:52px;font-weight:800;line-height:1}
 .adv{margin-top:8px;font-size:15px;font-weight:500}
-.loc{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.loc b{flex:1 1 100%;font-size:17px}
+.loc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center}.loc b{grid-column:1/-1;font-size:17px}.loc .btn.sm{padding:6px 4px;font-size:14.5px}
 .gs{display:grid;gap:6px;margin-top:8px}.gs button{text-align:left;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:8px 12px;cursor:pointer}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .m{background:var(--card);border-radius:16px;padding:12px 14px}
@@ -71,21 +71,22 @@ let P=null;
 async function pulse(){if(P)return P;try{P=await (await fetch('lovec/vozduh.json?'+Date.now())).json()}catch(e){P={s:[]}}return P}
 function wind(k){return k<2?'тивко':k<12?'слаб ветер':k<29?'умерен ветер':k<50?'силен ветер':'многу силен ветер'}
 
-async function load(){
+let SEQ=0;
+async function load(){const my=++SEQ;
   $('locN').textContent=V.loc.n;
   const {lat,lon}=V.loc;
-  let W,A;
-  try{
-    [W,A]=await Promise.all([
-      fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=pressure_msl&past_days=1&forecast_days=1&timezone=auto').then(r=>r.json()),
-      fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+lat+'&longitude='+lon+'&current=european_aqi,pm10,pm2_5,nitrogen_dioxide,ozone&hourly=european_aqi&forecast_days=2&timezone=auto').then(r=>r.json())]);
-  }catch(e){$('hero').innerHTML='<div class="sub">Нема интернет или сервисот не одговара. Пробај пак.</div>';return}
-  const p=await pulse();
+  const J=u=>fetch(u,{signal:AbortSignal.timeout(12000)}).then(r=>r.json()).then(j=>j&&!j.error?j:null).catch(()=>null),J2=async u=>(await J(u))||(await J(u));
+  const [W,A]=await Promise.all([
+    J2('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=pressure_msl&past_days=1&forecast_days=1&timezone=auto'),
+    J2('https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+lat+'&longitude='+lon+'&current=european_aqi,pm10,pm2_5,nitrogen_dioxide,ozone&hourly=european_aqi&forecast_days=2&timezone=auto')]);
+  const p=await pulse();if(my!==SEQ)return;
   // најблиски сензори со мерење на PM
   const S=(p.s||[]).filter(s=>s.pm10!=null||s.pm25!=null).map(s=>({...s,d:km(lat,lon,s.la,s.lo)})).sort((a,b)=>a.d-b.d);
   const age=s=>(Date.now()-new Date(s.t+'Z'))/36e5;
   const close=S.filter(s=>s.d<4&&age(s)<6).slice(0,3);
-  const c=W.current,a=A.current;
+  const okW=!!(W&&W.current&&W.hourly),okA=!!(A&&A.current&&A.hourly);
+  if(!okW&&!okA&&!close.length){$('hero').className='hero';$('hero').innerHTML='<div class="sub">Нема врска со сервисот за време и воздух. Провери интернет и отвори ја страницата пак.</div>';return}
+  const c=okW?W.current:null,a=okA?A.current:{};
   const model=a.european_aqi!=null?Math.round(a.european_aqi):null;
   let meas=null,mo={};
   if(close.length){const avg=k=>{const v=close.map(s=>s[k]).filter(x=>x!=null);return v.length?v.reduce((x,y)=>x+y)/v.length:null};mo={pm25:avg('pm25'),pm10:avg('pm10'),no2:avg('no2'),o3:avg('o3')};meas=eaqi(mo)}
@@ -93,19 +94,20 @@ async function load(){
   $('hero').className='hero k'+k;
   $('hero').innerHTML='<div class="sub">Квалитет на воздух · EAQI</div><div class="big">'+(idx??'–')+'</div><div style="font-size:20px;font-weight:700;margin-top:4px">'+(k>=0?CAT[k][0]:'Нема податок')+'</div><div class="adv">'+(k>=0?CAT[k][1]:'')+'</div>';
   // време
-  const H=W.hourly,ix=H.time.indexOf(c.time.slice(0,13)+':00');
+  if(!okW)$('wx').innerHTML='<div class="m" style="grid-column:1/-1"><div class="s">Температура, притисок и ветер не се вчитаа. Пробај пак за минута.</div></div>';
+  else{const H=W.hourly,ix=H.time.indexOf(c.time.slice(0,13)+':00');
   let tr='';if(ix>=3){const dp=H.pressure_msl[ix]-H.pressure_msl[ix-3];tr=dp>1?'↑ расте':dp<-1?'↓ паѓа':'→ стабилен'}
   const wd=c.wind_direction_10m,ws=Math.round(c.wind_speed_10m);
   $('wx').innerHTML=
     '<div class="m"><div class="l">🌡 Температура</div><div class="v">'+Math.round(c.temperature_2m)+'°</div><div class="s">се чувствува '+Math.round(c.apparent_temperature)+'° · влажност '+c.relative_humidity_2m+'%</div></div>'+
     '<div class="m"><div class="l">🧭 Притисок</div><div class="v">'+Math.round(c.pressure_msl)+' <small>hPa</small></div><div class="s">'+(tr?tr+' (3 ч) · ':'')+'на твојата висина '+Math.round(c.surface_pressure)+'</div></div>'+
-    '<div class="m" style="grid-column:1/-1"><div class="l">💨 Ветер</div><div class="v"><span class="arr" style="transform:rotate('+(wd+180)+'deg)">↑</span> '+ws+' <small>km/h</small></div><div class="s">'+wind(ws)+', '+DIR[Math.round(wd/45)%8]+' (дува од таму) · удари до '+Math.round(c.wind_gusts_10m)+' km/h'+(ws<6&&idx>=40?' · без ветер загадувањето стои':'')+'</div></div>';
+    '<div class="m" style="grid-column:1/-1"><div class="l">💨 Ветер</div><div class="v"><span class="arr" style="transform:rotate('+(wd+180)+'deg)">↑</span> '+ws+' <small>km/h</small></div><div class="s">'+wind(ws)+', '+DIR[Math.round(wd/45)%8]+' (дува од таму) · удари до '+Math.round(c.wind_gusts_10m)+' km/h'+(ws<6&&idx>=40?' · без ветер загадувањето стои':'')+'</div></div>'}
   // загадувачи
   const row=(n,key,mv,vv,norm)=>{const v=vv!=null?vv:mv;if(v==null)return '';const kk=cat(sub(key,v));return '<span><i class="dot d'+kk+'"></i>'+n+'</span><b>'+Math.round(v)+'</b><small class="hint" style="margin:0">µg/m³'+(norm?' · норма '+norm:'')+'</small>'};
   $('pol').innerHTML=row('PM2.5 (ситни честички)','pm25',a.pm2_5,mo.pm25,25)+row('PM10 (прашина, чад)','pm10',a.pm10,mo.pm10,50)+row('NO₂ (сообраќај)','no2',a.nitrogen_dioxide,mo.no2,null)+row('O₃ (озон)','o3',a.ozone,mo.o3,null);
-  $('src').innerHTML=close.length?'Измерено од '+close.length+' сензор'+(close.length>1?'и':'')+' во близина (до '+close[close.length-1].d.toFixed(1)+' km), последно мерење '+hh(close.reduce((x,s)=>s.t>x?s.t:x,'')+'Z')+'. Прогнозата на моделот вели '+(model??'–')+'.':'Нема сензор во близина, ова е прогноза од моделот (Open-Meteo).';
+  $('src').innerHTML=close.length?'Измерено од '+close.length+' сензор'+(close.length>1?'и':'')+' во близина (до '+close[close.length-1].d.toFixed(1)+' km), последно мерење '+hh(close.reduce((x,s)=>s.t>x?s.t:x,'')+'Z')+(model!=null?'. Прогнозата на моделот вели '+model+'.':'.'):'Нема сензор во близина, ова е прогноза од моделот (Open-Meteo).';
   // 24 часа
-  const AH=A.hourly,now=Date.now(),hrs=[];
+  const AH=okA?A.hourly:{time:[],european_aqi:[]},now=Date.now(),hrs=[];
   for(let i=0;i<AH.time.length&&hrs.length<24;i++){const t=new Date(AH.time[i]);if(t.getTime()>=now-36e5&&AH.european_aqi[i]!=null)hrs.push([t,AH.european_aqi[i]])}
   const mx=Math.max(60,...hrs.map(h=>h[1]));
   const col=['#0ca678','#37b24d','#f59f00','#e8590c','#c92a2a','#862e9c'];
@@ -117,12 +119,12 @@ async function load(){
   const N=S.filter(s=>age(s)<6).slice(0,6);
   $('near').innerHTML=N.length?N.map(s=>{const e=eaqi({pm25:s.pm25,pm10:s.pm10});return '<div class="sen"><span><i class="dot d'+cat(e)+'"></i>'+(s.n||'Сензор')+'<br><small>'+s.d.toFixed(1)+' km · '+hh(s.t+'Z')+'</small></span><span style="text-align:right">'+(s.pm10!=null?'PM10 <b>'+Math.round(s.pm10)+'</b>':'')+(s.pm25!=null?'<br><small>PM2.5 '+Math.round(s.pm25)+'</small>':'')+'</span></div>'}).join(''):'<p class="hint" style="margin:0">Нема сензори во близина.</p>';
   $('upd').textContent='Освежено '+new Date().toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+(p.upd?' · сензори собрани '+hh(p.upd):'');
-  try{localStorage.setItem('vozduh-sum',JSON.stringify({i:idx,c:k>=0?CAT[k][0]:'',t:Math.round(c.temperature_2m),n:V.loc.n,at:Date.now()}))}catch(e){}
+  try{localStorage.setItem('vozduh-sum',JSON.stringify({i:idx,c:k>=0?CAT[k][0]:'',t:c?Math.round(c.temperature_2m):'',n:V.loc.n,at:Date.now()}))}catch(e){}
 }
-function here(){if(!navigator.geolocation){load();return}
+function here(){if(!navigator.geolocation)return;
   navigator.geolocation.getCurrentPosition(async p=>{const lat=+p.coords.latitude.toFixed(3),lon=+p.coords.longitude.toFixed(3);V.loc={lat,lon,n:'Моја локација'};save();load();
     try{const j=await (await fetch('https://nominatim.openstreetmap.org/reverse?format=json&zoom=14&accept-language=mk&lat='+lat+'&lon='+lon)).json(),a=j.address||{};const n=a.suburb||a.neighbourhood||a.city_district||a.village||a.town||a.city;if(n){V.loc.n='📍 '+n+(a.city&&a.city!==n?', '+a.city:'');save();$('locN').textContent=V.loc.n}}catch(e){}
-  },()=>{if(V.loc.n==='Моја локација'||/^📍/.test(V.loc.n))V.loc=HOME;load()},{timeout:15000,maximumAge:3e5})}
+  },()=>{if(V.loc.n==='Моја локација'||/^📍/.test(V.loc.n)){V.loc=HOME;save();load()}},{timeout:15000,maximumAge:3e5})}
 $('locG').onclick=here;
 $('locH').onclick=()=>{V.loc=HOME;save();load()};
 $('locE').onclick=()=>{$('locS').hidden=!$('locS').hidden;$('locQ').focus()};
@@ -130,7 +132,7 @@ let qT;$('locQ').oninput=()=>{clearTimeout(qT);const q=$('locQ').value.trim();if
   qT=setTimeout(async()=>{try{const j=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=en&format=json&name='+encodeURIComponent(q))).json(),R=j.results||[];
     $('locR').innerHTML=R.map((r,i)=>'<button data-i="'+i+'">'+r.name+(r.admin1?', '+r.admin1:'')+' · '+(r.country||'')+'</button>').join('')||'<p class="hint">Нема резултат.</p>';
     $('locR').querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=R[+b.dataset.i];V.loc={lat:+r.latitude.toFixed(3),lon:+r.longitude.toFixed(3),n:r.name};save();$('locS').hidden=true;$('locQ').value='';$('locR').innerHTML='';load()})}catch(e){}},350)};
-here();
+load();here();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 </script>
 <script src="upd.js"></script>
