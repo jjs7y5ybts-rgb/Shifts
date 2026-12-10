@@ -33,8 +33,6 @@ from notify import push, flush, setting  # noqa: E402
 EUR_MKD = 61.5          # фиксен курс (НБРМ го држи околу 61,5)
 OZ = 31.1034768         # грамови во тројанска унца
 MONEY_PCT = float(os.environ.get('MONEY_ALERT_PCT') or 2)   # необично движење на злато за еден ден
-CRYPTO = {'bitcoin': ('BTC', 'Bitcoin'), 'ethereum': ('ETH', 'Ethereum'), 'solana': ('SOL', 'Solana'), 'ripple': ('XRP', 'XRP')}
-CRYPTO_PCT = 8.0    # известување кога крипто ќе скокне/падне толку % за 24 часа
 FX_PCT = 1.0                                                  # необично движење на долар/франк/фунта за еден ден
 MARKET_EVERY_H = 12
 
@@ -175,16 +173,6 @@ def money(now):
         st.append('злато ✅')
     except Exception as e:
         st.append('злато ❌ ' + str(e)[:50])
-    crypto = old.get('crypto') or {}
-    try:   # 🪙 крипто: јавниот API на CoinGecko (без клуч)
-        ids = ','.join(CRYPTO)
-        r = json.loads(get(f'https://api.coingecko.com/api/v3/simple/price?ids={ids}&vs_currencies=eur,usd&include_24hr_change=true'))
-        for cid, (sym, nm) in CRYPTO.items():
-            if cid in r:
-                crypto[sym] = {'n': nm, 'eur': r[cid]['eur'], 'usd': r[cid]['usd'], 'ch': round(r[cid].get('eur_24h_change') or 0, 2)}
-        st.append('крипто ✅')
-    except Exception as e:
-        st.append('крипто ❌ ' + str(e)[:50])
     keys = sorted(days)[-400:]
     days = {k: days[k] for k in keys}
     # необично движење: промена во однос на претходниот ден
@@ -209,11 +197,6 @@ def money(now):
         k = f'{sym}|{d1}'
         if why and k not in sent:
             new.append({'k': k, 'sym': sym, 'name': nm, 'd': d1, 'v': v1, 'ch': round(ch, 2), 'why': why})
-    for sym, c in crypto.items():   # крипто: известување при голем скок/пад за 24 часа
-        k = f'{sym}|{now.date().isoformat()}'
-        if abs(c['ch']) >= CRYPTO_PCT and k not in sent:
-            new.append({'k': k, 'sym': sym, 'name': c['n'], 'd': now.date().isoformat(), 'v': c['eur'], 'ch': c['ch'],
-                        'why': f'{"скок" if c["ch"] > 0 else "пад"} {c["ch"]:+.1f}% за 24 часа', 'eur': True})
     if new:
         unit = lambda a: 'ден/грам' if a['sym'] in ('XAU', 'XAG') else 'ден'
         push('money', '💶 ' + ', '.join(a['name'] for a in new),
@@ -222,7 +205,8 @@ def money(now):
              '\n'.join(f"{a['name']}: {a['v']:,.0f} € — {a['why']}" if a.get('eur') else f"{a['name']}: {a['v']:.2f} {unit(a)} — {a['why']}" for a in new)
              + '\n\nОва е само информација, не совет за купување или продавање.')
         alerts = (alerts + new)[-40:]
-    data.update(days=days, alerts=alerts, crypto=crypto, st=' · '.join(st))
+    data.pop('crypto', None)
+    data.update(days=days, alerts=alerts, st=' · '.join(st))
     print('пари:', data['st'], file=sys.stderr)
     dump('pari.json', data)
 
