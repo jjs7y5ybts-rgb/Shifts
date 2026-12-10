@@ -1,0 +1,15 @@
+name: Проба на извори
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Проба
+        run: |
+          UA="Mozilla/5.0 (compatible; Lovec/1.0; personal holiday price watcher)"
+          for u in "https://stooq.com/q/l/?s=aapl.us,btcusd,^spx,alk.mk,kmb.mk&f=sd2t2ohlcvp&h&e=csv" "https://www.mse.mk/robots.txt" "https://www.mse.mk/mk" "https://www.mse.mk/en/stats/symbolhistory/ALK" "https://nakordoni.eu/robots.txt" "https://nakordoni.eu/mk/stat" "https://amsm.mk/robots.txt" "https://amsm.mk/" ; do
+            echo "=================== $u"
+            curl -s -m 40 -L -A "$UA" "$u" -o out.txt -w "HTTP %{http_code} %{content_type}\n"
+            head -c 2500 out.txt | tr -s ' \n\t' ' '; echo
+            grep -oE 'href="[^"]*"' out.txt | grep -iE 'stat|symbol|issuer|index|daily|granic|border|pat|road|sostoj' | sort -u | head -40
+          done
