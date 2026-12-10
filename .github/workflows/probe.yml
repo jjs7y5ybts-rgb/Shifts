@@ -6,10 +6,12 @@ jobs:
     steps:
       - name: Проба
         run: |
+          set +e
           UA="Mozilla/5.0 (compatible; Lovec/1.0; personal holiday price watcher)"
-          for u in "https://stooq.com/q/l/?s=aapl.us,btcusd,^spx,alk.mk,kmb.mk&f=sd2t2ohlcvp&h&e=csv" "https://www.mse.mk/robots.txt" "https://www.mse.mk/mk" "https://www.mse.mk/en/stats/symbolhistory/ALK" "https://nakordoni.eu/robots.txt" "https://nakordoni.eu/mk/stat" "https://amsm.mk/robots.txt" "https://amsm.mk/" ; do
+          for u in "https://stooq.com/q/d/l/?s=aapl.us&i=d" "https://stooq.com/q/d/l/?s=btcusd&i=d" "https://stooq.com/q/l/?s=aapl.us&f=sd2t2ohlcv&h&e=csv" "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=eur,usd&include_24hr_change=true" "http://www.mse.mk/mk" "https://mse.mk/mk" "https://nakordoni.eu/robots.txt" "https://nakordoni.eu/mk/stat" "https://amsm.mk/robots.txt" "https://amsm.mk/" ; do
             echo "=================== $u"
-            curl -s -m 40 -L -A "$UA" "$u" -o out.txt -w "HTTP %{http_code} %{content_type}\n"
-            head -c 2500 out.txt | tr -s ' \n\t' ' '; echo
-            grep -oE 'href="[^"]*"' out.txt | grep -iE 'stat|symbol|issuer|index|daily|granic|border|pat|road|sostoj' | sort -u | head -40
+            curl -s -m 30 -L -A "$UA" "$u" -o out.txt -w "HTTP %{http_code} %{content_type}\n"
+            head -c 1500 out.txt | tr -s ' \n\t' ' '; echo
+            grep -oE 'href="[^"]*"' out.txt | grep -iE 'stat|symbol|issuer|index|daily|granic|border|road|sostoj|premin|bcp' | sort -u | head -40
           done
+          true
