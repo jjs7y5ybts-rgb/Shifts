@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 10:00">
+<meta name="appv" content="2026-12-10 20:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Курс и злато</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -37,6 +37,8 @@
 <div class="list" id="gl"></div>
 <h2 style="font-size:17px;margin:18px 0 6px">💱 Валути (во денари)</h2>
 <div class="list" id="fx"></div>
+<h2 style="font-size:17px;margin:18px 0 6px">🪙 Крипто</h2>
+<div class="list" id="cr"></div>
 <h2 style="font-size:17px;margin:18px 0 6px">🔔 Необични движења</h2>
 <div class="list" id="al"></div>
 <details><summary>ℹ️ Од каде се податоците</summary>
@@ -67,8 +69,9 @@ function draw(d){D=d;Object.keys(d.names).concat(['XAU','XAG','XAUusd']).forEach
     (g?'<div class="item"><div class="m"><b>Златник 1 унца (31,1 г)</b><small>чисто злато, без изработка</small></div><span class="v">'+fmt(g[1]*31.1035,0)+' ден.</span></div>':'');
   $('fx').innerHTML='<div class="item"><div class="m"><b>€ Евро</b><small>фиксен курс</small></div><span class="v">'+fmt(d.eurMkd)+' ден.</span></div>'+
     Object.entries(d.names).filter(([k])=>S[k].length).map(([k,n])=>row(esc(n),'1 '+k+' · '+S[k].slice(-1)[0][0].split('-').reverse().join('.'),S[k],fmt(S[k].slice(-1)[0][1],k==='HUF'?4:2)+' ден.')).join('');
+  $('cr').innerHTML=Object.entries(d.crypto||{}).map(([k,c])=>'<div class="item"><div class="m"><b>'+esc(c.n)+'</b><small>'+k+' · за 24 часа <span class="'+(c.ch>=0?'pos':'neg')+'">'+(c.ch>=0?'▲ +':'▼ ')+String(c.ch.toFixed(1)).replace('.',',')+'%</span></small></div><span class="v">'+(c.eur>=100?fmt(c.eur,0):fmt(c.eur,2))+' €<small style="text-align:right">'+fmt(c.eur*d.eurMkd,0)+' ден.</small></span></div>').join('')||'<div class="hint">Крипто цените ќе се појават по следната проверка на роботот.</div>';
   $('cu').innerHTML=['EUR'].concat(Object.keys(d.names).filter(k=>S[k].length)).map(k=>'<option>'+k+'</option>').join('');conv();
-  $('al').innerHTML=(d.alerts||[]).slice().reverse().slice(0,10).map(a=>'<div class="item al"><div class="m"><b>'+esc(a.name)+' — '+esc(a.why)+'</b><small>'+a.d.split('-').reverse().join('.')+' · '+fmt(a.v)+' ден.'+(a.sym.startsWith('X')?'/грам':'')+'</small></div></div>').join('')||'<div class="hint">Нема необични движења засега.</div>';
+  $('al').innerHTML=(d.alerts||[]).slice().reverse().slice(0,10).map(a=>'<div class="item al"><div class="m"><b>'+esc(a.name)+' — '+esc(a.why)+'</b><small>'+a.d.split('-').reverse().join('.')+' · '+(a.eur?fmt(a.v,0)+' €':fmt(a.v)+' ден.'+(a.sym.startsWith('X')?'/грам':''))+'</small></div></div>').join('')||'<div class="hint">Нема необични движења засега.</div>';
   $('em').textContent=fmt(d.eurMkd);$('st').textContent='Состојба: '+(d.st||'')+' · проверено '+new Date(d.updated).toLocaleString('de-DE');
   try{localStorage.setItem('pari-sum',JSON.stringify({g:g?Math.round(g[1]):0,u:u?u[1]:0}))}catch(e){}}
 $('am').oninput=conv;$('cu').onchange=conv;

@@ -33,6 +33,8 @@ from notify import push, flush, setting  # noqa: E402
 EUR_MKD = 61.5          # фиксен курс (НБРМ го држи околу 61,5)
 OZ = 31.1034768         # грамови во тројанска унца
 MONEY_PCT = float(os.environ.get('MONEY_ALERT_PCT') or 2)   # необично движење на злато за еден ден
+CRYPTO = {'bitcoin': ('BTC', 'Bitcoin'), 'ethereum': ('ETH', 'Ethereum'), 'solana': ('SOL', 'Solana'), 'ripple': ('XRP', 'XRP')}
+CRYPTO_PCT = 8.0    # известување кога крипто ќе скокне/падне толку % за 24 часа
 FX_PCT = 1.0                                                  # необично движење на долар/франк/фунта за еден ден
 MARKET_EVERY_H = 12
 
@@ -173,6 +175,16 @@ def money(now):
         st.append('злато ✅')
     except Exception as e:
         st.append('злато ❌ ' + str(e)[:50])
+    crypto = old.get('crypto') or {}
+    try:   # 🪙 крипто: јавниот API на CoinGecko (без клуч)
+        ids = ','.join(CRYPTO)
+        r = json.loads(get(f'https://api.coingecko.com/api/v3/simple/price?ids={ids}&vs_currencies=eur,usd&include_24hr_change=true'))
+        for cid, (sym, nm) in CRYPTO.items():
+            if cid in r:
+                crypto[sym] = {'n': nm, 'eur': r[cid]['eur'], 'usd': r[cid]['usd'], 'ch': round(r[cid].get('eur_24h_change') or 0, 2)}
+        st.append('крипто ✅')
+    except Exception as e:
+        st.append('крипто ❌ ' + str(e)[:50])
     keys = sorted(days)[-400:]
     days = {k: days[k] for k in keys}
     # необично движење: промена во однос на претходниот ден
@@ -197,15 +209,20 @@ def money(now):
         k = f'{sym}|{d1}'
         if why and k not in sent:
             new.append({'k': k, 'sym': sym, 'name': nm, 'd': d1, 'v': v1, 'ch': round(ch, 2), 'why': why})
+    for sym, c in crypto.items():   # крипто: известување при голем скок/пад за 24 часа
+        k = f'{sym}|{now.date().isoformat()}'
+        if abs(c['ch']) >= CRYPTO_PCT and k not in sent:
+            new.append({'k': k, 'sym': sym, 'name': c['n'], 'd': now.date().isoformat(), 'v': c['eur'], 'ch': c['ch'],
+                        'why': f'{"скок" if c["ch"] > 0 else "пад"} {c["ch"]:+.1f}% за 24 часа', 'eur': True})
     if new:
         unit = lambda a: 'ден/грам' if a['sym'] in ('XAU', 'XAG') else 'ден'
         push('money', '💶 ' + ', '.join(a['name'] for a in new),
-             '\n'.join(f"{a['name']}: {a['v']:.2f} {'ден/г' if a['sym'] in ('XAU', 'XAG') else 'ден'} — {a['why']}" for a in new), 'pari.html')
+             '\n'.join(f"{a['name']}: {a['v']:,.0f} €" + f" — {a['why']}" if a.get('eur') else f"{a['name']}: {a['v']:.2f} {'ден/г' if a['sym'] in ('XAU', 'XAG') else 'ден'} — {a['why']}" for a in new), 'pari.html')
         mail('💶 Необично движење: ' + ', '.join(a['name'] for a in new),
-             '\n'.join(f"{a['name']}: {a['v']:.2f} {unit(a)} — {a['why']}" for a in new)
+             '\n'.join(f"{a['name']}: {a['v']:,.0f} € — {a['why']}" if a.get('eur') else f"{a['name']}: {a['v']:.2f} {unit(a)} — {a['why']}" for a in new)
              + '\n\nОва е само информација, не совет за купување или продавање.')
         alerts = (alerts + new)[-40:]
-    data.update(days=days, alerts=alerts, st=' · '.join(st))
+    data.update(days=days, alerts=alerts, crypto=crypto, st=' · '.join(st))
     print('пари:', data['st'], file=sys.stderr)
     dump('pari.json', data)
 
@@ -915,10 +932,48 @@ def vesti(now):
     print('вести:', len(items), 'наслови,', len(hits), 'по клучен збор', st, file=sys.stderr)
 
 
+# ---------------- 🚦 Состојба на патишта (АМСМ, дневни информации) ----------------
+def patista(now):
+    url = 'https://amsm.mk/sostojba-na-patishta/dnevni-informacii/'
+    old = load('patista.json')
+    if not robots('https://amsm.mk/').can_fetch(UA, url):
+        print('патишта: robots.txt не дозволува', file=sys.stderr)
+        return
+    try:
+        h = get(url, 40)
+    except Exception as e:
+        print('патишта грешка:', e, file=sys.stderr)
+        return
+    pub = re.search(r'roadConditionsPublished\s*=\s*"(\d{4}-\d\d-\d\d)T[^|]*\|\s*(\d\d:\d\d)', h)
+    i = h.find('СОСТОЈБА')
+    if i < 0:
+        print('патишта: не го најдов текстот', file=sys.stderr)
+        return
+    j = min([k for k in (h.find('<div', i), h.find('<footer', i), h.find('</section', i)) if k > 0] or [len(h)])
+    body = h[h.rfind('<p', 0, i):j]
+    body = re.sub(r'</p>|<br\s*/?>|</li>', '\n', body, flags=re.I)
+    lines = [re.sub(r'\s+', ' ', H.unescape(re.sub(r'<[^>]+>', '', x)).replace('\ufeff', '')).strip() for x in body.split('\n')]
+    secs = []
+    for ln in lines:
+        if not ln:
+            continue
+        m = re.match(r'^([А-ЯЃЌЅЉЊЏЈ ]{4,40}):\s*(.*)$', ln)
+        if m:
+            secs.append({'h': m.group(1).strip().capitalize(), 't': m.group(2).strip()})
+        elif secs:
+            secs[-1]['t'] = (secs[-1]['t'] + '\n' + ln).strip()
+    if not secs:
+        print('патишта: празно', file=sys.stderr)
+        return
+    d = {'upd': now.isoformat()[:16] + 'Z', 'pub': (pub.group(1) + ' ' + pub.group(2)) if pub else '', 'src': url, 'secs': secs}
+    dump('patista.json', d)
+    print('патишта:', len(secs), 'делови,', d['pub'], file=sys.stderr)
+
+
 def main():
     now = datetime.now(timezone.utc)
-    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'events', 'kafani', 'kafici', 'kajak', 'markets', 'food', 'watch', 'vozduh', 'vesti']
-    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('events', events), ('kafani', kafani), ('kafici', kafici), ('kajak', kajak), ('markets', markets), ('food', food), ('watch', watch), ('vozduh', vozduh), ('vesti', vesti)):
+    which = sys.argv[1:] or ['fuel', 'tolls', 'money', 'kino', 'events', 'kafani', 'kafici', 'kajak', 'markets', 'food', 'watch', 'vozduh', 'vesti', 'patista']
+    for name, fn in (('fuel', fuel), ('tolls', tolls), ('money', money), ('kino', kino), ('events', events), ('kafani', kafani), ('kafici', kafici), ('kajak', kajak), ('markets', markets), ('food', food), ('watch', watch), ('vozduh', vozduh), ('vesti', vesti), ('patista', patista)):
         if name in which:
             try:
                 fn(now)

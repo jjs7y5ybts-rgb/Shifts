@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 10:00">
+<meta name="appv" content="2026-12-10 20:45">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Пат — гориво и патарини</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -41,6 +41,8 @@ select{width:100%}
 </div>
 <div class="hero" id="hero" style="margin-top:12px"><div class="sub" style="margin:0">Се вчитуваат цените…</div></div>
 <div class="card" id="det"></div>
+<h2>🚦 Патишта и граници сега</h2>
+<div class="card" id="rd"><p class="hint" style="margin:0">Се вчитува…</p></div>
 <details><summary>ℹ️ Како се пресметува</summary>
   <p class="hint" style="color:var(--ink)">Далечината е по главните патишта (приближно, ±10%). Горивото е по актуелната цена од РКЕ (⛽ Гориво). Патарините се од ценовникот на АМСМ, за избраната категорија. Роботот го проверува секој ден. Ако на патот има наплатна станица во двете насоки, се плаќа еднаш во секоја насока.</p>
   <p class="hint" style="color:var(--ink)">Можеш да напишеш и место што го нема во листата (село, плажа, хотел, адреса). Тогаш се бара на мапа (OpenStreetMap), километрите се по вистинскиот пат, а патарините се сметаат до најблиското познато место. Тоа што ќе го напишеш се праќа само до OpenStreetMap за да се најде местото.</p>
@@ -137,6 +139,12 @@ const typed=(k,now)=>{S[k]=$(k).value;save();if(now||known(S[k]))resolve()};
 $('swap').onclick=()=>{[S.a,S.b]=[S.b,S.a];$('a').value=S.a;$('b').value=S.b;save();resolve()};
 $('cons').oninput=()=>{S.cons=+$('cons').value||7;save();calc()};$('ppl').oninput=()=>{S.ppl=Math.max(1,+$('ppl').value||1);save();calc()};
 $('opt').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;if(o==='back')S.back=!S.back;else if(o==='bs95'||o==='dizel')S.fuel=o;else{S.cat=o;if(o==='moto'&&S.cons>6)S.cons=5,$('cons').value=5}save();calc()};
+fetch('lovec/patista.json?t='+Date.now()).then(r=>r.json()).then(d=>{const S=d.secs||[],g=h=>S.find(x=>x.h===h),txt=t=>esc(t).replace(/\n/g,'<br><br>');
+  const main=['Состојба','Фреквенција'].map(g).filter(Boolean),rest=S.filter(x=>!main.includes(x)&&x.t);
+  const pub=d.pub?d.pub.split(' '):null,when=pub?pub[0].split('-').reverse().join('.')+' во '+pub[1]:'';
+  $('rd').innerHTML=main.map(x=>'<p style="margin:0 0 10px"><b>'+(x.h==='Фреквенција'?'Сообраќај и граници':'Патишта')+':</b> '+txt(x.t)+'</p>').join('')+
+    rest.map(x=>'<details style="margin-top:8px;background:var(--bg)"><summary>'+esc(x.h)+'</summary><p class="hint" style="color:var(--ink);margin:0">'+txt(x.t)+'</p></details>').join('')+
+    '<p class="hint">Извор: АМСМ'+(when?', објавено '+when:'')+'. <a href="'+esc(d.src)+'" target="_blank" rel="noopener" style="color:var(--ac)">Отвори на amsm.mk</a></p>'}).catch(()=>{$('rd').innerHTML='<p class="hint" style="margin:0">Состојбата на патиштата не се вчита. Пробај пак подоцна.</p>'});
 resolve();
 Promise.all([fetch('lovec/gorivo.json?t='+Date.now()).then(r=>r.json()).catch(()=>({})),fetch('lovec/patarini.json?t='+Date.now()).then(r=>r.json()).catch(()=>({})),fetch('lovec/pari.json?t='+Date.now()).then(r=>r.json()).catch(()=>({}))]).then(([g,t,m])=>{
   FU=g.now||{};TO=t.st||{};if(m.eurMkd)EUR=m.eurMkd;$('src').textContent='Цени: гориво '+(g.updated?new Date(g.updated).toLocaleDateString('de-DE'):'—')+' (РКЕ) · патарини '+(t.updated?new Date(t.updated).toLocaleDateString('de-DE'):'вградени')+' (АМСМ).';calc()});
