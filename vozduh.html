@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-10 10:15">
+<meta name="appv" content="2026-12-10 21:55">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Воздух</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -64,6 +64,7 @@ const cat=a=>a==null?-1:a<20?0:a<40?1:a<60?2:a<80?3:a<100?4:5;
 const BND={pm25:[10,20,25,50,75],pm10:[20,40,50,100,150],no2:[40,90,120,230,340],o3:[50,100,130,240,380]};
 function sub(k,v){if(v==null||isNaN(v))return null;const b=[0,...BND[k]];for(let i=1;i<b.length;i++)if(v<b[i])return (i-1)*20+20*(v-b[i-1])/(b[i]-b[i-1]);return 100+(v-b[5])/b[5]*50}
 function eaqi(o){const s=['pm25','pm10','no2','o3'].map(k=>sub(k,o[k])).filter(x=>x!=null);return s.length?Math.round(Math.max(...s)):null}
+const d1=v=>{const [i,f]=(+v).toFixed(1).split('.');return i.replace(/\B(?=(\d{3})+$)/g,'.')+','+f};
 const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const DIR=['северен','североисточен','источен','југоисточен','јужен','југозападен','западен','северозападен'];
 const hh=s=>{const d=new Date(s);return d.toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})};
@@ -99,11 +100,11 @@ async function load(){const my=++SEQ;
   let tr='';if(ix>=3){const dp=H.pressure_msl[ix]-H.pressure_msl[ix-3];tr=dp>1?'↑ расте':dp<-1?'↓ паѓа':'→ стабилен'}
   const wd=c.wind_direction_10m,ws=Math.round(c.wind_speed_10m);
   $('wx').innerHTML=
-    '<div class="m"><div class="l">🌡 Температура</div><div class="v">'+Math.round(c.temperature_2m)+'°</div><div class="s">се чувствува '+Math.round(c.apparent_temperature)+'° · влажност '+c.relative_humidity_2m+'%</div></div>'+
-    '<div class="m"><div class="l">🧭 Притисок</div><div class="v">'+Math.round(c.pressure_msl)+' <small>hPa</small></div><div class="s">'+(tr?tr+' (3 ч) · ':'')+'на твојата висина '+Math.round(c.surface_pressure)+'</div></div>'+
-    '<div class="m" style="grid-column:1/-1"><div class="l">💨 Ветер</div><div class="v"><span class="arr" style="transform:rotate('+(wd+180)+'deg)">↑</span> '+ws+' <small>km/h</small></div><div class="s">'+wind(ws)+', '+DIR[Math.round(wd/45)%8]+' (дува од таму) · удари до '+Math.round(c.wind_gusts_10m)+' km/h'+(ws<6&&idx>=40?' · без ветер загадувањето стои':'')+'</div></div>'}
+    '<div class="m"><div class="l">🌡 Температура</div><div class="v">'+d1(c.temperature_2m)+'°</div><div class="s">се чувствува '+d1(c.apparent_temperature)+'° · влажност '+c.relative_humidity_2m+'%</div></div>'+
+    '<div class="m"><div class="l">🧭 Притисок</div><div class="v">'+d1(c.pressure_msl)+' <small>hPa</small></div><div class="s">'+(tr?tr+' (3 ч) · ':'')+'на твојата висина '+d1(c.surface_pressure)+'</div></div>'+
+    '<div class="m" style="grid-column:1/-1"><div class="l">💨 Ветер</div><div class="v"><span class="arr" style="transform:rotate('+(wd+180)+'deg)">↑</span> '+d1(c.wind_speed_10m)+' <small>km/h</small></div><div class="s">'+wind(ws)+', '+DIR[Math.round(wd/45)%8]+' (дува од таму) · удари до '+d1(c.wind_gusts_10m)+' km/h'+(ws<6&&idx>=40?' · без ветер загадувањето стои':'')+'</div></div>'}
   // загадувачи
-  const row=(n,key,mv,vv,norm)=>{const v=vv!=null?vv:mv;if(v==null)return '';const kk=cat(sub(key,v));return '<span><i class="dot d'+kk+'"></i>'+n+'</span><b>'+Math.round(v)+'</b><small class="hint" style="margin:0">µg/m³'+(norm?' · норма '+norm:'')+'</small>'};
+  const row=(n,key,mv,vv,norm)=>{const v=vv!=null?vv:mv;if(v==null)return '';const kk=cat(sub(key,v));return '<span><i class="dot d'+kk+'"></i>'+n+'</span><b>'+d1(v)+'</b><small class="hint" style="margin:0">µg/m³'+(norm?' · норма '+norm:'')+'</small>'};
   $('pol').innerHTML=row('PM2.5 (ситни честички)','pm25',a.pm2_5,mo.pm25,25)+row('PM10 (прашина, чад)','pm10',a.pm10,mo.pm10,50)+row('NO₂ (сообраќај)','no2',a.nitrogen_dioxide,mo.no2,null)+row('O₃ (озон)','o3',a.ozone,mo.o3,null);
   $('src').innerHTML=close.length?'Измерено од '+close.length+' сензор'+(close.length>1?'и':'')+' во близина (до '+close[close.length-1].d.toFixed(1)+' km), последно мерење '+hh(close.reduce((x,s)=>s.t>x?s.t:x,'')+'Z')+(model!=null?'. Прогнозата на моделот вели '+model+'.':'.'):'Нема сензор во близина, ова е прогноза од моделот (Open-Meteo).';
   // 24 часа
@@ -117,9 +118,9 @@ async function load(){const my=++SEQ;
   if(day.length){const b=day.reduce((x,y)=>y[1]<x[1]?y:x),w=day.reduce((x,y)=>y[1]>x[1]?y:x);$('best').innerHTML='Најчисто (7–21ч): околу <b>'+b[0].getHours()+'ч</b> ('+CAT[cat(b[1])][0].toLowerCase()+'). Најлошо околу <b>'+w[0].getHours()+'ч</b> ('+CAT[cat(w[1])][0].toLowerCase()+').'}
   // сензори
   const N=S.filter(s=>age(s)<6).slice(0,6);
-  $('near').innerHTML=N.length?N.map(s=>{const e=eaqi({pm25:s.pm25,pm10:s.pm10});return '<div class="sen"><span><i class="dot d'+cat(e)+'"></i>'+(s.n||'Сензор')+'<br><small>'+s.d.toFixed(1)+' km · '+hh(s.t+'Z')+'</small></span><span style="text-align:right">'+(s.pm10!=null?'PM10 <b>'+Math.round(s.pm10)+'</b>':'')+(s.pm25!=null?'<br><small>PM2.5 '+Math.round(s.pm25)+'</small>':'')+'</span></div>'}).join(''):'<p class="hint" style="margin:0">Нема сензори во близина.</p>';
+  $('near').innerHTML=N.length?N.map(s=>{const e=eaqi({pm25:s.pm25,pm10:s.pm10});return '<div class="sen"><span><i class="dot d'+cat(e)+'"></i>'+(s.n||'Сензор')+'<br><small>'+s.d.toFixed(1)+' km · '+hh(s.t+'Z')+'</small></span><span style="text-align:right">'+(s.pm10!=null?'PM10 <b>'+d1(s.pm10)+'</b>':'')+(s.pm25!=null?'<br><small>PM2.5 '+d1(s.pm25)+'</small>':'')+'</span></div>'}).join(''):'<p class="hint" style="margin:0">Нема сензори во близина.</p>';
   $('upd').textContent='Освежено '+new Date().toLocaleTimeString('mk-MK',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})+(p.upd?' · сензори собрани '+hh(p.upd):'');
-  try{localStorage.setItem('vozduh-sum',JSON.stringify({i:idx,c:k>=0?CAT[k][0]:'',t:c?Math.round(c.temperature_2m):'',n:V.loc.n,at:Date.now()}))}catch(e){}
+  try{localStorage.setItem('vozduh-sum',JSON.stringify({i:idx,c:k>=0?CAT[k][0]:'',t:c?d1(c.temperature_2m):'',n:V.loc.n,at:Date.now()}))}catch(e){}
 }
 function here(){if(!navigator.geolocation)return;
   navigator.geolocation.getCurrentPosition(async p=>{const lat=+p.coords.latitude.toFixed(3),lon=+p.coords.longitude.toFixed(3);V.loc={lat,lon,n:'Моја локација'};save();load();
