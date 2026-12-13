@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 01:00">
+<meta name="appv" content="2026-12-14 01:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -41,7 +41,12 @@
 .sys{margin-top:8px}.sys summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px}.sys ul{margin:6px 0 0;padding-left:18px}.sys li{margin:4px 0}
 select.sq{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:0 10px;margin-top:10px}
 .seg2{display:flex;gap:6px;margin-top:10px}.seg2 button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.seg2 button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
-body.lkd .tabs,body.lkd section{display:none!important}body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
+body.lkd .tabs,body.lkd section,body.lkd h1{display:none!important}
+body.lkd .wrap{min-height:100svh;display:flex;flex-direction:column}body.lkd .back{align-self:flex-start}
+body.lkd #lk:not([hidden]){margin:auto 0;padding:28px 20px 22px;text-align:center;position:relative;top:-4vh}
+#lk .lic{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:color-mix(in srgb,var(--ac) 16%,var(--card))}
+#lk .lt{display:block;font-size:22px}#lk #lpw{text-align:center}#lk:before{content:"Електрана";display:block;font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);margin-bottom:14px}
+body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 .alm{display:flex;gap:10px;align-items:flex-start}.alm .ic{flex:none;font-size:22px}
 </style>
 </head>
@@ -49,7 +54,7 @@ body.lkd .tabs,body.lkd section{display:none!important}body:not(.lkd) #lk{displa
 <div class="wrap">
 <a class="back" href="./">‹ Почетна</a>
 <h1>Електрана</h1>
-<div class="card" id="lk" hidden><b>🔒 Внеси лозинка</b><p class="hint" style="margin:4px 0 8px">Телефонот ќе ја памети, па нема да ја внесуваш секој пат.</p>
+<div class="card" id="lk" hidden><div class="lic">🔒</div><b class="lt">Внеси лозинка</b><p class="hint" style="margin:6px 0 16px">Телефонот ќе ја памети, па нема да ја внесуваш секој пат.</p>
     <input id="lpw" type="password" autocomplete="current-password" placeholder="Лозинка" style="width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;box-sizing:border-box">
     <button class="btn" id="lgo">Отклучи</button><div id="lmsg"></div></div>
 <div class="tabs" role="tablist"><button role="tab" data-t="m" aria-selected="true">🗺️ Шема</button><button role="tab" data-t="s" aria-selected="false">▶️ Старт</button><button role="tab" data-t="a" aria-selected="false">🚨 Аларми</button><button role="tab" data-t="q" aria-selected="false">🎯 Препознај</button><button role="tab" data-t="y" aria-selected="false">📘 Системи</button></div>
