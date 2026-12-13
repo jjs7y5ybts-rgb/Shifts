@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 01:30">
+<meta name="appv" content="2026-12-14 02:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -47,6 +47,10 @@ body.lkd #lk:not([hidden]){margin:auto 0;padding:28px 20px 22px;text-align:cente
 #lk .lic{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:color-mix(in srgb,var(--ac) 16%,var(--card))}
 #lk .lt{display:block;font-size:22px}#lk #lpw{text-align:center}#lk:before{content:"Електрана";display:block;font-weight:800;font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--ac);margin-bottom:14px}
 body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
+.kn{margin-top:12px}.part li b,.sys li b{color:var(--ink);font-weight:700;white-space:nowrap}
+.gen{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}.gen>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ac)}
+.sg{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:18px 4px 6px}
+.sys{margin-top:8px}.sys ul{margin:8px 0 2px}.sys li{margin:7px 0;line-height:1.45}
 .alm{display:flex;gap:10px;align-items:flex-start}.alm .ic{flex:none;font-size:22px}
 </style>
 </head>
@@ -87,14 +91,16 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 </section>
 
 <section id="p-y" hidden>
-  <div class="card" id="uk" hidden><b>🔓 Отклучено на овој телефон</b><p class="hint" style="margin:4px 0 0">Кратко резиме од описите на системите. Не е упатство: секогаш важат процедурите и упатствата на постројката.</p>
+  <p class="hint" style="margin:0 4px">Кратко резиме од описите на системите. Не е упатство: секогаш важат процедурите и упатствата на постројката.</p>
+  <div id="sys"></div>
+  <div class="card" id="uk" hidden style="margin-top:18px"><b>🔓 Отклучено на овој телефон</b>
     <details style="margin-top:8px"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center">🔑 Смени лозинка</summary>
       <p class="hint" style="margin:4px 0">Најмалку 10 знаци. Новата лозинка важи на сите телефони. Потребно е поврзување со GitHub (како во „Ловец“).</p>
       <input id="np1" type="password" autocomplete="new-password" placeholder="Нова лозинка" style="width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;box-sizing:border-box;margin-top:6px">
       <input id="np2" type="password" autocomplete="new-password" placeholder="Повтори ја" style="width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;box-sizing:border-box;margin-top:6px">
       <button class="btn" id="npgo">Зачувај нова лозинка</button><div id="npmsg"></div></details>
     <button class="btn sec" id="lout">🔒 Заклучи на овој телефон</button></div>
-  <div id="sys"></div>
+
 </section>
 </div>
 
@@ -228,8 +234,11 @@ function svg(){return`<svg viewBox="0 0 360 480" role="img" aria-label="Шема
 $('sch').innerHTML=svg();$('sch2').innerHTML=svg();
 
 let SEL=null;
+const hl=x=>esc(x).replace(/(−?\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?(?:\s?(?:%|barg|bar|°C|MW\/min|MW|MVA|kV|mbar|mm|m³\/h|m³|t\/h|kg\/h|µS\/cm|ppm|мин|ч|s|V|A)(?![A-Za-zА-Яа-яЀ-ӿ]))?)/g,'<b>$1</b>');
+const li=a=>'<ul>'+a.map(x=>'<li>'+hl(x)+'</li>').join('')+'</ul>';
 function show(id){SEL=id;document.querySelectorAll('#sch .cp').forEach(g=>g.classList.toggle('on',g.dataset.p===id));const d=P[id];ST.seen[id]=1;save();
-  $('part').innerHTML='<h2>'+esc(d.n)+'</h2><p style="margin:0">'+esc(d.w)+'</p><div class="lb">Како работи</div><ul>'+d.h.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="lb">Типично (општо)</div><ul>'+d.p.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="lb">Што следиш</div><ul>'+d.m.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="lb">Аларми и опасности</div><ul>'+d.a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+(d.t?'<div class="kn"><div class="lb">Кај нас</div><ul>'+d.t.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')+
+  const gen='<div class="lb">Како работи</div>'+li(d.h)+'<div class="lb">Типично (општо)</div>'+li(d.p)+'<div class="lb">Што следиш</div>'+li(d.m)+'<div class="lb">Аларми и опасности</div>'+li(d.a);
+  $('part').innerHTML='<h2>'+esc(d.n)+'</h2><p style="margin:0">'+esc(d.w)+'</p>'+(d.t?'<div class="kn"><div class="lb">Кај нас</div>'+li(d.t)+'</div><details class="gen"><summary>Општо: како работи, што следиш, аларми ›</summary>'+gen+'</details>':gen)+
   '<p class="hint" style="margin-top:10px">Разгледани '+Object.keys(ST.seen).length+' / '+Object.keys(P).length+' делови</p>'}
 $('sch').onclick=e=>{const g=e.target.closest('.cp');if(!g)return;stopTour();show(g.dataset.p);$('part').scrollIntoView({behavior:'smooth',block:'nearest'})};
 $('run').onclick=()=>{const r=$('sch').classList.toggle('run');$('run').textContent=r?'⏸ Запри тек':'▶ Пушти тек'};
@@ -259,7 +268,11 @@ let DAT=null;const getDat=async()=>DAT||(DAT=await fetch('el.dat',{cache:'no-sto
 async function openWith(key){const d=await getDat();const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c));return new TextDecoder().decode(pt)}
 function applyPlant(src){if(PL)return;PL=src;const D=new Function('STEPS',src+'\n;return{T,SYS,SEQ,AL2,NUM}')(STEPS);
   SYS.push(...D.SYS);NUM.push(...D.NUM);Object.assign(SEQ,D.SEQ);AL.push(...D.AL2);AO=null;SQ='gt';CUR=SEQ.gt.s;SO=null;fillSq();lkUI();if(SEL)show(SEL)}
-function lkUI(){const on=!!PL;document.body.classList.toggle('lkd',!on);$('lk').hidden=on;$('uk').hidden=!on;$('sys').innerHTML=on?SYS.map(x=>'<details class="card sys"><summary><span>'+x.ic+'</span>'+esc(x.n)+'</summary><ul>'+x.b.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></details>').join(''):''}
+function lkUI(){const on=!!PL;document.body.classList.toggle('lkd',!on);$('lk').hidden=on;$('uk').hidden=!on;if(!on){$('sys').innerHTML='';return}
+  const G=[['Старт, заштити и запирање',/Мастер|Заштити|запирање|Парна турбина/],['Гасна турбина: гас, воздух, масла',/ГМС|гас|Компримиран|Масла/],['Вода и котел',/Сирова|Деми|Хемиска|Кондензатор|Рециркулација|Котел/],['Ладење',/ладна вода|ладење/],['Електрика и помошни',/Возбуда|Помошен/]];
+  const used=new Set(),out=[];G.forEach(([g,re])=>{const xs=SYS.filter(x=>!used.has(x)&&re.test(x.n));xs.forEach(x=>used.add(x));if(xs.length)out.push([g,xs])});
+  const rest=SYS.filter(x=>!used.has(x));if(rest.length)out.push(['Друго',rest]);
+  $('sys').innerHTML=out.map(([g,xs])=>'<div class="sg">'+esc(g)+'</div>'+xs.map(x=>'<details class="card sys"><summary><span>'+x.ic+'</span>'+esc(x.n)+'</summary>'+li(x.b)+'</details>').join('')).join('')}
 async function autoOpen(){let k;try{k=localStorage.getItem(KK)}catch(e){}
   if(k)try{const key=await crypto.subtle.importKey('raw',u8(k),'AES-GCM',true,['encrypt','decrypt']);applyPlant(await openWith(key));return}catch(e){if(!DAT){$('lk').hidden=false;$('lmsg').innerHTML='<div class="alert warn">Нема интернет. Пробај пак.</div>';return}try{localStorage.removeItem(KK)}catch(x){}}
   $('lk').hidden=false;setTimeout(()=>$('lpw').focus(),100)}const SEQ={t:{n:'Типичен ладен старт',s:STEPS}};
