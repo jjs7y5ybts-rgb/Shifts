@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-13 12:00">
+<meta name="appv" content="2026-12-13 17:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Симулатор</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -56,7 +56,7 @@
 <div class="tabs" role="tablist"><button role="tab" data-t="c" aria-selected="true">📈 Графикон</button><button role="tab" data-t="s" aria-selected="false">📊 Статистика</button><button role="tab" data-t="d" aria-selected="false">🗂️ Податоци</button></div>
 
 <section id="p-c">
-  <div id="nodata" class="card" hidden><b>Избери податоци за вежба</b><p class="hint">Во „Податоци“ вчитај вистински свеќи: злато, BTC и ETH директно од берза, или NQ / ES од CSV фајл од TradingView.</p><button class="btn" id="gotoD">🗂️ Податоци</button></div>
+  <div id="nodata" class="card" hidden><b>Избери податоци за вежба</b><p class="hint">Во „Податоци“ вчитај MNQ или MES од CSV фајл (Databento, NinjaTrader, TradingView), или злато кое се вчитува само.</p><button class="btn" id="gotoD">🗂️ Податоци</button></div>
   <div id="chart" hidden>
     <div class="cw" id="cw"><canvas id="cv"></canvas><div class="ovl" id="ovl"></div></div>
     <div class="tb" id="tfb"></div>
@@ -90,20 +90,29 @@
 </section>
 
 <section id="p-d" hidden>
-  <h2 style="margin-top:0">Вистински свеќи од берза</h2>
+  <h2 style="margin-top:0">MNQ / MES</h2>
   <div class="card">
-    <div class="g2"><label class="f">Пар<select id="bsym"><option value="PAXGUSDT">Злато (PAXG/USDT)</option><option value="BTCUSDT">Bitcoin (BTC/USDT)</option><option value="ETHUSDT">Ethereum (ETH/USDT)</option><option value="SOLUSDT">Solana (SOL/USDT)</option></select></label>
-    <label class="f">Ден<input id="bday" type="date"></label></div>
-    <div class="g2" style="margin-top:8px"><button class="btn sec" id="brnd" style="margin:0">🎲 Случаен ден</button><button class="btn" id="bload" style="margin:0">Вчитај</button></div>
-    <p class="hint">1-минутни свеќи од Binance (јавни податоци). Се вчитуваат 3 дена пред денот за контекст, а вежбата почнува на 8:00 NY. Кај „Случаен ден“ датумот е скриен до крајот, за да не знаеш што следи.</p>
-  </div>
-  <h2>NQ / ES / MNQ од CSV</h2>
-  <div class="card">
-    <div class="g2"><label class="f">Инструмент<select id="cins"><option value="NQ">NQ ($20 поен)</option><option value="MNQ">MNQ ($2 поен)</option><option value="ES">ES ($50 поен)</option><option value="MES">MES ($5 поен)</option><option value="GC">GC злато ($100)</option><option value="X">Друго ($1 поен)</option></select></label>
-    <label class="f">Времето во фајлот е<select id="ctz"><option value="ny">Њујорк</option><option value="utc">UTC</option><option value="loc">Мое локално</option></select></label></div>
-    <label class="drop" id="drop" for="cf">📄 Избери CSV (1m или 5m свеќи)<br><small>TradingView → Export chart data, NinjaTrader, MT4/5 — се препознава само</small></label>
+    <div class="g2"><label class="f">Инструмент<select id="cins"><option value="MNQ">MNQ ($2 поен)</option><option value="MES">MES ($5 поен)</option><option value="NQ">NQ ($20 поен)</option><option value="ES">ES ($50 поен)</option><option value="GC">GC злато ($100)</option><option value="X">Друго ($1 поен)</option></select></label>
+    <label class="f">Времето во фајлот е<select id="ctz"><option value="utc">UTC</option><option value="ny">Њујорк</option><option value="loc">Мое локално</option></select></label></div>
+    <label class="drop" id="drop" for="cf">📄 Избери CSV со 1m свеќи<br><small>Databento, NinjaTrader, TradingView, MT4/5 — се препознава само. Ако има повеќе фајлови, вчитај ги еден по еден.</small></label>
     <input id="cf" type="file" accept=".csv,.txt,text/csv" hidden>
     <div id="cmsg"></div>
+    <details style="margin-top:10px"><summary>Каде да најдам MNQ / MES свеќи?</summary>
+      <p style="margin:4px 0 0"><b>1. Databento</b> (најдобро, вистински CME податоци)</p>
+      <ul style="margin:4px 0 0;padding-left:18px"><li>Регистрирај се на databento.com. Добиваш бесплатни кредити, а 1-минутните свеќи чинат многу малку.</li><li>Download → Dataset <b>CME Globex MDP 3.0</b> → Schema <b>OHLCV-1m</b> → Symbol <b>MNQ.c.0</b> или <b>MES.c.0</b> (continuous) → период (пр. 3–6 месеци).</li><li>Формат <b>CSV</b>, со „pretty timestamps“ и „pretty prices“. Тука избери „UTC“.</li></ul>
+      <p style="margin:8px 0 0"><b>2. NinjaTrader</b> (бесплатна верзија)</p>
+      <ul style="margin:4px 0 0;padding-left:18px"><li>Tools → Historical Data → Load (MNQ, 1 Minute) → Export. Времето е во твоето локално време, избери „Мое локално“.</li></ul>
+      <p style="margin:8px 0 0"><b>3. TradingView</b></p>
+      <ul style="margin:4px 0 0;padding-left:18px"><li>Отвори MNQ1! на 1m → ··· → Export chart data (ако твојот план го нуди). Изберете „UTC“ ако времето е во секунди.</li></ul>
+      <p class="hint">Автоматско симнување на MNQ/MES нема: берзата (CME) не ги дава бесплатно на јавно место.</p>
+    </details>
+  </div>
+  <h2>Злато (автоматски)</h2>
+  <div class="card">
+    <input type="hidden" id="bsym" value="PAXGUSDT">
+    <label class="f">Ден<input id="bday" type="date"></label>
+    <div class="g2" style="margin-top:8px"><button class="btn sec" id="brnd" style="margin:0">🎲 Случаен ден</button><button class="btn" id="bload" style="margin:0">Вчитај</button></div>
+    <p class="hint">1-минутни свеќи за злато (PAXG) од Binance, вчитани сами. Се вчитуваат и 3 дена пред денот за контекст. Кај „Случаен ден“ датумот е скриен до крајот.</p>
   </div>
   <h2>Мои податоци</h2>
   <div class="list" id="dl"></div>
@@ -157,21 +166,31 @@ async function binance(sym,day){
 
 /* ---------- CSV ---------- */
 function parseCSV(txt,tz){
-  const L=txt.split(/\r?\n/).filter(x=>x.trim());if(!L.length)return[];
+  const L=txt.split(/\r?\n/).filter(x=>x.trim());if(!L.length)return{bars:[]};
   const sep=[';','\t',','].map(s=>[s,L[Math.min(1,L.length-1)].split(s).length]).sort((a,b)=>b[1]-a[1])[0][0];
-  const out=[];const toT=(Y,Mo,Dd,H,Mi,Se)=>{const u=Date.UTC(Y,Mo-1,Dd,H,Mi,Se||0)/1000;if(tz==='utc')return u;if(tz==='loc')return new Date(Y,Mo-1,Dd,H,Mi,Se||0).getTime()/1000;return u-tzOff('America/New_York',new Date(u*1000))*60};
-  for(const line of L){const f=line.split(sep).map(x=>x.trim().replace(/^"|"$/g,''));let t=null,k=0;
-    const a=f[0];
-    if(/^\d{9,13}(\.\d+)?$/.test(a)){t=+a;if(t>1e12)t/=1000;k=1}
-    else{let m=a.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2}))?)?(Z|[+-]\d{2}:?\d{2})?/)||a.match(/^(\d{4})(\d{2})(\d{2})(?:[ T]?(\d{2})(\d{2})(\d{2})?)?$/);
-      if(m){k=1;let H=m[4],Mi=m[5],Se=m[6];
-        if(H==null&&f[1]&&/^\d{1,2}:\d{2}(:\d{2})?$/.test(f[1])){[H,Mi,Se]=f[1].split(':');k=2}
-        if(m[7]){t=Date.parse(a)/1000}else t=toT(+m[1],+m[2],+m[3],+(H||0),+(Mi||0),+(Se||0))}
-      else{const m2=a.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);if(m2){k=1;t=toT(+m2[3],+m2[2],+m2[1],+(m2[4]||0),+(m2[5]||0),+(m2[6]||0))}}}
+  const cells=x=>x.split(sep).map(v=>v.trim().replace(/^"|"$/g,''));
+  // заглавие: ако има колони open/high/low/close, ги земаме по име (Databento, TradingView, NinjaTrader…)
+  const H0=cells(L[0]).map(v=>v.toLowerCase().replace(/[<>\s]/g,''));let ix=null,sy=-1,tc=0;
+  const fi=(...ns)=>H0.findIndex(h=>ns.includes(h));
+  if(fi('open','o')>=0&&fi('close','c','last')>=0){ix=[fi('open','o'),fi('high','h'),fi('low','l'),fi('close','c','last')];sy=fi('symbol','ticker','instrument');tc=Math.max(0,fi('ts_event','time','timestamp','datetime','date','date/time','dt'));L.shift()}
+  const toT=(Y,Mo,Dd,Hh,Mi,Se)=>{const u=Date.UTC(Y,Mo-1,Dd,Hh,Mi,Se||0)/1000;if(tz==='utc')return u;if(tz==='loc')return new Date(Y,Mo-1,Dd,Hh,Mi,Se||0).getTime()/1000;return u-tzOff('America/New_York',new Date(u*1000))*60};
+  const out=[],syms={};
+  for(const line of L){const f=cells(line);let t=null,k=tc+1;const a=f[tc]||'';
+    if(/^\d{9,19}(\.\d+)?$/.test(a)){t=+a;if(t>1e17)t/=1e9;else if(t>1e14)t/=1e6;else if(t>1e11)t/=1e3}
+    else{let m=a.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/)||a.match(/^(\d{4})(\d{2})(\d{2})(?:[ T]?(\d{2})(\d{2})(\d{2})?)?$/);
+      if(m){let Hh=m[4],Mi=m[5],Se=m[6];
+        if(Hh==null&&f[tc+1]&&/^\d{1,2}:\d{2}(:\d{2})?$/.test(f[tc+1])){[Hh,Mi,Se]=f[tc+1].split(':');k=tc+2}
+        if(m[7]){const z=m[7]==='Z'?0:(m[7][0]==='-'?-1:1)*(+m[7].slice(1,3)*60+ +m[7].slice(-2));t=Date.UTC(+m[1],m[2]-1,+m[3],+(Hh||0),+(Mi||0),+(Se||0))/1000-z*60}
+        else t=toT(+m[1],+m[2],+m[3],+(Hh||0),+(Mi||0),+(Se||0))}
+      else{const m2=a.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);if(m2)t=toT(+m2[3],+m2[2],+m2[1],+(m2[4]||0),+(m2[5]||0),+(m2[6]||0))}}
     if(t==null||isNaN(t))continue;
-    const n=f.slice(k).map(Number);if(n.length<4||n.slice(0,4).some(isNaN))continue;
-    const [o,h,l,c]=n;if(h<l)continue;out.push([Math.round(t),o,Math.max(h,o,c),Math.min(l,o,c),c])}
-  out.sort((a,b)=>a[0]-b[0]);return out.filter((b,i)=>!i||b[0]!==out[i-1][0])}
+    let v=ix?ix.map(i=>+f[i]):f.slice(k).map(Number).slice(0,4);if(v.length<4||v.some(isNaN))continue;
+    if(v[0]>1e7)v=v.map(x=>x/1e9);   // Databento фиксна точка
+    const [o,h,l,c]=v;if(h<l)continue;const sym=sy>=0?f[sy]:'';if(sym)syms[sym]=(syms[sym]||0)+1;out.push([Math.round(t),o,Math.max(h,o,c),Math.min(l,o,c),c,sym])}
+  // ако фајлот има повеќе договори (пр. MNQH5, MNQM5), за секој ден го земаме оној со најмногу свеќи
+  let bars=out;if(Object.keys(syms).length>1){const dc={};out.forEach(b=>{const d=ny(b[0]).key+'|'+b[5];dc[d]=(dc[d]||0)+1});const best={};Object.entries(dc).forEach(([k,n])=>{const[d,sm]=k.split('|');if(!best[d]||n>best[d][1])best[d]=[sm,n]});bars=out.filter(b=>best[ny(b[0]).key][0]===b[5])}
+  bars=bars.map(b=>b.slice(0,5)).sort((a,b)=>a[0]-b[0]);bars=bars.filter((b,i)=>!i||b[0]!==bars[i-1][0]);
+  const sym=Object.keys(syms).sort((a,b)=>syms[b]-syms[a])[0]||'';return{bars,sym}}
 
 /* ---------- сесија ---------- */
 function startIdx(bars,dayKey){const [hh,mm]=(ST.set.start||'08:00').split(':').map(Number);
@@ -364,8 +383,9 @@ async function dsList(){const keys=await dbOp('getAllKeys').catch(()=>[]);const 
   $('dl').innerHTML=L.length?L.map(d=>{const days=[...new Set(d.bars.map(b=>ny(b[0]).key))].filter(k=>{const w=new Date(k+'T12:00Z').getUTCDay();return w>0&&w<6||d.ins==='C'});
     return'<div class="item" style="flex-wrap:wrap"><div class="m"><b>'+esc(d.blind?d.name.replace(/ \d{4}-\d\d-\d\d$/,' · скриен ден'):d.name)+'</b><small>'+d.bars.length.toLocaleString('mk')+' свеќи · '+tfName(d.base||60)+(d.blind?'':' · '+days[0]+' → '+days[days.length-1])+'</small></div>'+
     (d.blind?'':'<select data-day="'+esc(d.key)+'" style="width:auto;min-height:40px">'+days.slice().reverse().map(k=>'<option'+(S&&S.key===d.key&&S.day===k?' selected':'')+'>'+k+'</option>').join('')+'</select>')+
-    '<button class="btn sm" data-open="'+esc(d.key)+'">Вежбај</button><button class="x" data-rm="'+esc(d.key)+'" aria-label="Избриши">✕</button></div>'}).join(''):'<p class="hint">Уште нема вчитани податоци.</p>'}
-$('dl').onclick=async e=>{const o=e.target.closest('[data-open]'),r=e.target.closest('[data-rm]');
+    '<button class="btn sm sec" data-rnd="'+esc(d.key)+'" aria-label="Случаен ден">🎲</button><button class="btn sm" data-open="'+esc(d.key)+'">Вежбај</button><button class="x" data-rm="'+esc(d.key)+'" aria-label="Избриши">✕</button></div>'}).join(''):'<p class="hint">Уште нема вчитани податоци.</p>'}
+$('dl').onclick=async e=>{const o=e.target.closest('[data-open]'),r=e.target.closest('[data-rm]'),rn=e.target.closest('[data-rnd]');
+  if(rn){const sel=$('dl').querySelector('[data-day="'+CSS.escape(rn.dataset.rnd)+'"]');if(sel){const op=[...sel.options].slice(0,-1);const pick=op[Math.floor(Math.random()*op.length)]||sel.options[0];await openDS(rn.dataset.rnd,pick.value,true);S.blind=true;save();draw()}return}
   if(o){const sel=$('dl').querySelector('[data-day="'+CSS.escape(o.dataset.open)+'"]');await openDS(o.dataset.open,sel?sel.value:null,!S||S.key!==o.dataset.open||(sel&&S.day!==sel.value))}
   if(r&&confirm('Да ги избришам овие податоци?')){await dbOp('delete',r.dataset.rm);if(S&&S.key===r.dataset.rm){S=null;D=null;ST.sess=null;save()}dsList()}};
 const todayNY=()=>ny(Date.now()/1000).key;
@@ -373,18 +393,20 @@ function rndDay(){const d=new Date(Date.now()-(7+Math.floor(Math.random()*700))*
 $('bday').max=todayNY();$('bday').value=new Date(Date.now()-864e5*(new Date().getUTCDay()===1?3:1)).toISOString().slice(0,10);
 async function bLoad(day,blind){const sym=$('bsym').value;msg('Се вчитува…');
   try{const bars=await binance(sym,day);if(bars.length<100)throw new Error('премалку свеќи за тој ден');
-    const nm={PAXGUSDT:'Злато PAXG',BTCUSDT:'BTC',ETHUSDT:'ETH',SOLUSDT:'SOL'}[sym]+' '+day,key='bn:'+sym+':'+day;
+    const nm='Злато PAXG '+day,key='bn:'+sym+':'+day;
     await dbOp('put',{key,name:nm,ins:'C',pv:1,tick:0,base:60,bars,day,blind,added:Date.now()},key);msg('✅ Вчитани '+bars.length+' свеќи.','ok');dsList();await openDS(key,day,true)}
   catch(e){msg('Не успеав да вчитам: '+esc(e.message)+'. Провери интернет и пробај пак.','no')}}
 $('bload').onclick=()=>bLoad($('bday').value||rndDay(),false);
 $('brnd').onclick=()=>bLoad(rndDay(),true);
 $('cf').onchange=async()=>{const f=$('cf').files[0];if(!f)return;msg('Се чита '+esc(f.name)+'…');
-  const bars=parseCSV(await f.text(),$('ctz').value);$('cf').value='';
+  const r=parseCSV(await f.text(),$('ctz').value),bars=r.bars;$('cf').value='';
   if(bars.length<50){msg('Не ги препознав свеќите во фајлот. Треба колони: време, open, high, low, close.','no');return}
-  const ins=$('cins').value,sp=SPEC[ins],key='csv:'+ins+':'+f.name+':'+bars[0][0];
+  const hint=(r.sym+' '+f.name).toUpperCase(),auto=/(^|[^A-Z])MNQ/.test(hint)?'MNQ':/(^|[^A-Z])MES/.test(hint)?'MES':/(^|[^A-Z])NQ/.test(hint)?'NQ':/(^|[^A-Z])ES[A-Z0-9!]/.test(hint)?'ES':null;
+  const ins=auto||$('cins').value,sp=SPEC[ins],key='csv:'+ins+':'+f.name+':'+bars[0][0];if(auto)$('cins').value=auto;
   const base=baseOf(bars);if(base>900){msg('Свеќите се '+tfName(base)+'. За вежба треба 1m или 5m.','no');return}
-  await dbOp('put',{key,name:ins+' · '+f.name.replace(/\.(csv|txt)$/i,''),ins,pv:sp.pv,tick:sp.tick,base,bars,added:Date.now()},key);
-  msg('✅ '+bars.length.toLocaleString('mk')+' свеќи ('+tfName(base)+'). Избери ден подолу и „Вежбај“.','ok');dsList()};
+  const days=[...new Set(bars.map(b=>ny(b[0]).key))];
+  await dbOp('put',{key,name:ins+' '+days[0].slice(5).split('-').reverse().join('.')+'–'+days[days.length-1].slice(5).split('-').reverse().join('.'),ins,pv:sp.pv,tick:sp.tick,base,bars,added:Date.now()},key);
+  msg('✅ '+ins+': '+bars.length.toLocaleString('mk')+' свеќи ('+tfName(base)+'), '+days.length+' дена. Избери ден подолу и „Вежбај“, или 🎲 за случаен.','ok');dsList()};
 $('com').value=ST.set.com??'';$('com').oninput=()=>{ST.set.com=$('com').value===''?null:+$('com').value;save()};
 $('st0').value=ST.set.start||'08:00';$('st0').oninput=()=>{ST.set.start=$('st0').value;save()};
 $('gotoD').onclick=()=>tab('d');
