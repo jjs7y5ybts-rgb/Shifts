@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-04 20:30">
+<meta name="appv" content="2026-12-13 14:00">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14213d">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Плац">
@@ -58,6 +58,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--y);box-s
 .ph div button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:15px;cursor:pointer}
 .ph label{flex:none;width:112px;height:112px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mut);cursor:pointer}
 .ph label span{font-size:28px;display:block}
+.pro{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.pro label.f{margin-top:0}
+.calc{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:14.5px}.calc b{font-size:17px}
+.ld{padding:10px 0;border-top:1px solid var(--line)}.ld:first-child{border-top:0}
+.ld .h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.ld .h small{display:block;color:var(--mut);font-size:13px}
+.ld .a{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ld .a a,.ld .a button{min-height:36px;padding:0 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.ld .a button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#14213d;font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:8px}.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:10px;color:var(--mut);height:100%}.bars i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--y);min-height:2px}.bars i.n{background:var(--no)}
+.warnb{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--warnb);color:var(--warn);font-size:14px}
 .ad{white-space:pre-wrap;background:var(--bg);border-radius:12px;padding:12px;font-size:14.5px;margin-top:8px}
 .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;font-size:13px;color:var(--mut)}
@@ -102,7 +110,7 @@ const dmy=s=>{if(!s)return'';const[y,m,d]=s.split('-');return d+'.'+m+'.'+y};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)};
 
 /* ---------- ПОДАТОЦИ ---------- */
-const TASKS=[['🎨','Фарбање'],['🔨','Лимарија'],['🛢️','Масло + филтри'],['🛞','Гуми'],['💡','Фар / светла'],['🧽','Детејлинг'],['✨','Полирање'],['🔧','Сервис'],['🛑','Кочници'],['🔋','Акумулатор'],['❄️','Клима'],['📋','Технички'],['🪪','Регистрација'],['📸','Слики за оглас'],['🔑','Втор клуч'],['➕','Друго']];
+const TASKS=[['🎨','Фарбање'],['🔨','Лимарија'],['🛢️','Масло + филтри'],['🛞','Гуми'],['💡','Фар / светла'],['🧽','Детејлинг'],['✨','Полирање'],['🔧','Сервис'],['🛑','Кочници'],['🔋','Акумулатор'],['❄️','Клима'],['📋','Технички'],['🪪','Регистрација'],['📸','Слики за оглас'],['🔑','Втор клуч'],['🚚','Транспорт'],['🛃','Царина / увоз'],['📄','Документи / превод'],['🤝','Провизија'],['➕','Друго']];
 const FEATS=['Клима','Дигитална клима','Навигација','Парктроник','Камера','Алу фелни','Кожа','Подгрев седишта','Темпомат','LED','Xenon','Панорама','Сервисна книшка','Прв сопственик','Увоз','Нерегистриран','Регистриран','Без вложување','4x4','Автоматик','Кука'];
 const ST_={prep:'Подготовка',sale:'На продажба',res:'Резервирана',sold:'Продадена'};
 let D;try{D=JSON.parse(localStorage.getItem('plac-v1'))}catch(e){}
@@ -142,7 +150,7 @@ async function share(c){const t=adText(c);let files=[];
 
 /* ---------- ПРИКАЗИ ---------- */
 let tab='cars',flt='active',open=null;
-function badges(){const n=openTasks().filter(x=>x.t.due&&x.t.due<=today()).length,p=dueposts().length;
+function badges(){const n=openTasks().filter(x=>x.t.due&&x.t.due<=today()).length+calls().length,p=dueposts().length;
   $('bd1').hidden=!n;$('bd1').textContent=n;$('bd2').hidden=!p;$('bd2').textContent=p}
 function go(t){tab=t;open=null;document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));render();window.scrollTo(0,0)}
 $('nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
@@ -181,6 +189,7 @@ function carView(){const c=car(open);if(!c){open=null;return render()}
    '<label class="f">Опис за огласот<textarea id="e_note" placeholder="пр. Одржувана, сервисирана, без вложување…">'+esc(c.note)+'</textarea></label>'+
    '<button class="btn sec" id="del" style="color:var(--no)">🗑 Избриши ја колата</button></div>';
   h+='<div id="kp">'+kpis(c)+'</div>';
+  if(c.id!=='_gen')h+=proCard(c);
   const tk=c.tasks||[];
   h+='<h2>🔧 Што треба да се направи <small style="color:var(--mut);font-weight:400">'+tk.filter(t=>t.done).length+'/'+tk.length+'</small></h2><div class="chips" id="qt">'+TASKS.map(([i,t])=>'<button data-q="'+esc(t)+'">'+i+' '+esc(t)+'</button>').join('')+'</div>'+
   '<div class="card" id="tl">'+(tk.length?tk.map(t=>'<div class="row'+(t.done?' done':'')+'"><input type="checkbox" data-td="'+t.id+'"'+(t.done?' checked':'')+' aria-label="Готово"><div class="m"><b>'+esc(t.t)+'</b><small>'+[t.who&&'👤 '+esc(t.who),num(t.cost)!=null&&'💶 '+eur(t.cost),t.due&&'📅 '+dmy(t.due)].filter(Boolean).join(' · ')+'</small><div class="tg"><input data-tc="'+t.id+'" placeholder="€" inputmode="decimal" value="'+esc(t.cost)+'" aria-label="Цена"><input data-tw="'+t.id+'" placeholder="кај кого" value="'+esc(t.who)+'" list="whol" aria-label="Мајстор"><input type="date" data-tdu="'+t.id+'" value="'+esc(t.due)+'" aria-label="Рок"></div></div><button class="x" data-tx="'+t.id+'" aria-label="Избриши">✕</button></div>').join(''):'<div class="hint" style="margin:0">Допри погоре што треба да се направи — фарбање, масло, гуми…</div>')+'</div>'+
@@ -208,6 +217,7 @@ function carView(){const c=car(open);if(!c){open=null;return render()}
   if(edit){['e_buy','e_price'].forEach(k=>$(k).addEventListener('input',()=>{c[k.slice(2)]=$(k).value.trim();save();kpUp(c)}));
     $('ft').onclick=e=>{const b=e.target.closest('[data-ft]');if(!b)return;const f=b.dataset.ft;c.feat=(c.feat||[]).includes(f)?c.feat.filter(x=>x!==f):[...(c.feat||[]),f];b.setAttribute('aria-pressed',c.feat.includes(f))};
     $('del').onclick=async()=>{if(!confirm('Да се избрише '+title(c)+' со сите задачи и слики?'))return;for(const k of c.ph||[])await phDel(k);D.cars=D.cars.filter(x=>x!==c);open=null;save();render()}}
+  if(c.id!=='_gen')proBind(c,up);
   if($('cp')){$('cp').onclick=()=>copy(adText(c));$('sh').onclick=()=>share(c);
     document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const p=D.set.plats[+b.dataset.pp];(c.posts=c.posts||{})[p.n]=today();up();toast(p.n+' ✓')})}}
 function kpis(c){const ex=cost(c),wk=ex-(num(c.buy)||0),sold=c.st==='sold',sp=sold?num(c.soldPrice):num(c.price),pf=sp?sp-ex:null;
@@ -219,11 +229,49 @@ function setSt(c,s){if(edit){readForm(c);edit=false}
   if(s==='sale'&&!num(c.price)){const v=prompt('Продажна цена (€)?','');if(v)c.price=num(v)}
   c.st=s;save();carView();toast(ST_[s])}
 
+
+/* ---------- PRO: цена, преговори, купувачи ---------- */
+const LST={call:'📞 Се јави',test:'🚗 Пробно',dep:'💶 Капар',no:'✖ Откажа'};
+const tel=t=>String(t||'').replace(/[^\d+]/g,'');
+const intl=t=>{let x=tel(t);if(x.startsWith('00'))x='+'+x.slice(2);else if(x.startsWith('0'))x='+389'+x.slice(1);else if(!x.startsWith('+')&&x)x='+389'+x;return x};
+function proCard(c){const ex=cost(c),sold=c.st==='sold',pr=num(c.price),mn=num(c.min),L=c.leads||[],best=L.filter(l=>l.st!=='no'&&num(l.offer)).sort((a,b)=>num(b.offer)-num(a.offer))[0];
+  const d=days(c.added),hist=c.prh||[];let h='';
+  if(!sold){h+='<h2>💰 Цена и пазарење</h2><div class="card"><div class="pro"><label class="f">Огласна цена €<input id="pr_p" inputmode="decimal" value="'+esc(c.price||'')+'"></label><label class="f">Најмалку што прифаќам €<input id="pr_m" inputmode="decimal" value="'+esc(c.min||'')+'" placeholder="пр. '+(pr?Math.round(pr*.93/50)*50:'')+'"></label></div>'+
+    '<div class="calc" id="pr_c"></div>'+
+    '<label class="f">Ако ти понудат €<input id="pr_o" inputmode="decimal" placeholder="внеси понуда"></label><div class="calc" id="pr_oc" hidden></div>'+
+    (hist.length?'<p class="hint" style="margin-top:8px">Историја на цена: '+hist.map(x=>dmy(x.d)+' '+eur(x.p)).join(' → ')+'</p>':'')+
+    (c.st==='sale'&&d>=30?'<div class="warnb">⏳ Стои '+d+' дена. Размисли за нови слики, обнова на огласот или помала цена'+(pr&&mn&&pr>mn?' (до '+eur(mn)+' сè уште заработуваш '+eur(mn-ex)+')':'')+'.</div>':'')+
+    (best?'<p class="hint" style="margin-top:8px">Најдобра понуда досега: <b>'+eur(best.offer)+'</b> од '+esc(best.n||'купувач')+' → заработка '+eur(num(best.offer)-ex)+'</p>':'')+'</div>'}
+  h+='<h2>👥 Купувачи <small style="color:var(--mut);font-weight:400">'+L.length+'</small></h2><div class="card"><div id="ldl">'+(L.length?L.slice().reverse().map(l=>{const ov=l.next&&l.next<today()&&l.st!=='no'&&!sold;
+    return'<div class="ld"><div class="h"><div><b>'+esc(l.n||'Купувач')+'</b>'+(num(l.offer)?' · <b>'+eur(l.offer)+'</b>':'')+'<small>'+[l.tel&&esc(l.tel),dmy(l.d),l.next&&(ov?'⚠️ ':'')+'јави се '+dmy(l.next),l.note&&esc(l.note)].filter(Boolean).join(' · ')+'</small></div><button class="x" data-lx="'+l.id+'" aria-label="Избриши">✕</button></div>'+
+    '<div class="a">'+(l.tel?'<a href="tel:'+esc(tel(l.tel))+'">📞 Јави се</a><a href="viber://chat?number='+encodeURIComponent(intl(l.tel))+'">💬 Viber</a>':'')+Object.entries(LST).map(([k,t])=>'<button data-ls="'+l.id+'|'+k+'" aria-pressed="'+(l.st===k)+'">'+t+'</button>').join('')+'<button data-ln="'+l.id+'">📅 Потсети</button></div></div>'}).join(''):'<p class="hint" style="margin:0">Запиши кој се јавил, колку нудел и кога да му се јавиш пак.</p>')+'</div>'+
+    (sold?'':'<details style="margin-top:10px"><summary><b>＋ Нов купувач</b></summary><div class="g2"><label class="f">Име<input id="ld_n" placeholder="пр. Марко"></label><label class="f">Телефон<input id="ld_t" type="tel" placeholder="07x xxx xxx"></label></div><div class="g2"><label class="f">Понуда €<input id="ld_o" inputmode="decimal"></label><label class="f">Јави се пак<input id="ld_x" type="date"></label></div><label class="f">Белешка<input id="ld_no" placeholder="пр. сака да ја види во сабота"></label><button class="btn y" id="ld_ok">Зачувај купувач</button></details>')+'</div>';
+  if(c.st==='res'||c.dep)h+='<div class="card"><b>💶 Капар</b><div class="g3" style="margin-top:6px"><label class="f">Износ €<input id="dp_a" inputmode="decimal" value="'+esc((c.dep||{}).a||'')+'"></label><label class="f">Од кого<input id="dp_w" value="'+esc((c.dep||{}).w||'')+'"></label><label class="f">Датум<input id="dp_d" type="date" value="'+esc((c.dep||{}).d||today())+'"></label></div></div>';
+  return h}
+function proBind(c,up){
+  const calc=()=>{const ex=cost(c),p=num($('pr_p').value),m=num($('pr_m').value);
+    $('pr_c').innerHTML='Вложено <b>'+eur(ex)+'</b>'+(p?'<br>По огласна цена: заработка <b style="color:'+(p-ex>=0?'var(--ok)':'var(--no)')+'">'+eur(p-ex)+'</b> ('+(ex?Math.round((p-ex)/ex*100):0)+' %)':'')+(m?'<br>На најниска цена: <b style="color:'+(m-ex>=0?'var(--ok)':'var(--no)')+'">'+eur(m-ex)+'</b>':'')+(p&&m&&p>m?'<br>Простор за пазарење: '+eur(p-m):'')};
+  if($('pr_p')){calc();
+    $('pr_p').onchange=()=>{const v=num($('pr_p').value);if(v&&v!==num(c.price)){(c.prh=c.prh||[]);if(!c.prh.length&&num(c.price))c.prh.push({d:c.added||today(),p:num(c.price)});c.prh.push({d:today(),p:v})}c.price=v==null?'':String(v);save();up()};
+    $('pr_p').oninput=calc;$('pr_m').oninput=()=>{c.min=$('pr_m').value.trim();save();calc()};
+    $('pr_o').oninput=()=>{const o=num($('pr_o').value),ex=cost(c),m=num(c.min),oc=$('pr_oc');if(!o){oc.hidden=true;return}oc.hidden=false;
+      oc.innerHTML='Заработка <b style="color:'+(o-ex>=0?'var(--ok)':'var(--no)')+'">'+eur(o-ex)+'</b>'+(m?(o>=m?' · ✅ над твојата граница':' · ⛔ '+eur(m-o)+' под твојата граница'):'')+(num(c.price)&&num(c.price)>o?'<br>Контра понуда: '+eur(Math.round((o+num(c.price))/2/50)*50):'')}}
+  const L=()=>c.leads=c.leads||[];
+  if($('ld_ok'))$('ld_ok').onclick=()=>{const n=$('ld_n').value.trim(),t=$('ld_t').value.trim();if(!n&&!t){$('ld_n').focus();toast('Внеси име или телефон');return}
+    L().push({id:uid(),n,tel:t,offer:$('ld_o').value.trim(),next:$('ld_x').value,note:$('ld_no').value.trim(),d:today(),st:'call'});save();toast('Купувачот е зачуван ✓');up()};
+  $('ldl').onclick=e=>{const x=e.target.closest('[data-lx]'),s2=e.target.closest('[data-ls]'),n=e.target.closest('[data-ln]');
+    if(x&&confirm('Да се избрише купувачот?')){c.leads=L().filter(l=>l.id!==x.dataset.lx);save();up()}
+    if(s2){const[id,k]=s2.dataset.ls.split('|'),l=L().find(y=>y.id===id);l.st=k;if(k==='dep'&&c.st!=='sold'){const a=prompt('Колку капар (€)?',(c.dep||{}).a||'');if(a===null)return;c.dep={a:num(a),w:l.n||l.tel||'',d:today()};c.st='res';if(num(l.offer))c.agreed=num(l.offer)}if(k==='no')l.next='';save();up()}
+    if(n){const l=L().find(y=>y.id===n.dataset.ln),d=new Date();d.setDate(d.getDate()+1);const v=prompt('Кога да се јавиш? (ГГГГ-ММ-ДД)',l.next||d.toISOString().slice(0,10));if(v===null)return;l.next=v.trim();save();up()}};
+  if($('dp_a'))['dp_a','dp_w','dp_d'].forEach(k=>$(k).onchange=()=>{c.dep={a:num($('dp_a').value),w:$('dp_w').value.trim(),d:$('dp_d').value};save()})}
+function calls(){const td=today();return D.cars.filter(c=>c.st!=='sold').flatMap(c=>(c.leads||[]).filter(l=>l.next&&l.next<=td&&l.st!=='no').map(l=>({c,l})))}
+
 /* ---------- ДЕНЕС: сите задачи ---------- */
 function openTasks(){return [GEN,...D.cars.filter(c=>c.st!=='sold')].flatMap(c=>(c.tasks||[]).filter(t=>!t.done).map(t=>({c,t})))}
 let grp='due';
 function todayV(){const L=openTasks(),td=today();
   let h='<h1>📋 Денес</h1><div class="hero"><span>Отворени задачи</span><b>'+L.length+'</b><span class="yb">'+L.filter(x=>x.t.due&&x.t.due<td).length+' задоцнети · '+L.filter(x=>x.t.due===td).length+' за денес</span></div>'+
+  (calls().length?'<h2>📞 Јави се денес</h2><div class="card">'+calls().map(({c,l})=>'<div class="row" style="grid-template-columns:1fr auto"><div class="m"><b>'+esc(l.n||l.tel||'Купувач')+(num(l.offer)?' · '+eur(l.offer):'')+'</b><small>'+esc(title(c))+' · '+(l.next<today()?'⚠️ од '+dmy(l.next):'денес')+(l.note?' · '+esc(l.note):'')+'</small></div>'+(l.tel?'<a class="btn sec sm" href="tel:'+esc(tel(l.tel))+'">📞</a>':'<button class="x" data-oc="'+c.id+'">›</button>')+'</div>').join('')+'</div>':'')+
   '<button class="btn y" id="nt">＋ Нова задача / белешка</button><div id="ntf"></div>'+
   '<div class="seg" style="grid-template-columns:repeat(3,1fr)" id="gp"><button data-g="due" aria-pressed="'+(grp==='due')+'">По рок</button><button data-g="who" aria-pressed="'+(grp==='who')+'">По мајстор</button><button data-g="car" aria-pressed="'+(grp==='car')+'">По кола</button></div>';
   const groups={};const key=x=>grp==='who'?(x.t.who||'Не е доделено'):grp==='car'?title(x.c)+(x.c.plate?' ('+x.c.plate+')':''):(!x.t.due?'Без рок':x.t.due<td?'⚠️ Задоцнети':x.t.due===td?'📅 Денес':'Следно');
@@ -272,9 +320,25 @@ function money(){const on=D.cars.filter(c=>c.st!=='sold'),sold=D.cars.filter(c=>
   const wk={};D.cars.forEach(c=>(c.tasks||[]).forEach(t=>{if(num(t.cost)){const k=t.t;wk[k]=(wk[k]||0)+num(t.cost)}}));
   $('v').innerHTML='<h1>💶 Пари</h1><div class="hero"><span>Заработка овој месец</span><b>'+eur(pm)+'</b><span class="yb">'+sm.length+' продадени коли · вкупно досега '+eur(pt)+'</span></div>'+
   '<div class="kpis"><div class="kpi">Вложено во плацот<b>'+eur(inv)+'</b>'+on.length+' коли</div><div class="kpi">Очекувана заработка<b>'+eur(exp)+'</b>по огласните цени</div><div class="kpi">Просечно до продажба<b>'+(avg==null?'—':avg+' дена')+'</b>&nbsp;</div><div class="kpi">Продадени вкупно<b>'+sold.length+'</b>&nbsp;</div></div>'+
+  moneyPro(sold)+
   (old.length?'<h2>⏳ Најдолго стојат</h2><div class="card">'+old.map(c=>'<div class="row" style="grid-template-columns:1fr auto"><div class="m"><b>'+esc(title(c))+'</b><small>'+days(c.added)+' дена · '+eur(c.price)+'</small></div><button class="x" data-oc="'+c.id+'">›</button></div>').join('')+'<p class="hint">Ако некоја стои долго — размисли за намалување на цената или нови слики.</p></div>':'')+
   (Object.keys(wk).length?'<h2>🔧 Каде одат парите за подготовка</h2><div class="card">'+Object.entries(wk).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<div class="row" style="grid-template-columns:1fr auto"><div class="m"><b>'+esc(k)+'</b></div><b>'+eur(v)+'</b></div>').join('')+'</div>':'');
-  $('v').onclick=e=>{const o=e.target.closest('[data-oc]');if(o){open=o.dataset.oc;edit=false;render();window.scrollTo(0,0)}}}
+  $('v').onclick=e=>{if(e.target.closest('#csv')){csvOut();return}const o=e.target.closest('[data-oc]');if(o){open=o.dataset.oc;edit=false;render();window.scrollTo(0,0)}}}
+
+
+function moneyPro(sold){if(!sold.length)return'';const pf=c=>(num(c.soldPrice)||0)-cost(c);
+  const roi=sold.reduce((a,c)=>a+cost(c),0)?Math.round(sold.reduce((a,c)=>a+pf(c),0)/sold.reduce((a,c)=>a+cost(c),0)*100):0;
+  const pd=sold.reduce((a,c)=>a+pf(c),0)/Math.max(1,sold.reduce((a,c)=>a+Math.max(1,days(c.added,c.soldAt)),0));
+  const ms=[];const d=new Date();for(let i=11;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);ms.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'))}
+  const by=ms.map(m=>sold.filter(c=>(c.soldAt||'').startsWith(m)).reduce((a,c)=>a+pf(c),0)),mx=Math.max(1,...by.map(Math.abs));
+  const top=sold.slice().sort((a,b)=>pf(b)-pf(a));
+  return'<div class="kpis"><div class="kpi">Поврат (ROI)<b>'+roi+' %</b>на вложеното</div><div class="kpi">Заработка по ден<b>'+eur(pd)+'</b>по кола на плац</div></div>'+
+  '<h2>📊 Заработка по месеци</h2><div class="card"><div class="bars">'+by.map((v,i)=>'<div title="'+eur(v)+'">'+(v?'<span>'+Math.round(v/100)/10+'k</span>':'')+'<i class="'+(v<0?'n':'')+'" style="height:'+Math.round(Math.abs(v)/mx*90)+'%"></i>'+ms[i].slice(5)+'</div>').join('')+'</div></div>'+
+  '<h2>🏆 Продадени коли</h2><div class="card">'+top.slice(0,15).map(c=>'<div class="row" style="grid-template-columns:1fr auto"><div class="m"><b>'+esc(title(c))+(c.yr?' '+esc(c.yr):'')+'</b><small>'+dmy(c.soldAt)+' · '+days(c.added,c.soldAt)+' дена · вложено '+eur(cost(c))+' · продадена '+eur(c.soldPrice)+'</small></div><b style="color:'+(pf(c)>=0?'var(--ok)':'var(--no)')+'">'+eur(pf(c))+'</b></div>').join('')+'</div>'+
+  '<button class="btn sec" id="csv" style="margin-top:10px">⬇️ Извези за книговодител (CSV)</button>'}
+function csvOut(){const rows=[['Марка','Модел','Година','Таблица/шасија','Статус','Додадена','Набавна €','Работи €','Вкупно вложено €','Огласна €','Продадена на','Продадена за €','Заработка €','Дена на плац']];
+  D.cars.forEach(c=>{const ex=cost(c),b=num(c.buy)||0,sp=num(c.soldPrice);rows.push([c.mk,c.md,c.yr,c.plate,ST_[c.st],c.added,b,ex-b,ex,c.price,c.soldAt||'',sp??'',c.st==='sold'?sp-ex:'',days(c.added,c.soldAt)])});
+  const t='﻿'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='plac-'+today()+'.csv';a.click()}
 
 /* ---------- ПОСТАВКИ ---------- */
 function setV(){const s=D.set;
