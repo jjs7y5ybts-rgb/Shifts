@@ -11,3 +11,8 @@ const scan=r=>{if(!r||r.nodeType!==1)return;if(r.matches('input[type=number]'))f
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&t.inputMode==='decimal'&&t.value.indexOf(',')>=0){const p=t.selectionStart;t.value=t.value.replace(/,/g,'.');try{t.setSelectionRange(p,p)}catch(x){}}},true);
 const go=()=>{scan(document.documentElement);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(scan))).observe(document.documentElement,{childList:true,subtree:true})};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
+
+// Ако стиловите (app.css) не стигнале (на пр. додека GitHub објавува), пробај пак.
+(()=>{const ok=()=>!!getComputedStyle(document.documentElement).getPropertyValue('--line').trim();
+let n=0;const fix=()=>{if(ok()||n>=3)return;n++;const l=document.createElement('link');l.rel='stylesheet';l.href='app.css?r='+Date.now();l.onload=()=>{};document.head.appendChild(l);setTimeout(fix,2500)};
+const go=()=>setTimeout(fix,300);if(document.readyState==='complete')go();else addEventListener('load',go);})();
