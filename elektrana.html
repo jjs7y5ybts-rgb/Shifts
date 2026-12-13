@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-13 13:00">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Електрана</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+:root{--ac:#1c7ed6}
+/* VOICE: искусен оператор што покажува на шемата — „ова е ова, ова гледаш, ова е опасно“
+   LAYOUT: шема горе, картичка за делот под неа; табови Шема / Старт / Аларми / Препознај */
+.sch{background:light-dark(#f8f9fb,#0e1218);border:1px solid var(--line);border-radius:18px;padding:6px;position:relative}
+.sch svg{display:block;width:100%;height:auto}
+.sch text{font:600 9.5px Rubik,system-ui;fill:light-dark(#343a40,#ced4da);pointer-events:none}
+.sch text.s{font-size:8px;font-weight:500;fill:light-dark(#6c757d,#8b939e)}
+.cp{cursor:pointer}.cp .b{fill:light-dark(#ffffff,#1a1f28);stroke:light-dark(#adb5bd,#495057);stroke-width:1.4;transition:fill .15s,stroke .15s}
+.cp:hover .b{stroke:var(--ac)}.cp.on .b{fill:color-mix(in srgb,var(--ac) 22%,light-dark(#fff,#1a1f28));stroke:var(--ac);stroke-width:2.2}
+.cp.q .b{fill:#fab005;stroke:#e67700;stroke-width:2.4}
+.pp{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.air{stroke:#74c0fc}.fuel{stroke:#fab005}.hot{stroke:#fa5252}.exh{stroke:#adb5bd}.stm{stroke:#e64980}.wat{stroke:#228be6}.cw{stroke:#3bc9db}
+.run .pp{stroke-dasharray:6 6;animation:fl 1s linear infinite}.run .pp.slow{animation-duration:2.2s}
+@keyframes fl{to{stroke-dashoffset:-12}}
+@media(prefers-reduced-motion:reduce){.run .pp{animation:none}}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mut);margin:8px 4px 0}.leg i{display:inline-block;width:16px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.part h2{margin:0 0 4px}.part .lb{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ac);margin-top:12px}
+.part ul{margin:4px 0 0;padding-left:18px}.part li{margin:3px 0}
+.steps{display:grid;gap:8px;margin-top:10px}
+.stp{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:8px 12px;cursor:pointer}
+.stp .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-weight:800;color:var(--ac)}
+.stp.ok{border-color:#2f9e44;background:color-mix(in srgb,#2f9e44 14%,var(--card))}.stp.ok .n{background:#2f9e44;color:#fff}
+.stp.bad{animation:sh .35s}.stp:disabled{cursor:default}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.opt{display:block;width:100%;text-align:left;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:10px 14px;margin-top:8px;cursor:pointer}
+.opt.ok{border-color:#2f9e44;background:color-mix(in srgb,#2f9e44 16%,var(--card))}.opt.no{border-color:#e03131;background:color-mix(in srgb,#e03131 14%,var(--card))}
+.sc{font-size:13px;color:var(--mut)}
+.alm{display:flex;gap:10px;align-items:flex-start}.alm .ic{flex:none;font-size:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./">‹ Почетна</a>
+<h1>Електрана</h1>
+<div class="tabs" role="tablist"><button role="tab" data-t="m" aria-selected="true">🗺️ Шема</button><button role="tab" data-t="s" aria-selected="false">▶️ Старт</button><button role="tab" data-t="a" aria-selected="false">🚨 Аларми</button><button role="tab" data-t="q" aria-selected="false">🎯 Препознај</button></div>
+
+<section id="p-m">
+  <div class="sch" id="sch"></div>
+  <div class="leg"><span><i style="background:#74c0fc"></i>воздух</span><span><i style="background:#fab005"></i>гас</span><span><i style="background:#fa5252"></i>топли гасови</span><span><i style="background:#e64980"></i>пареа</span><span><i style="background:#228be6"></i>вода</span><span><i style="background:#3bc9db"></i>ладна вода</span></div>
+  <div class="g2" style="margin-top:10px"><button class="btn sec" id="run" style="margin:0">▶ Пушти тек</button><button class="btn sec" id="tour" style="margin:0">🧭 Обиколка</button></div>
+  <div class="card part" id="part"><p class="hint" style="margin:0">Допри дел од шемата за да видиш што е, како работи, што следиш и кои аларми се важни.</p></div>
+  <p class="hint">Типична шема на комбиниран циклус (1 гасна турбина + котел-утилизатор + парна турбина). Вредностите се типични. Твојата постројка може да има други бројки, затоа важи упатството на постројката.</p>
+</section>
+
+<section id="p-s" hidden>
+  <div class="card"><b>Ладен старт: подреди ги чекорите</b><p class="hint" style="margin:4px 0 0">Допирај ги по редослед, од прв до последен. Ако погрешиш, ќе се затресе.</p></div>
+  <div class="steps" id="steps"></div>
+  <div id="sres"></div>
+  <button class="btn sec" id="sre">🔀 Почни одново</button>
+</section>
+
+<section id="p-a" hidden>
+  <div class="card"><div class="r1" style="display:flex;justify-content:space-between"><b id="ah">Ситуација</b><span class="sc" id="asc"></span></div><div id="ab"></div></div>
+  <button class="btn" id="anx" hidden>Следна ›</button>
+</section>
+
+<section id="p-q" hidden>
+  <div class="card"><div style="display:flex;justify-content:space-between"><b>Кој дел е означен со жолто?</b><span class="sc" id="qsc"></span></div></div>
+  <div class="sch" id="sch2" style="margin-top:10px"></div>
+  <div id="qo"></div>
+</section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let ST;try{ST=JSON.parse(localStorage.getItem('elektrana-v1'))}catch(e){}
+ST=Object.assign({seen:{},start:{best:null,done:0},alm:{ok:0,n:0},q:{ok:0,n:0}},ST||{});
+const save=()=>{try{localStorage.setItem('elektrana-v1',JSON.stringify(ST))}catch(e){}};
+
+/* ---------- делови ---------- */
+const P={
+filt:{n:'Влезен филтер за воздух',w:'Го чисти воздухот пред компресорот. Прашина и сол ги трошат и валкаат лопатките на компресорот.',
+  h:['Повеќе степени филтри (груб, фин), често и систем за самочистење со импулси воздух.','Зиме може да има систем против мраз на влезот.'],
+  p:['Пад на притисок низ филтерот: неколку mbar (расте како се валка)','ISO услови на влезот: 15 °C, 60 % влажност, 1013 mbar'],
+  m:['Диференцијален притисок низ филтерот','Температура на влезниот воздух'],
+  a:['Висок ΔP на филтерот: помалку воздух, помала снага, повисок heat rate. При многу висок ΔP заштитата може да намали снага или да исклучи.']},
+comp:{n:'Компресор',w:'Го собира воздухот и му го зголемува притисокот. Троши околу половина до две третини од работата што ја дава турбината.',
+  h:['Аксијален, со многу степени: ротирачки и мирни лопатки наизменично.','Влезните лопатки (IGV) се отвораат и затвораат за да се регулира протокот на воздух.','Од компресорот се зема воздух за ладење на лопатките на турбината.'],
+  p:['Компресиски однос: обично 15–20 (кај нови до 35)','Температура на излез: околу 350–450 °C'],
+  m:['Притисок и температура на излез','Положба на IGV','Вибрации'],
+  a:['Surge (помпање): нестабилен проток, удари и пад на притисок. Опасно за лопатките.','Валкан компресор: паѓа ефикасноста, решение е перење (online/offline).']},
+comb:{n:'Комора за согорување',w:'Тука гасот се меша со воздухот од компресорот и гори. Гасовите стануваат многу топли и брзи.',
+  h:['Повеќе горилници околу турбината (повеќесекциона) или една голема комора.','Модерните имаат DLN горилници со мали NOx емисии.','При старт: свеќа за палење и детектори за пламен.'],
+  p:['Температура на гасовите на влез во турбината: 1100–1400 °C (кај најновите и повеќе)'],
+  m:['Детектори за пламен','Разлика на температури на издув меѓу горилниците (spread)','Динамика (пулсации) на согорување'],
+  a:['Губење пламен (flame out): горивото веднаш се затвора, турбината исклучува.','Голем spread: некој горилник не гори добро. Може да оштети делови и да доведе до исклучување.']},
+gt:{n:'Гасна турбина',w:'Топлите гасови се шират низ лопатките и го вртат вратилото. Од ова вратило се вртат и компресорот и генераторот.',
+  h:['Неколку степени. Првите лопатки се ладат со воздух од компресорот и имаат керамичка заштитна превлака.','Вратилото оди на 3000 вртежи/мин за 50 Hz (или преку редуктор).','Брзо минување низ критичните брзини при старт, за да нема големи вибрации.'],
+  p:['Температура на издувни гасови: околу 550–650 °C','Ефикасност сама (отворен циклус): околу 35–40 %'],
+  m:['Вртежи','Вибрации на лежиштата','Температура на издувни гасови','Температура на маслото од лежиштата'],
+  a:['Висока вибрација: заштитата исклучува над границата.','Висока температура на масло од лежиште: знак за оштетување на лежиштето.','Висока температура на издув: преоптоварување или проблем со согорувањето.']},
+g1:{n:'Генератор (гасна турбина)',w:'Го претвора вртењето во струја. Се приклучува на мрежата преку трансформатор.',
+  h:['Ладење со воздух или водород.','Возбудата го одржува напонот, а регулаторот на турбината фреквенцијата.','Пред приклучување: синхронизација (ист напон, фреквенција и фаза со мрежата).'],
+  p:['50 Hz = 3000 вртежи/мин (2 пола)','cos φ обично 0,8–0,85'],
+  m:['MW и MVAr','Напон, струја, фреквенција','Температура на намотките','Изолација'],
+  a:['Губење возбуда, преоптоварување, земјоспој: електричните заштити го исклучуваат генераторот.']},
+sfc:{n:'Старт систем',w:'Го забрзува вратилото при старт, бидејќи турбината не може сама да тргне од место.',
+  h:['Најчесто статички фреквентен конвертор (SFC) што генераторот го користи како мотор. Може и електромотор, дизел или пневматски.','Се исклучува кога турбината може сама да продолжи, пред полни вртежи.'],
+  p:['Работи кратко, само при старт'],m:['Брзина на забрзување','Струја на конверторот'],a:['Неуспешен старт: турбината не стигнува до потребните вртежи во дозволено време.']},
+gas:{n:'Довод на гас',w:'Природниот гас доаѓа преку станица за мерење и регулација на притисок до горилниците.',
+  h:['Филтри, загревање на гасот, регулација на притисок.','Брзозатворачки вентили (stop valves) што се затвораат за помалку од секунда при исклучување.'],
+  p:['Притисокот го одредува производителот на турбината'],m:['Притисок и температура на гас','Проток','Детекција на гас во просторијата'],
+  a:['Низок притисок на гас: турбината не може да ја држи снагата или исклучува.','Детекција на гас: аларм, вентилација, при висока концентрација исклучување.']},
+hrsg:{n:'Котел-утилизатор (HRSG)',w:'Ја користи топлината од издувните гасови на гасната турбина за да прави пареа. Не гори ништо (освен ако има дополнително палење).',
+  h:['Гасовите минуваат низ снопови цевки: прегрејувач, испарувач, економајзер.','Може да има 2 или 3 нивоа на притисок (HP / IP / LP) за подобро искористување.','Колку подолу гасовите излезат на оџакот, толку подобро.'],
+  p:['Температура на гасови на оџакот: околу 80–120 °C','Вкупна ефикасност на комбиниран циклус: околу 55–60 %'],
+  m:['Нивоа во барабаните','Притисоци и температури на пареа','Температура на оџак'],
+  a:['Ниско ниво во барабан: опасност цевките да прегорат.','Висока температура на пареа: оштетување на прегрејувачот и парната турбина.']},
+sh:{n:'Прегрејувач (SH)',w:'Пареата од барабанот уште се загрева, над температурата на вриење, за да биде сува пред парната турбина.',
+  h:['Најблиску до влезот на топлите гасови.','Температурата се регулира со вбризгување вода (attemperator).'],
+  p:['HP пареа: околу 500–565 °C'],m:['Температура на пареата','Вбризгување'],a:['Висока температура на пареа: се зголемува вбризгување, при граница исклучување.']},
+evap:{n:'Испарувач',w:'Водата од барабанот тука врие и станува смеса вода-пареа што се враќа во барабанот.',
+  h:['Природна циркулација: падни цевки носат вода долу, топлината ја крева смесата нагоре.'],
+  p:['Температурата е температура на вриење при тој притисок'],m:['Циркулација, нивото во барабанот'],a:['Без доволно вода, цевките прегреваат и пукаат.']},
+eco:{n:'Економајзер',w:'Ја загрева напојната вода пред да влезе во барабанот, за да се искористи уште топлина од гасовите.',
+  h:['Последен (најладен) дел на гасната страна кај HP нивото.'],p:['Водата влегува малку под вриење'],m:['Температура на вода на влез и излез'],a:['Ако водата прокључа во економајзерот, може да има удари и нестабилност.']},
+drum:{n:'Барабан (HP / LP)',w:'Голем сад каде што се одделува пареата од водата. Пареата оди горе кон прегрејувачот, водата циркулира во испарувачот.',
+  h:['Нивото се држи со регулацијата на напојната вода.','Кога се менува оптоварувањето, нивото привидно скока или паѓа (swell / shrink).','LP барабанот често е и деаератор: од водата се вадат кислородот и гасовите.'],
+  p:['HP: околу 100–130 bar · LP: неколку bar'],m:['Ниво (повеќе мерења)','Притисок','Хемија на водата'],
+  a:['Ниско ниво: напојни пумпи, ако падне под граница исклучување.','Високо ниво: вода во пареата, опасно за прегрејувачот и парната турбина.']},
+st:{n:'Парна турбина',w:'Пареата се шири низ лопатките и го врти вратилото на вториот генератор. Тука се добива уште околу половина од снагата на гасната турбина, без дополнително гориво.',
+  h:['Пред старт: вртење на вратилото со турнинг и загревање, за да не се искриви.','Брзозатворачки вентили на влезот за пареа.','Пареата излегува во кондензаторот под вакуум.'],
+  p:['Влезна пареа околу 500–565 °C','Излезот е под вакуум (околу 0,05–0,1 bar апсолутно)'],
+  m:['Вибрации и аксијално поместување','Разлика во ширење ротор-куќиште','Температура на метал'],a:['Висока вибрација или поместување: исклучување.','Вода во пареата: удари на лопатките.']},
+g2:{n:'Генератор (парна турбина)',w:'Исто како првиот генератор, само го врти парната турбина.',h:['Кај некои постројки гасната и парната турбина се на исто вратило и имаат еден генератор (single-shaft).'],p:['50 Hz'],m:['MW, напон, температура на намотки'],a:['Електрични заштити исто како кај првиот.']},
+byp:{n:'Бајпас на пареа',w:'При старт и исклучување пареата оди директно во кондензаторот, наместо низ парната турбина.',
+  h:['Така котелот може да работи и да се загрева додека парната турбина уште не е спремна.','Пред кондензаторот пареата се лади со вбризгување вода.'],p:['Отворен при старт, затворен во нормален погон'],m:['Положба на вентилот','Притисок пред бајпасот'],a:['Ако бајпасот не се отвори при исклучување на парната турбина, притисокот во котелот расте и се отвораат сигурносните вентили.']},
+cond:{n:'Кондензатор',w:'Пареата од турбината се лади и станува вода. Така се прави вакуум, а парната турбина дава повеќе снага.',
+  h:['Илјадници цевки со ладна вода. Пареата се кондензира однадвор на цевките.','Вакуум пумпи или ејектори го вадат воздухот.'],p:['Апсолутен притисок: околу 0,05–0,1 bar'],m:['Вакуум','Ниво на кондензат','Температура на ладната вода'],
+  a:['Лош вакуум (висок притисок): паѓа снагата, при граница парната турбина исклучува.','Висока спроводливост на кондензатот: протекува цевка, ладна вода влегува во циклусот.']},
+cp:{n:'Кондензатна пумпа',w:'Го носи кондензатот од кондензаторот назад кон котелот (LP делот / деаераторот).',h:['Обично 2 пумпи: една работи, една е резервна.'],p:['Ниско-среден притисок'],m:['Притисок, струја на моторот','Ниво во кондензаторот'],a:['Испад на пумпа: стартува резервната автоматски.']},
+fwp:{n:'Напојна пумпа',w:'Ја носи водата од LP барабанот (деаераторот) со висок притисок во HP економајзерот и барабанот.',h:['Најважната пумпа во котелот: без неа нема вода во HP барабанот.','Обично 2 × 100 % со автоматски префрлување.'],p:['Притисок над притисокот во HP барабанот'],m:['Притисок, проток','Температура на лежишта'],a:['Испад на напојна пумпа и неуспешен старт на резервната: ниско ниво во барабанот и исклучување.']},
+ct:{n:'Ладилна кула',w:'Ја лади водата што се загреала во кондензаторот. Дел од водата испарува и така ја носи топлината.',
+  h:['Може да биде со природна промаја (голема кула) или со вентилатори.','Може наместо кула да се користи вода од река (проточно ладење).'],p:['Водата се лади за околу 8–12 °C'],m:['Температура на вода на влез и излез','Ниво во базенот'],a:['Топло време: потопла вода, полош вакуум, помала снага.']},
+cwp:{n:'Пумпа за ладна вода',w:'Ја носи ладната вода од кулата низ кондензаторот и назад.',h:['Голем проток, низок притисок.'],p:['Многу голем проток'],m:['Притисок, струја'],a:['Испад: вакуумот брзо паѓа и парната турбина исклучува.']},
+stack:{n:'Оџак',w:'Тука излегуваат изладените гасови. Се мерат емисиите (NOx, CO, O₂).',h:['Мерењата одат во систем за континуирано следење на емисии.'],p:['Гасови околу 80–120 °C'],m:['Емисии NOx, CO','Температура'],a:['Емисии над дозволеното: се менува режимот на согорување.']}
+};
+
+/* ---------- шема (SVG) ---------- */
+function svg(){return`<svg viewBox="0 0 360 480" role="img" aria-label="Шема на комбиниран циклус">
+<defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3 0 6z" fill="context-stroke"/></marker></defs>
+<g class="flow">
+<path class="pp air" d="M84 34V60"/>
+<path class="pp fuel slow" d="M140 6V40"/>
+<path class="pp air" d="M118 78H128V64"/>
+<path class="pp hot" d="M152 64V74H164"/>
+<path class="pp hot" d="M216 86H234V300H252"/>
+<path class="pp exh slow" d="M290 64V40"/>
+<path class="pp stm" d="M252 276H176V306H112V318"/>
+<path class="pp stm" d="M223 210H244V270H258"/>
+<path class="pp stm slow" d="M176 306V388" stroke-dasharray="4 4" style="opacity:.75"/>
+<path class="pp stm" d="M146 362V388"/>
+<path class="pp wat" d="M146 432V446H196"/>
+<path class="pp wat" d="M216 446H344V108H330"/>
+<path class="pp wat" d="M252 108H222V124"/>
+<path class="pp wat" d="M197 141V162"/>
+<path class="pp wat" d="M197 182V192H258"/>
+<path class="pp wat" d="M258 200H222V205"/>
+<path class="pp wat slow" d="M214 222H258"/>
+<path class="pp cw" d="M110 400H90V420H68"/>
+<path class="pp cw" d="M54 444V460H102V430H110"/>
+</g>
+<g class="cp" data-p="filt"><rect class="b" x="62" y="10" width="44" height="24" rx="4"/><text x="84" y="25" text-anchor="middle">Филтер</text></g>
+<g class="cp" data-p="gas"><rect class="b" x="120" y="0" width="40" height="14" rx="3" style="opacity:.001"/><text x="164" y="12" class="s">гас</text></g>
+<g class="cp" data-p="comp"><path class="b" d="M62 60L118 72V98L62 110Z"/><text x="88" y="89" text-anchor="middle">Компр.</text></g>
+<g class="cp" data-p="comb"><rect class="b" x="124" y="40" width="32" height="24" rx="5"/><text x="140" y="55" text-anchor="middle">🔥</text></g>
+<g class="cp" data-p="gt"><path class="b" d="M162 72L216 60V110L162 98Z"/><text x="190" y="89" text-anchor="middle">ГТ</text></g>
+<line x1="44" y1="85" x2="62" y2="85" stroke="#868e96" stroke-width="3"/><line x1="118" y1="85" x2="162" y2="85" stroke="#868e96" stroke-width="3"/>
+<g class="cp" data-p="g1"><circle class="b" cx="28" cy="85" r="17"/><text x="28" y="88" text-anchor="middle">G1</text></g>
+<g class="cp" data-p="sfc"><rect class="b" x="10" y="112" width="38" height="18" rx="4"/><text x="29" y="124" text-anchor="middle" class="s">SFC</text></g>
+<line x1="29" y1="102" x2="29" y2="112" stroke="#868e96" stroke-width="1.5" stroke-dasharray="2 2"/>
+<g class="cp" data-p="stack"><rect class="b" x="278" y="8" width="24" height="56" rx="3"/><text x="290" y="40" text-anchor="middle" class="s">оџак</text></g>
+<g class="cp" data-p="hrsg"><rect class="b" x="252" y="64" width="78" height="252" rx="6"/><text x="291" y="312" text-anchor="middle" class="s">HRSG</text></g>
+<g class="cp" data-p="sh"><rect class="b" x="258" y="262" width="66" height="32" rx="3"/><text x="291" y="281" text-anchor="middle">Прегрејувач</text></g>
+<g class="cp" data-p="evap"><rect class="b" x="258" y="216" width="66" height="38" rx="3"/><text x="291" y="238" text-anchor="middle">Испарувач</text></g>
+<g class="cp" data-p="eco"><rect class="b" x="258" y="180" width="66" height="28" rx="3"/><text x="291" y="197" text-anchor="middle">Економајзер</text></g>
+<rect x="258" y="96" width="66" height="22" rx="3" fill="none" stroke="#868e96" stroke-dasharray="3 3"/><text x="291" y="110" text-anchor="middle" class="s">LP / предгрејач</text>
+<g class="cp" data-p="drum"><ellipse class="b" cx="197" cy="132" rx="26" ry="9"/><text x="197" y="135" text-anchor="middle" class="s">LP барабан</text><ellipse class="b" cx="197" cy="214" rx="26" ry="9"/><text x="197" y="217" text-anchor="middle" class="s">HP барабан</text></g>
+<g class="cp" data-p="fwp"><circle class="b" cx="197" cy="172" r="10"/><text x="197" y="175" text-anchor="middle" class="s">НП</text></g>
+<g class="cp" data-p="byp"><rect class="b" x="168" y="324" width="16" height="16" rx="3" transform="rotate(45 176 332)"/><text x="190" y="336" class="s">бајпас</text></g>
+<g class="cp" data-p="st"><path class="b" d="M92 318L152 306V362L92 350Z"/><text x="124" y="338" text-anchor="middle">ПТ</text></g>
+<line x1="70" y1="334" x2="92" y2="334" stroke="#868e96" stroke-width="3"/>
+<g class="cp" data-p="g2"><circle class="b" cx="52" cy="334" r="17"/><text x="52" y="337" text-anchor="middle">G2</text></g>
+<g class="cp" data-p="cond"><rect class="b" x="110" y="388" width="72" height="44" rx="6"/><text x="146" y="414" text-anchor="middle">Кондензатор</text></g>
+<g class="cp" data-p="cp"><circle class="b" cx="206" cy="446" r="10"/><text x="206" y="449" text-anchor="middle" class="s">КП</text></g>
+<g class="cp" data-p="ct"><path class="b" d="M18 470L26 420Q20 400 28 380H64Q72 400 66 420L74 470Z"/><text x="46" y="432" text-anchor="middle" class="s">Ладилна</text><text x="46" y="442" text-anchor="middle" class="s">кула</text></g>
+<g class="cp" data-p="cwp"><circle class="b" cx="102" cy="460" r="9"/><text x="102" y="463" text-anchor="middle" class="s">П</text></g>
+</svg>`}
+$('sch').innerHTML=svg();$('sch2').innerHTML=svg();
+
+let SEL=null;
+function show(id){SEL=id;document.querySelectorAll('#sch .cp').forEach(g=>g.classList.toggle('on',g.dataset.p===id));const d=P[id];ST.seen[id]=1;save();
+  $('part').innerHTML='<h2>'+esc(d.n)+'</h2><p style="margin:0">'+esc(d.w)+'</p><div class="lb">Како работи</div><ul>'+d.h.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="lb">Типично</div><ul>'+d.p.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="lb">Што следиш</div><ul>'+d.m.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><div class="lb">Аларми и опасности</div><ul>'+d.a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+
+  '<p class="hint" style="margin-top:10px">Разгледани '+Object.keys(ST.seen).length+' / '+Object.keys(P).length+' делови</p>'}
+$('sch').onclick=e=>{const g=e.target.closest('.cp');if(!g)return;stopTour();show(g.dataset.p);$('part').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('run').onclick=()=>{const r=$('sch').classList.toggle('run');$('run').textContent=r?'⏸ Запри тек':'▶ Пушти тек'};
+const TOUR=['filt','comp','gas','comb','gt','g1','hrsg','sh','drum','st','g2','cond','cp','fwp','eco','evap','ct','byp','stack'];let TT=null,TI=0;
+function stopTour(){clearInterval(TT);TT=null;$('tour').textContent='🧭 Обиколка'}
+$('tour').onclick=()=>{if(TT){stopTour();return}TI=0;$('sch').classList.add('run');$('run').textContent='⏸ Запри тек';$('tour').textContent='⏸ Запри обиколка';show(TOUR[0]);TT=setInterval(()=>{TI++;if(TI>=TOUR.length){stopTour();return}show(TOUR[TI])},7000)};
+
+/* ---------- старт ---------- */
+const STEPS=['Проверки пред старт: дозволи (permissives), налог, нема активни аларми',
+'Помошни системи: масло за подмачкување и подигнување на вратилото, турнинг (бавно вртење)',
+'Ладна вода, кондензат и вакуум во кондензаторот; барабаните наполнети до стартно ниво',
+'Старт системот (SFC) го забрзува вратилото на гасната турбина',
+'Прочистување (purge) на турбината и котелот со воздух',
+'Палење и потврда на пламен од детекторите',
+'Забрзување до 3000 вртежи/мин, старт системот се исклучува',
+'Возбуда, синхронизација и приклучување на G1 на мрежа',
+'Мала снага: котелот се загрева, пареата оди преку бајпас во кондензаторот',
+'Загревање, тргнување и синхронизација на парната турбина (G2)',
+'Бајпасот се затвора, снагата се крева по рампа до бараната'];
+let SO=null,SN=0,SE=0;
+function sInit(){SO=shuf(STEPS.map((_,i)=>i));SN=0;SE=0;sDraw();$('sres').innerHTML=''}
+function sDraw(){$('steps').innerHTML=SO.map(i=>{const dn=i<SN;return'<button class="stp'+(dn?' ok':'')+'" data-i="'+i+'"'+(dn?' disabled':'')+'><span class="n">'+(dn?i+1:'·')+'</span><span>'+esc(STEPS[i])+'</span></button>'}).join('')}
+$('steps').onclick=e=>{const b=e.target.closest('.stp');if(!b||b.disabled)return;const i=+b.dataset.i;
+  if(i===SN){SN++;if(SN===STEPS.length){ST.start.done++;if(ST.start.best==null||SE<ST.start.best)ST.start.best=SE;save();
+      $('sres').innerHTML='<div class="alert ok">✅ Точен редослед! Грешки: '+SE+(ST.start.best!=null?' · најдобро: '+ST.start.best:'')+'</div>'}
+    SO=SO.filter(x=>x!==i);SO=[...STEPS.map((_,k)=>k).filter(k=>k<SN),...SO.filter(k=>k>=SN)];sDraw()}
+  else{SE++;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');$('sres').innerHTML='<div class="alert warn">Не уште. Што мора да е готово пред ова?</div>'}};
+$('sre').onclick=sInit;
+
+/* ---------- аларми ---------- */
+const AL=[
+{ic:'🌡️',q:'Температурата на маслото на излез од едно лежиште на гасната турбина полека расте и стигнува до предупредување.',o:['Проверувам ладењето и протокот на масло, ја следам вибрацијата на тоа лежиште и јавувам. Ако расте до граница, заштитата исклучува.','Ништо, маслото секогаш се загрева со време.','Веднаш ја зголемувам снагата за да се изладат лежиштата.','Го исклучувам ладењето на маслото.'],a:0,e:'Пораст на температурата на маслото од лежиштето е знак за оштетување или лошо подмачкување. Прво ладење и проток, следи вибрации, па според упатството.'},
+{ic:'📳',q:'При старт, на одредени вртежи вибрациите скокаат, а потоа пак паѓаат.',o:['Тоа е критична брзина. Се минува брзо, без задржување на тие вртежи.','Се задржувам на тие вртежи за да видам дали ќе се смират.','Ја враќам турбината назад на турнинг.','Значи лежиштето е скршено.'],a:0,e:'Кај критичните брзини роторот резонира. Затоа се минуваат брзо. Задржување таму е опасно.'},
+{ic:'🔥',q:'Аларм: губење пламен (flame out) и турбината исклучи.',o:['Пред повторно палење мора да се направи прочистување (purge) и да се најде причината.','Веднаш палам повторно, додека е топло.','Го отворам гасот повеќе.','Ја оставам турбината да се врти без масло.'],a:0,e:'По губење пламен во турбината и котелот може да остане гас. Без прочистување, при палење може да има експлозија.'},
+{ic:'💧',q:'Нивото во HP барабанот паѓа брзо, напојната пумпа покажува грешка.',o:['Проверувам дали стартувала резервната напојна пумпа. Ако нивото падне под граница, заштитата исклучува.','Ги затворам сите вентили за пареа рачно.','Ја зголемувам снагата на гасната турбина.','Чекам нивото само да се врати.'],a:0,e:'Без вода во HP барабанот цевките на испарувачот прегреваат за кратко време. Резервната пумпа треба да тргне автоматски.'},
+{ic:'🌊',q:'Нивото во барабанот одеднаш многу се крева, а пареата е многу влажна.',o:['Опасност вода да оди кон прегрејувачот и парната турбина. Ја следам регулацијата на ниво и, ако треба, се испушта (blowdown) според упатство.','Добро е, има повеќе вода.','Ги исклучувам напојните пумпи и ги оставам така.','Ја отворам пареата кон турбината до крај.'],a:0,e:'Високо ниво носи вода во пареата: удари и оштетување на лопатките на парната турбина.'},
+{ic:'🧊',q:'Вакуумот во кондензаторот паѓа (притисокот расте), снагата на парната турбина паѓа.',o:['Проверувам ладна вода (пумпи, кула), вакуум пумпи/ејектори и дали некаде влегува воздух.','Ја зголемувам пареата кон турбината.','Ги исклучувам пумпите за ладна вода.','Тоа е нормално ноќе.'],a:0,e:'Лош вакуум значи помалку ладење или воздух во кондензаторот. При граница, парната турбина исклучува.'},
+{ic:'🌫️',q:'Диференцијалниот притисок на влезниот филтер расте недели наред и снагата е малку помала.',o:['Филтрите се валкаат. Се планира чистење или замена, а до тогаш се следи ΔP.','Ги вадам филтрите за да има повеќе воздух.','Ја зголемувам температурата на гасовите.','Ништо не значи.'],a:0,e:'Валкан филтер = помалку воздух = помала снага и повисок heat rate. Без филтер компресорот брзо се оштетува.'},
+{ic:'🌡️',q:'Разликата меѓу температурите на издувните гасови (spread) се зголемува.',o:['Знак дека некој горилник не гори добро. Јавувам и следам. При голем spread заштитата намалува снага или исклучува.','Тоа е подобро за котелот.','Го исклучувам котелот.','Ги отворам сите IGV лопатки.'],a:0,e:'Голем spread значи нерамномерно согорување: топли точки што можат да оштетат делови на турбината.'},
+{ic:'🚨',q:'Аларм: детекција на гас во куќиштето на турбината.',o:['Следам според упатство: вентилација, никакви искри, при висока концентрација исклучување и изолирање на гасот.','Одам да барам протекување со запалка.','Го игнорирам, сензорите често грешат.','Ја зголемувам снагата.'],a:0,e:'Гас во затворен простор е опасност од експлозија. Безбедноста е прва, па процедурата.'},
+{ic:'⚡',q:'Фреквенцијата на мрежата падна на 49,8 Hz.',o:['Регулаторот на турбината автоматски додава снага (примарна регулација). Следам и чекам налог од диспечерот.','Го исклучувам генераторот.','Ја менувам брзината рачно на 2900 вртежи.','Тоа не е важно за електраната.'],a:0,e:'Пад на фреквенцијата значи дека на мрежата ѝ фали снага. Електраните со примарна регулација автоматски помагаат.'},
+{ic:'🧯',q:'Пожар во просторијата на турбината, автоматскиот систем за гаснење е активиран (CO₂).',o:['Никој не влегува во просторијата додека не се проветри и не се дозволи. CO₂ гуши.','Влегувам веднаш да видам што гори.','Ја отворам вратата за да излезе чадот.','Го исклучувам системот за гаснење.'],a:0,e:'CO₂ го истиснува кислородот. Влегување пред проветрување може да биде смртоносно.'},
+{ic:'🔧',q:'По ремонт, пред да се пушти генераторот:',o:['Се проверува изолацијата, сите заштити и дека се тргнати сите алати, заземјувања и луѓе. Се затвораат налозите.','Се пушта веднаш, бидејќи ремонтот е завршен.','Само се гледа дали има масло.','Се прескокнуваат заштитите за побрз старт.'],a:0,e:'Тоа е и испитно прашање: пред пуштање после ремонт треба сите наведени проверки.'}];
+let AO=null,AI=0,AA=null;
+function aInit(){AO=shuf(AL.map((_,i)=>i));AI=0;aDraw()}
+function aDraw(){const s=AL[AO[AI]];AA=null;const ord=shuf(s.o.map((_,k)=>k));
+  $('ah').textContent=s.ic+' Ситуација '+(AI+1)+' / '+AL.length;$('asc').textContent=ST.alm.n?'точни '+ST.alm.ok+' / '+ST.alm.n:'';
+  $('ab').innerHTML='<p style="margin:6px 0 0">'+esc(s.q)+'</p>'+ord.map(k=>'<button class="opt" data-k="'+k+'">'+esc(s.o[k])+'</button>').join('')+'<div id="ae"></div>';$('anx').hidden=true}
+$('ab').onclick=e=>{const b=e.target.closest('.opt');if(!b||AA!=null)return;const s=AL[AO[AI]],k=+b.dataset.k;AA=k;ST.alm.n++;if(k===s.a)ST.alm.ok++;save();
+  $('ab').querySelectorAll('.opt').forEach(x=>{const kk=+x.dataset.k;if(kk===s.a)x.classList.add('ok');else if(kk===k)x.classList.add('no')});
+  $('ae').innerHTML='<div class="alert '+(k===s.a?'ok':'no')+'">'+(k===s.a?'✅ Точно. ':'❌ Не. ')+esc(s.e)+'</div><p class="hint">Секогаш важи упатството и процедурите на твојата постројка.</p>';$('anx').hidden=false;$('asc').textContent='точни '+ST.alm.ok+' / '+ST.alm.n};
+$('anx').onclick=()=>{AI=(AI+1)%AL.length;if(!AI)AO=shuf(AO);aDraw();window.scrollTo({top:0,behavior:'smooth'})};
+
+/* ---------- препознај ---------- */
+let QK=null,QD=false;const KEYS=Object.keys(P).filter(k=>k!=='gas');
+function qNew(){QK=KEYS[Math.floor(Math.random()*KEYS.length)];QD=false;
+  document.querySelectorAll('#sch2 .cp').forEach(g=>g.classList.toggle('q',g.dataset.p===QK));
+  const opts=shuf([QK,...shuf(KEYS.filter(k=>k!==QK)).slice(0,3)]);
+  $('qo').innerHTML=opts.map(k=>'<button class="opt" data-k="'+k+'">'+esc(P[k].n)+'</button>').join('')+'<div id="qe"></div>';$('qsc').textContent=ST.q.n?ST.q.ok+' / '+ST.q.n:''}
+$('qo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;if(b.id==='qn'){qNew();return}if(QD)return;QD=true;const ok=b.dataset.k===QK;ST.q.n++;if(ok)ST.q.ok++;save();
+  $('qo').querySelectorAll('.opt[data-k]').forEach(x=>{if(x.dataset.k===QK)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+  $('qe').innerHTML='<div class="alert '+(ok?'ok':'no')+'">'+esc(P[QK].w)+'</div><button class="btn opt" id="qn" style="text-align:center">Следно ›</button>';$('qsc').textContent=ST.q.ok+' / '+ST.q.n};
+
+/* ---------- табови ---------- */
+function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['m','s','a','q'].forEach(k=>$('p-'+k).hidden=k!==t);stopTour();
+  if(t==='s'&&!SO)sInit();if(t==='a'&&!AO)aInit();if(t==='q')qNew()}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)tab(b.dataset.t)};
+try{localStorage.setItem('elektrana-sum',JSON.stringify({seen:Object.keys(ST.seen).length,n:Object.keys(P).length}))}catch(e){}
+</script>
+<script src="upd.js"></script>
+</body>
+</html>
