@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-15 03:10">
+<meta name="appv" content="2026-12-15 03:40">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -576,10 +576,10 @@ function mkMan(c){const M={c,Q:'',C:'',F:null,FL:0,SHA:undefined,N:0,U:'https://
     if(ql){const xs=S.filter(x=>(x.t+' '+x.b+' '+x.c).toLowerCase().includes(ql));M.N=xs.length;gs.innerHTML='';
       gl.innerHTML=xs.length?'<div class="gh">'+xs.length+(xs.length===1?' дел':' дела')+' за „'+esc(q)+'“</div><div class="gix">'+xs.map(x=>row(x,1,1)).join('')+'</div>':'<p class="hint" style="margin:14px 4px">Ништо не најдов за „'+esc(q)+'“. Пробај друг збор или кратенка.</p>';return}
     if(!M.C){gs.innerHTML='<div class="gtl">'+(np?'<button data-c="📌"><i>📌</i><b>Кај нас</b><small>'+np+' дела со наши промени</small></button>':'')+(nf?'<button data-c="🖼"><i>🖼</i><b>Цртежи</b><small>'+nf+' слики</small></button>':'')+'<a href="obuka.html#'+c.k+'"><i>🎓</i><b>Испит</b><small>Прашања со оценка</small></a></div>';
-      gl.innerHTML='<div class="gh">Содржина</div><div class="gix">'+cs.map(x=>{const [n,t]=gSplit(x);return'<button data-c="'+esc(x)+'"><span class="gn0">'+esc(n)+'</span><span class="gt0">'+esc(t)+'</span><span class="gc0">'+S.filter(y=>y.c===x).length+'</span></button>'}).join('')+'</div>'+(np?'<p class="gnote">📌 значи наше упатство. Каде се разликува од Alstom, важи нашето.</p>':'')+'<button class="btn sec" id="'+P+'imp" style="margin-top:18px">📥 '+c.imp+'</button>';return}
+      gl.innerHTML='<div class="gh">Содржина</div><div class="gix">'+cs.map(x=>{const [n,t]=gSplit(x);return'<button data-c="'+esc(x)+'"><span class="gn0">'+esc(n)+'</span><span class="gt0">'+esc(t)+'</span><span class="gc0">'+S.filter(y=>y.c===x).length+'</span></button>'}).join('')+'</div>'+(np?'<p class="gnote">📌 значи наше упатство. Каде се разликува, важи нашето.</p>':'')+'<button class="btn sec" id="'+P+'imp" style="margin-top:18px">📥 '+c.imp+'</button>';return}
     gs.innerHTML='<button class="gbk" data-c="">‹ Содржина</button>';
     if(M.C==='🖼'){gl.innerHTML='<div class="gch"><b>Цртежи</b></div><div class="gfw">'+Object.keys(M.F||{}).map(fig).join('')+'</div>';return}
-    if(M.C==='📌'){const xs=S.filter(x=>x.b.includes('📌'));M.N=xs.length;gl.innerHTML='<div class="gch"><b>Кај нас</b></div><p class="gnote" style="margin:-4px 4px 10px">Дела каде важи нашето упатство пред она на Alstom.</p><div class="gix">'+xs.map(x=>row(x,0,1)).join('')+'</div>';return}
+    if(M.C==='📌'){const xs=S.filter(x=>x.b.includes('📌'));M.N=xs.length;gl.innerHTML='<div class="gch"><b>Кај нас</b></div><p class="gnote" style="margin:-4px 4px 10px">Дела каде важи нашето упатство пред основното.</p><div class="gix">'+xs.map(x=>row(x,0,1)).join('')+'</div>';return}
     const [n,t]=gSplit(M.C),xs=S.filter(x=>x.c===M.C);M.N=xs.length;
     gl.innerHTML='<div class="gch">'+(n?'<span>'+esc(n)+'</span>':'')+'<b>'+esc(t)+'</b></div><div class="gix">'+xs.map(x=>row(x,0,0)).join('')+'</div>'};
   $(P+'q').oninput=e=>{M.Q=e.target.value;M.draw()};
