@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 20:40">
+<meta name="appv" content="2026-12-14 21:20">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Обука</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -126,14 +126,26 @@ const sents=x=>String(x.b||'').split(/\n+|(?<=[.!?])\s+(?=[А-ЯЃЅЈЉЊЌЏA-
 function timeQ(z,src){const m=z.match(/(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)/);if(!m)return null;const h=+m[1],mm=m[2],f=v=>String((v+24)%24).padStart(2,'0')+':'+mm;
   const w=shuf([-6,-3,-2,2,3,6,12]).map(d=>f(h+d)).filter((v,i,a)=>v!==f(h)&&a.indexOf(v)===i).slice(0,3);
   return{tp:UPT,src,q:z.replace(m[0],'____'),a:m[0],w,e:z,k:'c'}}
-function upBuild(U){const C=[],T=U.filter(x=>x&&x.t&&x.b);
+/* кратенки/ознаки (LPL, VIGV, HP…) од самите упатства: празно место со други ознаки од истата група */
+const TRE=/(?<![\p{L}\d])([A-Z][A-Z0-9∆/-]{1,7})(?![\p{L}\d])/u,TX=new Set(['MW','MVA','OFF','ON','GAS','RESET','TRIP','ALSTOM','GE','MEPSO','OK','NO','SP']);
+let TERMS={};
+function termQ(z,src,g){const mm=[...z.matchAll(new RegExp(TRE.source,'gu'))].find(x=>!TX.has(x[1])&&!/\d{3}/.test(x[1]));if(!mm)return null;const m=mm[1];
+  const own=(TERMS[g]||[]).filter(t=>t!==m),all=Object.values(TERMS).flat().filter(t=>t!==m&&!own.includes(t));const w=[...new Set(shuf(own).concat(shuf(all)))].slice(0,3);if(w.length<3)return null;
+  return{tp:UPT,src,q:z.slice(0,mm.index)+'____'+z.slice(mm.index+m.length),a:m,w,e:z,k:'c'}}
+/* точно/неточно: иста реченица, бројката е сменета или не (одлуката зависи од реченицата, па прашањето е секогаш исто) */
+function tfQ(z,src){const m=z.match(NRE);if(!m)return null;const v=+m[1].replace(',','.'),dec=(m[1].split(',')[1]||'').length;if(!v)return null;
+  const h=parseInt(hash(z),36),tr=h%2===0;let q=z;
+  if(!tr){let f=v*(h%4===1?2:.5);f=dec?+f.toFixed(dec):Math.max(1,Math.round(f));if(m[3]==='%'&&f>100)f=Math.round(v/2);const fs=fmt(f,dec);if(fs===m[1])return null;q=z.replace(m[0],fs+m[2]+m[3])}
+  return{tp:UPT,src,q:'Точно или неточно: „'+q+'“',a:tr?'✔️ Точно':'✖️ Неточно',w:[tr?'✖️ Неточно':'✔️ Точно'],e:tr?'Точно е.':'Точно е: '+z,k:'t'}}
+function upBuild(U){const C=[],T=U.filter(x=>x&&x.t&&x.b);TERMS={};
+  T.forEach(x=>{const g=x.g||'';TERMS[g]=[...new Set((TERMS[g]||[]).concat([...String(x.b).matchAll(new RegExp(TRE.source,'gu'))].map(m=>m[1]).filter(t=>!TX.has(t)&&!/\d{3}/.test(t))))]});
   T.forEach(x=>{const src='Упатство: '+x.t;
     const ab=[...String(x.b).matchAll(/^\s*[-•]?\s*([A-ZА-Ш∆][\w∆./-]{0,10})\s+[–-]\s+(.{3,80})$/gmu)].map(m=>[m[1],m[2].trim()]);
     if(ab.length>=4){ab.forEach(([k,v])=>C.push({tp:UPT,src,q:'Што значи „'+k+'“?',a:v,w:shuf(ab.filter(z=>z[1]!==v).map(z=>z[1])).slice(0,3),k:'u'}));return}
-    sents(x).forEach(z=>{const c=cloze(z,UPT,src)||timeQ(z,src);if(c)C.push(c)})});
-  T.forEach(x=>{const ss=shuf(sents(x).filter(z=>z.length>=50&&!NRE.test(z))).slice(0,2);
-    const pool=shuf(T.filter(y=>y!==x&&y.g===x.g)).concat(shuf(T.filter(y=>y.g!==x.g)));if(pool.length<3)return;
-    ss.forEach(z=>C.push({tp:UPT,src:x.g||'Упатства',q:'За кое упатство е ова: „'+z+'“',a:x.t,w:pool.slice(0,3).map(y=>y.t),e:'Упатство: '+x.t,k:'w'}))});
+    let nt=0;sents(x).forEach((z,i)=>{let c=cloze(z,UPT,src);
+      if(c&&i%3===2){const tf=tfQ(z,src);if(tf){C.push(tf);return}}
+      if(c||(c=timeQ(z,src))){C.push(c);return}
+      if(nt<3){const k=termQ(z,src,x.g);if(k){C.push(k);nt++}}})});
   return C}
 /* ---------- распоред ---------- */
 let CARDS=[],Q=[],QI=0,RUN=null;
