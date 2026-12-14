@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-15 02:00">
+<meta name="appv" content="2026-12-15 03:20">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Обука</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -54,6 +54,7 @@
   </div>
   <div class="card" id="upc" hidden><b>📋 Испит од упатствата</b><p class="hint" id="ups" style="margin:2px 0 8px"></p><div class="seg" id="upn" style="margin-bottom:8px"><button data-n="10">10</button><button data-n="20" aria-pressed="true">20</button><button data-n="40">40</button></div><button class="btn" id="upgo">Почни испит</button></div>
   <div class="card" id="gtc" hidden><b>🔥 Испит од GT упатството</b><p class="hint" id="gts" style="margin:2px 0 8px"></p><div class="seg" id="gtn" style="margin-bottom:8px"><button data-n="10">10</button><button data-n="20" aria-pressed="true">20</button><button data-n="40">40</button></div><button class="btn" id="gtgo">Почни испит</button></div>
+  <div class="card" id="ccc" hidden><b>🏭 Испит од CCPP упатството</b><p class="hint" id="ccs" style="margin:2px 0 8px"></p><div class="seg" id="ccn" style="margin-bottom:8px"><button data-n="10">10</button><button data-n="20" aria-pressed="true">20</button><button data-n="40">40</button></div><button class="btn" id="ccgo">Почни испит</button></div>
   <div class="card"><b>Знаење по системи</b><p class="hint" style="margin:2px 0 6px">Допри систем за да вежбаш само него.</p><div id="tps"></div></div>
   <div class="card"><b>Колку прашања дневно</b><div class="seg" id="sz" style="margin-top:8px"><button data-n="5">5</button><button data-n="10">10</button><button data-n="20">20</button></div>
     <p class="hint" style="margin:10px 0 0">Што го грешиш, се враќа почесто: утре, па за 3 дена. Што го знаеш, се враќа поретко: за недела, две, месец. „Научено“ е прашање точно одговорено повеќе пати по ред.</p></div>
@@ -95,8 +96,9 @@ const TOP=[
  ['Гасна турбина','🔥',/ГТ(?!\p{L})|горилни|пламен|прочистув|вртежи|факли|стартер|VIGV|PLS|турбин|purge/u],
  ['Друго','📋',/./],
  ['Упатства','📋',/(?!)/],
- ['GT упатство','🔥',/(?!)/]];
-const UPT=TOP.length-2,GTT=TOP.length-1;
+ ['GT упатство','🔥',/(?!)/],
+ ['CCPP упатство','🏭',/(?!)/]];
+const UPT=TOP.length-3,GTT=TOP.length-2,CCT=TOP.length-1;
 let CTP=UPT;
 const topic=t=>TOP.findIndex(x=>x[2].test(t));
 const TK={filt:7,comp:7,comb:7,gt:7,sfc:7,gas:3,g1:1,g2:1,hrsg:6,drum:6,sh:6,fwp:6,cp:6,st:5,byp:5,cond:5,cwp:4,ct:4};
@@ -112,7 +114,7 @@ function cloze(txt,tp,src){const m=txt.match(NRE);if(!m||txt.length>320)return n
   const v=+m[1].replace(',','.'),dec=(m[1].split(',')[1]||'').length;if(!v)return null;
   const f=fakes(v,dec,m[3]==='%');if(f.length<3)return null;const u=m[3];
   return{tp,src,q:txt.replace(m[0],'____'+m[2]+u),a:m[1]+m[2]+u,w:f.map(x=>x+m[2]+u),e:txt,k:'c'}}
-function build(D,U,G,GQ){const GT=new Map((G||[]).map(x=>[x.id,x.t]));const C=upBuild(U||[]).concat(GQ&&GQ.length?GQ.map(x=>({tp:GTT,src:'GT: '+(GT.get(x.s)||'упатство'),q:x.q,a:x.a,w:x.w,e:x.e,k:'g'})):upBuild((G||[]).map(x=>({t:x.t,g:x.c,b:x.b})),GTT,'GT: '));
+function build(D,U,G,GQ,CQ,CS){const GT=new Map((G||[]).map(x=>[x.id,x.t])),CT=new Map((CS||[]).map(x=>[x.id,x.t]));const C=upBuild(U||[]).concat((CQ||[]).map(x=>({tp:CCT,src:'CCPP: '+(CT.get(x.s)||'упатство'),q:x.q,a:x.a,w:x.w,e:x.e,k:'g'}))).concat(GQ&&GQ.length?GQ.map(x=>({tp:GTT,src:'GT: '+(GT.get(x.s)||'упатство'),q:x.q,a:x.a,w:x.w,e:x.e,k:'g'})):upBuild((G||[]).map(x=>({t:x.t,g:x.c,b:x.b})),GTT,'GT: '));
   (D.NUM||[]).forEach(([q,a,w])=>C.push({tp:topic(q+' '+a),src:'Бројки',q,a,w,k:'n'}));
   (D.AL2||[]).forEach(x=>C.push({tp:topic(x.q+' '+x.o[x.a]),src:'Аларм',q:(x.ic?x.ic+' ':'')+x.q,a:x.o[x.a],w:x.o.filter((_,i)=>i!==x.a),e:x.e,k:'a'}));
   const SQ=D.SEQ||{};const stp={gt:7,st:5,sd:7,ms:8};
@@ -200,6 +202,9 @@ function home(){const t=day();const due=dueList().length,nw=newList().length;con
   const gc=CARDS.filter(c=>c.tp===GTT),gm=gc.filter(c=>st(c)&&st(c).b>=MASTER).length;$('gtc').hidden=false;
   $('gts').textContent=gc.length?gc.length+' прашања од GT упатството · научено '+Math.round(gm/gc.length*100)+' %. Случајни прашања, оценка на крајот.':'Прво увези го GT упатството во Електрана (таб 🔥 GT), па пак отвори ја Обука.';
   $('gtgo').hidden=$('gtn').hidden=!gc.length;document.querySelectorAll('#gtn button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===GTN));
+  const kc=CARDS.filter(c=>c.tp===CCT),km=kc.filter(c=>st(c)&&st(c).b>=MASTER).length;$('ccc').hidden=false;
+  $('ccs').textContent=kc.length?kc.length+' прашања од CCPP упатството · научено '+Math.round(km/kc.length*100)+' %. Случајни прашања, оценка на крајот.':'Прво увези го CCPP упатството во Електрана (таб 🏭 CCPP), па пак отвори ја Обука.';
+  $('ccgo').hidden=$('ccn').hidden=!kc.length;document.querySelectorAll('#ccn button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===CCN));
   document.querySelectorAll('#sz button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===SV.n));
   show('home')}
 function begin(only,exam){Q=exam?shuf(CARDS.filter(c=>c.tp===only)).slice(0,exam):plan(only);if(!Q.length){home();return}QI=0;RUN={ok:0,n:Q.length,wrong:[],only,re:new Set()};show('quiz');ask()}
@@ -227,12 +232,14 @@ function finish(){const t=day();
   $('dh').onclick=home;show('done')}
 
 /* ---------- настани ---------- */
-let UPN=20,GTN=20;
+let UPN=20,GTN=20,CCN=20;
 $('go').onclick=()=>begin(null);
 $('upgo').onclick=()=>begin(UPT,UPN);
 $('upn').onclick=e=>{const b=e.target.closest('button');if(!b)return;UPN=+b.dataset.n;document.querySelectorAll('#upn button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 $('gtgo').onclick=()=>begin(GTT,GTN);
 $('gtn').onclick=e=>{const b=e.target.closest('button');if(!b)return;GTN=+b.dataset.n;document.querySelectorAll('#gtn button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('ccgo').onclick=()=>begin(CCT,CCN);
+$('ccn').onclick=e=>{const b=e.target.closest('button');if(!b)return;CCN=+b.dataset.n;document.querySelectorAll('#ccn button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 $('tps').onclick=e=>{const b=e.target.closest('.tp');if(b)begin(+b.dataset.t)};
 $('sz').onclick=e=>{const b=e.target.closest('button');if(!b)return;SV.n=+b.dataset.n;save();home()};
 $('qo').onclick=e=>{const b=e.target.closest('.op');if(b&&!b.disabled)answer(+b.dataset.i)};
@@ -247,11 +254,12 @@ async function boot(){let k;try{k=localStorage.getItem('elektrana-k')}catch(e){}
   let src,key;try{const d=await fetch('el.dat',{cache:'no-store'}).then(r=>r.json());key=await crypto.subtle.importKey('raw',u8(k),'AES-GCM',false,['decrypt']);
     src=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c)))}
   catch(e){return gate(navigator.onLine===false?'Нема интернет. Пробај пак.':'Лозинката е сменета. Отвори Електрана и внеси ја повторно.')}
-  let U=[],G=[],GQ=[];try{let s=localStorage.getItem('elektrana-n');if(!s){const r=await fetch('eln.dat',{cache:'no-store'});if(r.ok)s=(await r.text()).trim()}
-    if(s){const d=JSON.parse(s);const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c))));U=o.up||[];G=(o.gt&&o.gt.s)||[];GQ=(o.gt&&o.gt.q)||[]}}catch(e){}
-  try{CARDS=build(new Function('STEPS','P',src+'\n;return{T,SYS,SEQ,AL2,NUM}')([],{}),U,G,GQ)}catch(e){return gate('Податоците не можат да се прочитаат.')}
+  let U=[],G=[],GQ=[],CQ=[],CS=[];try{let s=localStorage.getItem('elektrana-n');if(!s){const r=await fetch('eln.dat',{cache:'no-store'});if(r.ok)s=(await r.text()).trim()}
+    if(s){const d=JSON.parse(s);const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c))));U=o.up||[];G=(o.gt&&o.gt.s)||[];GQ=(o.gt&&o.gt.q)||[];CS=(o.cc&&o.cc.s)||[];CQ=(o.cc&&o.cc.q)||[]}}catch(e){}
+  try{CARDS=build(new Function('STEPS','P',src+'\n;return{T,SYS,SEQ,AL2,NUM}')([],{}),U,G,GQ,CQ,CS)}catch(e){return gate('Податоците не можат да се прочитаат.')}
   home();if(location.hash==='#up'&&CARDS.some(c=>c.tp===UPT)){history.replaceState(null,'',location.pathname);begin(UPT,UPN)}
-  else if(location.hash==='#gt'&&CARDS.some(c=>c.tp===GTT)){history.replaceState(null,'',location.pathname);begin(GTT,GTN)}}
+  else if(location.hash==='#gt'&&CARDS.some(c=>c.tp===GTT)){history.replaceState(null,'',location.pathname);begin(GTT,GTN)}
+  else if(location.hash==='#cc'&&CARDS.some(c=>c.tp===CCT)){history.replaceState(null,'',location.pathname);begin(CCT,CCN)}}
 boot();
 </script>
 <script src="upd.js"></script>
