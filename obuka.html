@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 22:00">
+<meta name="appv" content="2026-12-14 23:30">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Обука</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -53,6 +53,7 @@
     <div class="kp3"><div><small>Низа</small><b id="kst">0</b></div><div><small>Научено</small><b id="kms">0 %</b></div><div><small>Точност</small><b id="kac">—</b></div></div>
   </div>
   <div class="card" id="upc" hidden><b>📋 Испит од упатствата</b><p class="hint" id="ups" style="margin:2px 0 8px"></p><div class="seg" id="upn" style="margin-bottom:8px"><button data-n="10">10</button><button data-n="20" aria-pressed="true">20</button><button data-n="40">40</button></div><button class="btn" id="upgo">Почни испит</button></div>
+  <div class="card" id="gtc" hidden><b>🔥 Испит од GT упатството</b><p class="hint" id="gts" style="margin:2px 0 8px"></p><div class="seg" id="gtn" style="margin-bottom:8px"><button data-n="10">10</button><button data-n="20" aria-pressed="true">20</button><button data-n="40">40</button></div><button class="btn" id="gtgo">Почни испит</button></div>
   <div class="card"><b>Знаење по системи</b><p class="hint" style="margin:2px 0 6px">Допри систем за да вежбаш само него.</p><div id="tps"></div></div>
   <div class="card"><b>Колку прашања дневно</b><div class="seg" id="sz" style="margin-top:8px"><button data-n="5">5</button><button data-n="10">10</button><button data-n="20">20</button></div>
     <p class="hint" style="margin:10px 0 0">Што го грешиш, се враќа почесто: утре, па за 3 дена. Што го знаеш, се враќа поретко: за недела, две, месец. „Научено“ е прашање точно одговорено повеќе пати по ред.</p></div>
@@ -93,8 +94,10 @@ const TOP=[
  ['Вода и котел','💧',/вода|барабан|деми|осмоз|кондензат|напојн|резервоар|бунар|котел|HRSG|спроводлив|прегрејувач|дренаж/],
  ['Гасна турбина','🔥',/ГТ(?!\p{L})|горилни|пламен|прочистув|вртежи|факли|стартер|VIGV|PLS|турбин|purge/u],
  ['Друго','📋',/./],
- ['Упатства','📋',/(?!)/]];
-const UPT=TOP.length-1;
+ ['Упатства','📋',/(?!)/],
+ ['GT упатство','🔥',/(?!)/]];
+const UPT=TOP.length-2,GTT=TOP.length-1;
+let CTP=UPT;
 const topic=t=>TOP.findIndex(x=>x[2].test(t));
 const TK={filt:7,comp:7,comb:7,gt:7,sfc:7,gas:3,g1:1,g2:1,hrsg:6,drum:6,sh:6,fwp:6,cp:6,st:5,byp:5,cond:5,cwp:4,ct:4};
 
@@ -109,7 +112,7 @@ function cloze(txt,tp,src){const m=txt.match(NRE);if(!m||txt.length>320)return n
   const v=+m[1].replace(',','.'),dec=(m[1].split(',')[1]||'').length;if(!v)return null;
   const f=fakes(v,dec,m[3]==='%');if(f.length<3)return null;const u=m[3];
   return{tp,src,q:txt.replace(m[0],'____'+m[2]+u),a:m[1]+m[2]+u,w:f.map(x=>x+m[2]+u),e:txt,k:'c'}}
-function build(D,U){const C=upBuild(U||[]);
+function build(D,U,G){const C=upBuild(U||[]).concat(upBuild((G||[]).map(x=>({t:x.t,g:x.c,b:x.b})),GTT,'GT: '));
   (D.NUM||[]).forEach(([q,a,w])=>C.push({tp:topic(q+' '+a),src:'Бројки',q,a,w,k:'n'}));
   (D.AL2||[]).forEach(x=>C.push({tp:topic(x.q+' '+x.o[x.a]),src:'Аларм',q:(x.ic?x.ic+' ':'')+x.q,a:x.o[x.a],w:x.o.filter((_,i)=>i!==x.a),e:x.e,k:'a'}));
   const SQ=D.SEQ||{};const stp={gt:7,st:5,sd:7,ms:8};
@@ -122,39 +125,41 @@ function build(D,U){const C=upBuild(U||[]);
 
 
 /* ---------- прашања од упатствата (NT.up, шифрирани во Електрана) ---------- */
-const sents=x=>String(x.b||'').split(/\n+|(?<=[.!?])\s+(?=[А-ЯЃЅЈЉЊЌЏA-Z0-9])/u).map(z=>z.replace(/^\s*[-•*–]\s*/,'').trim()).filter(z=>z.length>=25&&z.length<=320);
+const sents=x=>String(x.b||'').split(/\n+|(?<=[.!?])\s+(?=[А-ЯЃЅЈЉЊЌЏA-Z0-9])/u).map(z=>z.replace(/^\s*[-•*–]\s*/,'').trim()).filter(z=>z.length>=25&&z.length<=320&&!/:$/.test(z));
 function timeQ(z,src){const m=z.match(/(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)/);if(!m)return null;const h=+m[1],mm=m[2],f=v=>String((v+24)%24).padStart(2,'0')+':'+mm;
   const w=shuf([-6,-3,-2,2,3,6,12]).map(d=>f(h+d)).filter((v,i,a)=>v!==f(h)&&a.indexOf(v)===i).slice(0,3);
-  return{tp:UPT,src,q:z.replace(m[0],'____'),a:m[0],w,e:z,k:'c'}}
+  return{tp:CTP,src,q:z.replace(m[0],'____'),a:m[0],w,e:z,k:'c'}}
 /* кратенки/ознаки (LPL, VIGV, HP…) од самите упатства: празно место со други ознаки од истата група */
-const TRE=/(?<![\p{L}\d])([A-Z][A-Z0-9∆/-]{1,7})(?![\p{L}\d])/u,TX=new Set(['MW','MVA','OFF','ON','GAS','RESET','TRIP','ALSTOM','GE','MEPSO','OK','NO','SP']);
+const TRE=/(?<![\p{L}\d])([A-Z][A-Z0-9∆/-]{1,7})(?![\p{L}\d])/u,TX=new Set(['MW','MVA','OFF','ON','GAS','RESET','TRIP','ALSTOM','GE','MEPSO','OK','NO','SP','GT']);
 let TERMS={};
 function termQ(z,src,g){const cl=t=>t.replace(/[/-]+$/,''),mm=[...z.matchAll(new RegExp(TRE.source,'gu'))].find(x=>cl(x[1]).length>1&&!TX.has(cl(x[1]))&&!/\d{3}/.test(x[1]));if(!mm)return null;const m=cl(mm[1]);
   const own=(TERMS[g]||[]).filter(t=>t!==m),all=Object.values(TERMS).flat().filter(t=>t!==m&&!own.includes(t));const w=[...new Set(shuf(own).concat(shuf(all)))].slice(0,3);if(w.length<3)return null;
-  return{tp:UPT,src,q:z.slice(0,mm.index)+'____'+z.slice(mm.index+m.length),a:m,w,e:z,k:'c'}}
+  return{tp:CTP,src,q:z.slice(0,mm.index)+'____'+z.slice(mm.index+m.length),a:m,w,e:z,k:'c'}}
 /* точно/неточно: иста реченица, бројката е сменета или не (одлуката зависи од реченицата, па прашањето е секогаш исто) */
 function tfQ(z,src){const m=z.match(NRE);if(!m)return null;const v=+m[1].replace(',','.'),dec=(m[1].split(',')[1]||'').length;if(!v)return null;
   const h=parseInt(hash(z),36),tr=h%2===0;let q=z;
   if(!tr){let f=v*(h%4===1?2:.5);f=dec?+f.toFixed(dec):Math.max(1,Math.round(f));if(m[3]==='%'&&f>100)f=Math.round(v/2);const fs=fmt(f,dec);if(fs===m[1])return null;q=z.replace(m[0],fs+m[2]+m[3])}
-  return{tp:UPT,src,q:'Точно или неточно: „'+q+'“',a:tr?'✔️ Точно':'✖️ Неточно',w:[tr?'✖️ Неточно':'✔️ Точно'],e:tr?'Точно е.':'Точно е: '+z,k:'t'}}
+  return{tp:CTP,src,q:'Точно или неточно: „'+q+'“',a:tr?'✔️ Точно':'✖️ Неточно',w:[tr?'✖️ Неточно':'✔️ Точно'],e:tr?'Точно е.':'Точно е: '+z,k:'t'}}
 /* секоја бројка во реченицата посебно прашање */
 function clozeAt(z,m,src){if(z.length>320)return null;const v=+m[1].replace(',','.'),dec=(m[1].split(',')[1]||'').length;if(!v)return null;
-  const f=fakes(v,dec,m[3]==='%');if(f.length<3)return null;return{tp:UPT,src,q:z.slice(0,m.index)+'____'+m[2]+m[3]+z.slice(m.index+m[0].length),a:m[1]+m[2]+m[3],w:f.map(x=>x+m[2]+m[3]),e:z,k:'c'}}
+  const f=fakes(v,dec,m[3]==='%');if(f.length<3)return null;return{tp:CTP,src,q:z.slice(0,m.index)+'____'+m[2]+m[3]+z.slice(m.index+m[0].length),a:m[1]+m[2]+m[3],w:f.map(x=>x+m[2]+m[3]),e:z,k:'c'}}
 /* спротивни зборови: над/под, отвора/затвора, рачно/автоматски… → избери го точниот */
 const OPP=[['над','под'],['поголем','помал'],['поголема','помала'],['поголемо','помало'],['повисок','понизок'],['повисока','пониска'],['висок','низок'],['висока','ниска'],['високо','ниско'],['отвора','затвора'],['отвори','затвори'],['отворен','затворен'],['отворена','затворена'],['отворање','затворање'],['вклучи','исклучи'],['вклучен','исклучен'],['вклучена','исклучена'],['вклучува','исклучува'],['вклучување','исклучување'],['рачен','автоматски'],['рачно','автоматски'],['рачна','автоматска'],['пред','после'],['минимум','максимум'],['минимална','максимална'],['минимално','максимално'],['зголеми','намали'],['зголемува','намалува'],['зголемување','намалување'],['пораст','пад'],['горна','долна'],['почеток','крај'],['ON','OFF'],['AUTO','MANUAL'],['open','close'],['дозволено','забрането'],['задолжително','опционално'],['веднаш','подоцна']];
 const OPM=new Map(OPP.flatMap(([a,b])=>[[a.toLowerCase(),b],[b.toLowerCase(),a]]));
 const ORE=new RegExp('(?<![\\p{L}\\d])('+[...OPM.keys()].sort((a,b)=>b.length-a.length).join('|')+')(?![\\p{L}\\d])','iu');
 function oppQ(z,src){const m=z.match(ORE);if(!m||z.length>320)return null;const w=m[1],o=OPM.get(w.toLowerCase());
   const cs=t=>w[0]===w[0].toUpperCase()&&w[0]!==w[0].toLowerCase()?(w===w.toUpperCase()&&w.length>1?t.toUpperCase():t[0].toUpperCase()+t.slice(1)):t;
-  return{tp:UPT,src,q:'Избери го точниот збор: „'+z.slice(0,m.index)+'____'+z.slice(m.index+w.length)+'“',a:w,w:[cs(o)],e:z,k:'c'}}
+  return{tp:CTP,src,q:'Избери го точниот збор: „'+z.slice(0,m.index)+'____'+z.slice(m.index+w.length)+'“',a:w,w:[cs(o)],e:z,k:'c'}}
 /* точно/неточно со „не“: без „не“ реченицата е неточна */
 function negQ(z,src){const m=z.match(/(?<![\p{L}])не (?=\p{L})/u);if(!m||z.length<40||z.length>320)return null;const h=parseInt(hash(z),36),tr=h%2===0;
-  const q=tr?z:z.slice(0,m.index)+z.slice(m.index+3);return{tp:UPT,src,q:'Точно или неточно: „'+q+'“',a:tr?'✔️ Точно':'✖️ Неточно',w:[tr?'✖️ Неточно':'✔️ Точно'],e:tr?'Точно е.':'Точно е: '+z,k:'t'}}
-function upBuild(U){const C=[],T=U.filter(x=>x&&x.t&&x.b);TERMS={};
+  const q=tr?z:z.slice(0,m.index)+z.slice(m.index+3);return{tp:CTP,src,q:'Точно или неточно: „'+q+'“',a:tr?'✔️ Точно':'✖️ Неточно',w:[tr?'✖️ Неточно':'✔️ Точно'],e:tr?'Точно е.':'Точно е: '+z,k:'t'}}
+function upBuild(U,tp=UPT,pre='Упатство: '){CTP=tp;const C=[],T=U.filter(x=>x&&x.t&&x.b);TERMS={};
   T.forEach(x=>{const g=x.g||'';TERMS[g]=[...new Set((TERMS[g]||[]).concat([...String(x.b).matchAll(new RegExp(TRE.source,'gu'))].map(m=>m[1].replace(/[/-]+$/,'')).filter(t=>t.length>1&&!TX.has(t)&&!/\d{3}/.test(t))))]});
-  T.forEach(x=>{const src='Упатство: '+x.t;
+  T.forEach(x=>{const src=pre+x.t;
+    const sp=[...String(x.b).matchAll(/^\s*-\s*Чекор\s+(\d+)\s+[–-]\s+(.{4,200})$/gmu)].map(m=>'Чекор '+m[1]+' – '+m[2].trim());
+    if(sp.length>=4)for(let i=1;i<sp.length;i++){const w=shuf(sp.filter((_,j)=>j!==i&&j!==i-1)).slice(0,3);C.push({tp,src,q:'Кој чекор доаѓа после: „'+sp[i-1]+'“?',a:sp[i],w,e:x.t,k:'s'})}
     const ab=[...String(x.b).matchAll(/^\s*[-•]?\s*([A-ZА-Ш∆][\w∆./-]{0,10})\s+[–-]\s+(.{3,80})$/gmu)].map(m=>[m[1],m[2].trim()]);
-    if(ab.length>=4){ab.forEach(([k,v])=>C.push({tp:UPT,src,q:'Што значи „'+k+'“?',a:v,w:shuf(ab.filter(z=>z[1]!==v).map(z=>z[1])).slice(0,3),k:'u'}));return}
+    if(ab.length>=4){ab.forEach(([k,v])=>C.push({tp:CTP,src,q:'Што значи „'+k+'“?',a:v,w:shuf(ab.filter(z=>z[1]!==v).map(z=>z[1])).slice(0,3),k:'u'}));return}
     sents(x).forEach(z=>{
       for(const m of z.matchAll(new RegExp(NRE.source,'gu'))){const c=clozeAt(z,m,src);if(c)C.push(c)}
       const tm=timeQ(z,src);if(tm)C.push(tm);
@@ -192,6 +197,9 @@ function home(){const t=day();const due=dueList().length,nw=newList().length;con
   const uc=CARDS.filter(c=>c.tp===UPT),um=uc.filter(c=>st(c)&&st(c).b>=MASTER).length;$('upc').hidden=false;
   $('ups').textContent=uc.length?uc.length+' прашања од упатствата · научено '+Math.round(um/uc.length*100)+' %. Случајни прашања, оценка на крајот.':'Прво увези ги упатствата во Електрана (таб 📋 Упатства), па пак отвори ја Обука.';
   $('upgo').hidden=$('upn').hidden=!uc.length;document.querySelectorAll('#upn button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===UPN));
+  const gc=CARDS.filter(c=>c.tp===GTT),gm=gc.filter(c=>st(c)&&st(c).b>=MASTER).length;$('gtc').hidden=false;
+  $('gts').textContent=gc.length?gc.length+' прашања од GT упатството · научено '+Math.round(gm/gc.length*100)+' %. Случајни прашања, оценка на крајот.':'Прво увези го GT упатството во Електрана (таб 🔥 GT), па пак отвори ја Обука.';
+  $('gtgo').hidden=$('gtn').hidden=!gc.length;document.querySelectorAll('#gtn button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===GTN));
   document.querySelectorAll('#sz button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===SV.n));
   show('home')}
 function begin(only,exam){Q=exam?shuf(CARDS.filter(c=>c.tp===only)).slice(0,exam):plan(only);if(!Q.length){home();return}QI=0;RUN={ok:0,n:Q.length,wrong:[],only,re:new Set()};show('quiz');ask()}
@@ -219,10 +227,12 @@ function finish(){const t=day();
   $('dh').onclick=home;show('done')}
 
 /* ---------- настани ---------- */
-let UPN=20;
+let UPN=20,GTN=20;
 $('go').onclick=()=>begin(null);
 $('upgo').onclick=()=>begin(UPT,UPN);
 $('upn').onclick=e=>{const b=e.target.closest('button');if(!b)return;UPN=+b.dataset.n;document.querySelectorAll('#upn button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('gtgo').onclick=()=>begin(GTT,GTN);
+$('gtn').onclick=e=>{const b=e.target.closest('button');if(!b)return;GTN=+b.dataset.n;document.querySelectorAll('#gtn button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
 $('tps').onclick=e=>{const b=e.target.closest('.tp');if(b)begin(+b.dataset.t)};
 $('sz').onclick=e=>{const b=e.target.closest('button');if(!b)return;SV.n=+b.dataset.n;save();home()};
 $('qo').onclick=e=>{const b=e.target.closest('.op');if(b&&!b.disabled)answer(+b.dataset.i)};
@@ -237,10 +247,11 @@ async function boot(){let k;try{k=localStorage.getItem('elektrana-k')}catch(e){}
   let src,key;try{const d=await fetch('el.dat',{cache:'no-store'}).then(r=>r.json());key=await crypto.subtle.importKey('raw',u8(k),'AES-GCM',false,['decrypt']);
     src=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c)))}
   catch(e){return gate(navigator.onLine===false?'Нема интернет. Пробај пак.':'Лозинката е сменета. Отвори Електрана и внеси ја повторно.')}
-  let U=[];try{let s=localStorage.getItem('elektrana-n');if(!s){const r=await fetch('eln.dat',{cache:'no-store'});if(r.ok)s=(await r.text()).trim()}
-    if(s){const d=JSON.parse(s);U=(JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c)))).up)||[]}}catch(e){}
-  try{CARDS=build(new Function('STEPS','P',src+'\n;return{T,SYS,SEQ,AL2,NUM}')([],{}),U)}catch(e){return gate('Податоците не можат да се прочитаат.')}
-  home();if(location.hash==='#up'&&CARDS.some(c=>c.tp===UPT)){history.replaceState(null,'',location.pathname);begin(UPT,UPN)}}
+  let U=[],G=[];try{let s=localStorage.getItem('elektrana-n');if(!s){const r=await fetch('eln.dat',{cache:'no-store'});if(r.ok)s=(await r.text()).trim()}
+    if(s){const d=JSON.parse(s);const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c))));U=o.up||[];G=(o.gt&&o.gt.s)||[]}}catch(e){}
+  try{CARDS=build(new Function('STEPS','P',src+'\n;return{T,SYS,SEQ,AL2,NUM}')([],{}),U,G)}catch(e){return gate('Податоците не можат да се прочитаат.')}
+  home();if(location.hash==='#up'&&CARDS.some(c=>c.tp===UPT)){history.replaceState(null,'',location.pathname);begin(UPT,UPN)}
+  else if(location.hash==='#gt'&&CARDS.some(c=>c.tp===GTT)){history.replaceState(null,'',location.pathname);begin(GTT,GTN)}}
 boot();
 </script>
 <script src="upd.js"></script>

@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 20:40">
+<meta name="appv" content="2026-12-14 23:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -42,7 +42,10 @@
 select.sq{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:0 10px;margin-top:10px}
 .seg2{display:flex;gap:6px;margin-top:10px}.seg2 button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.seg2 button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
 body.lkd .tabs,body.lkd section,body.lkd h1{display:none!important}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;gap:3px}.tabs button{min-width:0;padding:6px 2px;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;min-height:54px;justify-content:center}.tabs button i{font-style:normal;font-size:19px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:3px}.tabs button{min-width:0;padding:6px 2px;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;min-height:54px;justify-content:center}.tabs button i{font-style:normal;font-size:19px}
+.gw{background:color-mix(in srgb,var(--warn,#e8a317) 16%,transparent);border-radius:8px;padding:6px 8px}.gi{background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:8px;padding:6px 8px}
+.gf{margin:10px 0 4px;text-align:center}.gf img{max-width:100%;height:auto;border-radius:8px;background:#fff;cursor:zoom-in;display:block;margin:0 auto}.gf figcaption{font-size:13px;color:var(--mut);margin-top:4px}.gfw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.gfw .gf{margin:0}
+#gfz{border:0;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:rgba(0,0,0,.92);color:#fff}#gfz::backdrop{background:rgba(0,0,0,.92)}#gfz div{height:100%;overflow:auto;padding:60px 8px 12px;box-sizing:border-box;text-align:center}#gfz img{display:block;margin:auto;max-width:none;width:100%;background:#fff;border-radius:6px;cursor:zoom-in}#gfz img.big{width:250%;cursor:zoom-out}#gfz p{margin:10px 0 0;text-align:center;font-size:14px}#gfz button{position:fixed;top:10px;right:10px;min-width:44px;min-height:44px;font-size:22px;border-radius:22px;border:0;background:rgba(255,255,255,.2);color:#fff}
 .opg{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin:0 0 10px;padding:12px 14px}.opg>span:first-child{font-size:26px}.opg>span:nth-child(2){flex:1}.opg small{display:block;color:var(--mut);font-size:13px}.opg>span:last-child{font-size:22px;color:var(--mut)}
 body.lkd .wrap{min-height:100svh;display:flex;flex-direction:column}body.lkd .back{align-self:flex-start}
 body.lkd #lk:not([hidden]){margin:auto 0;padding:28px 20px 22px;text-align:center;position:relative;top:-4vh}
@@ -92,7 +95,7 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 <div class="card" id="lk" hidden><div class="lic">🔒</div><b class="lt">Внеси лозинка</b><p class="hint" style="margin:6px 0 16px">Телефонот ќе ја памети, па нема да ја внесуваш секој пат.</p>
     <input id="lpw" type="password" autocomplete="current-password" placeholder="Лозинка" style="width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;box-sizing:border-box">
     <button class="btn" id="lgo">Отклучи</button><div id="lmsg"></div></div>
-<div class="tabs" role="tablist"><button role="tab" data-t="m" aria-selected="true"><i>🗺️</i>Шема</button><button role="tab" data-t="s" aria-selected="false"><i>▶️</i>Старт</button><button role="tab" data-t="a" aria-selected="false"><i>🚨</i>Аларми</button><button role="tab" data-t="q" aria-selected="false"><i>🎯</i>Препознај</button><button role="tab" data-t="y" aria-selected="false"><i>📘</i>Системи</button><button role="tab" data-t="u" aria-selected="false"><i>📋</i>Упатства</button><button role="tab" data-t="n" aria-selected="false"><i>📝</i>Белешки</button><button role="tab" data-t="w" aria-selected="false"><i>⚡</i>Напојување</button></div>
+<div class="tabs" role="tablist"><button role="tab" data-t="m" aria-selected="true"><i>🗺️</i>Шема</button><button role="tab" data-t="s" aria-selected="false"><i>▶️</i>Старт</button><button role="tab" data-t="a" aria-selected="false"><i>🚨</i>Аларми</button><button role="tab" data-t="q" aria-selected="false"><i>🎯</i>Препознај</button><button role="tab" data-t="y" aria-selected="false"><i>📘</i>Системи</button><button role="tab" data-t="u" aria-selected="false"><i>📋</i>Упатства</button><button role="tab" data-t="g" aria-selected="false"><i>🔥</i>GT</button><button role="tab" data-t="n" aria-selected="false"><i>📝</i>Белешки</button><button role="tab" data-t="w" aria-selected="false"><i>⚡</i>Напојување</button></div>
 
 <section id="p-m">
   <a class="card opg" href="operator.html"><span>🎮</span><span><b>Игра: Оператор</b><small>Контролна сала со бројките од нашата постројка</small></span><span>›</span></a>
@@ -130,6 +133,16 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
     <div class="chips" id="ugs"></div>
     <div id="ul"></div>
   </div>
+</section>
+
+<section id="p-g" hidden>
+  <a class="card opg" href="obuka.html#gt"><span>🎓</span><span><b>Испит од GT упатството</b><small>Прашања од упатството за гасната турбина, со оценка</small></span><span>›</span></a>
+  <div id="gwrap">
+    <input id="gq" type="search" placeholder="🔎 Барај во GT упатството: purge, VIGV, SFC…" aria-label="Барај во GT упатството">
+    <div class="chips" id="ggs"></div>
+    <div id="gl"></div>
+  </div>
+  <dialog id="gfz"><div><img alt=""><p>Допри го цртежот за да го зголемиш.</p></div><button aria-label="Затвори">✕</button></dialog>
 </section>
 
 <section id="p-w" hidden>
@@ -406,8 +419,8 @@ $('qo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;if(b.id==='qn'
   $('qe').innerHTML='<div class="alert '+(ok?'ok':'no')+'">'+esc(P[QK].w)+'</div><button class="btn opt" id="qn" style="text-align:center">Следно ›</button>';$('qsc').textContent=ST.q.ok+' / '+ST.q.n};
 
 /* ---------- табови ---------- */
-function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['m','s','a','q','y','u','n','w'].forEach(k=>$('p-'+k).hidden=k!==t);stopTour();
-  if(t==='s'&&!SO)sInit();if(t==='a'&&!AO)aInit();if(t==='q')qNew();if(t==='y')lkUI();if(t==='n')nDraw();if(t==='w')wDraw();if(t==='u')uDraw()}
+function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['m','s','a','q','y','u','g','n','w'].forEach(k=>$('p-'+k).hidden=k!==t);stopTour();
+  if(t==='s'&&!SO)sInit();if(t==='a'&&!AO)aInit();if(t==='q')qNew();if(t==='y')lkUI();if(t==='n')nDraw();if(t==='w')wDraw();if(t==='u')uDraw();if(t==='g')gDraw()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)tab(b.dataset.t)};
 $('lgo').onclick=async()=>{const pw=$('lpw').value;if(!pw)return;$('lmsg').innerHTML='<p class="hint">Проверувам…</p>';
   try{const d=await getDat();const key=await dkey(pw,u8(d.s),d.it);const src=await openWith(key);
@@ -425,7 +438,7 @@ $('npgo').onclick=async()=>{const a=$('np1').value,b=$('np2').value,M=m=>$('npms
     const H={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'},U='https://api.github.com/repos/'+REPO+'/contents/el.dat';
     const g=await fetch(U,{headers:H,cache:'no-store'});if(!g.ok)throw g.status;const sha=(await g.json()).sha;
     const r=await fetch(U,{method:'PUT',headers:H,body:JSON.stringify({message:'Електрана: нова лозинка',sha,content:btoa(body)})});if(!r.ok)throw r.status;
-    try{localStorage.setItem(KK,b64e(await crypto.subtle.exportKey('raw',key)))}catch(e){}DAT=JSON.parse(body);$('np1').value=$('np2').value='';NK=key;if(NT){try{localStorage.setItem(NKEY,await encJ(NT,key))}catch(e){}await nPushNow(key)}
+    try{localStorage.setItem(KK,b64e(await crypto.subtle.exportKey('raw',key)))}catch(e){}DAT=JSON.parse(body);$('np1').value=$('np2').value='';NK=key;if(NT){try{localStorage.setItem(NKEY,await encJ(NT,key))}catch(e){}await nPushNow(key)}if(GF)await gSaveF(key)
     M('<div class="alert ok">✅ Лозинката е сменета. Старата веќе не важи (по 1–2 минути, кога GitHub ќе објави).</div>')}
   catch(e){M('<div class="alert no">Не успеав ('+e+'). Провери го поврзувањето со GitHub.</div>')}};
 /* ---------- мои белешки: шифрирани со истиот клуч, локално + eln.dat на GitHub ---------- */
@@ -440,11 +453,11 @@ const ghH=tk=>({Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'}
 async function nRemote(){const tk=ghTok();
   try{if(tk){const r=await fetch(NU,{headers:ghH(tk),cache:'no-store'});if(r.status===404)return{o:null,sha:null};if(!r.ok)return null;const j=await r.json();return{o:await decJ(atob(j.content.replace(/\s/g,''))),sha:j.sha}}
     const r=await fetch('eln.dat',{cache:'no-store'});if(!r.ok)return{o:null};const t=await r.text();return t.trim()?{o:await decJ(t)}:null}catch(e){return null}}
-function nFix(){if(!NT||!NT.n)return false;const n0=NT.n.length;NT.n=NT.n.filter(x=>{const b=String(x.b||'').trim();if(!/^[\[{]/.test(b))return true;try{const j=JSON.parse(b);return !(j&&(j.up||j.sw||j.sys||j.seq||j.notes||Array.isArray(j)))}catch(e){return true}});return NT.n.length<n0}
+function nFix(){if(!NT||!NT.n)return false;const n0=NT.n.length;NT.n=NT.n.filter(x=>{const b=String(x.b||'').trim();if(!/^[\[{]/.test(b))return true;try{const j=JSON.parse(b);return !(j&&(j.up||j.gt||j.gtf||j.sw||j.sys||j.seq||j.notes||Array.isArray(j)))}catch(e){return true}});return NT.n.length<n0}
 async function nLoad(){if(!NK)return;let loc=null;try{const x=localStorage.getItem(NKEY);if(x)loc=await decJ(x)}catch(e){}
-  NT=loc||{u:0,n:[]};if(nFix())await nSave();nDraw();nSeq();lkUI();nStat(ghTok()?'':'local');
+  NT=loc||{u:0,n:[]};if(nFix())await nSave();nDraw();nSeq();lkUI();gLoadF();nStat(ghTok()?'':'local');
   const R=await nRemote();wDraw();if(!R)return;if(R.sha!==undefined)NSHA=R.sha;
-  if(R.o&&R.o.u>NT.u){NT=R.o;const fx=nFix();if(fx)NT.u=Date.now();try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();wDraw();uDraw();nSeq();lkUI();nStat('ok');if(fx)nPushNow()}
+  if(R.o&&R.o.u>NT.u){NT=R.o;const fx=nFix();if(fx)NT.u=Date.now();try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();wDraw();uDraw();gDraw();gLoadF();nSeq();lkUI();nStat('ok');if(fx)nPushNow()}
   else if(NT.u&&NT.u>((R.o&&R.o.u)||0)&&ghTok())nPushNow();else if(ghTok())nStat('ok')}
 async function nSave(){NT.u=Date.now();try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();clearTimeout(NPT);NPT=setTimeout(()=>nPushNow(),900)}
 async function nPushNow(key,again){const tk=ghTok();if(!tk){nStat('local');return false}
@@ -453,7 +466,7 @@ async function nPushNow(key,again){const tk=ghTok();if(!tk){nStat('local');retur
     if((r.status===409||r.status===422)&&!again){NSHA=undefined;return nPushNow(key,1)}
     if(!r.ok)throw r.status;NSHA=(await r.json()).content.sha;nStat('ok');return true}catch(e){nStat('err');return false}}
 function nStat(s){if(s!=null)NSTAT=s;const n=NT?NT.n.length:0;
-  const wn=NT&&NT.sw?NT.sw.r.length:0;$('nst').textContent=n+(n===1?' белешка':' белешки')+(wn?', '+wn+' полиња за напојување':'')+(NT&&NT.up&&NT.up.length?', '+NT.up.length+' упатства':'')+', шифрирани со лозинката на Електрана. '+(!n&&!wn&&!(NT&&NT.up&&NT.up.length)?'':NSTAT==='ok'?'☁️ Зачувани и на GitHub, ги гледаш на секој телефон.':NSTAT==='err'?'⚠️ Не се зачуваа на GitHub. Ќе пробам пак при следната промена.':NSTAT==='local'?'📱 Само на овој телефон. За да се чуваат и на GitHub, поврзи се со GitHub во „Ловец“.':'')}
+  const wn=NT&&NT.sw?NT.sw.r.length:0;$('nst').textContent=n+(n===1?' белешка':' белешки')+(wn?', '+wn+' полиња за напојување':'')+(NT&&NT.up&&NT.up.length?', '+NT.up.length+' упатства':'')+(NT&&NT.gt&&NT.gt.s&&NT.gt.s.length?', GT упатство ('+NT.gt.s.length+' дела)':'')+', шифрирани со лозинката на Електрана. '+(!n&&!wn&&!(NT&&NT.up&&NT.up.length)&&!(NT&&NT.gt)?'':NSTAT==='ok'?'☁️ Зачувани и на GitHub, ги гледаш на секој телефон.':NSTAT==='err'?'⚠️ Не се зачуваа на GitHub. Ќе пробам пак при следната промена.':NSTAT==='local'?'📱 Само на овој телефон. За да се чуваат и на GitHub, поврзи се со GitHub во „Ловец“.':'')}
 const nhl=x=>esc(x).replace(/(?<![A-Za-zА-Яа-яЀ-ӿ\d])(−?\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?\s?(?:%|bar|°C|MW|MVA|kV|mbar|mm|m³\/h|m³|t\/h|kg\/h|µS\/cm|мин|ч|s|V|A|mA|вртежи\/мин)(?![A-Za-zА-Яа-яЀ-ӿ]))/g,'<b>$1</b>');
 function nBody(b,q){let h='',ul=0;const mk=t=>{let x=nhl(t);if(q){const e=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');x=x.replace(new RegExp('('+e+')(?![^<]*>)','gi'),'<mark>$1</mark>')}return x};
   for(const l0 of String(b).split('\n')){const l=l0.trim();if(!l){if(ul){h+='</ul>';ul=0}continue}
@@ -481,12 +494,47 @@ $('nsv').onclick=()=>{const t=$('nt').value.trim(),g=$('ng').value.trim()||'Оп
 $('ndl').onclick=()=>{if(!NE||!confirm('Да ја избришам белешката?'))return;NT.n=NT.n.filter(x=>x.id!==NE);$('nform').hidden=true;NE=null;nSave()};
 $('nim').onclick=()=>$('nfile').click();
 $('nfile').onchange=async e=>{let add=0;for(const f of e.target.files){const t=await f.text();let arr=null;
-    if(/\.json$/i.test(f.name)||/^\s*[\[{]/.test(t))try{const j=JSON.parse(t);if(j&&Array.isArray(j.del)){const n0=NT.n.length;NT.n=NT.n.filter(x=>!j.del.includes(x.id));add+=n0-NT.n.length}if(j&&Array.isArray(j.sys)){NT.sys=(NT.sys||[]).filter(u=>!j.sys.some(v=>v.n===u.n));NT.sys.push(...j.sys);add+=j.sys.length}if(j&&j.seq&&typeof j.seq==='object'){NT.seq=Object.assign(NT.seq||{},j.seq);add+=Object.keys(j.seq).length}if(j&&j.sw&&j.sw.b&&j.sw.r){NT.sw=j.sw;add+=j.sw.r.length;WB=null}if(j&&Array.isArray(j.up)){NT.up=j.up.filter(x=>x&&x.t).map(x=>({id:String(x.id||''),t:String(x.t),g:String(x.g||'Општо'),b:String(x.b||'')}));add+=NT.up.length}arr=Array.isArray(j)?j:(j.notes||j.n||(j.seq||j.sys||j.del||j.sw||j.up?[]:null))}catch(x){}
+    if(/\.json$/i.test(f.name)||/^\s*[\[{]/.test(t))try{const j=JSON.parse(t);if(j&&Array.isArray(j.del)){const n0=NT.n.length;NT.n=NT.n.filter(x=>!j.del.includes(x.id));add+=n0-NT.n.length}if(j&&Array.isArray(j.sys)){NT.sys=(NT.sys||[]).filter(u=>!j.sys.some(v=>v.n===u.n));NT.sys.push(...j.sys);add+=j.sys.length}if(j&&j.seq&&typeof j.seq==='object'){NT.seq=Object.assign(NT.seq||{},j.seq);add+=Object.keys(j.seq).length}if(j&&j.sw&&j.sw.b&&j.sw.r){NT.sw=j.sw;add+=j.sw.r.length;WB=null}if(j&&Array.isArray(j.up)){NT.up=j.up.filter(x=>x&&x.t).map(x=>({id:String(x.id||''),t:String(x.t),g:String(x.g||'Општо'),b:String(x.b||'')}));add+=NT.up.length}if(j&&j.gt&&Array.isArray(j.gt.s)){NT.gt={s:j.gt.s.filter(x=>x&&x.t).map((x,i)=>({id:String(x.id||'g'+i),c:String(x.c||'Општо'),t:String(x.t),b:String(x.b||''),f:Array.isArray(x.f)?x.f.map(String):[]})),fv:NT.gt&&NT.gt.fv};add+=NT.gt.s.length;GC=''}if(j&&j.gtf&&typeof j.gtf==='object'&&NT.gt){const F=gClean(j.gtf);if(Object.keys(F).length){GF=F;NT.gt.fv=Date.now().toString(36);await gSaveF();add+=Object.keys(F).length}}arr=Array.isArray(j)?j:(j.notes||j.n||(j.seq||j.sys||j.del||j.sw||j.up||j.gt||j.gtf?[]:null))}catch(x){}
     if(!arr)arr=[{t:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),g:'Општо',b:t.trim()}];
     for(const x of arr){if(!x||!(x.t||x.b))continue;if(NT.n.some(y=>(x.id&&y.id===x.id)||(y.t===x.t&&y.b===x.b)))continue;
       NT.n.push({id:x.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:String(x.t||''),g:String(x.g||'Општо'),b:String(x.b||''),d:x.d||today()});add++}}
-  e.target.value='';if(add)await nSave();wDraw();uDraw();nSeq();lkUI();alert(add?'✅ Додадено: '+add+'.':'Нема ништо ново за додавање.')};
-$('nex').onclick=()=>{if(!NT)return;const o={v:1,notes:NT.n};if(NT.sw)o.sw=NT.sw;if(NT.sys)o.sys=NT.sys;if(NT.seq)o.seq=NT.seq;if(NT.up)o.up=NT.up;if(!NT.n.length&&!NT.sw&&!NT.sys&&!NT.seq&&!NT.up)return alert('Нема ништо за извоз.');if(!confirm('Ќе се направи ОТВОРЕН фајл (без лозинка) со белешките, напојувањето, упатствата и додадените делови. Чувај го само кај тебе. Продолжи?'))return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='elektrana-moi-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+  e.target.value='';if(add)await nSave();wDraw();uDraw();gDraw();nSeq();lkUI();alert(add?'✅ Додадено: '+add+'.':'Нема ништо ново за додавање.')};
+$('nex').onclick=()=>{if(!NT)return;const o={v:1,notes:NT.n};if(NT.sw)o.sw=NT.sw;if(NT.sys)o.sys=NT.sys;if(NT.seq)o.seq=NT.seq;if(NT.up)o.up=NT.up;if(NT.gt)o.gt={s:NT.gt.s};if(!NT.n.length&&!NT.sw&&!NT.sys&&!NT.seq&&!NT.up&&!NT.gt)return alert('Нема ништо за извоз.');if(!confirm('Ќе се направи ОТВОРЕН фајл (без лозинка) со белешките, напојувањето, упатствата и додадените делови. Чувај го само кај тебе. Продолжи?'))return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='elektrana-moi-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+/* ---------- GT упатство (NT.gt текст, цртежи шифрирани во IndexedDB и elf.dat) ---------- */
+let GQ='',GC='',GF=null,GFL=0,FSHA;
+const FU='https://api.github.com/repos/'+REPO+'/contents/elf.dat',FRE=/^data:image\/(jpeg|png|svg\+xml);base64,[A-Za-z0-9+/=]+$/;
+function gClean(o){const F={};for(const k in o){const x=o[k];if(/^[A-Za-z0-9_-]{1,12}$/.test(k)&&x&&typeof x.d==='string'&&FRE.test(x.d))F[k]={t:String(x.t||''),d:x.d}}return F}
+function idb(){return new Promise((ok,no)=>{const r=indexedDB.open('elektrana',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function idbDo(m,v){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('f',m?'readwrite':'readonly'),st=t.objectStore('f'),r=m?st.put(v,'gtf'):st.get('gtf');t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error)})}
+async function gSaveF(key){GFL=NT.gt.fv;const c=await encJ({fv:NT.gt.fv,f:GF},key||NK);try{await idbDo(1,{fv:NT.gt.fv,c})}catch(e){}gDraw();await fPush(c)}
+async function fPush(c,again){const tk=ghTok();if(!tk)return false;
+  try{const H=ghH(tk);if(FSHA===undefined){const g=await fetch(FU,{headers:H,cache:'no-store'});FSHA=g.ok?(await g.json()).sha:null}
+    const r=await fetch(FU,{method:'PUT',headers:H,body:JSON.stringify(Object.assign({message:'Електрана: цртежи',content:btoa(c)},FSHA?{sha:FSHA}:{}))});
+    if((r.status===409||r.status===422)&&!again){FSHA=undefined;return fPush(c,1)}if(!r.ok)throw r.status;FSHA=(await r.json()).content.sha;return true}catch(e){return false}}
+async function gLoadF(){const fv=NT&&NT.gt&&NT.gt.fv;if(!fv||(GF&&GFL===fv)||GFL==='…')return;GFL='…';
+  try{const x=await idbDo(0);if(x&&x.fv===fv){const o=await decJ(x.c);GF=gClean(o.f);GFL=fv;gDraw();return}}catch(e){}
+  try{const tk=ghTok();let t='';if(tk){const r=await fetch(FU,{headers:Object.assign(ghH(tk),{Accept:'application/vnd.github.raw'}),cache:'no-store'});if(r.ok)t=await r.text()}
+    if(!t){const r=await fetch('elf.dat',{cache:'no-store'});if(r.ok)t=await r.text()}
+    if(t.trim()){const o=await decJ(t.trim());if(o.fv===fv){GF=gClean(o.f);GFL=fv;try{await idbDo(1,{fv,c:t.trim()})}catch(e){}gDraw();return}}}catch(e){}
+  GFL=0;gDraw()}
+const gFig=id=>{const x=GF&&GF[id];return x?'<figure class="gf"><img loading="lazy" src="'+x.d+'" alt="'+esc(x.t)+'" data-z="'+esc(id)+'"><figcaption>'+esc(x.t)+'</figcaption></figure>':''};
+function gDraw(){if(!$('gl'))return;const S=(NT&&NT.gt&&NT.gt.s)||[];
+  if(!S.length){$('ggs').innerHTML='';$('gl').innerHTML='<div class="card"><b>🔥 GT упатство</b><p class="hint" style="margin:6px 0 0">Уште не е увезено. Увези го фајлот gt-upatstvo.json. Се заклучува со лозинката, како белешките.</p><button class="btn" id="gimp">📥 Увези фајл</button></div>';return}
+  const cs=[...new Set(S.map(x=>x.c))],nf=GF?Object.keys(GF).length:0;if(GC&&GC!=='🖼'&&!cs.includes(GC))GC='';
+  $('ggs').innerHTML=['',...cs].map(c=>'<button data-c="'+esc(c)+'" aria-pressed="'+(GC===c)+'">'+(c?esc(c):'Сите')+' <small>'+(c?S.filter(x=>x.c===c).length:S.length)+'</small></button>').join('')+(nf?'<button data-c="🖼" aria-pressed="'+(GC==='🖼')+'">🖼 Цртежи <small>'+nf+'</small></button>':'');
+  if(GC==='🖼'){$('gl').innerHTML='<div class="gfw">'+Object.keys(GF).map(gFig).join('')+'</div>';return}
+  const q=GQ.trim(),ql=q.toLowerCase(),xs=S.filter(x=>(!GC||x.c===GC)&&(!ql||(x.t+' '+x.b+' '+x.c).toLowerCase().includes(ql)));let h='',lc=null;
+  const wait=NT.gt.fv&&!GF?'<p class="hint">'+(GFL==='…'?'Цртежот се вчитува…':'Цртежот не е вчитан (нема интернет?).')+'</p>':'';
+  xs.forEach(x=>{if(!GC&&x.c!==lc){lc=x.c;h+='<div class="sg">'+esc(lc)+'</div>'}
+    const f=(x.f||[]).map(gFig).join('')||((x.f||[]).length?wait:'');
+    h+='<details class="card note"'+(ql&&xs.length<6?' open':'')+'><summary><b>'+esc(x.t)+'</b>'+((x.f||[]).length?'<small>🖼 со цртеж</small>':'')+'</summary><div class="nb">'+nBody(x.b,q).replace(/<(p|li)>⚠️/g,'<$1 class="gw">⚠️').replace(/<(p|li)>💡/g,'<$1 class="gi">💡')+f+'</div></details>'});
+  $('gl').innerHTML=h||'<p class="hint" style="margin:14px 4px">Ништо не најдов за „'+esc(q)+'“.</p>'}
+$('gq').oninput=e=>{GQ=e.target.value;gDraw()};
+$('p-g').addEventListener('click',e=>{if(e.target.closest('#gimp')){$('nfile').click();return}
+  const z=e.target.closest('img[data-z]');if(z&&GF&&GF[z.dataset.z]){const d=$('gfz');const im=d.querySelector('img');im.src=GF[z.dataset.z].d;im.className='';d.querySelector('p').textContent=GF[z.dataset.z].t+' · допри за зголемување';d.showModal();return}
+  if(e.target.matches('#gfz img')){e.target.classList.toggle('big');return}
+  if(e.target.closest('#gfz')){$('gfz').close();return}
+  const b=e.target.closest('#ggs [data-c]');if(!b)return;GC=GC===b.dataset.c?'':b.dataset.c;gDraw()});
 /* ---------- упатства за работа (NT.up, шифрирано) ---------- */
 let UQ='',UG='';
 function uDraw(){if(!$('ul'))return;const U=(NT&&NT.up)||[];
