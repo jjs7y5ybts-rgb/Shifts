@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 07:00">
+<meta name="appv" content="2026-12-14 09:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -405,7 +405,7 @@ async function nPushNow(key,again){const tk=ghTok();if(!tk){nStat('local');retur
     if((r.status===409||r.status===422)&&!again){NSHA=undefined;return nPushNow(key,1)}
     if(!r.ok)throw r.status;NSHA=(await r.json()).content.sha;nStat('ok');return true}catch(e){nStat('err');return false}}
 function nStat(s){if(s!=null)NSTAT=s;const n=NT?NT.n.length:0;
-  $('nst').textContent=n+(n===1?' белешка':' белешки')+', шифрирани со лозинката на Електрана. '+(NSTAT==='ok'?'☁️ Зачувани и на GitHub, ги гледаш на секој телефон.':NSTAT==='err'?'⚠️ Не се зачуваа на GitHub. Ќе пробам пак при следната промена.':NSTAT==='local'?'📱 Само на овој телефон. За да се чуваат и на GitHub, поврзи се со GitHub во „Ловец“.':'')}
+  $('nst').textContent=n+(n===1?' белешка':' белешки')+', шифрирани со лозинката на Електрана. '+(!n?'':NSTAT==='ok'?'☁️ Зачувани и на GitHub, ги гледаш на секој телефон.':NSTAT==='err'?'⚠️ Не се зачуваа на GitHub. Ќе пробам пак при следната промена.':NSTAT==='local'?'📱 Само на овој телефон. За да се чуваат и на GitHub, поврзи се со GitHub во „Ловец“.':'')}
 const nhl=x=>esc(x).replace(/(?<![A-Za-zА-Яа-яЀ-ӿ\d])(−?\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?\s?(?:%|bar|°C|MW|MVA|kV|mbar|mm|m³\/h|m³|t\/h|kg\/h|µS\/cm|мин|ч|s|V|A|mA|вртежи\/мин)(?![A-Za-zА-Яа-яЀ-ӿ]))/g,'<b>$1</b>');
 function nBody(b,q){let h='',ul=0;const mk=t=>{let x=nhl(t);if(q){const e=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');x=x.replace(new RegExp('('+e+')(?![^<]*>)','gi'),'<mark>$1</mark>')}return x};
   for(const l0 of String(b).split('\n')){const l=l0.trim();if(!l){if(ul){h+='</ul>';ul=0}continue}
