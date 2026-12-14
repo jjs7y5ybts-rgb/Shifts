@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 14:10">
+<meta name="appv" content="2026-12-14 15:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -66,6 +66,7 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 .nb{margin-top:6px;line-height:1.5}.nb p{margin:8px 0}.nb ul{margin:6px 0;padding-left:18px}.nb li{margin:5px 0}.nb b{font-weight:700;white-space:nowrap}.nb mark{background:color-mix(in srgb,var(--ac) 30%,transparent);color:inherit;border-radius:3px}
 .na{display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:var(--mut);font-size:12.5px}
 .sg{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:18px 4px 6px}
+.syh{font-weight:700;min-height:36px;display:flex;align-items:center;gap:8px}.smb{margin-top:8px;width:auto;padding:8px 14px}.sup{border-top:1px solid var(--line);padding:8px 0}.sup summary{font-weight:700;cursor:pointer;min-height:36px}.sup .nb p{margin:6px 0}
 .ssh{margin:14px 0 0;font-weight:800;font-size:13px;letter-spacing:.03em;text-transform:uppercase;color:var(--ac)}
 .sys{margin-top:8px}.sys ul{margin:8px 0 2px}.sys li{margin:7px 0;line-height:1.45}
 .alm{display:flex;gap:10px;align-items:flex-start}.alm .ic{flex:none;font-size:22px}
@@ -328,7 +329,12 @@ function lkUI(){const on=!!PL;document.body.classList.toggle('lkd',!on);$('lk').
   const US=(typeof NT!=='undefined'&&NT&&NT.sys)||[],AL=SYS.concat(US.filter(u=>u.ic&&!SYS.some(x=>x.n===u.n)).map(u=>({ic:u.ic,n:u.n,b:[]})));
   const used=new Set(),out=[];G.forEach(([g,re])=>{const xs=AL.filter(x=>!used.has(x)&&re.test(x.n));xs.forEach(x=>used.add(x));if(xs.length)out.push([g,xs])});
   const rest=AL.filter(x=>!used.has(x));if(rest.length)out.push(['Друго',rest]);
-  $('sys').innerHTML=out.map(([g,xs])=>'<div class="sg">'+esc(g)+'</div>'+xs.map(x=>'<details class="card sys"><summary><span>'+x.ic+'</span>'+esc(x.n)+'</summary>'+(x.b.length?li(x.b):'')+US.filter(u=>u.n===x.n).map(u=>(u.add||[]).map(a=>'<div class="ssh">'+esc(a.h)+'</div><ul>'+a.b.map(y=>'<li>'+nhl(y)+'</li>').join('')+'</ul>').join('')).join('')+'</details>').join('')).join('')}
+  const UPL=(typeof NT!=='undefined'&&NT&&NT.up)||[],rel=n=>{const k=SYSUP.find(([r])=>r.test(n));return k?UPL.filter(u=>k[1].test(u.t)):[]};
+  $('sys').innerHTML=out.map(([g,xs])=>'<div class="sg">'+esc(g)+'</div>'+xs.map(x=>{const ad=US.filter(u=>u.n===x.n).map(u=>(u.add||[]).map(a=>'<div class="ssh">'+esc(a.h)+'</div><ul>'+a.b.map(y=>'<li>'+nhl(y)+'</li>').join('')+'</ul>').join('')).join(''),ru=rel(x.n),
+      more=(x.b.length>1?li(x.b.slice(1)):'')+ad+(ru.length?'<div class="ssh">📋 Упатства за работа</div>'+ru.map(u=>'<details class="sup"><summary>'+esc(u.t)+'</summary><div class="nb">'+nBody(u.b,'')+'</div></details>').join(''):'');
+    return'<div class="card sys"><div class="syh"><span>'+x.ic+'</span>'+esc(x.n)+'</div>'+(x.b.length?li(x.b.slice(0,1)):'')+(more?'<div class="smore" hidden>'+more+'</div><button class="btn sm sec smb" aria-expanded="false">📖 Повеќе ▾</button>':'')+'</div>'}).join('')).join('')}
+const SYSUP=[[/Мастер/,/Master|ST секвенца|Shut Down/i],[/Сирова/,/Бунар|WWTP/],[/Хемиска/,/хемикал|ADT|Cr\(IV\)/i],[/Главна ладна/,/Ладилна|CT Fans|CT fans|Taprogge|Главен систем за ладење|Фреквентни/],[/Котел/,/HRSG|ВП Пумпи|HP CV|Desuperheater|Дренажни/],[/Помошен електричен/,/AUX Boiler|Auxiliary header/],[/Возбуда/,/Voltage Dip|IPB|Модули/],[/Масла/,/масло|Oil tank/i],[/ГМС/,/GMS|гасен компресор|Gas Compressor|самозаптивање|N2/],[/Компримиран/,/сушач|CO26|Ignition air|N2/],[/Затворено ладење/,/затворен систем за ладење/i],[/Кондензатор/,/Вакуум|O2 концентрација|Главен систем за ладење/],[/Рециркулација/,/рециркулац/i],[/Заштити на гасната/,/Gas detection|TAT|Blade|Air Intake|Против замрзнувачки|Blow off|Sealing Fans/],[/запирање на ГТ/,/Shut Down|LPL|Switch-over|Adaptive|VIGV/],[/Парна турбина/,/^ST |Парна|S90|Bypass|аксијална|Експанзија/]];
+$('sys').addEventListener('click',e=>{const b=e.target.closest('.smb');if(!b)return;const m=b.previousElementSibling,o=m.hidden;m.hidden=!o;b.textContent=o?'▴ Помалку':'📖 Повеќе ▾';b.setAttribute('aria-expanded',o);if(!o)b.closest('.sys').scrollIntoView({block:'nearest',behavior:'smooth'})});
 async function autoOpen(){let k;try{k=localStorage.getItem(KK)}catch(e){}
   if(k)try{const key=await crypto.subtle.importKey('raw',u8(k),'AES-GCM',true,['encrypt','decrypt']);NK=key;applyPlant(await openWith(key));return}catch(e){if(!DAT){$('lk').hidden=false;$('lmsg').innerHTML='<div class="alert warn">Нема интернет. Пробај пак.</div>';return}try{localStorage.removeItem(KK)}catch(x){}}
   $('lk').hidden=false;setTimeout(()=>$('lpw').focus(),100)}const SEQ={t:{n:'Типичен ладен старт',s:STEPS}};
