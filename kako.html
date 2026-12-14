@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 18:00">
+<meta name="appv" content="2026-12-14 19:10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Како да…</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -52,6 +52,14 @@
 mark{background:color-mix(in srgb,var(--ac) 28%,transparent);color:inherit;border-radius:3px}
 .empty{color:var(--mut);margin:16px 4px}
 .cnt{color:var(--mut);font-size:13px;margin:8px 4px 0}
+.ifx{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;border-radius:16px;border:1px dashed color-mix(in srgb,var(--ac) 55%,var(--line));background:color-mix(in srgb,var(--ac) 7%,var(--card));color:var(--ink);font:inherit;text-align:left;padding:10px 14px;cursor:pointer;margin-top:10px}
+.ifx>i{font-style:normal;font-size:24px}.ifx b{display:block;font-size:15.5px}.ifx small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.gi img{width:56px;height:42px;object-fit:cover;border-radius:8px;flex:none;background:var(--line)}
+.is{margin-top:12px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg)}
+.is img{display:block;width:100%;height:auto;background:var(--line)}
+.is .b{padding:10px 14px}.is h3{margin:0 0 4px;font-size:16px}.is ul{margin:0;padding-left:18px}.is li{margin:4px 0;line-height:1.45}
+.is li.l1{margin-left:16px}.is li.l2{margin-left:32px}.is li.cw{color:var(--no)}.is li.ci{color:var(--ac)}
+.src{font-size:12.5px;color:var(--mut);margin-top:14px;line-height:1.5}.src a{color:var(--ac)}
 </style>
 </head>
 <body>
@@ -87,12 +95,12 @@ const done=g=>{const d=ST.d[g.id]||[];return d.length&&d.length>=g.s.length};
 function item(g){const d=(ST.d[g.id]||[]).length;return'<button class="gi" data-g="'+g.id+'"><i>'+CAT[g.c].i+'</i><span><b>'+esc(g.t)+'</b><small><span class="lv l'+g.l+'">'+LV[g.l]+'</span>'+(g.m?'⏱ '+esc(g.m)+' · ':'')+g.s.length+' чекори'+(done(g)?' · <span class="ok">✓ направено</span>':d?' · '+d+'/'+g.s.length:'')+(ST.f.includes(g.id)?' · ⭐':'')+'</small></span></button>'}
 function lvUI(){$('lvl').innerHTML=[[0,'Сите'],[1,'🟢 Основно'],[2,'🟡 Средно'],[3,'🔴 Напредно']].map(([v,n])=>'<button data-l="'+v+'" aria-pressed="'+(LF===v)+'">'+n+'</button>').join('')+(CF?'<button data-x="1" aria-pressed="true">'+CAT[CF].i+' '+esc(CAT[CF].n)+' ✕</button>':'')}
 function home(){lvUI();const lf=g=>!LF||g.l===LF;let h='';
-  if(Q.trim()){const r=find(Q).filter(lf).filter(g=>!CF||g.c===CF);h='<p class="cnt">'+(r.length?'Најдов '+r.length:'Ништо не најдов за „'+esc(Q)+'“. Пробај со друг збор.')+'</p><div class="gl">'+r.slice(0,80).map(item).join('')+'</div>'}
+  if(Q.trim()){const r=find(Q).filter(lf).filter(g=>!CF||g.c===CF);h='<p class="cnt">'+(r.length?'Најдов '+r.length:'Ништо не најдов за „'+esc(Q)+'“. Пробај со друг збор.')+'</p><div class="gl">'+r.slice(0,80).map(item).join('')+'</div>'+ifBtn(Q)}
   else if(CF){const r=G.filter(g=>g.c===CF&&lf(g)).sort((a,b)=>a.l-b.l||a.t.localeCompare(b.t,'mk'));h='<div class="sg">'+CAT[CF].i+' '+esc(CAT[CF].n)+' · '+r.length+'</div><div class="gl">'+r.map(item).join('')+'</div>'}
   else{const fv=ST.f.map(i=>BY[i]).filter(Boolean),rc=ST.r.map(i=>BY[i]).filter(g=>g&&!ST.f.includes(g.id)).slice(0,4);
     if(fv.length)h+='<div class="sg">⭐ Омилени</div><div class="gl">'+fv.filter(lf).map(item).join('')+'</div>';
     if(rc.length)h+='<div class="sg">🕘 Последно гледани</div><div class="gl">'+rc.filter(lf).map(item).join('')+'</div>';
-    h+='<div class="sg">Категории</div><div class="cats">'+KC.map(c=>{const n=G.filter(g=>g.c===c.id&&lf(g)).length;return n?'<button data-c="'+c.id+'"><i>'+c.i+'</i><span>'+esc(c.n)+'<small>'+n+' водичи</small></span></button>':''}).join('')+'</div>'}
+    h+='<button class="ifx" data-if=""><i>🔧</i><span><b>iFixit поправки</b><small>Илјадници упатства со слики за телефони, компјутери, апарати · англиски</small></span></button>';h+='<div class="sg">Категории</div><div class="cats">'+KC.map(c=>{const n=G.filter(g=>g.c===c.id&&lf(g)).length;return n?'<button data-c="'+c.id+'"><i>'+c.i+'</i><span>'+esc(c.n)+'<small>'+n+' водичи</small></span></button>':''}).join('')+'</div>'}
   $('res').innerHTML=h}
 function show(id){const g=BY[id];if(!g){go('');return}
   ST.r=[id,...ST.r.filter(x=>x!==id)].slice(0,12);save();
@@ -108,20 +116,52 @@ function show(id){const g=BY[id];if(!g){go('');return}
    +(rel.length?'<div class="sg">Поврзано</div><div class="gl">'+rel.map(item).join('')+'</div>':'')
    +'<button class="btn sec" id="rst" style="margin-top:16px">↺ Почни од почеток</button>';
   pg(g);$('home').hidden=true;$('guide').hidden=false;$('back').textContent='‹ Назад';scrollTo(0,0)}
+
+/* ---- iFixit: официјален јавен API (api/2.0), содржина CC BY-NC-SA, со извор и линк ---- */
+const IFA='https://www.ifixit.com/api/2.0/',IFS=q=>'https://www.ifixit.com/Search?query='+encodeURIComponent(q);
+const EN={telefon:'phone',mobilen:'phone',ekran:'screen',displej:'screen',staklo:'glass',bateria:'battery',akumulator:'battery',polnac:'charger',polnene:'charging',port:'port',laptop:'laptop',kompjuter:'computer',komputer:'computer',tastatura:'keyboard',glusec:'mouse',kamera:'camera',zvucnik:'speaker',mikrofon:'microphone',kopce:'button',slusalki:'headphones',casovnik:'watch',saat:'watch',konzola:'console',dzojstik:'controller',televizor:'tv',ruter:'router',printer:'printer',tablet:'tablet',ventilator:'fan',disk:'drive',memorija:'memory',ram:'ram',matica:'motherboard',kabel:'cable',
+ frizider:'refrigerator',ves:'washing',masina:'machine',sadovi:'dishwasher',sporet:'stove',rerna:'oven',mikrobranova:'microwave',fen:'hair dryer',pravosmukalka:'vacuum',usisivac:'vacuum',kafemat:'coffee maker',kafe:'coffee',blender:'blender',toster:'toaster',pegla:'iron',klima:'air conditioner',bojler:'water heater',
+ kola:'car',avtomobil:'car',guma:'tire',tocak:'wheel',velosiped:'bicycle',trotinet:'scooter',kocnici:'brakes',lanec:'chain',sijalica:'bulb',far:'headlight',
+ smena:'replacement',zamena:'replacement',popravka:'repair',rasklopuvanje:'teardown',cistenje:'cleaning',ne:'',raboti:'not working',skrsen:'broken',pukna:'cracked',polni:'charging',vklucuva:'turn on',zadna:'back',predna:'front',kapak:'cover'};
+const toEN=q=>{const w=lat(q).split(' ').filter(Boolean);return w.map(x=>EN[x]??x).filter(Boolean).join(' ')};
+const IFL={'Very easy':'Многу лесно','Easy':'Лесно','Moderate':'Средно','Difficult':'Тешко','Very difficult':'Многу тешко'};
+const okImg=u=>typeof u==='string'&&/^https:\/\/([a-z0-9-]+\.)*ifixit\.com\//i.test(u)?u:'';
+const txt=h=>{const d=new DOMParser().parseFromString(String(h||''),'text/html');d.querySelectorAll('script,style').forEach(x=>x.remove());return(d.body.textContent||'').replace(/\s+/g,' ').trim()};
+const ifj=(u)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);return fetch(IFA+u,{signal:c.signal}).then(r=>{clearTimeout(t);if(!r.ok)throw 0;return r.json()})};
+const ifBtn=q=>{const e=toEN(q);return'<button class="ifx" data-if="'+esc(e||q)+'"><i>🔧</i><span><b>Барај на iFixit: „'+esc(e||q)+'“</b><small>Поправки на телефони, компјутери, апарати, со слики · на англиски · бара интернет</small></span></button>'};
+const ifFail=q=>'<div class="box warn"><h3>Не можам да го вчитам iFixit</h3><ul><li>Провери интернет и пробај пак.</li></ul></div><a class="btn" style="display:block;text-align:center;margin-top:10px" href="'+esc(IFS(q))+'" target="_blank" rel="noopener">Отвори го пребарувањето на ifixit.com</a>';
+function ifSearchUI(q){$('guide').innerHTML='<h1 class="gh">🔧 iFixit</h1><p class="hint" style="margin-top:0">Упатства за поправка од iFixit (англиски). Пиши на македонски или англиски.</p><form id="iff" class="srch" style="position:static"><input id="ifq" type="search" value="'+esc(q)+'" placeholder="пр. iphone 12 baterija, ps4, ves masina" autocomplete="off"></form><div id="ifr"></div>';
+  $('home').hidden=true;$('guide').hidden=false;$('back').textContent='‹ Назад';scrollTo(0,0);
+  $('iff').onsubmit=e=>{e.preventDefault();const v=$('ifq').value.trim();if(v)location.hash='if='+encodeURIComponent(toEN(v)||v)};
+  if(!q){$('ifr').innerHTML='<p class="empty">Внеси уред или дел, па Enter.</p>';return}
+  $('ifr').innerHTML='<p class="cnt">Барам „'+esc(q)+'“…</p>';
+  ifj('search/'+encodeURIComponent(q)+'?filter=guide&limit=30').then(j=>{const r=(j.results||[]).filter(x=>x&&x.guideid);
+    $('ifr').innerHTML='<p class="cnt">'+(r.length?'Најдов '+r.length+(j.totalResults>r.length?' од '+j.totalResults:''):'Ништо за „'+esc(q)+'“. Пробај со име на уредот на англиски.')+'</p><div class="gl">'+r.map(x=>{const im=okImg(x.image&&(x.image.thumbnail||x.image.mini));return'<button class="gi" data-ifg="'+(+x.guideid)+'">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<i>🔧</i>')+'<span><b>'+esc(txt(x.title))+'</b><small>'+(x.difficulty?esc(IFL[x.difficulty]||x.difficulty)+' · ':'')+'iFixit</small></span></button>'}).join('')+'</div><p class="src">Содржина: <a href="'+esc(IFS(q))+'" target="_blank" rel="noopener">iFixit</a>, лиценца CC BY-NC-SA.</p>'})
+   .catch(()=>{$('ifr').innerHTML=ifFail(q)})}
+function ifGuideUI(id){$('guide').innerHTML='<p class="cnt">Го вчитувам упатството…</p>';$('home').hidden=true;$('guide').hidden=false;$('back').textContent='‹ Назад';scrollTo(0,0);
+  ifj('guides/'+id).then(g=>{const L=(h,a)=>a&&a.length?'<div class="box"><h3>'+h+'</h3><ul>'+a.map(x=>'<li>'+esc(txt(x.text||x.name||''))+(x.quantity>1?' ×'+(+x.quantity):'')+'</li>').join('')+'</ul></div>':'';
+    const st=(g.steps||[]);const url=/^https:\/\/www\.ifixit\.com\//.test(g.url||'')?g.url:'https://www.ifixit.com/Guide/_/'+id;
+    $('guide').innerHTML='<span class="hint" style="margin:0">🔧 iFixit · англиски</span><h1 class="gh">'+esc(txt(g.title))+'</h1><div class="meta">'+(g.difficulty?'<span class="lv '+({'Very easy':'l1','Easy':'l1','Moderate':'l2'}[g.difficulty]||'l3')+'">'+esc(IFL[g.difficulty]||g.difficulty)+'</span>':'')+(g.time_required?'<span>⏱ '+esc(txt(g.time_required))+'</span>':'')+'<span>'+st.length+' чекори</span></div>'
+     +(g.introduction_rendered?'<p style="margin:10px 0 0;line-height:1.5">'+esc(txt(g.introduction_rendered)).slice(0,900)+'</p>':'')
+     +L('🧰 Алат',g.tools)+L('🔩 Делови',g.parts)
+     +st.map((s,i)=>{const im=s.media&&s.media.type==='image'&&(s.media.data||[]).map(d=>okImg(d.standard||d.medium||d.thumbnail)).filter(Boolean);
+       return'<div class="is">'+(im&&im.length?'<img src="'+esc(im[0])+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'<div class="b"><h3>'+(i+1)+'. '+esc(txt(s.title)||'Чекор')+'</h3><ul>'+(s.lines||[]).map(l=>'<li class="l'+Math.min(2,+l.level||0)+(l.bullet==='icon_caution'?' cw':l.bullet==='icon_note'||l.bullet==='icon_reminder'?' ci':'')+'">'+(l.bullet==='icon_caution'?'⚠️ ':l.bullet==='icon_note'?'ℹ️ ':'')+esc(txt(l.text_rendered||l.text_raw))+'</li>').join('')+'</ul>'+(im&&im.length>1?'<div class="rel">'+im.slice(1).map((u,k)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener" class="hint">слика '+(k+2)+'</a>').join(' ')+'</div>':'')+'</div></div>'}).join('')
+     +'<p class="src">Извор: <a href="'+esc(url)+'" target="_blank" rel="noopener">„'+esc(txt(g.title))+'“ на iFixit</a>'+(g.author&&g.author.username?', автор '+esc(txt(g.author.username)):'')+'. Лиценца CC BY-NC-SA 3.0. Прикажано без промени, само за лична употреба.</p>'})
+   .catch(()=>{$('guide').innerHTML=ifFail('')})}
 function pg(g){const n=(ST.d[g.id]||[]).length;$('pg').style.width=(100*n/g.s.length)+'%'}
 function go(id){if(id)location.hash='g='+id;else history.replaceState(null,'',location.pathname+location.search);route()}
-function route(){const m=location.hash.match(/g=([\w-]+)/);if(m)show(m[1]);else{$('guide').hidden=true;$('home').hidden=false;$('back').textContent='‹ Почетна';home()}}
+function route(){const fi=location.hash.match(/^#if=(.*)$/),fg=location.hash.match(/^#ifg=(\d+)$/);if(fg){ifGuideUI(fg[1]);return}if(fi){ifSearchUI(decodeURIComponent(fi[1]));return}const m=location.hash.match(/^#g=([\w-]+)/);if(m)show(m[1]);else{$('guide').hidden=true;$('home').hidden=false;$('back').textContent='‹ Почетна';home()}}
 $('back').onclick=e=>{if(!$('guide').hidden){e.preventDefault();if(history.length>1&&location.hash)history.back();else go('')}};
 addEventListener('hashchange',route);
 $('q').oninput=e=>{Q=e.target.value;home()};
 $('lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){CF='';home();return}LF=+b.dataset.l;home()};
-$('res').onclick=e=>{const c=e.target.closest('[data-c]');if(c){CF=c.dataset.c;home();scrollTo(0,0);return}const g=e.target.closest('[data-g]');if(g)go(g.dataset.g)};
-$('guide').onclick=e=>{const m=location.hash.match(/g=([\w-]+)/);if(!m)return;const id=m[1],g=BY[id];
+$('res').onclick=e=>{const f=e.target.closest('[data-if]');if(f){location.hash='if='+encodeURIComponent(f.dataset.if);return}const c=e.target.closest('[data-c]');if(c){CF=c.dataset.c;home();scrollTo(0,0);return}const g=e.target.closest('[data-g]');if(g)go(g.dataset.g)};
+$('guide').onclick=e=>{const ig=e.target.closest('[data-ifg]');if(ig){location.hash='ifg='+ig.dataset.ifg;return}const m=location.hash.match(/^#g=([\w-]+)/);if(!m)return;const id=m[1],g=BY[id];
   const s=e.target.closest('#st [data-i]');if(s){const i=+s.dataset.i,d=new Set(ST.d[id]||[]);d.has(i)?d.delete(i):d.add(i);ST.d[id]=[...d];if(!ST.d[id].length)delete ST.d[id];save();const on=d.has(i);s.setAttribute('aria-pressed',on);s.querySelector('.n').textContent=on?'✓':i+1;pg(g);return}
   if(e.target.closest('#fav')){ST.f=ST.f.includes(id)?ST.f.filter(x=>x!==id):[id,...ST.f];save();const b=$('fav');b.setAttribute('aria-pressed',ST.f.includes(id));b.textContent=ST.f.includes(id)?'⭐':'☆';return}
   if(e.target.closest('#rst')){delete ST.d[id];save();show(id);return}
   const r=e.target.closest('[data-g]');if(r)go(r.dataset.g)};
-$('hcnt').textContent=G.length+' водичи во '+KC.length+' категории · работи и без интернет';
+$('hcnt').textContent=G.length+' водичи во '+KC.length+' категории · работи и без интернет (iFixit бара интернет)';
 route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
