@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 02:00">
+<meta name="appv" content="2026-12-14 05:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -42,6 +42,7 @@
 select.sq{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:0 10px;margin-top:10px}
 .seg2{display:flex;gap:6px;margin-top:10px}.seg2 button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.seg2 button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
 body.lkd .tabs,body.lkd section,body.lkd h1{display:none!important}
+.opg{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin:0 0 10px;padding:12px 14px}.opg>span:first-child{font-size:26px}.opg>span:nth-child(2){flex:1}.opg small{display:block;color:var(--mut);font-size:13px}.opg>span:last-child{font-size:22px;color:var(--mut)}
 body.lkd .wrap{min-height:100svh;display:flex;flex-direction:column}body.lkd .back{align-self:flex-start}
 body.lkd #lk:not([hidden]){margin:auto 0;padding:28px 20px 22px;text-align:center;position:relative;top:-4vh}
 #lk .lic{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:color-mix(in srgb,var(--ac) 16%,var(--card))}
@@ -64,6 +65,7 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 <div class="tabs" role="tablist"><button role="tab" data-t="m" aria-selected="true">🗺️ Шема</button><button role="tab" data-t="s" aria-selected="false">▶️ Старт</button><button role="tab" data-t="a" aria-selected="false">🚨 Аларми</button><button role="tab" data-t="q" aria-selected="false">🎯 Препознај</button><button role="tab" data-t="y" aria-selected="false">📘 Системи</button></div>
 
 <section id="p-m">
+  <a class="card opg" href="operator.html"><span>🎮</span><span><b>Игра: Оператор</b><small>Контролна сала со бројките од нашата постројка</small></span><span>›</span></a>
   <div class="sch" id="sch"></div>
   <div class="leg"><span><i style="background:#74c0fc"></i>воздух</span><span><i style="background:#fab005"></i>гас</span><span><i style="background:#fa5252"></i>топли гасови</span><span><i style="background:#e64980"></i>пареа</span><span><i style="background:#228be6"></i>вода</span><span><i style="background:#3bc9db"></i>ладна вода</span></div>
   <div class="g2" style="margin-top:10px"><button class="btn sec" id="run" style="margin:0">▶ Пушти тек</button><button class="btn sec" id="tour" style="margin:0">🧭 Обиколка</button></div>

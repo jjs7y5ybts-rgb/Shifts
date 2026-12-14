@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 04:00">
+<meta name="appv" content="2026-12-14 05:00">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Оператор</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -18,6 +18,7 @@
 .lv b{display:block;font-size:16px}.lv small{color:var(--mut);display:block;margin-top:2px;line-height:1.35}.lv .st{margin-left:auto;flex:none;font-size:14px;letter-spacing:1px}
 .lv:disabled{opacity:.45;cursor:default}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 8px;margin:0 -2px}
+.kn{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(47,158,68,.12);border:1px solid rgba(47,158,68,.35);font-size:14px;line-height:1.35}.kn small{display:block;color:#2f9e44;font-weight:700;font-size:11px;letter-spacing:.03em;text-transform:uppercase;margin-bottom:2px}
 #lvn{font-size:13px;color:var(--mut);margin:-4px 0 2px}
 .clk{display:flex;align-items:center;gap:8px}.clk .t{font:800 26px Rubik,system-ui;font-variant-numeric:tabular-nums}
 .clk .sp{margin-left:auto;display:flex;gap:3px}.clk .sp button{min-width:34px;padding:0 4px;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px Rubik,system-ui;cursor:pointer}
@@ -60,11 +61,12 @@
 </head>
 <body>
 <div class="wrap">
-<a class="back" href="./">‹ Почетна</a>
+<a class="back" href="elektrana.html">‹ Електрана</a>
+<section id="gate" hidden><div class="card" style="text-align:center;padding:26px 18px;margin-top:20vh"><div style="font-size:42px">🔒</div><b style="font-size:18px">Играта е во Електрана</b><p class="hint" id="gmsg" style="margin:6px 0 14px">Користи ги бројките од нашата постројка, па се отвора само по лозинка.</p><a class="big" href="elektrana.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Отвори Електрана</a></div></section>
 
-<section id="menu">
+<section id="menu" hidden>
   <h1>Оператор</h1>
-  <p class="hint" style="margin-top:-4px">Ти си во контролната сала на комбиниран циклус (гасна + парна турбина). Пушти ја постројката по ред, следи ја мрежата и реагирај на дефектите пред заштитата да исклучи. Бројките се типични, не од вистинска постројка.</p>
+  <p class="hint" style="margin-top:-4px">Ти си во контролната сала на нашата постројка (гасна + парна турбина). Пушти ја по ред, следи ја мрежата и реагирај на дефектите пред заштитата да исклучи. Секвенците, вртежите, притисоците и упатствата при дефект се од заклучените податоци на Електрана. Времињата се скратени за играта.</p>
   <div id="lvls"></div>
   <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center">Како се игра?</summary>
     <ul style="padding-left:18px;margin:6px 0 0;line-height:1.45">
@@ -111,11 +113,30 @@ const DAY=[150,140,130,130,140,170,200,230,240,240,235,230,225,225,230,235,240,2
 const NIGHT=[120,110,100,95,95,100,130,170,200,210,210,205,200,200,205,210,220,240,250,240,220,190,160,140];
 const PRICE=[55,50,45,45,48,60,85,110,115,105,95,90,88,90,95,105,120,140,150,135,110,90,75,62];
 const LV=[
- {id:1,ic:'🎓',n:'Прв старт',d:'Сè е запрено. Пушти ја постројката по ред, со помош. Цел: 200 MW до 09:00.',start:5*60,len:5*60,cold:1,guide:1,goal:200,faults:[]},
+ {id:1,ic:'🎓',n:'Прв старт',d:'Сè е запрено. Пушти ја постројката по ред, со помош. Цел: {g} MW до 09:00.',start:5*60,len:5*60,cold:1,guide:1,goal:200,faults:[]},
  {id:2,ic:'☀️',n:'Дневна смена',d:'Постројката работи. Следи ја мрежата 12 часа. Очекувај неколку дефекти.',start:7*60,len:12*60,faults:[[70,'comp'],[190,'freq'],[300,'fwp'],[460,'vac'],[600,'flame']]},
  {id:3,ic:'🌙',n:'Ноќна смена',d:'Ноќе мрежата бара малку, струјата е евтина. Повеќе дефекти, а ти си уморен.',start:19*60,len:12*60,dem:NIGHT,faults:[[50,'lube'],[160,'cwp'],[260,'gas'],[350,'fwp'],[430,'flame'],[540,'comp'],[640,'freq']]},
- {id:4,ic:'⏱️',n:'Брз ладен старт',d:'04:00, сè е запрено, а во 07:00 мрежата бара 220 MW. Палењето знае да не успее.',start:4*60,len:6*60,cold:1,goal:220,ignFail:.45,faults:[[55,'comp'],[200,'cwp'],[290,'freq']]},
+ {id:4,ic:'⏱️',n:'Брз ладен старт',d:'04:00, сè е запрено, а во 07:00 мрежата бара {g} MW. Палењето знае да не успее.',start:4*60,len:6*60,cold:1,goal:220,ignFail:.45,faults:[[55,'comp'],[200,'cwp'],[290,'freq']]},
  {id:5,ic:'❄️',n:'Зимски врв',d:'−8 °C, магла. Мрежата бара максимум. Мраз на влезот и дефект по дефект.',start:6*60,len:10*60,cold:0,winter:1,boost:25,faults:[[20,'ice'],[110,'lube'],[180,'gas'],[260,'vac'],[320,'fwp'],[400,'flame'],[470,'cwp'],[540,'freq']]}];
+
+/* ---------- бројки од постројката (од el.dat, по отклучување) ---------- */
+let C={gtMax:180,stMax:95,K:1,cap:270,purgeRpm:800,purgeMin:5,ignRpm:0,sfcOff:0,excRpm:0,flameS:0,allBurn:0,burners:0,airStby:5.5,vacSt:.2,stP:30,iceT:5,cool:0,turnH:0,gmsDp:0,stMin:2,vacTrip:.3,gs:[],ss:[],tip:{}};
+function mkCfg(D){const N=D.NUM||[];
+  const num=(re,d)=>{const r=N.find(x=>re.test(x[0]));if(!r)return d;const m=String(r[1]).replace(/(\d),(\d)/g,'$1.$2').match(/\d+(\.\d+)?/);return m?+m[0]:d};
+  const gs=(D.SEQ&&D.SEQ.gt&&D.SEQ.gt.s)||[],ss=(D.SEQ&&D.SEQ.st&&D.SEQ.st.s)||[];
+  const inS=(a,re,d)=>{for(const x of a){const m=x.match(re);if(m)return +m[1].replace(',','.')}return d};
+  const al=re=>{const a=(D.AL2||[]).find(x=>re.test(x.q));return a?a.o[a.a]:''};
+  const c={};c.gtMax=Math.round(num(/MVA.*ГТ/,225)*.8/5)*5;c.stMax=Math.round(num(/MVA.*ПТ/,119)*.8);
+  c.K=(c.gtMax+c.stMax-6)/269;c.cap=Math.round(c.gtMax+c.stMax);
+  c.purgeRpm=inS(gs,/[Пп]рочистување на (\d+)/,800);c.purgeMin=num(/трае прочистувањето/,5);
+  c.ignRpm=num(/факли/,0);c.sfcOff=num(/статичкиот стартер/,0);c.excRpm=num(/возбудата на ГТ/,0);c.flameS=num(/пламенот да се потврди/,0);
+  c.allBurn=num(/горат сите/,0);c.burners=num(/горилници има/,0);c.airStby=num(/вториот компресор/,5.5);c.vacSt=num(/вакуум пумпите/,.2);
+  c.stP=num(/притисок на пареа за старт/,30);c.iceT=num(/против мраз/,5);c.cool=num(/ладење има по/,0);c.turnH=inS(gs,/најмалку (\d+) ч/,0);
+  c.gmsDp=num(/ГМС/,0);c.stMin=inS(ss,/минимална снага (\d+(?:,\d+)?)/,2);c.gs=gs;c.ss=ss;
+  {const t=al(/притисок во кондензаторот/).match(/[Нн]ад (\d+,\d+) bar ПТ исклучува/);c.vacTrip=t?+t[1].replace(',','.'):.3}
+  c.tip={comp:al(/инструменталниот воздух/),lube:al(/маслото за подмачкување/),vac:al(/притисок во кондензаторот/),gas:al(/ГМС/),ice:al(/магла/),fwp:al(/напојна вода паѓа/),cwp:al(/базенот на ладилните/),flame:al(/не гледаат пламен/)};
+  return c}
+const sc=v=>Math.round(v*C.K/5)*5;
 
 /* ---------- состојба ---------- */
 let G=null,SPD=1,TAB='a',LAST=0,ACC=0,RAF=null,SYNC=null;
@@ -125,14 +146,15 @@ function newState(L){
     comp:[eq(),eq()],lube:[eq(),eq()],dc:{on:0},bat:20,cw:[eq(),eq()],cp:[eq(),eq()],fw:[eq(),eq()],vp:[eq(),eq()],gland:0,turnG:0,turnGt:0,turnS:0,turnSt:0,gms:1,gasBad:0,ai:0,ice:0,leak:0,
     air:0,lubeP:0,vac:1.0,lvl:50,ps:0,
     gt:{st:'off',rpm:0,mw:0,set:60,ph:0,trip:''},stt:{st:'off',rpm:0,mw:0,ph:0,trip:'',warm:0},
-    gmax:180,fq:null,frq:50};
+    gmax:C.gtMax,fq:null,frq:50};
   if(!L.cold){['comp','lube','cw','cp','fw','vp'].forEach(k=>S[k][0].on=1);S.vp[1].on=1;S.gland=1;S.turnG=S.turnS=0;S.turnGt=99;S.turnSt=99;S.air=6.5;S.lubeP=2.5;S.vac=.08;S.ps=75;
-    S.gt={st:'on',rpm:3000,mw:140,set:140,ph:0,trip:''};S.stt={st:'on',rpm:3000,mw:72,ph:0,trip:'',warm:1}}
+    const m0=Math.round(C.gtMax*.78/5)*5;S.gt={st:'on',rpm:3000,mw:m0,set:m0,ph:0,trip:''};S.stt={st:'on',rpm:3000,mw:stT(m0*1.15),ph:0,trip:'',warm:1}}
   else{S.air=0;S.lubeP=0}
   S.faults=L.faults.map(([m,k])=>({m,k,fired:0}));
   return S}
+const stT=sg=>Math.min(C.stMax,sg*C.stMax/(C.gtMax*1.15));
 const run=a=>a.some(x=>x.on&&!x.f),nrun=a=>a.filter(x=>x.on&&!x.f).length;
-const demand=S=>{const h=Math.floor(((S.t%1440)+1440)%1440/60),A=S.L.dem||DAY;let d=A[h]+(S.L.boost||0);if(S.fq&&S.fq.act)d+=15;return Math.min(270,d)};
+const demand=S=>{const h=Math.floor(((S.t%1440)+1440)%1440/60),A=S.L.dem||DAY;let d=(A[h]+(S.L.boost||0))*C.K;if(S.fq&&S.fq.act)d+=15;return Math.min(C.cap,d)};
 const price=S=>PRICE[Math.floor(((S.t%1440)+1440)%1440/60)]*(S.L.winter?1.25:1);
 const net=S=>Math.max(0,S.gt.mw+S.stt.mw-((S.gt.st!=='off'||S.stt.st!=='off')?6:0));
 
@@ -146,14 +168,14 @@ function tripST(why){const s=G.stt;if(s.st==='off'||s.st==='trip')return;const w
 
 /* ---------- дефекти ---------- */
 const FD={
- comp:{n:'Компресорот за воздух се исклучи',fire(){const i=G.comp.findIndex(x=>x.on&&!x.f);if(i<0)return 0;G.comp[i].f=1;G.comp[i].on=0;G.comp[i].fr=G.el+90;return 1},ok:()=>run(G.comp),dl:0,tip:'Пушти го другиот компресор (Помошни → Воздух).'},
- lube:{n:'AC пумпата за масло се исклучи, тргна DC пумпата',fire(){const i=G.lube.findIndex(x=>x.on&&!x.f);if(i<0)return 0;G.lube[i].f=1;G.lube[i].on=0;G.lube[i].fr=G.el+90;return 1},ok:()=>run(G.lube),dl:0,tip:'Пушти ја другата AC пумпа пред батеријата да се испразни.'},
+ comp:{n:'Компресорот за воздух се исклучи, резервниот не тргна сам',fire(){const i=G.comp.findIndex(x=>x.on&&!x.f);if(i<0)return 0;G.comp[i].f=1;G.comp[i].on=0;G.comp[i].fr=G.el+90;return 1},ok:()=>run(G.comp),dl:0,tip:'Пушти го другиот компресор (Помошни → Воздух).'},
+ lube:{n:'AC пумпата за масло се исклучи, резервната не тргна, работи DC',fire(){const i=G.lube.findIndex(x=>x.on&&!x.f);if(i<0)return 0;G.lube[i].f=1;G.lube[i].on=0;G.lube[i].fr=G.el+90;return 1},ok:()=>run(G.lube),dl:0,tip:'Пушти ја другата AC пумпа пред батеријата да се испразни.'},
  fwp:{n:'Напојната пумпа се исклучи',fire(){const i=G.fw.findIndex(x=>x.on&&!x.f);if(i<0)return 0;G.fw[i].f=1;G.fw[i].on=0;G.fw[i].fr=G.el+90;return 1},ok:()=>run(G.fw),dl:0,tip:'Пушти ја резервната напојна пумпа. Нивото во барабанот паѓа!'},
  cwp:{n:'Пумпата за ладна вода се исклучи',fire(){const i=G.cw.findIndex(x=>x.on&&!x.f);if(i<0)return 0;G.cw[i].f=1;G.cw[i].on=0;G.cw[i].fr=G.el+90;return 1},ok:()=>run(G.cw),dl:0,tip:'Пушти ја другата пумпа за ладна вода. Вакуумот ќе се расипе.'},
  vac:{n:'Воздух влегува во кондензаторот, вакуумот слабее',fire(){G.leak=1;return 1},ok:()=>nrun(G.vp)>=2,dl:0,tip:'Пушти ги двете вакуум пумпи.'},
  flame:{n:'Пулсации во комората за согорување',fire(){if(G.gt.st!=='on')return 0;G.flameRef=G.gt.mw;return 1},ok:()=>G.gt.st!=='on'||G.gt.mw<=G.flameRef-20,dl:6,fail(){tripGT('пулсации во комората')},tip:'Намали ја снагата на ГТ за најмалку 20 MW.'},
- gas:{n:'Паѓа притисокот на гас: филтерот на мерната станица се затна',fire(){G.gasBad=1;return 1},ok:()=>!G.gasBad,dl:8,fail(){tripGT('мал притисок на гас')},tip:'Префрли ја мерната станица на другата линија (Гасна).'},
- ice:{n:'Ризик од мраз на влезот за воздух',fire(){G.ice=1;return 1},ok:()=>G.ai,dl:10,fail(){tripGT('мраз на влезот, оштетен компресор')},tip:'Вклучи „Против мраз“ (Гасна).'},
+ gas:{get n(){return C.gmsDp?'ГМС: ΔP на филтерот стигна '+C.gmsDp+' mbar, притисокот на гас паѓа':'Паѓа притисокот на гас: филтерот на мерната станица се затна'},fire(){G.gasBad=1;return 1},ok:()=>!G.gasBad,dl:8,fail(){tripGT('мал притисок на гас')},tip:'Префрли ја мерната станица на другата линија (Гасна).'},
+ ice:{get n(){return 'Под '+C.iceT+' °C и магла: ризик од мраз на влезот'},fire(){G.ice=1;return 1},ok:()=>G.ai,dl:10,fail(){tripGT('мраз на влезот, оштетен компресор')},tip:'Вклучи „Против мраз“ (Гасна).'},
  freq:{n:'Фреквенцијата падна на 49,8 Hz',fire(){if(G.gt.st!=='on')return 0;G.fq={act:1,ref:net(G),t0:G.el};G.frq=49.8;return 1},ok:()=>net(G)>=G.fq.ref+10,dl:5,soft:1,fail(){G.money-=1500;toast('Не помогна на мрежата: −1.500 €')},win(){G.money+=2500;toast('✅ Помогна на мрежата: +2.500 €')},tip:'Брзо крени ја снагата за 10 MW (примарна регулација).'}};
 function faults(){
   G.faults.forEach(F=>{if(!F.fired&&G.el>=F.m){if(FD[F.k].fire()){F.fired=1;G.flt.push({k:F.k,t0:G.el,dl:FD[F.k].dl,done:0});toast('🚨 '+FD[F.k].n);if(SPD>1)setSpd(1)}else F.m+=15}});
@@ -177,7 +199,7 @@ function step(){
   if(S.turnG&&S.gt.rpm<5)S.turnGt++;if(S.turnS&&S.stt.rpm<5)S.turnSt++;
   // вода и пареа
   const ncw=nrun(S.cw),nvp=nrun(S.vp);
-  const fire=S.gt.st==='on'||(S.gt.st==='start'&&S.gt.ph>=3);
+  const fire=S.gt.st==='on'||S.gt.st==='cool'||(S.gt.st==='start'&&S.gt.ph>=3);
   const sg=fire?Math.max(15,S.gt.mw*1.15):0;                    // t/h пареа
   S.ps=fire?S.ps+((18+.42*S.gt.mw)-S.ps)*.06:Math.max(0,S.ps-1.2);
   const fwOk=run(S.fw)&&run(S.cp);
@@ -189,34 +211,36 @@ function step(){
   // вакуум
   let vt=1.0;if(ncw&&nvp){vt=S.gland?(nvp>=2?.07:.11):.45;if(ncw===1)vt+=.03}
   if(S.leak&&nvp<2)vt+=.17;
-  const toCond=S.stt.st==='on'?sg*.1:sg;if(nvp||ncw)vt+=toCond/1500*(ncw?1:6);
+  const toCond=S.stt.st==='on'?sg*.1:sg;if(nvp||ncw)vt+=toCond/4000*(ncw?1:6);
   S.vac+=(Math.min(1.01,vt)-S.vac)*(vt>S.vac?.2:.25);
-  if(S.vac>.3)tripST('лош вакуум');
+  if(S.vac>C.vacTrip)tripST('лош вакуум');
   // каде оди пареата пред ПТ
   S.vent=fire&&S.stt.st!=='on'&&S.vac>.3;
-  S.gmax=180;if(S.vent)S.gmax=40;if(S.gasBad)S.gmax=Math.min(S.gmax,110);if(S.ice&&!S.ai)S.gmax=Math.min(S.gmax,150);
+  S.gmax=C.gtMax;if(S.vent)S.gmax=Math.round(C.gtMax*.22);if(S.gasBad)S.gmax=Math.min(S.gmax,Math.round(C.gtMax*.6));if(S.ice&&!S.ai)S.gmax=Math.min(S.gmax,Math.round(C.gtMax*.83));
   // воздух ниско → заштита
   if(S.air<4){S.airLow=(S.airLow||0)+1;if(S.airLow>=2){tripGT('нема инструментален воздух');tripST('нема инструментален воздух')}}else S.airLow=0;
   // ---- гасна турбина
   const g=S.gt;
   if(g.st==='start'){
-    if(g.ph===1){g.rpm=Math.min(800,g.rpm+300);if(g.rpm>=800){g.ph=2;g.pt=0}}
-    else if(g.ph===2){g.pt++;if(g.pt>=5){g.ph=3;g.pt=0;if(Math.random()<(S.L.ignFail||.08)){g.st='off';g.ph=0;g.rpm=0;toast('🔥 Нема пламен! Стартот е прекинат. Пушти старт пак (пак прочистување).');S.log.push(hm(S.t)+' Неуспешно палење');}}}
-    else if(g.ph===3){g.rpm=Math.min(3000,g.rpm+330);if(g.rpm>=3000){g.ph=4;toast('ГТ е на 3000 вртежи: синхронизирај ја (Гасна).')}}
+    if(g.ph===1){g.rpm=Math.min(C.purgeRpm,g.rpm+300);if(g.rpm>=C.purgeRpm){g.ph=2;g.pt=0}}
+    else if(g.ph===2){g.pt++;if(g.pt>=C.purgeMin){g.ph=3;g.pt=0;if(C.ignRpm)g.rpm=C.ignRpm;if(Math.random()<(S.L.ignFail||.08)){g.st='off';g.ph=0;g.rpm=0;S.ignF=1;toast('🔥 Нема пламен'+(C.flameS?' за '+C.flameS+' s':'')+'! Стартот е прекинат. Пушти старт пак (пак прочистување).');S.log.push(hm(S.t)+' Неуспешно палење');}else if(C.ignRpm)S.log.push(hm(S.t)+' Палење на '+C.ignRpm+' вртежи, пламенот потврден')}}
+    else if(g.ph===3){const r0=g.rpm;g.rpm=Math.min(3000,g.rpm+330);if(C.sfcOff&&r0<C.sfcOff&&g.rpm>=C.sfcOff)S.log.push(hm(S.t)+' '+C.sfcOff+' вртежи: стартерот се исклучи');if(C.excRpm&&r0<C.excRpm&&g.rpm>=C.excRpm)S.log.push(hm(S.t)+' '+C.excRpm+' вртежи: возбуда');if(g.rpm>=3000){g.ph=4;toast('ГТ е на 3000 вртежи: синхронизирај ја (Гасна).')}}
     if(S.air<5||S.lubeP===0){g.st='off';g.ph=0;toast('Стартот на ГТ е прекинат: '+(S.air<5?'нема воздух':'нема масло'))}
   }else if(g.st==='on'){
     const tgt=Math.min(g.set,S.gmax);if(g.mw<tgt)g.mw=Math.min(tgt,g.mw+12);else if(g.mw>tgt)g.mw=Math.max(tgt,g.mw-15);
-    if(g.stopping&&g.mw<=10){g.st='coast';g.mw=0;g.stopping=0;S.log.push(hm(S.t)+' ГТ запрена нормално');toast('ГТ е запрена. Вратилото успорува.')}
+    if(C.allBurn&&!S.allB&&g.mw>=C.gtMax*C.allBurn/100){S.allB=1;S.log.push(hm(S.t)+' '+C.allBurn+' %: горат сите '+(C.burners||'')+' горилници')}
+    if(g.stopping&&g.mw<=10){g.mw=0;g.stopping=0;S.log.push(hm(S.t)+' ГТ: прекинувачот се отвори');if(C.cool){g.st='cool';g.ct=C.cool;toast('ГТ е од мрежа. Ладење '+C.cool+' мин на 3000 вртежи.')}else{g.st='coast';toast('ГТ е запрена. Вратилото успорува.')}}
+  }else if(g.st==='cool'){g.ct--;if(g.ct<=0){g.st='coast';S.log.push(hm(S.t)+' ГТ: пламенот угасен по ладење');toast('Пламенот е угасен. Вратилото успорува.')}
   }else if(g.st==='trip'||g.st==='coast'){g.rpm=Math.max(0,g.rpm-280);if(g.rpm===0&&g.st==='coast'){g.st='off';S.turnGt=0}}
   if(g.st==='off'&&g.rpm>0)g.rpm=Math.max(0,g.rpm-280);
   // ---- парна турбина
   const s=S.stt;
-  if(s.noSteam){s.noSteam--;if(!s.noSteam&&G.gt.st!=='on')tripST('нема пареа од котелот')}
+  if(s.noSteam){s.noSteam--;if(!s.noSteam&&G.gt.st!=='on'&&G.gt.st!=='cool')tripST('нема пареа од котелот')}
   if(s.st==='start'){
     if(s.ph===1){s.pt++;if(s.pt>=8){s.ph=2}}
     else if(s.ph===2){s.rpm=Math.min(3000,s.rpm+(s.rpm>1000&&s.rpm<2300?400:200));if(s.rpm>=3000){s.ph=3;toast('ПТ е на 3000 вртежи: синхронизирај ја (Парна).')}}
-    if(S.ps<25){s.st='off';s.ph=0;toast('Стартот на ПТ е прекинат: падна притисокот на пареа.')}
-  }else if(s.st==='on'){const tgt=Math.min(95,sg*.45);if(s.mw<tgt)s.mw=Math.min(tgt,s.mw+3);else s.mw=Math.max(tgt,s.mw-6);
+    if(S.ps<C.stP-4){s.st='off';s.ph=0;toast('Стартот на ПТ е прекинат: падна притисокот на пареа.')}
+  }else if(s.st==='on'){const tgt=stT(sg);if(s.mw<tgt)s.mw=Math.min(tgt,s.mw+3);else s.mw=Math.max(tgt,s.mw-6);
     if(s.stopping&&s.mw<=3){s.st='coast';s.mw=0;s.stopping=0;toast('ПТ е запрена.')}}
   else if(s.st==='trip'||s.st==='coast'){s.rpm=Math.max(0,s.rpm-200);if(s.rpm===0&&s.st==='coast'){s.st='off';S.turnSt=0}}
   if(s.st==='off'&&s.rpm>0)s.rpm=Math.max(0,s.rpm-200);
@@ -226,9 +250,9 @@ function step(){
   alarm('air',S.air<6&&(run(S.comp)||S.air>0),S.air<4.8?'bd':'wr',S.air<4.8?'Инструментален воздух многу низок: '+fx(S.air,1)+' bar (под 4 → исклучување)':'Инструментален воздух низок: '+fx(S.air,1)+' bar');
   alarm('dc',S.dc.on,'bd','Работи DC пумпата за масло. Батерија: '+S.bat+' мин');
   alarm('lvl',(fire||S.lvl<40)&&(S.lvl<35||S.lvl>75)&&S.lvl>0,S.lvl<22||S.lvl>80?'bd':'wr',S.lvl<35?'Ниско ниво во барабанот: '+fx(S.lvl)+' %':'Високо ниво во барабанот: '+fx(S.lvl)+' %');
-  alarm('vac',S.vac>.15&&(s.st==='on'||s.st==='start'||fire),S.vac>.24?'bd':'wr','Лош вакуум: '+fx(S.vac,2)+' bar (ПТ исклучува над 0,30)');
+  alarm('vac',S.vac>.15&&(s.st==='on'||s.st==='start'||fire),S.vac>C.vacTrip-.05?'bd':'wr','Лош вакуум: '+fx(S.vac,2)+' bar (ПТ исклучува над '+fx(C.vacTrip,2)+')');
   alarm('vent',S.vent,'wr','Пареата нема каде: вакуумот не е готов за бајпас. ГТ е ограничена на 40 MW.');
-  alarm('ice',S.ice&&!S.ai,'wr','Под 5 °C и магла: вклучи против мраз.');
+  alarm('ice',S.ice&&!S.ai,'wr','Под '+C.iceT+' °C и магла: вклучи против мраз.');
   // ---- пари и мрежа
   const n=net(S),d=demand(S),p=price(S);
   if(g.st==='on'||s.st==='on'){S.money+=Math.min(n,d+10)*p/60-g.mw*58/60*(S.L.winter?1.2:1);const dv=Math.abs(n-d);S.dev+=Math.min(1,dv/d);S.devN++;if(dv>20)S.money-=dv*1.2/60*10}
@@ -247,7 +271,7 @@ function syncGame(u){
   $('syx').onclick=done;
   $('syc').onclick=()=>{const off=Math.min(a,360-a);run1=false;const U=u==='g'?G.gt:G.stt;
     if(U.st!=='start'||U.ph<(u==='g'?4:3)){done();return}
-    if(off<=12){U.st='on';U.mw=u==='g'?10:2;U.ph=0;if(u==='g')U.set=Math.max(U.set,40);toast('✅ Синхронизирано ('+Math.round(off)+'°). '+(u==='g'?'Крени ја снагата.':'Пареата оди во ПТ.'));G.log.push(hm(G.t)+' '+(u==='g'?'ГТ':'ПТ')+' на мрежа')}
+    if(off<=12){U.st='on';U.mw=u==='g'?10:C.stMin;U.ph=0;if(u==='g')U.set=Math.max(U.set,40);toast('✅ Синхронизирано ('+Math.round(off)+'°). '+(u==='g'?'Крени ја снагата.':'Пареата оди во ПТ.'));G.log.push(hm(G.t)+' '+(u==='g'?'ГТ':'ПТ')+' на мрежа')}
     else{G.money-=4000;toast('💥 Удар при синхронизација ('+Math.round(off)+'°)! −4.000 €');if(u==='g'){G.gt.st='trip';G.gt.trip='удар при синхронизација';G.gt.ph=0}else{G.stt.st='trip';G.stt.trip='удар при синхронизација';G.stt.ph=0}}
     done();render()}}
 
@@ -270,22 +294,22 @@ function act(k,i){
    case 'ai':S.ai=S.ai?0:1;break;
    case 'gstart':{
      if(g.st!=='off')return why('ГТ не е запрена.');
-     if(S.air<5.5)return why('Инструменталниот воздух е под 5,5 bar. Пушти компресор и почекај.');
+     if(S.air<C.airStby)return why('Инструменталниот воздух е под '+fx(C.airStby,1)+' bar. Пушти компресор и почекај.');
      if(!run(S.lube))return why('Нема AC пумпа за масло.');
      if(!S.turnG||S.turnGt<10)return why('Турнингот мора да работи најмалку 10 мин пред старт (сега '+(S.turnG?S.turnGt:0)+').');
      if(!run(S.cw))return why('Прво ладна вода: маслото се лади со неа.');
      if(!run(S.fw)||S.lvl<35)return why('Котелот не е спремен: пушти кондензатна и напојна пумпа за да има вода во барабанот.');
-     g.st='start';g.ph=1;g.rpm=Math.max(g.rpm,60);S.turnG=0;toast('Старт ГТ: статичкиот стартер ја врти, следи прочистување 5 мин.');break}
+     g.st='start';g.ph=1;g.rpm=Math.max(g.rpm,60);S.turnG=0;toast('Старт ГТ: стартерот ја врти, прочистување '+C.purgeMin+' мин на '+C.purgeRpm+' вртежи.');break}
    case 'gsync':if(g.st!=='start'||g.ph<4)return why('ГТ уште не е на 3000 вртежи.');syncGame('g');return;
-   case 'gstop':if(g.st!=='on')return why('ГТ не е на мрежа.');if(s.st==='on')return why('Прво запри ја парната турбина.');g.stopping=1;g.set=0;toast('ГТ се растоварува до 0 и се исклучува.');break;
+   case 'gstop':if(g.st!=='on')return why('ГТ не е на мрежа.');if(s.st==='on')return why('Прво се симнува и исклучува ПТ.');g.stopping=1;g.set=0;toast('ГТ се растоварува до 0 и се исклучува.');break;
    case 'gtrip':if(g.st==='off')return;if(!confirm('Итно исклучување на гасната турбина?'))return;tripGT('рачно итно исклучување');break;
    case 'greset':if(g.st!=='trip')return;if(g.rpm>0)return why('Почекај вратилото да застане.');g.st='off';g.trip='';S.turnGt=0;toast('Заштитата е ресетирана. Пак турнинг 10 мин, па старт.');break;
    case 'sstart':
      if(s.st!=='off')return why('ПТ не е запрена.');
      if(g.st!=='on')return why('Нема пареа: прво гасната турбина на мрежа.');
      if(!S.turnS||S.turnSt<10)return why('Турнингот на ПТ мора да работи најмалку 10 мин.');
-     if(S.vac>.2)return why('Вакуумот е '+fx(S.vac,2)+' bar. Треба под 0,20: ладна вода, заптивна пареа и вакуум пумпи.');
-     if(S.ps<30)return why('Притисокот на пареа е '+fx(S.ps)+' bar. Треба најмалку 30: крени ја ГТ.');
+     if(S.vac>C.vacSt)return why('Вакуумот е '+fx(S.vac,2)+' bar. Треба '+fx(C.vacSt,2)+' bar апс. или помалку: ладна вода, заптивна пареа и вакуум пумпи.');
+     if(S.ps<C.stP)return why('Притисокот на пареа е '+fx(S.ps)+' bar. Треба најмалку '+C.stP+': крени ја ГТ.');
      s.st='start';s.ph=1;s.pt=0;S.turnS=0;toast('Старт ПТ: загревање 8 мин, па забрзување.');break;
    case 'ssync':if(s.st!=='start'||s.ph<3)return why('ПТ уште не е на 3000 вртежи.');syncGame('s');return;
    case 'sstop':if(s.st!=='on')return why('ПТ не е на мрежа.');s.stopping=1;toast('ПТ се растоварува и се исклучува.');break;
@@ -295,7 +319,14 @@ function act(k,i){
 /* ---------- приказ ---------- */
 const sw=(k,i,x,l)=>'<button class="sw'+(x.f?' f':x.on?' on':'')+'" data-a="'+k+'" data-i="'+i+'">'+(x.f?'⚠':l)+'</button>';
 const row=(nm,sub,btns)=>'<div class="row"><div class="nm"><b>'+nm+'</b><small>'+sub+'</small></div>'+btns+'</div>';
-const gst={off:'запрена',start:'старт',on:'на мрежа',trip:'ИСКЛУЧЕНА',coast:'успорува'};
+const gst={off:'запрена',start:'старт',on:'на мрежа',trip:'ИСКЛУЧЕНА',coast:'успорува',cool:'ладење'};
+function gIdx(S){const g=S.gt,n=C.gs.length;if(n<12)return -1;
+  if(g.st==='off')return 0;if(g.st==='start'){if(g.ph===1)return 1;if(g.ph===2)return 2;if(g.ph===4)return 8;if(!C.sfcOff||g.rpm<C.sfcOff)return 5;if(C.excRpm&&g.rpm<C.excRpm)return 6;return 7}
+  if(g.st==='on'){const p=g.mw/C.gtMax*100;return p<12?9:p<(C.allBurn||20)?10:11}return -1}
+function sIdx(S){const s=S.stt,n=C.ss.length;if(n<11)return -1;
+  if(s.st==='off'){if(!run(S.cp))return 1;if(!S.gland)return 3;if(S.vac>C.vacSt)return 4;if(S.ps<C.stP)return 6;return 7}
+  if(s.st==='start')return s.ph===3?9:s.rpm>=2700?8:7;if(s.st==='on')return 10;return -1}
+const kn=(a,i)=>i<0?'':'<div class="kn"><small>Кај нас · чекор '+(i+1)+' од '+a.length+'</small>'+esc(a[i])+'</div>';
 function render(){
   const S=G;if(!S)return;const g=S.gt,s=S.stt,n=net(S),d=demand(S);
   $('clk').textContent=hm(S.t);$('dt').textContent=Math.round(d);$('dn').textContent=Math.round(n);$('dm').textContent=Math.round(S.money).toLocaleString('de-DE')+' €';
@@ -303,7 +334,7 @@ function render(){
   const pv=(l,v,c)=>'<div class="pv '+c+'"><small>'+l+'</small><b>'+v+'</b></div>';
   const nvp=nrun(S.vp);
   $('pnl').innerHTML=pv('Воздух',fx(S.air,1)+' bar',S.air>=6?'ok':S.air<4.8?'bd':'wr')+pv('Масло',S.lubeP>=2?'AC ✓':S.dc.on?'DC '+S.bat+'м':'—',S.lubeP>=2?'ok':S.dc.on?'bd':(g.rpm||s.rpm)?'bd':'')+
-   pv('Вакуум',fx(S.vac,2)+' bar',S.vac<=.12?'ok':S.vac>.24?'bd':S.vac>.15?'wr':'')+pv('Барабан',fx(S.lvl)+' %',S.lvl>=40&&S.lvl<=70?'ok':S.lvl<22||S.lvl>80?'bd':'wr')+
+   pv('Вакуум',fx(S.vac,2)+' bar',S.vac<=.12?'ok':S.vac>C.vacTrip-.05?'bd':S.vac>.15?'wr':'')+pv('Барабан',fx(S.lvl)+' %',S.lvl>=40&&S.lvl<=70?'ok':S.lvl<22||S.lvl>80?'bd':'wr')+
    pv('ГТ · '+gst[g.st],g.st==='on'?Math.round(g.mw)+' MW':Math.round(g.rpm)+' rpm',g.st==='on'?'ok':g.st==='trip'?'bd':'')+pv('ПТ · '+gst[s.st],s.st==='on'?Math.round(s.mw)+' MW':Math.round(s.rpm)+' rpm',s.st==='on'?'ok':s.st==='trip'?'bd':'');
   // аларми + одбројувања
   const L=[];S.flt.filter(f=>!f.done).forEach(f=>{const D=FD[f.k];L.push('<div class="al bd"><span>🚨</span><span><b>'+esc(D.n)+'</b><br>'+esc(D.tip)+'</span>'+(D.dl?'<span class="cd">'+Math.max(0,D.dl-(S.el-f.t0))+' мин</span>':'')+'</div>')});
@@ -318,7 +349,7 @@ function render(){
   if(TAB==='a'){
     c=row('💨 Воздух (компресори)',fx(S.air,1)+' bar · треба 6–6,5',sw('comp',0,S.comp[0],'A')+sw('comp',1,S.comp[1],'B'))+
       row('🛢️ Масло (AC пумпи)',S.lubeP>=2?'притисок добар':S.dc.on?'работи DC пумпата! батерија '+S.bat+' мин':'нема притисок',sw('lube',0,S.lube[0],'A')+sw('lube',1,S.lube[1],'B'))+
-      row('🌀 Турнинг ГТ',S.turnG?'работи '+S.turnGt+' мин (треба 10)':'запрен','<button class="sw'+(S.turnG?' on':'')+'" data-a="turnG">'+(S.turnG?'ON':'OFF')+'</button>')+
+      row('🌀 Турнинг ГТ',S.turnG?'работи '+S.turnGt+' мин (треба 10'+(C.turnH?'; кај нас '+C.turnH+' ч':'')+')':'запрен','<button class="sw'+(S.turnG?' on':'')+'" data-a="turnG">'+(S.turnG?'ON':'OFF')+'</button>')+
       row('🌀 Турнинг ПТ',S.turnS?'работи '+S.turnSt+' мин (треба 10)':'запрен','<button class="sw'+(S.turnS?' on':'')+'" data-a="turnS">'+(S.turnS?'ON':'OFF')+'</button>')+
       row('🌊 Ладна вода',nrun(S.cw)+' од 2 пумпи',sw('cw',0,S.cw[0],'A')+sw('cw',1,S.cw[1],'B'))+
       row('💧 Кондензатни пумпи','од кондензаторот кон котелот',sw('cp',0,S.cp[0],'A')+sw('cp',1,S.cp[1],'B'))+
@@ -327,20 +358,20 @@ function render(){
       row('🧊 Вакуум пумпи',fx(S.vac,2)+' bar · '+nvp+' од 2',sw('vp',0,S.vp[0],'A')+sw('vp',1,S.vp[1],'B'))}
   else if(TAB==='g'){
     c='<div class="unit"><b>Гасна турбина</b><span class="s">'+gst[g.st]+(g.st==='start'?' · '+['','забрзување','прочистување','палење/забрзување','спремна за синхронизација'][g.ph]:'')+'</span></div>'+
-      '<p class="hint" style="margin:4px 0 0">'+Math.round(g.rpm)+' вртежи · '+Math.round(g.mw)+' MW · максимум сега '+S.gmax+' MW</p>';
-    if(g.st==='on')c+='<label class="hint" style="display:block;margin-top:10px">Сетирана снага: <b id="gsv">'+g.set+'</b> MW (рампа ~12 MW/мин)</label><input type="range" class="sl" id="gset" min="10" max="180" step="5" value="'+g.set+'">'+
+      '<p class="hint" style="margin:4px 0 0">'+Math.round(g.rpm)+' вртежи · '+Math.round(g.mw)+' MW · максимум сега '+S.gmax+' MW'+(g.st==='cool'?' · ладење уште '+g.ct+' мин':'')+'</p>'+kn(C.gs,gIdx(S));
+    if(g.st==='on')c+='<label class="hint" style="display:block;margin-top:10px">Сетирана снага: <b id="gsv">'+g.set+'</b> MW (рампа ~12 MW/мин)</label><input type="range" class="sl" id="gset" min="10" max="'+C.gtMax+'" step="5" value="'+g.set+'">'+
       '<div class="g2"><button class="big sec" data-a="gm" data-i="-20">−20 MW</button><button class="big sec" data-a="gm" data-i="20">+20 MW</button></div>';
     c+=g.st==='off'?'<button class="big" data-a="gstart">▶ Старт ГТ</button>':'';
     c+=g.st==='start'&&g.ph>=4?'<button class="big" data-a="gsync">⚡ Синхронизирај</button>':'';
     c+=g.st==='on'?'<button class="big sec" data-a="gstop">⏹ Нормално запирање</button>':'';
     c+=g.st==='trip'?'<button class="big sec" data-a="greset">↺ Ресет на заштитата</button>':'';
     c+=(g.st==='on'||g.st==='start')?'<button class="big red" data-a="gtrip">⛔ Итно исклучување</button>':'';
-    c+=row('⛽ Мерна станица за гас','линија '+S.gms+(S.gasBad?' · ФИЛТЕР ЗАТНАТ':' · притисок добар'),'<button class="sw" data-a="gms">→ '+(S.gms===1?2:1)+'</button>')+
-       row('❄️ Против мраз',S.L.winter?'надвор −8 °C, магла':'не треба при топло време','<button class="sw'+(S.ai?' on':'')+'" data-a="ai">'+(S.ai?'ON':'OFF')+'</button>')}
+    c+=row('⛽ Мерна станица за гас (ГМС)','линија '+S.gms+(S.gasBad?' · ФИЛТЕР ЗАТНАТ':' · притисок добар'),'<button class="sw" data-a="gms">→ '+(S.gms===1?2:1)+'</button>')+
+       row('❄️ Против мраз',S.L.winter?'надвор −8 °C, магла (се вклучува под '+C.iceT+' °C)':'не треба при топло време','<button class="sw'+(S.ai?' on':'')+'" data-a="ai">'+(S.ai?'ON':'OFF')+'</button>')}
   else{
     c='<div class="unit"><b>Парна турбина</b><span class="s">'+gst[s.st]+(s.st==='start'?' · '+['','загревање','забрзување','спремна за синхронизација'][s.ph]:'')+'</span></div>'+
       '<p class="hint" style="margin:4px 0 0">'+Math.round(s.rpm)+' вртежи · '+Math.round(s.mw)+' MW · пареа '+fx(S.ps)+' bar · вакуум '+fx(S.vac,2)+' bar</p>'+
-      '<p class="hint" style="margin:6px 0 0">Снагата на ПТ зависи од пареата, а пареата од гасната турбина. За повеќе ПТ, крени ја ГТ.</p>';
+      kn(C.ss,sIdx(S))+'<p class="hint" style="margin:6px 0 0">Снагата на ПТ зависи од пареата, а пареата од гасната турбина. За повеќе ПТ, крени ја ГТ.</p>';
     c+=s.st==='off'?'<button class="big" data-a="sstart">▶ Старт ПТ</button>':'';
     c+=s.st==='start'&&s.ph>=3?'<button class="big" data-a="ssync">⚡ Синхронизирај</button>':'';
     c+=s.st==='on'?'<button class="big sec" data-a="sstop">⏹ Нормално запирање</button>':'';
@@ -349,7 +380,7 @@ function render(){
 function nextHint(){const S=G,g=S.gt,s=S.stt;
   if(!run(S.comp))return 'Помошни → пушти <b>компресор A</b>. Без воздух вентилите не работат.';
   if(!run(S.lube))return 'Пушти <b>AC пумпа за масло</b>. Без масло ништо не смее да се врти.';
-  if(!S.turnG&&g.st==='off'&&S.turnGt<10)return 'Вклучи <b>турнинг ГТ</b>. Роторот мора бавно да се врти пред старт (10 мин).';
+  if(!S.turnG&&g.st==='off'&&S.turnGt<10)return 'Вклучи <b>турнинг ГТ</b>. Роторот мора бавно да се врти пред старт (во играта 10 мин'+(C.turnH?', кај нас најмалку '+C.turnH+' ч':'')+').';
   if(!run(S.cw))return 'Пушти <b>ладна вода</b> (пумпа A).';
   if(!run(S.cp))return 'Пушти <b>кондензатна пумпа</b>.';
   if(!run(S.fw))return 'Пушти <b>напојна пумпа</b> за да има вода во барабанот.';
@@ -358,13 +389,13 @@ function nextHint(){const S=G,g=S.gt,s=S.stt;
   if(!S.turnS&&s.st==='off')return 'Вклучи <b>турнинг ПТ</b> уште сега, за да е спремна подоцна.';
   if(g.st==='off'&&S.turnGt<10)return 'Чекај турнингот на ГТ да стигне 10 мин ('+S.turnGt+'). Забрзај со ×4.';
   if(g.st==='off')return 'Гасна → <b>Старт ГТ</b>.';
-  if(g.st==='start'&&g.ph<4)return 'Гледај: забрзување, прочистување 5 мин, палење, до 3000 вртежи.';
+  if(g.st==='start'&&g.ph<4)return 'Гледај: забрзување, прочистување '+C.purgeMin+' мин на '+C.purgeRpm+', палење'+(C.ignRpm?' на '+C.ignRpm:'')+', до 3000 вртежи.';
   if(g.st==='start')return 'Гасна → <b>Синхронизирај</b>. Притисни кога стрелката е горе.';
-  if(g.st==='on'&&s.st==='off'&&S.ps<30)return 'Крени ја ГТ на <b>80–100 MW</b> за да се крене притисокот на пареа над 30 bar.';
+  if(g.st==='on'&&s.st==='off'&&S.ps<C.stP)return 'Крени ја ГТ на <b>80–100 MW</b> за да се крене притисокот на пареа над '+C.stP+' bar.';
   if(g.st==='on'&&s.st==='off')return 'Парна → <b>Старт ПТ</b>.';
   if(s.st==='start'&&s.ph<3)return 'ПТ се загрева и забрзува.';
   if(s.st==='start')return 'Парна → <b>Синхронизирај</b>.';
-  if(net(S)<(S.L.goal||200))return 'Крени ја ГТ кон <b>150–180 MW</b>. ПТ сама ќе дојде.';
+  if(net(S)<(S.L.goal||200))return 'Крени ја ГТ кон <b>'+(C.gtMax-30)+'–'+C.gtMax+' MW</b>. ПТ сама ќе дојде.';
   return 'Одлично! Следи ја мрежата до крајот.'}
 
 /* ---------- јамка ---------- */
@@ -383,14 +414,16 @@ function endGame(why){const S=G;if(S.done)return;S.done=1;cancelAnimationFrame(R
   if(acc<90&&S.devN)tips.push('Точност '+Math.round(acc)+' %: за 3 ѕвезди треба 90 %. Следи ја линијата на мрежата, не давај многу повеќе ни помалку. Крени ја снагата пред врвот (рампата трае), не кога веќе е таму.');
   if(S.L.goal&&!S.goalAt)tips.push('Не стигна до '+S.L.goal+' MW на време. Помошните системи и турнингот пушти ги паралелно, додека чекаш.');
   if(!tips.length)tips.push('Чиста смена. Шефот е задоволен.');
+  const ks=[...new Set(S.flt.map(f=>f.k).concat(S.ignF?['flame']:[]))].filter(k=>C.tip[k]);
+  const plant=ks.length?'<div class="kn" style="text-align:left;margin-top:10px"><small>Што вели упатството кај нас</small>'+ks.map(k=>'• '+esc(C.tip[k])).join('<br>')+'</div>':'';
   $('ovl').innerHTML='<div class="ov"><div class="box rep"><b style="font-size:20px">'+(why==='quit'?'Смената е прекината':why==='time'?'Времето истече':'Крај на смената')+'</b><div class="stars">'+'★'.repeat(st)+'<span style="opacity:.25">'+'★'.repeat(3-st)+'</span></div>'+
    '<div class="kp"><div><small class="hint">Заработка</small><b>'+Math.round(S.money).toLocaleString('de-DE')+' €</b></div><div><small class="hint">Точност кон мрежата</small><b>'+Math.round(acc)+' %</b></div><div><small class="hint">Исклучувања</small><b>'+S.trips+'</b></div><div><small class="hint">Средени дефекти</small><b>'+fixed+' / '+S.flt.length+'</b></div></div>'+
-   '<ul style="text-align:left;padding-left:18px;margin:12px 0 0;line-height:1.45">'+tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+
+   '<ul style="text-align:left;padding-left:18px;margin:12px 0 0;line-height:1.45">'+tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+plant+
    (S.log.length?'<details style="text-align:left;margin-top:8px"><summary style="cursor:pointer">Дневник на смената</summary><p class="hint" style="margin:6px 0 0">'+S.log.map(esc).join('<br>')+'</p></details>':'')+
    '<button class="big" id="again">Пак</button><button class="big sec" id="tomenu">Нивоа</button></div></div>';
   $('again').onclick=()=>{$('ovl').innerHTML='';start(S.L)};$('tomenu').onclick=()=>{$('ovl').innerHTML='';menu()}}
 function menu(){G=null;cancelAnimationFrame(RAF);$('game').hidden=true;$('menu').hidden=false;
-  $('lvls').innerHTML=LV.map((L,i)=>{const B=SV.best[L.id],open=i===0||(SV.best[LV[i-1].id]||{}).st>=1||i<2;return'<button class="lv" data-l="'+i+'"'+(open?'':' disabled')+'><span class="ic">'+(open?L.ic:'🔒')+'</span><span><b>'+(i+1)+'. '+esc(L.n)+'</b><small>'+esc(L.d)+'</small>'+(B?'<small>Најдобро: '+B.m.toLocaleString('de-DE')+' €</small>':'')+'</span><span class="st">'+(B?'★'.repeat(B.st)+'<span style="opacity:.25">'+'★'.repeat(3-B.st)+'</span>':'')+'</span></button>'}).join('');
+  $('lvls').innerHTML=LV.map((L,i)=>{const B=SV.best[L.id],open=i===0||(SV.best[LV[i-1].id]||{}).st>=1||i<2;return'<button class="lv" data-l="'+i+'"'+(open?'':' disabled')+'><span class="ic">'+(open?L.ic:'🔒')+'</span><span><b>'+(i+1)+'. '+esc(L.n)+'</b><small>'+esc(L.d.replace('{g}',L.goal))+'</small>'+(B?'<small>Најдобро: '+B.m.toLocaleString('de-DE')+' €</small>':'')+'</span><span class="st">'+(B?'★'.repeat(B.st)+'<span style="opacity:.25">'+'★'.repeat(3-B.st)+'</span>':'')+'</span></button>'}).join('');
   try{const n=Object.values(SV.best).reduce((a,b)=>a+(b.st||0),0);localStorage.setItem('operator-sum',JSON.stringify({stars:n,max:LV.length*3}))}catch(e){}}
 
 /* ---------- настани ---------- */
@@ -398,13 +431,23 @@ $('lvls').onclick=e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)start(LV
 $('sp').onclick=e=>{const b=e.target.closest('button');if(b)setSpd(+b.dataset.s)};
 $('ctabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(!b)return;TAB=b.dataset.t;document.querySelectorAll('#ctabs [role=tab]').forEach(x=>x.setAttribute('aria-selected',x===b));render()};
 $('cp').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!G)return;const a=b.dataset.a;
-  if(a==='gm'){G.gt.set=Math.max(10,Math.min(180,G.gt.set+ +b.dataset.i));if(G.gt.set>G.gmax)toast('Сега максимумот е '+G.gmax+' MW.');render();return}
+  if(a==='gm'){G.gt.set=Math.max(10,Math.min(C.gtMax,G.gt.set+ +b.dataset.i));if(G.gt.set>G.gmax)toast('Сега максимумот е '+G.gmax+' MW.');render();return}
   act(a,+b.dataset.i||0)});
 $('cp').addEventListener('input',e=>{if(e.target.id==='gset'&&G){G.gt.set=+e.target.value;$('gsv').textContent=G.gt.set}});
 $('cp').addEventListener('change',e=>{if(e.target.id==='gset'){e.target.blur();render()}});
 $('quit').onclick=()=>{if(G&&confirm('Да ја завршам смената сега?'))endGame('quit')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.done&&SPD)setSpd(0)});
-menu();
+const u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function boot(){let k;try{k=localStorage.getItem('elektrana-k')}catch(e){}
+  const gate=m=>{$('gate').hidden=false;if(m)$('gmsg').textContent=m};
+  if(!k)return gate();
+  let src;try{const d=await fetch('el.dat',{cache:'no-store'}).then(r=>r.json());const key=await crypto.subtle.importKey('raw',u8(k),'AES-GCM',false,['decrypt']);
+    src=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c)))}
+  catch(e){return gate(navigator.onLine===false?'Нема интернет. Пробај пак.':'Лозинката е сменета. Отвори Електрана и внеси ја повторно.')}
+  try{C=mkCfg(new Function('STEPS','P',src+'\n;return{SEQ,AL2,NUM}')([],{}))}catch(e){return gate('Податоците не можат да се прочитаат.')}
+  LV.forEach(L=>{if(L.goal)L.goal=sc(L.goal)});
+  menu()}
+boot();
 </script>
 <script src="upd.js"></script>
 </body>

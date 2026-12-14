@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 04:10">
+<meta name="appv" content="2026-12-14 05:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -137,10 +137,6 @@ body.edit .wrap{padding-bottom:190px}
   <a class="tile t37" href="elektrana.html">
     <svg viewBox="0 0 24 24" fill="#fff"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>
     <span class="n">Електрана</span><span class="v" id="elv" style="font-size:20px">Шема</span><span class="s" id="els">Старт · аларми · препознај</span>
-  </a>
-  <a class="tile t39" href="operator.html">
-    <svg viewBox="0 0 24 24" fill="#fff"><path d="M4 4h16v11H4zM9 19h6v2H9zM7 12l3-4 3 3 3-5"/></svg>
-    <span class="n">Оператор</span><span class="v" id="opv" style="font-size:20px">Игра</span><span class="s" id="ops">Контролна сала · 5 нивоа</span>
   </a>
   <a class="tile t4" href="ispit.html">
     <svg viewBox="0 0 24 24" fill="#fff"><path d="M3 4h12l6 6v10H3z"/></svg>
@@ -529,7 +525,6 @@ try{const P=JSON.parse(localStorage.getItem('marketi-sum'));if(P&&P.n){$('mkv').
 try{const P=JSON.parse(localStorage.getItem('lovec-sum'));if(P&&P.n){$('lcv').textContent=P.n+' понуди 30%+';$('lcs').textContent='најмногу −'+P.best+'%'}}catch(e){}
 try{const P=JSON.parse(localStorage.getItem('procena-v1'));if(P&&P.ads&&P.ads.length){$('pcv').textContent=P.ads.length+' огласи';$('pcs').textContent='во базата'}}catch(e){}
 try{const P=JSON.parse(localStorage.getItem('plac-v1'));if(P&&P.cars){const on=P.cars.filter(c=>c.st!=='sold');$('plv').textContent=on.length+' коли';const t=on.reduce((a,c)=>a+(c.tasks||[]).filter(x=>!x.done).length,0);$('pls').textContent=t?t+' задачи':''}}catch(e){}
-try{const O=JSON.parse(localStorage.getItem('operator-sum'));if(O&&O.stars)$('ops').textContent='★ '+O.stars+' / '+O.max}catch(e){}
 try{const E=JSON.parse(localStorage.getItem('elektrana-v1'));if(E){const n=Object.keys(E.seen||{}).length;if(n)$('els').textContent=n+' / 21 делови · аларми '+((E.alm||{}).ok||0)+' ✓'}}catch(e){}
 try{const M=JSON.parse(localStorage.getItem('replay-v1'));const L=(M&&M.trades)||[];if(L.length){const r=L.reduce((a,t)=>a+t.R,0);$('rpv').textContent=(r>=0?'+':'')+r.toFixed(1)+' R';$('rps').textContent=L.length+' трејдови · '+Math.round(L.filter(t=>t.pnl>0).length/L.length*100)+'% успешни'}}catch(e){}
 try{const M=JSON.parse(localStorage.getItem('sinteza-v1'));const n=M?Object.values(M.done||{}).filter(Boolean).length:0;if(n)$('szs').textContent=n+' етапи ✓ · by Kiko'}catch(e){}
