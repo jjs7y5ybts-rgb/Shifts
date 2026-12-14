@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-14 06:00">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Обука</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style>
+:root{--ac:#0b7285;--okc:#2f9e44;--bad:#e03131}
+/* VOICE: стрплив инструктор — едно прашање, јасен одговор, зошто
+   LAYOUT: почетна (денес, низа, знаење по системи) → прашање по прашање → резултат */
+.today{display:flex;align-items:center;gap:14px}
+.today .n{font:800 44px Rubik,system-ui;line-height:1;color:var(--ac)}
+.today small{display:block;color:var(--mut);font-size:14px;line-height:1.35}
+.kp3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.kp3 div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.kp3 small{display:block;font-size:12px;color:var(--mut)}.kp3 b{font:800 20px Rubik,system-ui}
+.tp{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:11px 0;cursor:pointer;min-height:52px}
+.tp:first-of-type{border-top:0}
+.tp .m{flex:1;min-width:0}.tp b{font-weight:600}.tp small{display:block;color:var(--mut);font-size:12.5px}
+.tp .bar{margin-top:5px}.tp .pc{flex:none;font:700 15px Rubik,system-ui;min-width:44px;text-align:right}
+.tp .go{flex:none;color:var(--mut);font-size:20px}
+.qtop{display:flex;align-items:center;gap:10px;margin-top:6px}
+.qtop .bar{flex:1;margin:0}.qtop span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.qtag{font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ac)}
+.qq{font-size:18px;line-height:1.4;margin:6px 0 2px;font-weight:600}
+.op{display:block;width:100%;text-align:left;margin-top:8px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;line-height:1.35;cursor:pointer;min-height:52px}
+.op.ok{border-color:var(--okc);background:color-mix(in srgb,var(--okc) 16%,var(--card))}
+.op.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
+.op:disabled{cursor:default}.op.dim{opacity:.55}
+.ex{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ac) 12%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 40%,var(--line));font-size:15px;line-height:1.4}
+.ex b{display:block;margin-bottom:2px}
+.res{text-align:center;padding:22px 16px}.res .big{font:800 52px Rubik,system-ui;line-height:1;color:var(--ac)}
+.seg{display:flex;gap:6px}.seg button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn{background:var(--ac)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="elektrana.html">‹ Електрана</a>
+<section id="gate" hidden><div class="card" style="text-align:center;padding:26px 18px;margin-top:20vh"><div style="font-size:42px">🔒</div><b style="font-size:18px">Обуката е во Електрана</b><p class="hint" id="gmsg" style="margin:6px 0 14px">Прашањата се од нашата постројка, па се отвора само по лозинка.</p><a class="btn" href="elektrana.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Отвори Електрана</a></div></section>
+
+<section id="home" hidden>
+  <h1>Обука</h1>
+  <div class="card">
+    <div class="today"><div class="n" id="tn">10</div><div><b id="tt">прашања за денес</b><small id="ts"></small></div></div>
+    <button class="btn" id="go">Почни</button>
+    <div class="kp3"><div><small>Низа</small><b id="kst">0</b></div><div><small>Научено</small><b id="kms">0 %</b></div><div><small>Точност</small><b id="kac">—</b></div></div>
+  </div>
+  <div class="card"><b>Знаење по системи</b><p class="hint" style="margin:2px 0 6px">Допри систем за да вежбаш само него.</p><div id="tps"></div></div>
+  <div class="card"><b>Колку прашања дневно</b><div class="seg" id="sz" style="margin-top:8px"><button data-n="5">5</button><button data-n="10">10</button><button data-n="20">20</button></div>
+    <p class="hint" style="margin:10px 0 0">Што го грешиш, се враќа почесто: утре, па за 3 дена. Што го знаеш, се враќа поретко: за недела, две, месец. „Научено“ е прашање точно одговорено повеќе пати по ред.</p></div>
+  <p class="hint">Прашањата се прават од заклучените податоци на Електрана. Секогаш важат процедурите и упатствата на постројката.</p>
+</section>
+
+<section id="quiz" hidden>
+  <div class="qtop"><div class="bar"><i id="qb" style="width:0"></i></div><span id="qn">1 / 10</span></div>
+  <div class="card"><div class="qtag" id="qt"></div><div class="qq" id="qq"></div></div>
+  <div id="qo"></div>
+  <div id="qx"></div>
+  <button class="btn" id="qnx" hidden>Следно</button>
+  <button class="btn sec" id="qend">Прекини</button>
+</section>
+
+<section id="done" hidden></section>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='obuka-v1';
+let SV;try{SV=JSON.parse(localStorage.getItem(KEY))}catch(e){}SV=Object.assign({c:{},n:10,st:0,last:'',ok:0,all:0},SV||{});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(SV))}catch(e){}};
+const day=(d=new Date())=>Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);
+const IV=[0,1,3,7,14,30,60];          // дена до следно прашање по кутија
+const MASTER=4;                         // од оваа кутија нагоре = научено
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
+
+/* ---------- теми ---------- */
+const TOP=[
+ ['Помошен котел','♨️',/помошн\w* (електричен )?котел|ASB/i],
+ ['Електрика','⚡',/генератор|возбуд|синхрониз|kV|MVA|напон|UPS|MCC|трансформатор/],
+ ['Масла','🛢️',/масл|power oil/i],
+ ['Гас и воздух','⛽',/гас|ГМС|воздух|компресор|мраз|ESD/],
+ ['Ладење','❄️',/ладењ|ладилн|гликол|ладна вода|кули/],
+ ['Парна турбина','💨',/ПТ(?!\p{L})|парна|вакуум|бајпас|заптивн|кондензатор|турнинг|ротор/u],
+ ['Вода и котел','💧',/вода|барабан|деми|осмоз|кондензат|напојн|резервоар|бунар|котел|HRSG|спроводлив|прегрејувач|дренаж/],
+ ['Гасна турбина','🔥',/ГТ(?!\p{L})|горилни|пламен|прочистув|вртежи|факли|стартер|VIGV|PLS|турбин|purge/u],
+ ['Друго','📋',/./]];
+const topic=t=>TOP.findIndex(x=>x[2].test(t));
+const TK={filt:7,comp:7,comb:7,gt:7,sfc:7,gas:3,g1:1,g2:1,hrsg:6,drum:6,sh:6,fwp:6,cp:6,st:5,byp:5,cond:5,cwp:4,ct:4};
+
+/* ---------- прашања од податоците ---------- */
+const UNIT='%|°C|bar|mbar|mm|m³/h|m³|t/h|kg/h|MW|MVA|kV|V|A|s|мин|минути|ч|часа|вртежи|µS/cm|дена';
+const NRE=new RegExp('(\\d+(?:,\\d+)?)(\\s?)('+UNIT+')(?![\\p{L}\\d])','u');
+const fmt=(v,dec)=>v.toFixed(dec).replace('.',',');
+function fakes(v,dec,pc){const out=new Set(),src=v.toFixed(dec);
+  for(const f of shuf([.5,.75,1.5,2,.25,3,1.25,.8,4])){let x=v*f;x=dec?+x.toFixed(dec):(x>=100?Math.round(x/10)*10:Math.round(x));const s=fmt(x,dec);if(x>0&&!(pc&&x>100)&&s!==fmt(v,dec)&&s.replace(',','.')!==src)out.add(s);if(out.size>=3)break}
+  return [...out]}
+function cloze(txt,tp,src){const m=txt.match(NRE);if(!m||txt.length>320)return null;
+  const v=+m[1].replace(',','.'),dec=(m[1].split(',')[1]||'').length;if(!v)return null;
+  const f=fakes(v,dec,m[3]==='%');if(f.length<3)return null;const u=m[3];
+  return{tp,src,q:txt.replace(m[0],'____'+m[2]+u),a:m[1]+m[2]+u,w:f.map(x=>x+m[2]+u),e:txt,k:'c'}}
+function build(D){const C=[];
+  (D.NUM||[]).forEach(([q,a,w])=>C.push({tp:topic(q+' '+a),src:'Бројки',q,a,w,k:'n'}));
+  (D.AL2||[]).forEach(x=>C.push({tp:topic(x.q+' '+x.o[x.a]),src:'Аларм',q:(x.ic?x.ic+' ':'')+x.q,a:x.o[x.a],w:x.o.filter((_,i)=>i!==x.a),e:x.e,k:'a'}));
+  const SQ=D.SEQ||{};const stp={gt:7,st:5,sd:7,ms:8};
+  for(const k in SQ){const s=SQ[k].s||[];if(s.length<4||k==='t')continue;
+    for(let i=1;i<s.length;i++){const w=shuf(s.filter((_,j)=>j!==i&&j!==i-1)).slice(0,3);
+      C.push({tp:stp[k]??topic(SQ[k].n),src:SQ[k].n,q:'Кој чекор доаѓа после: „'+s[i-1]+'“?',a:s[i],w,e:'Чекор '+(i+1)+' од '+s.length+'.',k:'s'})}}
+  (D.SYS||[]).forEach(x=>{const tp=topic(x.n);(x.b||[]).forEach(b=>{const c=cloze(b,tp,x.n);if(c)C.push(c)})});
+  const T=D.T||{};for(const k in T)(T[k]||[]).forEach(b=>{const c=cloze(b,TK[k]??topic(b),'Шема');if(c)C.push(c)});
+  const seen=new Set();return C.filter(c=>{c.id=hash(c.k+'|'+c.q+'|'+c.a);if(seen.has(c.id))return false;seen.add(c.id);return c.w&&c.w.length>=1})}
+
+/* ---------- распоред ---------- */
+let CARDS=[],Q=[],QI=0,RUN=null;
+const st=c=>SV.c[c.id];
+function dueList(only){const t=day();return CARDS.filter(c=>(only==null||c.tp===only)&&st(c)&&st(c).d<=t).sort((a,b)=>st(a).d-st(b).d)}
+function newList(only){return CARDS.filter(c=>(only==null||c.tp===only)&&!st(c))}
+function plan(only){const n=SV.n;let due=dueList(only);const nw=newList(only);
+  // нови по ред на тема за да не се мешаат сите одеднаш; повторувања прво
+  let q=due.slice(0,n);if(q.length<n)q=q.concat(shuf(nw).slice(0,n-q.length));
+  if(only!=null&&q.length<n){const rest=shuf(CARDS.filter(c=>c.tp===only&&!q.includes(c)));q=q.concat(rest.slice(0,n-q.length))}
+  return shuf(q)}
+function mark(c,ok){const t=day();const s=SV.c[c.id]||{b:0,d:t,r:0,m:0};
+  if(ok){s.b=Math.min(IV.length-1,s.b+1);s.d=t+IV[s.b];s.r++}else{s.b=1;s.d=t+1;s.m++}
+  SV.c[c.id]=s;SV.all++;if(ok)SV.ok++;save()}
+
+/* ---------- екрани ---------- */
+function show(id){['gate','home','quiz','done'].forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0)}
+function home(){const t=day();const due=dueList().length,nw=newList().length;const n=Math.min(SV.n,due+nw);
+  $('tn').textContent=n;$('tt').textContent=n===1?'прашање за денес':'прашања за денес';
+  $('ts').textContent=(SV.last==t?'✅ Денешното е готово. Може уште, ако сакаш. ':'')+(due?due+' за повторување':'Нема повторувања')+' · '+nw+' нови';
+  $('go').textContent=SV.last==t?'Уште '+SV.n:'Почни';
+  const ms=CARDS.filter(c=>st(c)&&st(c).b>=MASTER).length;
+  const stk=(SV.last==t||SV.last==t-1)?SV.st:0;
+  $('kst').textContent=stk+(stk===1?' ден':' дена');$('kms').textContent=Math.round(ms/Math.max(1,CARDS.length)*100)+' %';
+  $('kac').textContent=SV.all?Math.round(SV.ok/SV.all*100)+' %':'—';
+  $('tps').innerHTML=TOP.map((x,i)=>{const cs=CARDS.filter(c=>c.tp===i);if(!cs.length)return'';
+    const m=cs.filter(c=>st(c)&&st(c).b>=MASTER).length,sn=cs.filter(c=>st(c)).length,p=Math.round(m/cs.length*100);
+    return'<button class="tp" data-t="'+i+'"><span style="font-size:22px">'+x[1]+'</span><span class="m"><b>'+esc(x[0])+'</b><small>'+cs.length+' прашања · видени '+sn+'</small><div class="bar"><i style="width:'+p+'%"></i></div></span><span class="pc">'+p+' %</span><span class="go">›</span></button>'}).join('');
+  document.querySelectorAll('#sz button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===SV.n));
+  show('home')}
+function begin(only){Q=plan(only);if(!Q.length){home();return}QI=0;RUN={ok:0,n:Q.length,wrong:[],only,re:new Set()};show('quiz');ask()}
+function ask(){const c=Q[QI];const tot=Q.length;
+  $('qb').style.width=(QI/tot*100)+'%';$('qn').textContent=(QI+1)+' / '+tot;
+  $('qt').textContent=TOP[c.tp][1]+' '+TOP[c.tp][0]+' · '+c.src+(RUN.re.has(c.id)&&QI>=RUN.n?' · пак':'');
+  $('qq').textContent=c.q;
+  const ops=shuf([c.a].concat(shuf(c.w).slice(0,3)));
+  $('qo').innerHTML=ops.map((o,i)=>'<button class="op" data-i="'+i+'">'+esc(o)+'</button>').join('');
+  $('qo').dataset.ops=JSON.stringify(ops);$('qx').innerHTML='';$('qnx').hidden=true}
+function answer(i){const c=Q[QI],ops=JSON.parse($('qo').dataset.ops),ok=ops[i]===c.a;
+  document.querySelectorAll('#qo .op').forEach((b,j)=>{b.disabled=true;if(ops[j]===c.a)b.classList.add('ok');else if(j===i)b.classList.add('no');else b.classList.add('dim')});
+  const again=QI>=RUN.n;
+  if(!again){mark(c,ok);if(ok)RUN.ok++;else{RUN.wrong.push(c);if(!RUN.re.has(c.id)){RUN.re.add(c.id);Q.push(c)}}}
+  else if(!ok&&!RUN.re.has(c.id+'2')){RUN.re.add(c.id+'2');Q.push(c)}
+  const ex=c.k==='c'?'Цело: '+c.e:c.e||'';
+  $('qx').innerHTML='<div class="ex"><b>'+(ok?'✅ Точно':'❌ Точниот одговор: '+esc(c.a))+'</b>'+(ex?esc(ex):'')+'</div>';
+  $('qnx').hidden=false;$('qnx').textContent=QI+1<Q.length?'Следно':'Крај';$('qnx').focus({preventScroll:true})}
+function finish(){const t=day();
+  if(RUN.only==null||true){if(SV.last!=t){SV.st=SV.last==t-1?SV.st+1:1;SV.last=t}save()}
+  const p=Math.round(RUN.ok/RUN.n*100);const tm=CARDS.filter(c=>st(c)&&st(c).d<=t+1).length;
+  $('done').innerHTML='<div class="card res"><div class="big">'+RUN.ok+' / '+RUN.n+'</div><p style="margin:8px 0 0;font-size:17px;font-weight:600">'+(p>=90?'Одлично! 🔥':p>=70?'Добро, уште малку.':'Ќе ги видиш пак наскоро.')+'</p><p class="hint" style="margin:6px 0 0">🔥 Низа: '+SV.st+(SV.st===1?' ден':' дена')+' · Утре: околу '+Math.min(SV.n,tm)+' за повторување</p></div>'+
+   (RUN.wrong.length?'<div class="card"><b>За запомнување</b>'+RUN.wrong.map(c=>'<p class="hint" style="margin:8px 0 0;color:var(--ink)">'+esc(c.k==='c'?c.e:c.q+' → '+c.a)+'</p>').join('')+'</div>':'')+
+   '<button class="btn" id="dh">Назад</button>';
+  $('dh').onclick=home;show('done')}
+
+/* ---------- настани ---------- */
+$('go').onclick=()=>begin(null);
+$('tps').onclick=e=>{const b=e.target.closest('.tp');if(b)begin(+b.dataset.t)};
+$('sz').onclick=e=>{const b=e.target.closest('button');if(!b)return;SV.n=+b.dataset.n;save();home()};
+$('qo').onclick=e=>{const b=e.target.closest('.op');if(b&&!b.disabled)answer(+b.dataset.i)};
+$('qnx').onclick=()=>{QI++;if(QI<Q.length)ask();else finish()};
+$('qend').onclick=()=>{if(QI&&RUN){RUN.n=Math.min(RUN.n,QI);RUN.ok=Math.min(RUN.ok,RUN.n);finish()}else home()};
+
+/* ---------- отклучување (клучот од Електрана) ---------- */
+const u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function boot(){let k;try{k=localStorage.getItem('elektrana-k')}catch(e){}
+  const gate=m=>{show('gate');if(m)$('gmsg').textContent=m};
+  if(!k)return gate();
+  let src;try{const d=await fetch('el.dat',{cache:'no-store'}).then(r=>r.json());const key=await crypto.subtle.importKey('raw',u8(k),'AES-GCM',false,['decrypt']);
+    src=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c)))}
+  catch(e){return gate(navigator.onLine===false?'Нема интернет. Пробај пак.':'Лозинката е сменета. Отвори Електрана и внеси ја повторно.')}
+  try{CARDS=build(new Function('STEPS','P',src+'\n;return{T,SYS,SEQ,AL2,NUM}')([],{}))}catch(e){return gate('Податоците не можат да се прочитаат.')}
+  home()}
+boot();
+</script>
+<script src="upd.js"></script>
+</body>
+</html>

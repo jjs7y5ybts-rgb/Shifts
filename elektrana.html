@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 05:00">
+<meta name="appv" content="2026-12-14 06:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -66,6 +66,7 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 
 <section id="p-m">
   <a class="card opg" href="operator.html"><span>🎮</span><span><b>Игра: Оператор</b><small>Контролна сала со бројките од нашата постројка</small></span><span>›</span></a>
+  <a class="card opg" href="obuka.html"><span>📚</span><span><b>Обука</b><small id="obs">Кратки прашања секој ден од нашите податоци</small></span><span>›</span></a>
   <div class="sch" id="sch"></div>
   <div class="leg"><span><i style="background:#74c0fc"></i>воздух</span><span><i style="background:#fab005"></i>гас</span><span><i style="background:#fa5252"></i>топли гасови</span><span><i style="background:#e64980"></i>пареа</span><span><i style="background:#228be6"></i>вода</span><span><i style="background:#3bc9db"></i>ладна вода</span></div>
   <div class="g2" style="margin-top:10px"><button class="btn sec" id="run" style="margin:0">▶ Пушти тек</button><button class="btn sec" id="tour" style="margin:0">🧭 Обиколка</button></div>
@@ -270,6 +271,7 @@ let DAT=null;const getDat=async()=>DAT||(DAT=await fetch('el.dat',{cache:'no-sto
 async function openWith(key){const d=await getDat();const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c));return new TextDecoder().decode(pt)}
 function applyPlant(src){if(PL)return;PL=src;const D=new Function('STEPS',src+'\n;return{T,SYS,SEQ,AL2,NUM}')(STEPS);
   SYS.push(...D.SYS);NUM.push(...D.NUM);Object.assign(SEQ,D.SEQ);AL.push(...D.AL2);AO=null;SQ='gt';CUR=SEQ.gt.s;SO=null;fillSq();lkUI();if(SEL)show(SEL)}
+try{const O=JSON.parse(localStorage.getItem('obuka-v1'));const t=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);if(O&&O.st&&(O.last==t||O.last==t-1))document.getElementById('obs').textContent=(O.last==t?'✅ Денес готово':'Денес уште не')+' · 🔥 '+O.st+(O.st===1?' ден':' дена')+' по ред'}catch(e){}
 function lkUI(){const on=!!PL;document.body.classList.toggle('lkd',!on);$('lk').hidden=on;$('uk').hidden=!on;if(!on){$('sys').innerHTML='';return}
   const G=[['Старт, заштити и запирање',/Мастер|Заштити|запирање|Парна турбина/],['Гасна турбина: гас, воздух, масла',/ГМС|гас|Компримиран|Масла/],['Вода и котел',/Сирова|Деми|Хемиска|Кондензатор|Рециркулација|Котел/],['Ладење',/ладна вода|ладење/],['Електрика и помошни',/Возбуда|Помошен/]];
   const used=new Set(),out=[];G.forEach(([g,re])=>{const xs=SYS.filter(x=>!used.has(x)&&re.test(x.n));xs.forEach(x=>used.add(x));if(xs.length)out.push([g,xs])});
