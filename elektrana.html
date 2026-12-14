@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 06:00">
+<meta name="appv" content="2026-12-14 07:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -50,6 +50,14 @@ body.lkd #lk:not([hidden]){margin:auto 0;padding:28px 20px 22px;text-align:cente
 body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 .kn{margin-top:12px}.part li b,.sys li b{color:var(--ink);font-weight:700;white-space:nowrap}
 .gen{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}.gen>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--ac)}
+ .nbar{display:flex;gap:8px;align-items:center}.nbar input{flex:1}.nbar .btn{flex:none;min-height:44px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.chips button small{color:var(--mut);margin-left:2px}.chips button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}.chips button[aria-pressed=true] small{color:#fff;opacity:.8}
+.note{margin-top:8px}.note summary{cursor:pointer;min-height:40px;display:flex;flex-direction:column;justify-content:center;list-style:none}.note summary::-webkit-details-marker{display:none}
+.note summary b{font-weight:700}.note summary small{color:var(--mut);font-size:12.5px}
+.nb{margin-top:6px;line-height:1.5}.nb p{margin:8px 0}.nb ul{margin:6px 0;padding-left:18px}.nb li{margin:5px 0}.nb b{font-weight:700;white-space:nowrap}.nb mark{background:color-mix(in srgb,var(--ac) 30%,transparent);color:inherit;border-radius:3px}
+.na{display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:var(--mut);font-size:12.5px}
 .sg{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:18px 4px 6px}
 .sys{margin-top:8px}.sys ul{margin:8px 0 2px}.sys li{margin:7px 0;line-height:1.45}
 .alm{display:flex;gap:10px;align-items:flex-start}.alm .ic{flex:none;font-size:22px}
@@ -62,7 +70,7 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 <div class="card" id="lk" hidden><div class="lic">🔒</div><b class="lt">Внеси лозинка</b><p class="hint" style="margin:6px 0 16px">Телефонот ќе ја памети, па нема да ја внесуваш секој пат.</p>
     <input id="lpw" type="password" autocomplete="current-password" placeholder="Лозинка" style="width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;box-sizing:border-box">
     <button class="btn" id="lgo">Отклучи</button><div id="lmsg"></div></div>
-<div class="tabs" role="tablist"><button role="tab" data-t="m" aria-selected="true">🗺️ Шема</button><button role="tab" data-t="s" aria-selected="false">▶️ Старт</button><button role="tab" data-t="a" aria-selected="false">🚨 Аларми</button><button role="tab" data-t="q" aria-selected="false">🎯 Препознај</button><button role="tab" data-t="y" aria-selected="false">📘 Системи</button></div>
+<div class="tabs" role="tablist"><button role="tab" data-t="m" aria-selected="true">🗺️ Шема</button><button role="tab" data-t="s" aria-selected="false">▶️ Старт</button><button role="tab" data-t="a" aria-selected="false">🚨 Аларми</button><button role="tab" data-t="q" aria-selected="false">🎯 Препознај</button><button role="tab" data-t="y" aria-selected="false">📘 Системи</button><button role="tab" data-t="n" aria-selected="false">📝 Белешки</button></div>
 
 <section id="p-m">
   <a class="card opg" href="operator.html"><span>🎮</span><span><b>Игра: Оператор</b><small>Контролна сала со бројките од нашата постројка</small></span><span>›</span></a>
@@ -91,6 +99,23 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
   <div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between"><b id="qh">Кој дел е означен со жолто?</b><span class="sc" id="qsc"></span></div></div>
   <div class="sch" id="sch2" style="margin-top:10px"></div>
   <div id="qo"></div>
+</section>
+
+<section id="p-n" hidden>
+  <div class="nbar"><input id="nq" type="search" placeholder="🔎 Барај во белешките" aria-label="Барај во белешките"><button class="btn sm" id="nadd">+ Нова</button></div>
+  <div class="chips" id="ntg"></div>
+  <div class="card" id="nform" hidden>
+    <b id="nfh">Нова белешка</b>
+    <input id="nt" placeholder="Наслов" aria-label="Наслов" style="margin-top:8px">
+    <input id="ng" list="ngl" placeholder="Систем (на пр. Гасна турбина)" aria-label="Систем" style="margin-top:8px"><datalist id="ngl"></datalist>
+    <textarea id="nb" rows="9" placeholder="Текст. Нов ред со „- “ на почеток е точка во листа." aria-label="Текст" style="margin-top:8px;resize:vertical;line-height:1.45"></textarea>
+    <div class="g2"><button class="btn sec" id="ncx">Откажи</button><button class="btn" id="nsv">Зачувај</button></div>
+    <button class="btn sec" id="ndl" hidden style="color:var(--no)">🗑 Избриши</button>
+  </div>
+  <div id="nl"></div>
+  <div class="card" style="margin-top:18px"><b>Мои белешки</b><p class="hint" id="nst" style="margin:4px 0 0"></p>
+    <div class="g2"><button class="btn sec" id="nim">📥 Увези фајл</button><button class="btn sec" id="nex">📤 Извези</button></div>
+    <input type="file" id="nfile" accept=".json,.txt,text/plain,application/json" multiple hidden></div>
 </section>
 
 <section id="p-y" hidden>
@@ -270,7 +295,7 @@ async function dkey(pw,salt,it){const m=await crypto.subtle.importKey('raw',new 
 let DAT=null;const getDat=async()=>DAT||(DAT=await fetch('el.dat',{cache:'no-store'}).then(r=>r.json()));
 async function openWith(key){const d=await getDat();const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c));return new TextDecoder().decode(pt)}
 function applyPlant(src){if(PL)return;PL=src;const D=new Function('STEPS',src+'\n;return{T,SYS,SEQ,AL2,NUM}')(STEPS);
-  SYS.push(...D.SYS);NUM.push(...D.NUM);Object.assign(SEQ,D.SEQ);AL.push(...D.AL2);AO=null;SQ='gt';CUR=SEQ.gt.s;SO=null;fillSq();lkUI();if(SEL)show(SEL)}
+  SYS.push(...D.SYS);NUM.push(...D.NUM);Object.assign(SEQ,D.SEQ);AL.push(...D.AL2);AO=null;SQ='gt';CUR=SEQ.gt.s;SO=null;fillSq();lkUI();if(SEL)show(SEL);nLoad()}
 try{const O=JSON.parse(localStorage.getItem('obuka-v1'));const t=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);if(O&&O.st&&(O.last==t||O.last==t-1))document.getElementById('obs').textContent=(O.last==t?'✅ Денес готово':'Денес уште не')+' · 🔥 '+O.st+(O.st===1?' ден':' дена')+' по ред'}catch(e){}
 function lkUI(){const on=!!PL;document.body.classList.toggle('lkd',!on);$('lk').hidden=on;$('uk').hidden=!on;if(!on){$('sys').innerHTML='';return}
   const G=[['Старт, заштити и запирање',/Мастер|Заштити|запирање|Парна турбина/],['Гасна турбина: гас, воздух, масла',/ГМС|гас|Компримиран|Масла/],['Вода и котел',/Сирова|Деми|Хемиска|Кондензатор|Рециркулација|Котел/],['Ладење',/ладна вода|ладење/],['Електрика и помошни',/Возбуда|Помошен/]];
@@ -278,7 +303,7 @@ function lkUI(){const on=!!PL;document.body.classList.toggle('lkd',!on);$('lk').
   const rest=SYS.filter(x=>!used.has(x));if(rest.length)out.push(['Друго',rest]);
   $('sys').innerHTML=out.map(([g,xs])=>'<div class="sg">'+esc(g)+'</div>'+xs.map(x=>'<details class="card sys"><summary><span>'+x.ic+'</span>'+esc(x.n)+'</summary>'+li(x.b)+'</details>').join('')).join('')}
 async function autoOpen(){let k;try{k=localStorage.getItem(KK)}catch(e){}
-  if(k)try{const key=await crypto.subtle.importKey('raw',u8(k),'AES-GCM',true,['encrypt','decrypt']);applyPlant(await openWith(key));return}catch(e){if(!DAT){$('lk').hidden=false;$('lmsg').innerHTML='<div class="alert warn">Нема интернет. Пробај пак.</div>';return}try{localStorage.removeItem(KK)}catch(x){}}
+  if(k)try{const key=await crypto.subtle.importKey('raw',u8(k),'AES-GCM',true,['encrypt','decrypt']);NK=key;applyPlant(await openWith(key));return}catch(e){if(!DAT){$('lk').hidden=false;$('lmsg').innerHTML='<div class="alert warn">Нема интернет. Пробај пак.</div>';return}try{localStorage.removeItem(KK)}catch(x){}}
   $('lk').hidden=false;setTimeout(()=>$('lpw').focus(),100)}const SEQ={t:{n:'Типичен ладен старт',s:STEPS}};
 let SO=null,SN=0,SE=0,AO=null,SQ='t',CUR=STEPS;
 const fillSq=()=>$('sq').innerHTML=Object.entries(SEQ).map(([k,v])=>'<option value="'+k+'"'+(k===SQ?' selected':'')+'>'+esc(v.n)+'</option>').join('');
@@ -334,12 +359,12 @@ $('qo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;if(b.id==='qn'
   $('qe').innerHTML='<div class="alert '+(ok?'ok':'no')+'">'+esc(P[QK].w)+'</div><button class="btn opt" id="qn" style="text-align:center">Следно ›</button>';$('qsc').textContent=ST.q.ok+' / '+ST.q.n};
 
 /* ---------- табови ---------- */
-function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['m','s','a','q','y'].forEach(k=>$('p-'+k).hidden=k!==t);stopTour();
-  if(t==='s'&&!SO)sInit();if(t==='a'&&!AO)aInit();if(t==='q')qNew();if(t==='y')lkUI()}
+function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['m','s','a','q','y','n'].forEach(k=>$('p-'+k).hidden=k!==t);stopTour();
+  if(t==='s'&&!SO)sInit();if(t==='a'&&!AO)aInit();if(t==='q')qNew();if(t==='y')lkUI();if(t==='n')nDraw()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)tab(b.dataset.t)};
 $('lgo').onclick=async()=>{const pw=$('lpw').value;if(!pw)return;$('lmsg').innerHTML='<p class="hint">Проверувам…</p>';
   try{const d=await getDat();const key=await dkey(pw,u8(d.s),d.it);const src=await openWith(key);
-    try{localStorage.setItem(KK,b64e(await crypto.subtle.exportKey('raw',key)))}catch(e){}$('lpw').value='';$('lmsg').innerHTML='';applyPlant(src)}
+    try{localStorage.setItem(KK,b64e(await crypto.subtle.exportKey('raw',key)))}catch(e){}$('lpw').value='';$('lmsg').innerHTML='';NK=key;applyPlant(src)}
   catch(e){$('lmsg').innerHTML='<div class="alert no">'+(DAT?'Погрешна лозинка.':'Нема интернет. Пробај пак.')+'</div>'}};
 $('lpw').onkeydown=e=>{if(e.key==='Enter')$('lgo').click()};
 $('lout').onclick=()=>{if(!confirm('Да ги заклучам податоците на овој телефон? Ќе треба пак лозинка.'))return;try{localStorage.removeItem(KK)}catch(e){}location.reload()};
@@ -353,9 +378,67 @@ $('npgo').onclick=async()=>{const a=$('np1').value,b=$('np2').value,M=m=>$('npms
     const H={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'},U='https://api.github.com/repos/'+REPO+'/contents/el.dat';
     const g=await fetch(U,{headers:H,cache:'no-store'});if(!g.ok)throw g.status;const sha=(await g.json()).sha;
     const r=await fetch(U,{method:'PUT',headers:H,body:JSON.stringify({message:'Електрана: нова лозинка',sha,content:btoa(body)})});if(!r.ok)throw r.status;
-    try{localStorage.setItem(KK,b64e(await crypto.subtle.exportKey('raw',key)))}catch(e){}DAT=JSON.parse(body);$('np1').value=$('np2').value='';
+    try{localStorage.setItem(KK,b64e(await crypto.subtle.exportKey('raw',key)))}catch(e){}DAT=JSON.parse(body);$('np1').value=$('np2').value='';NK=key;if(NT){try{localStorage.setItem(NKEY,await encJ(NT,key))}catch(e){}await nPushNow(key)}
     M('<div class="alert ok">✅ Лозинката е сменета. Старата веќе не важи (по 1–2 минути, кога GitHub ќе објави).</div>')}
   catch(e){M('<div class="alert no">Не успеав ('+e+'). Провери го поврзувањето со GitHub.</div>')}};
+/* ---------- мои белешки: шифрирани со истиот клуч, локално + eln.dat на GitHub ---------- */
+let NK=null,NT=null,NF='',NG='',NE=null,NSHA,NPT=null,NSTAT='';
+const NKEY='elektrana-n',NU='https://api.github.com/repos/'+REPO+'/contents/eln.dat';
+const NTAGS=['Гасна турбина','Гас','Воздух','Масла','Парна турбина','Котел и вода','Ладење','Топлификација (DH)','Електрика','Хемија и WWTP','Безбедност','Општо'];
+const nix=g=>{const i=NTAGS.indexOf(g||'Општо');return i<0?NTAGS.length-1.5:i};
+async function encJ(o,key=NK){const iv=crypto.getRandomValues(new Uint8Array(12));const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(o)));return JSON.stringify({v:1,i:b64e(iv),c:b64e(c)})}
+async function decJ(s,key=NK){const d=typeof s==='string'?JSON.parse(s):s;return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c))))}
+const ghTok=()=>{try{return localStorage.getItem('lovec-gh')||''}catch(e){return''}};
+const ghH=tk=>({Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'});
+async function nRemote(){const tk=ghTok();
+  try{if(tk){const r=await fetch(NU,{headers:ghH(tk),cache:'no-store'});if(r.status===404)return{o:null,sha:null};if(!r.ok)return null;const j=await r.json();return{o:await decJ(atob(j.content.replace(/\s/g,''))),sha:j.sha}}
+    const r=await fetch('eln.dat',{cache:'no-store'});if(!r.ok)return{o:null};const t=await r.text();return t.trim()?{o:await decJ(t)}:null}catch(e){return null}}
+async function nLoad(){if(!NK)return;let loc=null;try{const x=localStorage.getItem(NKEY);if(x)loc=await decJ(x)}catch(e){}
+  NT=loc||{u:0,n:[]};nDraw();nStat(ghTok()?'':'local');
+  const R=await nRemote();if(!R)return;if(R.sha!==undefined)NSHA=R.sha;
+  if(R.o&&R.o.u>NT.u){NT=R.o;try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();nStat('ok')}
+  else if(NT.u&&NT.u>((R.o&&R.o.u)||0)&&ghTok())nPushNow();else if(ghTok())nStat('ok')}
+async function nSave(){NT.u=Date.now();try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();clearTimeout(NPT);NPT=setTimeout(()=>nPushNow(),900)}
+async function nPushNow(key,again){const tk=ghTok();if(!tk){nStat('local');return false}
+  try{const H=ghH(tk);if(NSHA===undefined){const g=await fetch(NU,{headers:H,cache:'no-store'});NSHA=g.ok?(await g.json()).sha:null}
+    const r=await fetch(NU,{method:'PUT',headers:H,body:JSON.stringify(Object.assign({message:'Електрана: белешки',content:btoa(await encJ(NT,key||NK))},NSHA?{sha:NSHA}:{}))});
+    if((r.status===409||r.status===422)&&!again){NSHA=undefined;return nPushNow(key,1)}
+    if(!r.ok)throw r.status;NSHA=(await r.json()).content.sha;nStat('ok');return true}catch(e){nStat('err');return false}}
+function nStat(s){if(s!=null)NSTAT=s;const n=NT?NT.n.length:0;
+  $('nst').textContent=n+(n===1?' белешка':' белешки')+', шифрирани со лозинката на Електрана. '+(NSTAT==='ok'?'☁️ Зачувани и на GitHub, ги гледаш на секој телефон.':NSTAT==='err'?'⚠️ Не се зачуваа на GitHub. Ќе пробам пак при следната промена.':NSTAT==='local'?'📱 Само на овој телефон. За да се чуваат и на GitHub, поврзи се со GitHub во „Ловец“.':'')}
+const nhl=x=>esc(x).replace(/(?<![A-Za-zА-Яа-яЀ-ӿ\d])(−?\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?\s?(?:%|bar|°C|MW|MVA|kV|mbar|mm|m³\/h|m³|t\/h|kg\/h|µS\/cm|мин|ч|s|V|A|mA|вртежи\/мин)(?![A-Za-zА-Яа-яЀ-ӿ]))/g,'<b>$1</b>');
+function nBody(b,q){let h='',ul=0;const mk=t=>{let x=nhl(t);if(q){const e=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');x=x.replace(new RegExp('('+e+')(?![^<]*>)','gi'),'<mark>$1</mark>')}return x};
+  for(const l0 of String(b).split('\n')){const l=l0.trim();if(!l){if(ul){h+='</ul>';ul=0}continue}
+    const m=l.match(/^(?:[-•*]|\d+\.)\s+(.*)$/);if(m&&!/^\d+\./.test(l)){if(!ul){h+='<ul>';ul=1}h+='<li>'+mk(m[1])+'</li>'}else{if(ul){h+='</ul>';ul=0}h+='<p>'+mk(l)+'</p>'}}
+  return h+(ul?'</ul>':'')}
+function nDraw(){if(!NT)return;const q=NF.trim(),ql=q.toLowerCase(),tg=x=>x.g||'Општо';
+  const tags=[...new Set(NT.n.map(tg))].sort((a,b)=>nix(a)-nix(b)||a.localeCompare(b,'mk'));if(NG&&!tags.includes(NG))NG='';
+  $('ntg').innerHTML=(NT.n.length?['',...tags]:[]).map(t=>'<button data-g="'+esc(t)+'" aria-pressed="'+(NG===t)+'">'+(t?esc(t):'Сите')+' <small>'+(t?NT.n.filter(x=>tg(x)===t).length:NT.n.length)+'</small></button>').join('');
+  $('ngl').innerHTML=[...new Set(NTAGS.concat(tags))].map(t=>'<option value="'+esc(t)+'">').join('');
+  const xs=NT.n.filter(x=>(!NG||tg(x)===NG)&&(!ql||(x.t+' '+x.b+' '+tg(x)).toLowerCase().includes(ql))).sort((a,b)=>nix(tg(a))-nix(tg(b))||tg(a).localeCompare(tg(b),'mk')||a.t.localeCompare(b.t,'mk'));
+  let h='',lg=null;xs.forEach(x=>{if(!NG&&tg(x)!==lg){lg=tg(x);h+='<div class="sg">'+esc(lg)+'</div>'}
+    h+='<details class="card note"'+(ql?' open':'')+'><summary><b>'+esc(x.t||'(без наслов)')+'</b>'+(NG||!lg?'<small>'+esc(tg(x))+'</small>':'')+'</summary><div class="nb">'+nBody(x.b,q)+'</div><div class="na"><span>'+esc(x.d||'')+'</span><button class="btn sm sec" data-e="'+esc(x.id)+'">✏️ Уреди</button></div></details>'});
+  $('nl').innerHTML=h||'<p class="hint" style="margin:14px 4px">'+(NT.n.length?'Ништо не најдов за „'+esc(q)+'“.':'Уште немаш белешки. Притисни „+ Нова“ или увези фајл.')+'</p>';nStat()}
+function nOpen(x){NE=x?x.id:null;$('nfh').textContent=x?'Уреди белешка':'Нова белешка';$('nt').value=x?x.t:'';$('ng').value=x?x.g||'':(NG||'');$('nb').value=x?x.b:'';$('ndl').hidden=!x;$('nform').hidden=false;$('nform').scrollIntoView({block:'start',behavior:'smooth'});if(!x)setTimeout(()=>$('nt').focus(),200)}
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+$('nq').oninput=e=>{NF=e.target.value;nDraw()};
+$('ntg').onclick=e=>{const b=e.target.closest('button');if(!b)return;NG=NG===b.dataset.g?'':b.dataset.g;nDraw()};
+$('nadd').onclick=()=>nOpen(null);
+$('ncx').onclick=()=>{$('nform').hidden=true;NE=null};
+$('nl').onclick=e=>{const b=e.target.closest('[data-e]');if(b)nOpen(NT.n.find(x=>x.id===b.dataset.e))};
+$('nsv').onclick=()=>{const t=$('nt').value.trim(),g=$('ng').value.trim()||'Општо',b=$('nb').value.replace(/\s+$/,'');if(!t&&!b)return;
+  if(NE){const x=NT.n.find(y=>y.id===NE);if(x)Object.assign(x,{t:t||b.split('\n')[0].slice(0,60),g,b,d:today()})}
+  else NT.n.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:t||b.split('\n')[0].slice(0,60),g,b,d:today()});
+  $('nform').hidden=true;NE=null;nSave()};
+$('ndl').onclick=()=>{if(!NE||!confirm('Да ја избришам белешката?'))return;NT.n=NT.n.filter(x=>x.id!==NE);$('nform').hidden=true;NE=null;nSave()};
+$('nim').onclick=()=>$('nfile').click();
+$('nfile').onchange=async e=>{let add=0;for(const f of e.target.files){const t=await f.text();let arr=null;
+    if(/\.json$/i.test(f.name))try{const j=JSON.parse(t);arr=Array.isArray(j)?j:(j.notes||j.n||null)}catch(x){}
+    if(!arr)arr=[{t:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),g:'Општо',b:t.trim()}];
+    for(const x of arr){if(!x||!(x.t||x.b))continue;if(NT.n.some(y=>(x.id&&y.id===x.id)||(y.t===x.t&&y.b===x.b)))continue;
+      NT.n.push({id:x.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:String(x.t||''),g:String(x.g||'Општо'),b:String(x.b||''),d:x.d||today()});add++}}
+  e.target.value='';if(add)await nSave();alert(add?'✅ Додадени '+add+(add===1?' белешка.':' белешки.'):'Нема ништо ново за додавање.')};
+$('nex').onclick=()=>{if(!NT||!NT.n.length)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,notes:NT.n},null,1)],{type:'application/json'}));a.download='beleshki-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 fillSq();autoOpen();
 try{localStorage.setItem('elektrana-sum',JSON.stringify({seen:Object.keys(ST.seen).length,n:Object.keys(P).length}))}catch(e){}
 </script>
