@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-13 13:00">
+<meta name="appv" content="2026-12-14 02:20">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -295,6 +295,9 @@ body.edit .wrap{padding-bottom:190px}
 <script src="core.js"></script>
 <script src="testovi.js"></script>
 <script src="casovi.js"></script>
+<script>
+if(typeof todayK!=='function'){let k=0;try{k=+sessionStorage.getItem('core-rl')||0}catch(e){}if(k<2){try{sessionStorage.setItem('core-rl',k+1)}catch(e){}setTimeout(()=>location.reload(),1500)}}
+</script>
 <script>
 {
 const T=todayK(),TI=idx(T),[y,m,d]=T.split('-').map(Number);
