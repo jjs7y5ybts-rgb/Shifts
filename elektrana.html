@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 10:20">
+<meta name="appv" content="2026-12-14 10:40">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -42,7 +42,7 @@
 select.sq{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:0 10px;margin-top:10px}
 .seg2{display:flex;gap:6px;margin-top:10px}.seg2 button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.seg2 button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
 body.lkd .tabs,body.lkd section,body.lkd h1{display:none!important}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:3px}.tabs button{min-width:0;padding:6px 4px;font-size:14px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;gap:3px}.tabs button{min-width:0;padding:6px 2px;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;min-height:54px;justify-content:center}.tabs button i{font-style:normal;font-size:19px}
 .opg{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin:0 0 10px;padding:12px 14px}.opg>span:first-child{font-size:26px}.opg>span:nth-child(2){flex:1}.opg small{display:block;color:var(--mut);font-size:13px}.opg>span:last-child{font-size:22px;color:var(--mut)}
 body.lkd .wrap{min-height:100svh;display:flex;flex-direction:column}body.lkd .back{align-self:flex-start}
 body.lkd #lk:not([hidden]){margin:auto 0;padding:28px 20px 22px;text-align:center;position:relative;top:-4vh}
@@ -77,7 +77,7 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 <div class="card" id="lk" hidden><div class="lic">🔒</div><b class="lt">Внеси лозинка</b><p class="hint" style="margin:6px 0 16px">Телефонот ќе ја памети, па нема да ја внесуваш секој пат.</p>
     <input id="lpw" type="password" autocomplete="current-password" placeholder="Лозинка" style="width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;box-sizing:border-box">
     <button class="btn" id="lgo">Отклучи</button><div id="lmsg"></div></div>
-<div class="tabs" role="tablist"><button role="tab" data-t="m" aria-selected="true">🗺️ Шема</button><button role="tab" data-t="s" aria-selected="false">▶️ Старт</button><button role="tab" data-t="a" aria-selected="false">🚨 Аларми</button><button role="tab" data-t="q" aria-selected="false">🎯 Препознај</button><button role="tab" data-t="y" aria-selected="false">📘 Системи</button><button role="tab" data-t="n" aria-selected="false">📝 Белешки</button></div>
+<div class="tabs" role="tablist"><button role="tab" data-t="m" aria-selected="true"><i>🗺️</i>Шема</button><button role="tab" data-t="s" aria-selected="false"><i>▶️</i>Старт</button><button role="tab" data-t="a" aria-selected="false"><i>🚨</i>Аларми</button><button role="tab" data-t="q" aria-selected="false"><i>🎯</i>Препознај</button><button role="tab" data-t="y" aria-selected="false"><i>📘</i>Системи</button><button role="tab" data-t="n" aria-selected="false"><i>📝</i>Белешки</button><button role="tab" data-t="w" aria-selected="false"><i>⚡</i>Напојување</button></div>
 
 <section id="p-m">
   <a class="card opg" href="operator.html"><span>🎮</span><span><b>Игра: Оператор</b><small>Контролна сала со бројките од нашата постројка</small></span><span>›</span></a>
@@ -108,13 +108,15 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
   <div id="qo"></div>
 </section>
 
-<section id="p-n" hidden>
-  <div class="seg2" id="nmode" style="margin:0 0 12px"><button aria-pressed="true" data-m="n">📝 Белешки</button><button aria-pressed="false" data-m="w">⚡ Напојување</button></div>
-  <div id="wwrap" hidden>
+<section id="p-w" hidden>
+  <div id="wwrap">
     <input id="wq" type="search" placeholder="🔎 KKS или име: MAJ10, vacuum pump…" aria-label="Барај потрошувач">
     <div class="chips" id="wbs"></div>
     <div id="wl"></div>
   </div>
+</section>
+
+<section id="p-n" hidden>
   <div id="nwrap">
   <div class="nbar"><input id="nq" type="search" placeholder="🔎 Барај во белешките" aria-label="Барај во белешките"><button class="btn sm" id="nadd">+ Нова</button></div>
   <div class="chips" id="ntg"></div>
@@ -374,8 +376,8 @@ $('qo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;if(b.id==='qn'
   $('qe').innerHTML='<div class="alert '+(ok?'ok':'no')+'">'+esc(P[QK].w)+'</div><button class="btn opt" id="qn" style="text-align:center">Следно ›</button>';$('qsc').textContent=ST.q.ok+' / '+ST.q.n};
 
 /* ---------- табови ---------- */
-function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['m','s','a','q','y','n'].forEach(k=>$('p-'+k).hidden=k!==t);stopTour();
-  if(t==='s'&&!SO)sInit();if(t==='a'&&!AO)aInit();if(t==='q')qNew();if(t==='y')lkUI();if(t==='n'){nDraw();wDraw()}}
+function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['m','s','a','q','y','n','w'].forEach(k=>$('p-'+k).hidden=k!==t);stopTour();
+  if(t==='s'&&!SO)sInit();if(t==='a'&&!AO)aInit();if(t==='q')qNew();if(t==='y')lkUI();if(t==='n')nDraw();if(t==='w')wDraw()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)tab(b.dataset.t)};
 $('lgo').onclick=async()=>{const pw=$('lpw').value;if(!pw)return;$('lmsg').innerHTML='<p class="hint">Проверувам…</p>';
   try{const d=await getDat();const key=await dkey(pw,u8(d.s),d.it);const src=await openWith(key);
@@ -459,7 +461,7 @@ let WQ='',WB=null;
 const wSpare=r=>/^(spare|empty)\b/i.test(String(r[3]||r[2]).trim());
 function wChain(bi){const W=NT.sw,out=[];let b=W.b[bi],g=0;while(b&&b.up&&g++<8){const u=W.b[b.up[0]];out.push('<button data-b="'+b.up[0]+'">'+esc(u.id)+(b.up[1]?' · '+esc(b.up[1]):'')+'</button>');b=u}return out}
 function wDraw(){const W=NT&&NT.sw;if(!$('wl'))return;
-  if(!W){$('wbs').innerHTML='';$('wl').innerHTML='<div class="card"><b>⚡ Кој потрошувач од која собирница</b><p class="hint" style="margin:6px 0 0">Уште не е увезена листата. Долу: 📥 Увези фајл → switchgear.json. Се заклучува со лозинката, како белешките.</p></div>';return}
+  if(!W){$('wbs').innerHTML='';$('wl').innerHTML='<div class="card"><b>⚡ Кој потрошувач од која собирница</b><p class="hint" style="margin:6px 0 0">Уште не е увезена листата. Увези го фајлот switchgear.json. Се заклучува со лозинката, како белешките.</p><button class="btn" id="wimp">📥 Увези фајл</button></div>';return}
   const T=['MV','LV','UPS','230V нормално','24V DC'];const ord=W.b.map((b,i)=>i).sort((a,b)=>T.indexOf(W.b[a].t)-T.indexOf(W.b[b].t));
   $('wbs').innerHTML=ord.map(i=>'<button data-b="'+i+'" aria-pressed="'+(WB===i)+'">'+esc(W.b[i].id)+(/UPS|нормално/.test(W.b[i].id)?'':' <small>'+esc(W.b[i].t)+'</small>')+'</button>').join('');
   const q=WQ.trim().toLowerCase(),qs=q.split(/\s+/).filter(Boolean);$('wbs').hidden=!!q;
@@ -473,9 +475,8 @@ function wDraw(){const W=NT&&NT.sw;if(!$('wl'))return;
     return'<div class="card wr"><b>'+esc(r[3]||r[2])+'</b>'+(r[2]&&r[3]?'<div class="k">'+esc(r[2])+'</div>':'')+
       '<div class="bb"><button class="m" data-b="'+r[0]+'">⚡ '+esc(b.id)+(r[1]?' · поле '+esc(r[1]):'')+'</button></div>'+
       '<small>'+esc(b.t)+' · '+esc(b.loc)+(r[4]?' · '+esc(r[4]):'')+'</small>'+(ch.length?'<div class="wup">← '+ch.join(' ← ')+'</div>':'')+'</div>'}).join('')+(hit.length>80?'<p class="hint">+ уште '+(hit.length-80)+'. Пиши подетално.</p>':'')}
-$('nmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.m==='w';document.querySelectorAll('#nmode button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('wwrap').hidden=!w;$('nwrap').hidden=w;if(w)wDraw()};
 $('wq').oninput=e=>{WQ=e.target.value;wDraw()};
-$('p-n').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b||!$('wwrap').contains(b))return;const i=+b.dataset.b;WB=(WB===i&&b.closest('#wbs'))?null:i;WQ='';$('wq').value='';wDraw();if(WB!=null)$('wwrap').scrollIntoView({block:'start',behavior:'smooth'})});
+$('p-w').addEventListener('click',e=>{if(e.target.closest('#wimp')){$('nfile').click();return}const b=e.target.closest('[data-b]');if(!b)return;const i=+b.dataset.b;WB=(WB===i&&b.closest('#wbs'))?null:i;WQ='';$('wq').value='';wDraw();if(WB!=null)$('wwrap').scrollIntoView({block:'start',behavior:'smooth'})});
 fillSq();autoOpen();
 try{localStorage.setItem('elektrana-sum',JSON.stringify({seen:Object.keys(ST.seen).length,n:Object.keys(P).length}))}catch(e){}
 </script>
