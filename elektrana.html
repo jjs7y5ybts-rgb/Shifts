@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-15 02:00">
+<meta name="appv" content="2026-12-15 02:20">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -564,7 +564,7 @@ function gDraw(){if(!$('gl'))return;const S=(NT&&NT.gt&&NT.gt.s)||[];
   if(ql){const xs=S.filter(x=>(x.t+' '+x.b+' '+x.c).toLowerCase().includes(ql));GN=xs.length;$('ggs').innerHTML='';
     $('gl').innerHTML=xs.length?'<div class="gh">'+xs.length+(xs.length===1?' дел':' дела')+' за „'+esc(q)+'“</div><div class="gix">'+xs.map(x=>gRow(x,1,1)).join('')+'</div>':'<p class="hint" style="margin:14px 4px">Ништо не најдов за „'+esc(q)+'“. Пробај друг збор или кратенка.</p>';return}
   if(!GC){$('ggs').innerHTML='<div class="gtl">'+(np?'<button data-c="📌"><i>📌</i><b>Кај нас</b><small>'+np+' дела со наши промени</small></button>':'')+(nf?'<button data-c="🖼"><i>🖼</i><b>Цртежи</b><small>'+nf+' слики</small></button>':'')+'<a href="obuka.html#gt"><i>🎓</i><b>Испит</b><small>Прашања со оценка</small></a></div>';
-    $('gl').innerHTML='<div class="gh">Содржина</div><div class="gix">'+cs.map(c=>{const [n,t]=gSplit(c);return'<button data-c="'+esc(c)+'"><span class="gn0">'+esc(n)+'</span><span class="gt0">'+esc(t)+'</span><span class="gc0">'+S.filter(x=>x.c===c).length+'</span></button>'}).join('')+'</div>'+(np?'<p class="gnote">📌 значи наше упатство. Каде се разликува од Alstom, важи нашето.</p>':'');return}
+    $('gl').innerHTML='<div class="gh">Содржина</div><div class="gix">'+cs.map(c=>{const [n,t]=gSplit(c);return'<button data-c="'+esc(c)+'"><span class="gn0">'+esc(n)+'</span><span class="gt0">'+esc(t)+'</span><span class="gc0">'+S.filter(x=>x.c===c).length+'</span></button>'}).join('')+'</div>'+(np?'<p class="gnote">📌 значи наше упатство. Каде се разликува од Alstom, важи нашето.</p>':'')+'<button class="btn sec" id="gimp" style="margin-top:18px">📥 Увези ново GT упатство</button>';return}
   $('ggs').innerHTML='<button class="gbk" data-c="">‹ Содржина</button>';
   if(GC==='🖼'){$('gl').innerHTML='<div class="gch"><b>Цртежи</b></div><div class="gfw">'+Object.keys(GF||{}).map(gFig).join('')+'</div>';return}
   if(GC==='📌'){const xs=S.filter(x=>x.b.includes('📌'));GN=xs.length;$('gl').innerHTML='<div class="gch"><b>Кај нас</b></div><p class="gnote" style="margin:-4px 4px 10px">Дела каде важи нашето упатство пред она на Alstom.</p><div class="gix">'+xs.map(x=>gRow(x,0,1)).join('')+'</div>';return}
