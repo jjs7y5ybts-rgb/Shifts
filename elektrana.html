@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 13:30">
+<meta name="appv" content="2026-12-14 14:10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -420,10 +420,11 @@ const ghH=tk=>({Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'}
 async function nRemote(){const tk=ghTok();
   try{if(tk){const r=await fetch(NU,{headers:ghH(tk),cache:'no-store'});if(r.status===404)return{o:null,sha:null};if(!r.ok)return null;const j=await r.json();return{o:await decJ(atob(j.content.replace(/\s/g,''))),sha:j.sha}}
     const r=await fetch('eln.dat',{cache:'no-store'});if(!r.ok)return{o:null};const t=await r.text();return t.trim()?{o:await decJ(t)}:null}catch(e){return null}}
+function nFix(){if(!NT||!NT.n)return false;const n0=NT.n.length;NT.n=NT.n.filter(x=>{const b=String(x.b||'').trim();if(!/^[\[{]/.test(b))return true;try{const j=JSON.parse(b);return !(j&&(j.up||j.sw||j.sys||j.seq||j.notes||Array.isArray(j)))}catch(e){return true}});return NT.n.length<n0}
 async function nLoad(){if(!NK)return;let loc=null;try{const x=localStorage.getItem(NKEY);if(x)loc=await decJ(x)}catch(e){}
-  NT=loc||{u:0,n:[]};nDraw();nSeq();lkUI();nStat(ghTok()?'':'local');
+  NT=loc||{u:0,n:[]};if(nFix())await nSave();nDraw();nSeq();lkUI();nStat(ghTok()?'':'local');
   const R=await nRemote();wDraw();if(!R)return;if(R.sha!==undefined)NSHA=R.sha;
-  if(R.o&&R.o.u>NT.u){NT=R.o;try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();wDraw();uDraw();nSeq();lkUI();nStat('ok')}
+  if(R.o&&R.o.u>NT.u){NT=R.o;const fx=nFix();if(fx)NT.u=Date.now();try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();wDraw();uDraw();nSeq();lkUI();nStat('ok');if(fx)nPushNow()}
   else if(NT.u&&NT.u>((R.o&&R.o.u)||0)&&ghTok())nPushNow();else if(ghTok())nStat('ok')}
 async function nSave(){NT.u=Date.now();try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();clearTimeout(NPT);NPT=setTimeout(()=>nPushNow(),900)}
 async function nPushNow(key,again){const tk=ghTok();if(!tk){nStat('local');return false}
@@ -460,7 +461,7 @@ $('nsv').onclick=()=>{const t=$('nt').value.trim(),g=$('ng').value.trim()||'Оп
 $('ndl').onclick=()=>{if(!NE||!confirm('Да ја избришам белешката?'))return;NT.n=NT.n.filter(x=>x.id!==NE);$('nform').hidden=true;NE=null;nSave()};
 $('nim').onclick=()=>$('nfile').click();
 $('nfile').onchange=async e=>{let add=0;for(const f of e.target.files){const t=await f.text();let arr=null;
-    if(/\.json$/i.test(f.name))try{const j=JSON.parse(t);if(j&&Array.isArray(j.del)){const n0=NT.n.length;NT.n=NT.n.filter(x=>!j.del.includes(x.id));add+=n0-NT.n.length}if(j&&Array.isArray(j.sys)){NT.sys=(NT.sys||[]).filter(u=>!j.sys.some(v=>v.n===u.n));NT.sys.push(...j.sys);add+=j.sys.length}if(j&&j.seq&&typeof j.seq==='object'){NT.seq=Object.assign(NT.seq||{},j.seq);add+=Object.keys(j.seq).length}if(j&&j.sw&&j.sw.b&&j.sw.r){NT.sw=j.sw;add+=j.sw.r.length;WB=null}if(j&&Array.isArray(j.up)){NT.up=j.up.filter(x=>x&&x.t).map(x=>({id:String(x.id||''),t:String(x.t),g:String(x.g||'Општо'),b:String(x.b||'')}));add+=NT.up.length}arr=Array.isArray(j)?j:(j.notes||j.n||(j.seq||j.sys||j.del||j.sw||j.up?[]:null))}catch(x){}
+    if(/\.json$/i.test(f.name)||/^\s*[\[{]/.test(t))try{const j=JSON.parse(t);if(j&&Array.isArray(j.del)){const n0=NT.n.length;NT.n=NT.n.filter(x=>!j.del.includes(x.id));add+=n0-NT.n.length}if(j&&Array.isArray(j.sys)){NT.sys=(NT.sys||[]).filter(u=>!j.sys.some(v=>v.n===u.n));NT.sys.push(...j.sys);add+=j.sys.length}if(j&&j.seq&&typeof j.seq==='object'){NT.seq=Object.assign(NT.seq||{},j.seq);add+=Object.keys(j.seq).length}if(j&&j.sw&&j.sw.b&&j.sw.r){NT.sw=j.sw;add+=j.sw.r.length;WB=null}if(j&&Array.isArray(j.up)){NT.up=j.up.filter(x=>x&&x.t).map(x=>({id:String(x.id||''),t:String(x.t),g:String(x.g||'Општо'),b:String(x.b||'')}));add+=NT.up.length}arr=Array.isArray(j)?j:(j.notes||j.n||(j.seq||j.sys||j.del||j.sw||j.up?[]:null))}catch(x){}
     if(!arr)arr=[{t:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),g:'Општо',b:t.trim()}];
     for(const x of arr){if(!x||!(x.t||x.b))continue;if(NT.n.some(y=>(x.id&&y.id===x.id)||(y.t===x.t&&y.b===x.b)))continue;
       NT.n.push({id:x.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:String(x.t||''),g:String(x.g||'Општо'),b:String(x.b||''),d:x.d||today()});add++}}
