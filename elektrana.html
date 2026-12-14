@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-15 00:30">
+<meta name="appv" content="2026-12-15 01:10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -71,6 +71,11 @@ body.lkd .tabs,body.lkd section,body.lkd h1{display:none!important}
 .gch{display:flex;align-items:baseline;gap:10px;margin:2px 4px 10px}.gch span{font-size:34px;font-weight:800;color:var(--mut);line-height:1}.gch b{font-size:22px;font-weight:800;line-height:1.2}
 .gnote{font-size:13.5px;color:var(--mut);margin:10px 4px 0}
 @media(prefers-reduced-motion:reduce){.gix>details>summary::after{transition:none}}
+.sg{font-size:18px!important;font-weight:800!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important;margin:24px 4px 8px!important}
+.note+.note,.sys+.sys{margin-top:0;border-top-left-radius:0;border-top-right-radius:0}
+.note:has(+.note),.sys:has(+.sys){border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-width:0}
+.note[open],.sys[open]{background:var(--bg)}
+.uic{flex:none;width:28px;font-size:20px;text-align:center}
 #gfz{border:0;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:rgba(0,0,0,.92);color:#fff}#gfz::backdrop{background:rgba(0,0,0,.92)}#gfz div{height:100%;overflow:auto;padding:60px 8px 12px;box-sizing:border-box;text-align:center}#gfz img{display:block;margin:auto;max-width:none;width:100%;background:#fff;border-radius:6px;cursor:zoom-in}#gfz img.big{width:250%;cursor:zoom-out}#gfz p{margin:10px 0 0;text-align:center;font-size:14px}#gfz button{position:fixed;top:10px;right:10px;min-width:44px;min-height:44px;font-size:22px;border-radius:22px;border:0;background:rgba(255,255,255,.2);color:#fff}
 .opg{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin:0 0 10px;padding:12px 14px}.opg>span:first-child{font-size:26px}.opg>span:nth-child(2){flex:1}.opg small{display:block;color:var(--mut);font-size:13px}.opg>span:last-child{font-size:22px;color:var(--mut)}
 body.lkd .wrap{min-height:100svh;display:flex;flex-direction:column}body.lkd .back{align-self:flex-start}
@@ -156,7 +161,7 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
   <a class="card opg" href="obuka.html#up"><span>🎓</span><span><b>Испит од упатствата</b><small>Прашања од овие упатства, со оценка</small></span><span>›</span></a>
   <div id="uwrap">
     <input id="uq" type="search" placeholder="🔎 Барај во упатствата: LPL, vacuum, DH…" aria-label="Барај во упатствата">
-    <div class="chips" id="ugs"></div>
+    <div id="ugs"></div>
     <div id="ul"></div>
   </div>
 </section>
@@ -176,7 +181,7 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 <section id="p-w" hidden>
   <div id="wwrap">
     <input id="wq" type="search" placeholder="🔎 KKS или име: MAJ10, vacuum pump…" aria-label="Барај потрошувач">
-    <div class="chips" id="wbs"></div>
+    <div id="wbs"></div>
     <div id="wl"></div>
   </div>
 </section>
@@ -573,16 +578,18 @@ $('p-g').addEventListener('click',e=>{if(e.target.closest('#gimp')){$('nfile').c
   const b=e.target.closest('#ggs [data-c],#gl .gix>button[data-c]');if(!b)return;GC=b.dataset.c;gDraw();$('p-g').scrollIntoView({block:'start'})});
 /* ---------- упатства за работа (NT.up, шифрирано) ---------- */
 let UQ='',UG='';
+const UIC={'Општо':'📋','Гас, компресор и воздух':'⛽','Работа и извештаи':'📊','Котел и напојна вода':'💧','Електрика и FF':'⚡','Ладење и вакуум':'❄️','Хемија и вода':'🧪','Гасна турбина':'🔥','Топлификација (DH)':'🏠','Парна турбина':'💨'};
 function uDraw(){if(!$('ul'))return;const U=(NT&&NT.up)||[];
-  if(!U.length){$('ugs').innerHTML='';$('ul').innerHTML='<div class="card"><b>📋 Упатства за работа</b><p class="hint" style="margin:6px 0 0">Уште не се увезени. Увези го фајлот upatstva.json. Се заклучуваат со лозинката, како белешките.</p><button class="btn" id="uimp">📥 Увези фајл</button></div>';return}
-  const q=UQ.trim(),ql=q.toLowerCase(),gs=[...new Set(U.map(x=>x.g))];
-  $('ugs').innerHTML=['',...gs].map(g=>'<button data-g="'+esc(g)+'" aria-pressed="'+(UG===g)+'">'+(g?esc(g):'Сите')+' <small>'+(g?U.filter(x=>x.g===g).length:U.length)+'</small></button>').join('');
-  const xs=U.filter(x=>(!UG||x.g===UG)&&(!ql||(x.t+' '+x.b+' '+x.g).toLowerCase().includes(ql)));
-  const by=gs.filter(g=>xs.some(x=>x.g===g));let h='';
-  by.forEach(g=>{if(!UG)h+='<div class="sg">'+esc(g)+'</div>';xs.filter(x=>x.g===g).forEach(x=>{h+='<details class="card note"'+(ql&&xs.length<6?' open':'')+'><summary><b>'+esc(x.t)+'</b></summary><div class="nb">'+nBody(x.b,q)+'</div></details>'})});
-  $('ul').innerHTML=h||'<p class="hint" style="margin:14px 4px">Ништо не најдов за „'+esc(q)+'“.</p>'}
+  if(!U.length){$('ugs').innerHTML='';$('ul').innerHTML='<div class="card"><b>Уште не се увезени</b><p class="hint" style="margin:6px 0 0">Увези го фајлот upatstva.json. Се заклучуваат со лозинката, како белешките.</p><button class="btn" id="uimp">📥 Увези фајл</button></div>';return}
+  const q=UQ.trim(),ql=q.toLowerCase(),gs=[...new Set(U.map(x=>x.g))];if(UG&&!gs.includes(UG))UG='';
+  const row=(x,o,g)=>'<details'+(o?' open':'')+'><summary><span class="gt0">'+esc(x.t)+(g?'<small>'+esc(x.g)+'</small>':'')+'</span></summary><div class="nb">'+nBody(x.b,q)+'</div></details>';
+  if(ql){const xs=U.filter(x=>(x.t+' '+x.b+' '+x.g).toLowerCase().includes(ql));$('ugs').innerHTML='';
+    $('ul').innerHTML=xs.length?'<div class="gh">'+xs.length+(xs.length===1?' упатство':' упатства')+' за „'+esc(q)+'“</div><div class="gix">'+xs.map(x=>row(x,xs.length<6,1)).join('')+'</div>':'<p class="hint" style="margin:14px 4px">Ништо не најдов за „'+esc(q)+'“. Пробај друг збор или кратенка.</p>';return}
+  if(!UG){$('ugs').innerHTML='';$('ul').innerHTML='<div class="gh">Содржина</div><div class="gix">'+gs.map(g=>'<button data-g="'+esc(g)+'"><span class="uic">'+(UIC[g]||'📋')+'</span><span class="gt0">'+esc(g)+'</span><span class="gc0">'+U.filter(x=>x.g===g).length+'</span></button>').join('')+'</div>';return}
+  const xs=U.filter(x=>x.g===UG);$('ugs').innerHTML='<button class="gbk" data-g="">‹ Содржина</button>';
+  $('ul').innerHTML='<div class="gch"><span style="font-size:24px">'+(UIC[UG]||'📋')+'</span><b>'+esc(UG)+'</b></div><div class="gix">'+xs.map(x=>row(x,0,0)).join('')+'</div>'}
 $('uq').oninput=e=>{UQ=e.target.value;uDraw()};
-$('p-u').addEventListener('click',e=>{if(e.target.closest('#uimp')){$('nfile').click();return}const b=e.target.closest('#ugs [data-g]');if(!b)return;UG=UG===b.dataset.g?'':b.dataset.g;uDraw()});
+$('p-u').addEventListener('click',e=>{if(e.target.closest('#uimp')){$('nfile').click();return}const b=e.target.closest('#ugs [data-g],#ul .gix>button[data-g]');if(!b)return;UG=b.dataset.g;uDraw();$('p-u').scrollIntoView({block:'start'})});
 /* ---------- напојување: кој потрошувач од која собирница (во NT.sw, шифрирано) ---------- */
 let WQ='',WB=null;
 function nSeq(){if(!NT||!NT.seq)return;for(const k in NT.seq){const q=NT.seq[k];if(q&&q.n&&Array.isArray(q.s)&&q.s.length>1)SEQ['u_'+k]={n:q.n,s:q.s}}fillSq()}
@@ -593,10 +600,12 @@ function wDraw(){const W=NT&&NT.sw;if(!$('wl'))return;
   const T=['MV','LV','UPS','230V нормално','24V DC'];const ord=W.b.map((b,i)=>i).sort((a,b)=>T.indexOf(W.b[a].t)-T.indexOf(W.b[b].t));
   $('wbs').innerHTML=ord.map(i=>'<button data-b="'+i+'" aria-pressed="'+(WB===i)+'">'+esc(W.b[i].id)+(/UPS|нормално/.test(W.b[i].id)?'':' <small>'+esc(W.b[i].t)+'</small>')+'</button>').join('');
   const q=WQ.trim().toLowerCase(),qs=q.split(/\s+/).filter(Boolean);$('wbs').hidden=!!q;
-  if(WB!=null&&!q){const b=W.b[WB],rs=W.r.filter(r=>r[0]===WB),ch=wChain(WB);
+  if(WB!=null&&!q){$('wbs').innerHTML='<button class="gbk" data-wb="1">‹ Сите собирници</button>';const b=W.b[WB],rs=W.r.filter(r=>r[0]===WB),ch=wChain(WB);
     $('wl').innerHTML='<div class="card wr"><b style="font-size:18px">⚡ '+esc(b.id)+'</b> <small>'+esc(b.t)+' · '+esc(b.loc)+'</small>'+(ch.length?'<div class="wup">Се напојува од: '+ch.join(' ← ')+'</div>':'')+'</div>'+
       '<div class="card">'+rs.map(r=>'<div class="wf'+(wSpare(r)?' wsp':'')+'"><span class="f">'+esc(r[1]||'·')+'</span><span>'+esc(r[3]||r[2])+(r[2]&&r[3]?'<br><span class="k" style="font-size:12px">'+esc(r[2])+'</span>':'')+(r[4]?' <small style="color:var(--mut)">'+esc(r[4])+'</small>':'')+'</span></div>').join('')+'</div>';return}
-  if(!q){$('wl').innerHTML='<p class="hint" style="margin:12px 4px">Пиши KKS или име (на пр. <b>MAJ10</b>, <b>lube oil</b>, <b>pump 2</b>) или допри собирница горе. Вкупно '+W.r.length+' полиња во '+W.b.length+' собирници.</p>';return}
+  if(!q){$('wbs').innerHTML='';const TN={MV:'Среден напон',LV:'Низок напон',UPS:'UPS','230V нормално':'230 V нормално','24V DC':'24 V DC'};
+    $('wl').innerHTML='<p class="hint" style="margin:12px 4px 0">Пиши KKS или име (на пр. <b>MAJ10</b>, <b>lube oil</b>) или избери собирница. Вкупно '+W.r.length+' полиња во '+W.b.length+' собирници.</p>'+
+      [...new Set(ord.map(i=>W.b[i].t))].map(t=>'<div class="gh">'+esc(TN[t]||t)+'</div><div class="gix">'+ord.filter(i=>W.b[i].t===t).map(i=>'<button data-b="'+i+'"><span class="gt0">'+esc(W.b[i].id)+(W.b[i].loc?'<small>'+esc(W.b[i].loc)+'</small>':'')+'</span><span class="gc0">'+W.r.filter(r=>r[0]===i).length+'</span></button>').join('')+'</div>').join('');return}
   const nz=x=>x.toLowerCase().replace(/\s+/g,'');
   const hit=W.r.filter(r=>!wSpare(r)&&qs.every(t=>(r[3]+' '+r[2]+' '+W.b[r[0]].id).toLowerCase().includes(t)||nz(r[2]).includes(nz(t))));
   $('wl').innerHTML=(hit.length?'':'<p class="hint" style="margin:12px 4px">Ништо не најдов за „'+esc(WQ)+'“.</p>')+hit.slice(0,80).map(r=>{const b=W.b[r[0]],ch=wChain(r[0]);
@@ -604,7 +613,7 @@ function wDraw(){const W=NT&&NT.sw;if(!$('wl'))return;
       '<div class="bb"><button class="m" data-b="'+r[0]+'">⚡ '+esc(b.id)+(r[1]?' · поле '+esc(r[1]):'')+'</button></div>'+
       '<small>'+esc(b.t)+' · '+esc(b.loc)+(r[4]?' · '+esc(r[4]):'')+'</small>'+(ch.length?'<div class="wup">← '+ch.join(' ← ')+'</div>':'')+'</div>'}).join('')+(hit.length>80?'<p class="hint">+ уште '+(hit.length-80)+'. Пиши подетално.</p>':'')}
 $('wq').oninput=e=>{WQ=e.target.value;wDraw()};
-$('p-w').addEventListener('click',e=>{if(e.target.closest('#wimp')){$('nfile').click();return}const b=e.target.closest('[data-b]');if(!b)return;const i=+b.dataset.b;WB=(WB===i&&b.closest('#wbs'))?null:i;WQ='';$('wq').value='';wDraw();if(WB!=null)$('wwrap').scrollIntoView({block:'start',behavior:'smooth'})});
+$('p-w').addEventListener('click',e=>{if(e.target.closest('#wimp')){$('nfile').click();return}if(e.target.closest('[data-wb]')){WB=null;wDraw();return}const b=e.target.closest('[data-b]');if(!b)return;const i=+b.dataset.b;WB=i;WQ='';$('wq').value='';wDraw();if(WB!=null)$('wwrap').scrollIntoView({block:'start',behavior:'smooth'})});
 fillSq();autoOpen();
 try{localStorage.setItem('elektrana-sum',JSON.stringify({seen:Object.keys(ST.seen).length,n:Object.keys(P).length}))}catch(e){}
 </script>
