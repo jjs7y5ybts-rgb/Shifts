@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 16:20">
+<meta name="appv" content="2026-12-14 17:10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -31,13 +31,13 @@
 .steps{display:grid;gap:8px;margin-top:10px}
 .stp{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:8px 12px;cursor:pointer}
 .stp .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-weight:800;color:var(--ac)}
-.stp.ok{border-color:#2f9e44;background:color-mix(in srgb,#2f9e44 14%,var(--card))}.stp.ok .n{background:#2f9e44;color:#fff}
+.stp.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}.stp.ok .n{background:var(--ok);color:var(--bg)}
 .stp.bad{animation:sh .35s}.stp:disabled{cursor:default}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .opt{display:block;width:100%;text-align:left;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:10px 14px;margin-top:8px;cursor:pointer}
-.opt.ok{border-color:#2f9e44;background:color-mix(in srgb,#2f9e44 16%,var(--card))}.opt.no{border-color:#e03131;background:color-mix(in srgb,#e03131 14%,var(--card))}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}.opt.no{border-color:var(--no);background:color-mix(in srgb,var(--no) 14%,var(--card))}
 .sc{font-size:13px;color:var(--mut)}
-.kn{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#2f9e44 12%,var(--card));border:1px solid color-mix(in srgb,#2f9e44 40%,var(--line))}.kn .lb{color:#2f9e44;margin-top:0}
+.kn{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ok) 12%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 40%,var(--line))}.kn .lb{color:var(--ok);margin-top:0}
 .sys{margin-top:8px}.sys summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px}.sys ul{margin:6px 0 0;padding-left:18px}.sys li{margin:4px 0}
 select.sq{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;padding:0 10px;margin-top:10px}
 .seg2{display:flex;gap:6px;margin-top:10px}.seg2 button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.seg2 button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:700}
@@ -70,6 +70,19 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 .ssh{margin:14px 0 0;font-weight:800;font-size:13px;letter-spacing:.03em;text-transform:uppercase;color:var(--ac)}
 .sys{margin-top:8px}.sys ul{margin:8px 0 2px}.sys li{margin:7px 0;line-height:1.45}
 .alm{display:flex;gap:10px;align-items:flex-start}.alm .ic{flex:none;font-size:22px}
+/* ---- дизајн: единствени правила ---- */
+.chips{flex-wrap:nowrap;margin-top:0;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}
+.sys>summary,.note>summary,.sup>summary,.gen>summary{position:relative;padding-right:30px;list-style:none}
+.sys>summary::-webkit-details-marker,.sup>summary::-webkit-details-marker,.gen>summary::-webkit-details-marker{display:none}
+.sys>summary::after,.note>summary::after,.sup>summary::after,.gen>summary::after{content:"";position:absolute;right:8px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}
+.sys[open]>summary::after,.note[open]>summary::after,.sup[open]>summary::after,.gen[open]>summary::after{transform:rotate(-135deg);margin-top:-2px}
+.sys>summary,.note>summary{min-height:48px;font-size:16px}
+.sys,.note{margin-top:8px;padding-top:4px;padding-bottom:4px}.sys[open],.note[open]{padding-bottom:14px}
+.smb{display:flex;align-items:center;gap:6px;margin-top:12px}
+.smore{margin-top:4px;padding-top:2px;border-top:1px dashed var(--line)}
+.sup>summary{font-size:15px}
+.sg{margin:22px 4px 4px}
+@media(prefers-reduced-motion:reduce){.sys>summary::after,.note>summary::after,.sup>summary::after,.gen>summary::after{transition:none}}
 </style>
 </head>
 <body class="lkd">
