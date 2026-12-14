@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 23:30">
+<meta name="appv" content="2026-12-15 02:00">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Обука</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -112,7 +112,7 @@ function cloze(txt,tp,src){const m=txt.match(NRE);if(!m||txt.length>320)return n
   const v=+m[1].replace(',','.'),dec=(m[1].split(',')[1]||'').length;if(!v)return null;
   const f=fakes(v,dec,m[3]==='%');if(f.length<3)return null;const u=m[3];
   return{tp,src,q:txt.replace(m[0],'____'+m[2]+u),a:m[1]+m[2]+u,w:f.map(x=>x+m[2]+u),e:txt,k:'c'}}
-function build(D,U,G){const C=upBuild(U||[]).concat(upBuild((G||[]).map(x=>({t:x.t,g:x.c,b:x.b})),GTT,'GT: '));
+function build(D,U,G,GQ){const GT=new Map((G||[]).map(x=>[x.id,x.t]));const C=upBuild(U||[]).concat(GQ&&GQ.length?GQ.map(x=>({tp:GTT,src:'GT: '+(GT.get(x.s)||'упатство'),q:x.q,a:x.a,w:x.w,e:x.e,k:'g'})):upBuild((G||[]).map(x=>({t:x.t,g:x.c,b:x.b})),GTT,'GT: '));
   (D.NUM||[]).forEach(([q,a,w])=>C.push({tp:topic(q+' '+a),src:'Бројки',q,a,w,k:'n'}));
   (D.AL2||[]).forEach(x=>C.push({tp:topic(x.q+' '+x.o[x.a]),src:'Аларм',q:(x.ic?x.ic+' ':'')+x.q,a:x.o[x.a],w:x.o.filter((_,i)=>i!==x.a),e:x.e,k:'a'}));
   const SQ=D.SEQ||{};const stp={gt:7,st:5,sd:7,ms:8};
@@ -247,9 +247,9 @@ async function boot(){let k;try{k=localStorage.getItem('elektrana-k')}catch(e){}
   let src,key;try{const d=await fetch('el.dat',{cache:'no-store'}).then(r=>r.json());key=await crypto.subtle.importKey('raw',u8(k),'AES-GCM',false,['decrypt']);
     src=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c)))}
   catch(e){return gate(navigator.onLine===false?'Нема интернет. Пробај пак.':'Лозинката е сменета. Отвори Електрана и внеси ја повторно.')}
-  let U=[],G=[];try{let s=localStorage.getItem('elektrana-n');if(!s){const r=await fetch('eln.dat',{cache:'no-store'});if(r.ok)s=(await r.text()).trim()}
-    if(s){const d=JSON.parse(s);const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c))));U=o.up||[];G=(o.gt&&o.gt.s)||[]}}catch(e){}
-  try{CARDS=build(new Function('STEPS','P',src+'\n;return{T,SYS,SEQ,AL2,NUM}')([],{}),U,G)}catch(e){return gate('Податоците не можат да се прочитаат.')}
+  let U=[],G=[],GQ=[];try{let s=localStorage.getItem('elektrana-n');if(!s){const r=await fetch('eln.dat',{cache:'no-store'});if(r.ok)s=(await r.text()).trim()}
+    if(s){const d=JSON.parse(s);const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c))));U=o.up||[];G=(o.gt&&o.gt.s)||[];GQ=(o.gt&&o.gt.q)||[]}}catch(e){}
+  try{CARDS=build(new Function('STEPS','P',src+'\n;return{T,SYS,SEQ,AL2,NUM}')([],{}),U,G,GQ)}catch(e){return gate('Податоците не можат да се прочитаат.')}
   home();if(location.hash==='#up'&&CARDS.some(c=>c.tp===UPT)){history.replaceState(null,'',location.pathname);begin(UPT,UPN)}
   else if(location.hash==='#gt'&&CARDS.some(c=>c.tp===GTT)){history.replaceState(null,'',location.pathname);begin(GTT,GTN)}}
 boot();
