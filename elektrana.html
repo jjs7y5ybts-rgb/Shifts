@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 09:10">
+<meta name="appv" content="2026-12-14 10:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -55,6 +55,12 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;min-height:36px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:0 12px;cursor:pointer;white-space:nowrap}
 .chips button small{color:var(--mut);margin-left:2px}.chips button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}.chips button[aria-pressed=true] small{color:#fff;opacity:.8}
+.wr{margin-top:8px;padding:12px 14px}.wr b{font-weight:700}.wr .k{font:600 13px ui-monospace,Menlo,monospace;color:var(--mut);word-break:break-all}
+.wr .bb{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.wr .bb button,.wup button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;font:600 13px inherit;font-family:inherit;padding:5px 10px;cursor:pointer;min-height:32px}
+.wr .bb button.m{background:color-mix(in srgb,var(--ac) 18%,var(--bg));border-color:color-mix(in srgb,var(--ac) 50%,var(--line))}
+.wr small{display:block;color:var(--mut);font-size:12.5px;margin-top:4px}.wsp{opacity:.45}
+.wf{display:grid;grid-template-columns:52px 1fr;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.35}.wf:first-child{border-top:0}.wf .f{color:var(--mut);font-variant-numeric:tabular-nums;font-size:13px}
+.wup{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:8px;font-size:13px;color:var(--mut)}
 .note{margin-top:8px}.note summary{cursor:pointer;min-height:40px;display:flex;flex-direction:column;justify-content:center;list-style:none}.note summary::-webkit-details-marker{display:none}
 .note summary b{font-weight:700}.note summary small{color:var(--mut);font-size:12.5px}
 .nb{margin-top:6px;line-height:1.5}.nb p{margin:8px 0}.nb ul{margin:6px 0;padding-left:18px}.nb li{margin:5px 0}.nb b{font-weight:700;white-space:nowrap}.nb mark{background:color-mix(in srgb,var(--ac) 30%,transparent);color:inherit;border-radius:3px}
@@ -103,6 +109,13 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 </section>
 
 <section id="p-n" hidden>
+  <div class="seg2" id="nmode" style="margin:0 0 12px"><button aria-pressed="true" data-m="n">📝 Белешки</button><button aria-pressed="false" data-m="w">⚡ Напојување</button></div>
+  <div id="wwrap" hidden>
+    <input id="wq" type="search" placeholder="🔎 KKS или име: MAJ10, vacuum pump…" aria-label="Барај потрошувач">
+    <div class="chips" id="wbs"></div>
+    <div id="wl"></div>
+  </div>
+  <div id="nwrap">
   <div class="nbar"><input id="nq" type="search" placeholder="🔎 Барај во белешките" aria-label="Барај во белешките"><button class="btn sm" id="nadd">+ Нова</button></div>
   <div class="chips" id="ntg"></div>
   <div class="card" id="nform" hidden>
@@ -114,6 +127,7 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
     <button class="btn sec" id="ndl" hidden style="color:var(--no)">🗑 Избриши</button>
   </div>
   <div id="nl"></div>
+  </div>
   <div class="card" style="margin-top:18px"><b>Мои белешки</b><p class="hint" id="nst" style="margin:4px 0 0"></p>
     <div class="g2"><button class="btn sec" id="nim">📥 Увези фајл</button><button class="btn sec" id="nex">📤 Извези</button></div>
     <input type="file" id="nfile" accept=".json,.txt,text/plain,application/json" multiple hidden></div>
@@ -361,7 +375,7 @@ $('qo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;if(b.id==='qn'
 
 /* ---------- табови ---------- */
 function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['m','s','a','q','y','n'].forEach(k=>$('p-'+k).hidden=k!==t);stopTour();
-  if(t==='s'&&!SO)sInit();if(t==='a'&&!AO)aInit();if(t==='q')qNew();if(t==='y')lkUI();if(t==='n')nDraw()}
+  if(t==='s'&&!SO)sInit();if(t==='a'&&!AO)aInit();if(t==='q')qNew();if(t==='y')lkUI();if(t==='n'){nDraw();wDraw()}}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)tab(b.dataset.t)};
 $('lgo').onclick=async()=>{const pw=$('lpw').value;if(!pw)return;$('lmsg').innerHTML='<p class="hint">Проверувам…</p>';
   try{const d=await getDat();const key=await dkey(pw,u8(d.s),d.it);const src=await openWith(key);
@@ -396,8 +410,8 @@ async function nRemote(){const tk=ghTok();
     const r=await fetch('eln.dat',{cache:'no-store'});if(!r.ok)return{o:null};const t=await r.text();return t.trim()?{o:await decJ(t)}:null}catch(e){return null}}
 async function nLoad(){if(!NK)return;let loc=null;try{const x=localStorage.getItem(NKEY);if(x)loc=await decJ(x)}catch(e){}
   NT=loc||{u:0,n:[]};nDraw();nStat(ghTok()?'':'local');
-  const R=await nRemote();if(!R)return;if(R.sha!==undefined)NSHA=R.sha;
-  if(R.o&&R.o.u>NT.u){NT=R.o;try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();nStat('ok')}
+  const R=await nRemote();wDraw();if(!R)return;if(R.sha!==undefined)NSHA=R.sha;
+  if(R.o&&R.o.u>NT.u){NT=R.o;try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();wDraw();nStat('ok')}
   else if(NT.u&&NT.u>((R.o&&R.o.u)||0)&&ghTok())nPushNow();else if(ghTok())nStat('ok')}
 async function nSave(){NT.u=Date.now();try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();clearTimeout(NPT);NPT=setTimeout(()=>nPushNow(),900)}
 async function nPushNow(key,again){const tk=ghTok();if(!tk){nStat('local');return false}
@@ -406,7 +420,7 @@ async function nPushNow(key,again){const tk=ghTok();if(!tk){nStat('local');retur
     if((r.status===409||r.status===422)&&!again){NSHA=undefined;return nPushNow(key,1)}
     if(!r.ok)throw r.status;NSHA=(await r.json()).content.sha;nStat('ok');return true}catch(e){nStat('err');return false}}
 function nStat(s){if(s!=null)NSTAT=s;const n=NT?NT.n.length:0;
-  $('nst').textContent=n+(n===1?' белешка':' белешки')+', шифрирани со лозинката на Електрана. '+(!n?'':NSTAT==='ok'?'☁️ Зачувани и на GitHub, ги гледаш на секој телефон.':NSTAT==='err'?'⚠️ Не се зачуваа на GitHub. Ќе пробам пак при следната промена.':NSTAT==='local'?'📱 Само на овој телефон. За да се чуваат и на GitHub, поврзи се со GitHub во „Ловец“.':'')}
+  const wn=NT&&NT.sw?NT.sw.r.length:0;$('nst').textContent=n+(n===1?' белешка':' белешки')+(wn?' и '+wn+' полиња за напојување':'')+', шифрирани со лозинката на Електрана. '+(!n&&!wn?'':NSTAT==='ok'?'☁️ Зачувани и на GitHub, ги гледаш на секој телефон.':NSTAT==='err'?'⚠️ Не се зачуваа на GitHub. Ќе пробам пак при следната промена.':NSTAT==='local'?'📱 Само на овој телефон. За да се чуваат и на GitHub, поврзи се со GitHub во „Ловец“.':'')}
 const nhl=x=>esc(x).replace(/(?<![A-Za-zА-Яа-яЀ-ӿ\d])(−?\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?\s?(?:%|bar|°C|MW|MVA|kV|mbar|mm|m³\/h|m³|t\/h|kg\/h|µS\/cm|мин|ч|s|V|A|mA|вртежи\/мин)(?![A-Za-zА-Яа-яЀ-ӿ]))/g,'<b>$1</b>');
 function nBody(b,q){let h='',ul=0;const mk=t=>{let x=nhl(t);if(q){const e=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');x=x.replace(new RegExp('('+e+')(?![^<]*>)','gi'),'<mark>$1</mark>')}return x};
   for(const l0 of String(b).split('\n')){const l=l0.trim();if(!l){if(ul){h+='</ul>';ul=0}continue}
@@ -434,12 +448,34 @@ $('nsv').onclick=()=>{const t=$('nt').value.trim(),g=$('ng').value.trim()||'Оп
 $('ndl').onclick=()=>{if(!NE||!confirm('Да ја избришам белешката?'))return;NT.n=NT.n.filter(x=>x.id!==NE);$('nform').hidden=true;NE=null;nSave()};
 $('nim').onclick=()=>$('nfile').click();
 $('nfile').onchange=async e=>{let add=0;for(const f of e.target.files){const t=await f.text();let arr=null;
-    if(/\.json$/i.test(f.name))try{const j=JSON.parse(t);arr=Array.isArray(j)?j:(j.notes||j.n||null)}catch(x){}
+    if(/\.json$/i.test(f.name))try{const j=JSON.parse(t);if(j&&j.sw&&j.sw.b&&j.sw.r){NT.sw=j.sw;add+=j.sw.r.length;WB=null;continue}arr=Array.isArray(j)?j:(j.notes||j.n||null)}catch(x){}
     if(!arr)arr=[{t:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),g:'Општо',b:t.trim()}];
     for(const x of arr){if(!x||!(x.t||x.b))continue;if(NT.n.some(y=>(x.id&&y.id===x.id)||(y.t===x.t&&y.b===x.b)))continue;
       NT.n.push({id:x.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:String(x.t||''),g:String(x.g||'Општо'),b:String(x.b||''),d:x.d||today()});add++}}
-  e.target.value='';if(add)await nSave();alert(add?'✅ Додадени '+add+(add===1?' белешка.':' белешки.'):'Нема ништо ново за додавање.')};
+  e.target.value='';if(add)await nSave();wDraw();alert(add?'✅ Додадено: '+add+'.':'Нема ништо ново за додавање.')};
 $('nex').onclick=()=>{if(!NT||!NT.n.length)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,notes:NT.n},null,1)],{type:'application/json'}));a.download='beleshki-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+/* ---------- напојување: кој потрошувач од која собирница (во NT.sw, шифрирано) ---------- */
+let WQ='',WB=null;
+const wSpare=r=>/^(spare|empty)\b/i.test(String(r[3]||r[2]).trim());
+function wChain(bi){const W=NT.sw,out=[];let b=W.b[bi],g=0;while(b&&b.up&&g++<8){const u=W.b[b.up[0]];out.push('<button data-b="'+b.up[0]+'">'+esc(u.id)+(b.up[1]?' · '+esc(b.up[1]):'')+'</button>');b=u}return out}
+function wDraw(){const W=NT&&NT.sw;if(!$('wl'))return;
+  if(!W){$('wbs').innerHTML='';$('wl').innerHTML='<div class="card"><b>⚡ Кој потрошувач од која собирница</b><p class="hint" style="margin:6px 0 0">Уште не е увезена листата. Долу: 📥 Увези фајл → switchgear.json. Се заклучува со лозинката, како белешките.</p></div>';return}
+  const T=['MV','LV','UPS','24V DC'];const ord=W.b.map((b,i)=>i).sort((a,b)=>T.indexOf(W.b[a].t)-T.indexOf(W.b[b].t));
+  $('wbs').innerHTML=ord.map(i=>'<button data-b="'+i+'" aria-pressed="'+(WB===i)+'">'+esc(W.b[i].id)+' <small>'+esc(W.b[i].t)+'</small></button>').join('');
+  const q=WQ.trim().toLowerCase(),qs=q.split(/\s+/).filter(Boolean);$('wbs').hidden=!!q;
+  if(WB!=null&&!q){const b=W.b[WB],rs=W.r.filter(r=>r[0]===WB),ch=wChain(WB);
+    $('wl').innerHTML='<div class="card wr"><b style="font-size:18px">⚡ '+esc(b.id)+'</b> <small>'+esc(b.t)+' · '+esc(b.loc)+'</small>'+(ch.length?'<div class="wup">Се напојува од: '+ch.join(' ← ')+'</div>':'')+'</div>'+
+      '<div class="card">'+rs.map(r=>'<div class="wf'+(wSpare(r)?' wsp':'')+'"><span class="f">'+esc(r[1]||'·')+'</span><span>'+esc(r[3]||r[2])+(r[2]&&r[3]?'<br><span class="k" style="font-size:12px">'+esc(r[2])+'</span>':'')+(r[4]?' <small style="color:var(--mut)">'+esc(r[4])+'</small>':'')+'</span></div>').join('')+'</div>';return}
+  if(!q){$('wl').innerHTML='<p class="hint" style="margin:12px 4px">Пиши KKS или име (на пр. <b>MAJ10</b>, <b>lube oil</b>, <b>pump 2</b>) или допри собирница горе. Вкупно '+W.r.length+' полиња во '+W.b.length+' собирници.</p>';return}
+  const nz=x=>x.toLowerCase().replace(/\s+/g,'');
+  const hit=W.r.filter(r=>!wSpare(r)&&qs.every(t=>(r[3]+' '+r[2]+' '+W.b[r[0]].id).toLowerCase().includes(t)||nz(r[2]).includes(nz(t))));
+  $('wl').innerHTML=(hit.length?'':'<p class="hint" style="margin:12px 4px">Ништо не најдов за „'+esc(WQ)+'“.</p>')+hit.slice(0,80).map(r=>{const b=W.b[r[0]],ch=wChain(r[0]);
+    return'<div class="card wr"><b>'+esc(r[3]||r[2])+'</b>'+(r[2]&&r[3]?'<div class="k">'+esc(r[2])+'</div>':'')+
+      '<div class="bb"><button class="m" data-b="'+r[0]+'">⚡ '+esc(b.id)+(r[1]?' · поле '+esc(r[1]):'')+'</button></div>'+
+      '<small>'+esc(b.t)+' · '+esc(b.loc)+(r[4]?' · '+esc(r[4]):'')+'</small>'+(ch.length?'<div class="wup">← '+ch.join(' ← ')+'</div>':'')+'</div>'}).join('')+(hit.length>80?'<p class="hint">+ уште '+(hit.length-80)+'. Пиши подетално.</p>':'')}
+$('nmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=b.dataset.m==='w';document.querySelectorAll('#nmode button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('wwrap').hidden=!w;$('nwrap').hidden=w;if(w)wDraw()};
+$('wq').oninput=e=>{WQ=e.target.value;wDraw()};
+$('p-n').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b||!$('wwrap').contains(b))return;const i=+b.dataset.b;WB=(WB===i&&b.closest('#wbs'))?null:i;WQ='';$('wq').value='';wDraw();if(WB!=null)$('wwrap').scrollIntoView({block:'start',behavior:'smooth'})});
 fillSq();autoOpen();
 try{localStorage.setItem('elektrana-sum',JSON.stringify({seen:Object.keys(ST.seen).length,n:Object.keys(P).length}))}catch(e){}
 </script>
