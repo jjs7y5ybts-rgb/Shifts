@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 11:00">
+<meta name="appv" content="2026-12-14 11:20">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -66,6 +66,7 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 .nb{margin-top:6px;line-height:1.5}.nb p{margin:8px 0}.nb ul{margin:6px 0;padding-left:18px}.nb li{margin:5px 0}.nb b{font-weight:700;white-space:nowrap}.nb mark{background:color-mix(in srgb,var(--ac) 30%,transparent);color:inherit;border-radius:3px}
 .na{display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:var(--mut);font-size:12.5px}
 .sg{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:18px 4px 6px}
+.ssh{margin:14px 0 0;font-weight:800;font-size:13px;letter-spacing:.03em;text-transform:uppercase;color:var(--ac)}
 .sys{margin-top:8px}.sys ul{margin:8px 0 2px}.sys li{margin:7px 0;line-height:1.45}
 .alm{display:flex;gap:10px;align-items:flex-start}.alm .ic{flex:none;font-size:22px}
 </style>
@@ -316,9 +317,10 @@ function applyPlant(src){if(PL)return;PL=src;const D=new Function('STEPS',src+'\
 try{const O=JSON.parse(localStorage.getItem('obuka-v1'));const t=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);if(O&&O.st&&(O.last==t||O.last==t-1))document.getElementById('obs').textContent=(O.last==t?'✅ Денес готово':'Денес уште не')+' · 🔥 '+O.st+(O.st===1?' ден':' дена')+' по ред'}catch(e){}
 function lkUI(){const on=!!PL;document.body.classList.toggle('lkd',!on);$('lk').hidden=on;$('uk').hidden=!on;if(!on){$('sys').innerHTML='';return}
   const G=[['Старт, заштити и запирање',/Мастер|Заштити|запирање|Парна турбина/],['Гасна турбина: гас, воздух, масла',/ГМС|гас|Компримиран|Масла/],['Вода и котел',/Сирова|Деми|Хемиска|Кондензатор|Рециркулација|Котел/],['Ладење',/ладна вода|ладење/],['Електрика и помошни',/Возбуда|Помошен/]];
-  const used=new Set(),out=[];G.forEach(([g,re])=>{const xs=SYS.filter(x=>!used.has(x)&&re.test(x.n));xs.forEach(x=>used.add(x));if(xs.length)out.push([g,xs])});
-  const rest=SYS.filter(x=>!used.has(x));if(rest.length)out.push(['Друго',rest]);
-  $('sys').innerHTML=out.map(([g,xs])=>'<div class="sg">'+esc(g)+'</div>'+xs.map(x=>'<details class="card sys"><summary><span>'+x.ic+'</span>'+esc(x.n)+'</summary>'+li(x.b)+'</details>').join('')).join('')}
+  const US=(typeof NT!=='undefined'&&NT&&NT.sys)||[],AL=SYS.concat(US.filter(u=>u.ic&&!SYS.some(x=>x.n===u.n)).map(u=>({ic:u.ic,n:u.n,b:[]})));
+  const used=new Set(),out=[];G.forEach(([g,re])=>{const xs=AL.filter(x=>!used.has(x)&&re.test(x.n));xs.forEach(x=>used.add(x));if(xs.length)out.push([g,xs])});
+  const rest=AL.filter(x=>!used.has(x));if(rest.length)out.push(['Друго',rest]);
+  $('sys').innerHTML=out.map(([g,xs])=>'<div class="sg">'+esc(g)+'</div>'+xs.map(x=>'<details class="card sys"><summary><span>'+x.ic+'</span>'+esc(x.n)+'</summary>'+(x.b.length?li(x.b):'')+US.filter(u=>u.n===x.n).map(u=>(u.add||[]).map(a=>'<div class="ssh">'+esc(a.h)+'</div><ul>'+a.b.map(y=>'<li>'+nhl(y)+'</li>').join('')+'</ul>').join('')).join('')+'</details>').join('')).join('')}
 async function autoOpen(){let k;try{k=localStorage.getItem(KK)}catch(e){}
   if(k)try{const key=await crypto.subtle.importKey('raw',u8(k),'AES-GCM',true,['encrypt','decrypt']);NK=key;applyPlant(await openWith(key));return}catch(e){if(!DAT){$('lk').hidden=false;$('lmsg').innerHTML='<div class="alert warn">Нема интернет. Пробај пак.</div>';return}try{localStorage.removeItem(KK)}catch(x){}}
   $('lk').hidden=false;setTimeout(()=>$('lpw').focus(),100)}const SEQ={t:{n:'Типичен ладен старт',s:STEPS}};
@@ -411,9 +413,9 @@ async function nRemote(){const tk=ghTok();
   try{if(tk){const r=await fetch(NU,{headers:ghH(tk),cache:'no-store'});if(r.status===404)return{o:null,sha:null};if(!r.ok)return null;const j=await r.json();return{o:await decJ(atob(j.content.replace(/\s/g,''))),sha:j.sha}}
     const r=await fetch('eln.dat',{cache:'no-store'});if(!r.ok)return{o:null};const t=await r.text();return t.trim()?{o:await decJ(t)}:null}catch(e){return null}}
 async function nLoad(){if(!NK)return;let loc=null;try{const x=localStorage.getItem(NKEY);if(x)loc=await decJ(x)}catch(e){}
-  NT=loc||{u:0,n:[]};nDraw();nSeq();nStat(ghTok()?'':'local');
+  NT=loc||{u:0,n:[]};nDraw();nSeq();lkUI();nStat(ghTok()?'':'local');
   const R=await nRemote();wDraw();if(!R)return;if(R.sha!==undefined)NSHA=R.sha;
-  if(R.o&&R.o.u>NT.u){NT=R.o;try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();wDraw();nSeq();nStat('ok')}
+  if(R.o&&R.o.u>NT.u){NT=R.o;try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();wDraw();nSeq();lkUI();nStat('ok')}
   else if(NT.u&&NT.u>((R.o&&R.o.u)||0)&&ghTok())nPushNow();else if(ghTok())nStat('ok')}
 async function nSave(){NT.u=Date.now();try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();clearTimeout(NPT);NPT=setTimeout(()=>nPushNow(),900)}
 async function nPushNow(key,again){const tk=ghTok();if(!tk){nStat('local');return false}
@@ -450,11 +452,11 @@ $('nsv').onclick=()=>{const t=$('nt').value.trim(),g=$('ng').value.trim()||'Оп
 $('ndl').onclick=()=>{if(!NE||!confirm('Да ја избришам белешката?'))return;NT.n=NT.n.filter(x=>x.id!==NE);$('nform').hidden=true;NE=null;nSave()};
 $('nim').onclick=()=>$('nfile').click();
 $('nfile').onchange=async e=>{let add=0;for(const f of e.target.files){const t=await f.text();let arr=null;
-    if(/\.json$/i.test(f.name))try{const j=JSON.parse(t);if(j&&j.seq&&typeof j.seq==='object'){NT.seq=Object.assign(NT.seq||{},j.seq);add+=Object.keys(j.seq).length}if(j&&j.sw&&j.sw.b&&j.sw.r){NT.sw=j.sw;add+=j.sw.r.length;WB=null;continue}arr=Array.isArray(j)?j:(j.notes||j.n||(j.seq?[]:null))}catch(x){}
+    if(/\.json$/i.test(f.name))try{const j=JSON.parse(t);if(j&&Array.isArray(j.del)){const n0=NT.n.length;NT.n=NT.n.filter(x=>!j.del.includes(x.id));add+=n0-NT.n.length}if(j&&Array.isArray(j.sys)){NT.sys=(NT.sys||[]).filter(u=>!j.sys.some(v=>v.n===u.n));NT.sys.push(...j.sys);add+=j.sys.length}if(j&&j.seq&&typeof j.seq==='object'){NT.seq=Object.assign(NT.seq||{},j.seq);add+=Object.keys(j.seq).length}if(j&&j.sw&&j.sw.b&&j.sw.r){NT.sw=j.sw;add+=j.sw.r.length;WB=null;continue}arr=Array.isArray(j)?j:(j.notes||j.n||(j.seq||j.sys||j.del?[]:null))}catch(x){}
     if(!arr)arr=[{t:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),g:'Општо',b:t.trim()}];
     for(const x of arr){if(!x||!(x.t||x.b))continue;if(NT.n.some(y=>(x.id&&y.id===x.id)||(y.t===x.t&&y.b===x.b)))continue;
       NT.n.push({id:x.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:String(x.t||''),g:String(x.g||'Општо'),b:String(x.b||''),d:x.d||today()});add++}}
-  e.target.value='';if(add)await nSave();wDraw();nSeq();alert(add?'✅ Додадено: '+add+'.':'Нема ништо ново за додавање.')};
+  e.target.value='';if(add)await nSave();wDraw();nSeq();lkUI();alert(add?'✅ Додадено: '+add+'.':'Нема ништо ново за додавање.')};
 $('nex').onclick=()=>{if(!NT||!NT.n.length)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,notes:NT.n},null,1)],{type:'application/json'}));a.download='beleshki-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 /* ---------- напојување: кој потрошувач од која собирница (во NT.sw, шифрирано) ---------- */
 let WQ='',WB=null;
