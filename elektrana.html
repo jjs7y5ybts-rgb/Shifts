@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 11:40">
+<meta name="appv" content="2026-12-14 13:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -78,7 +78,7 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 <div class="card" id="lk" hidden><div class="lic">🔒</div><b class="lt">Внеси лозинка</b><p class="hint" style="margin:6px 0 16px">Телефонот ќе ја памети, па нема да ја внесуваш секој пат.</p>
     <input id="lpw" type="password" autocomplete="current-password" placeholder="Лозинка" style="width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;box-sizing:border-box">
     <button class="btn" id="lgo">Отклучи</button><div id="lmsg"></div></div>
-<div class="tabs" role="tablist"><button role="tab" data-t="m" aria-selected="true"><i>🗺️</i>Шема</button><button role="tab" data-t="s" aria-selected="false"><i>▶️</i>Старт</button><button role="tab" data-t="a" aria-selected="false"><i>🚨</i>Аларми</button><button role="tab" data-t="q" aria-selected="false"><i>🎯</i>Препознај</button><button role="tab" data-t="y" aria-selected="false"><i>📘</i>Системи</button><button role="tab" data-t="n" aria-selected="false"><i>📝</i>Белешки</button><button role="tab" data-t="w" aria-selected="false"><i>⚡</i>Напојување</button></div>
+<div class="tabs" role="tablist"><button role="tab" data-t="m" aria-selected="true"><i>🗺️</i>Шема</button><button role="tab" data-t="s" aria-selected="false"><i>▶️</i>Старт</button><button role="tab" data-t="a" aria-selected="false"><i>🚨</i>Аларми</button><button role="tab" data-t="q" aria-selected="false"><i>🎯</i>Препознај</button><button role="tab" data-t="y" aria-selected="false"><i>📘</i>Системи</button><button role="tab" data-t="u" aria-selected="false"><i>📋</i>Упатства</button><button role="tab" data-t="n" aria-selected="false"><i>📝</i>Белешки</button><button role="tab" data-t="w" aria-selected="false"><i>⚡</i>Напојување</button></div>
 
 <section id="p-m">
   <a class="card opg" href="operator.html"><span>🎮</span><span><b>Игра: Оператор</b><small>Контролна сала со бројките од нашата постројка</small></span><span>›</span></a>
@@ -107,6 +107,14 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
   <div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between"><b id="qh">Кој дел е означен со жолто?</b><span class="sc" id="qsc"></span></div></div>
   <div class="sch" id="sch2" style="margin-top:10px"></div>
   <div id="qo"></div>
+</section>
+
+<section id="p-u" hidden>
+  <div id="uwrap">
+    <input id="uq" type="search" placeholder="🔎 Барај во упатствата: LPL, vacuum, DH…" aria-label="Барај во упатствата">
+    <div class="chips" id="ugs"></div>
+    <div id="ul"></div>
+  </div>
 </section>
 
 <section id="p-w" hidden>
@@ -378,8 +386,8 @@ $('qo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;if(b.id==='qn'
   $('qe').innerHTML='<div class="alert '+(ok?'ok':'no')+'">'+esc(P[QK].w)+'</div><button class="btn opt" id="qn" style="text-align:center">Следно ›</button>';$('qsc').textContent=ST.q.ok+' / '+ST.q.n};
 
 /* ---------- табови ---------- */
-function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['m','s','a','q','y','n','w'].forEach(k=>$('p-'+k).hidden=k!==t);stopTour();
-  if(t==='s'&&!SO)sInit();if(t==='a'&&!AO)aInit();if(t==='q')qNew();if(t==='y')lkUI();if(t==='n')nDraw();if(t==='w')wDraw()}
+function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['m','s','a','q','y','u','n','w'].forEach(k=>$('p-'+k).hidden=k!==t);stopTour();
+  if(t==='s'&&!SO)sInit();if(t==='a'&&!AO)aInit();if(t==='q')qNew();if(t==='y')lkUI();if(t==='n')nDraw();if(t==='w')wDraw();if(t==='u')uDraw()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)tab(b.dataset.t)};
 $('lgo').onclick=async()=>{const pw=$('lpw').value;if(!pw)return;$('lmsg').innerHTML='<p class="hint">Проверувам…</p>';
   try{const d=await getDat();const key=await dkey(pw,u8(d.s),d.it);const src=await openWith(key);
@@ -415,7 +423,7 @@ async function nRemote(){const tk=ghTok();
 async function nLoad(){if(!NK)return;let loc=null;try{const x=localStorage.getItem(NKEY);if(x)loc=await decJ(x)}catch(e){}
   NT=loc||{u:0,n:[]};nDraw();nSeq();lkUI();nStat(ghTok()?'':'local');
   const R=await nRemote();wDraw();if(!R)return;if(R.sha!==undefined)NSHA=R.sha;
-  if(R.o&&R.o.u>NT.u){NT=R.o;try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();wDraw();nSeq();lkUI();nStat('ok')}
+  if(R.o&&R.o.u>NT.u){NT=R.o;try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();wDraw();uDraw();nSeq();lkUI();nStat('ok')}
   else if(NT.u&&NT.u>((R.o&&R.o.u)||0)&&ghTok())nPushNow();else if(ghTok())nStat('ok')}
 async function nSave(){NT.u=Date.now();try{localStorage.setItem(NKEY,await encJ(NT))}catch(e){}nDraw();clearTimeout(NPT);NPT=setTimeout(()=>nPushNow(),900)}
 async function nPushNow(key,again){const tk=ghTok();if(!tk){nStat('local');return false}
@@ -424,7 +432,7 @@ async function nPushNow(key,again){const tk=ghTok();if(!tk){nStat('local');retur
     if((r.status===409||r.status===422)&&!again){NSHA=undefined;return nPushNow(key,1)}
     if(!r.ok)throw r.status;NSHA=(await r.json()).content.sha;nStat('ok');return true}catch(e){nStat('err');return false}}
 function nStat(s){if(s!=null)NSTAT=s;const n=NT?NT.n.length:0;
-  const wn=NT&&NT.sw?NT.sw.r.length:0;$('nst').textContent=n+(n===1?' белешка':' белешки')+(wn?' и '+wn+' полиња за напојување':'')+', шифрирани со лозинката на Електрана. '+(!n&&!wn?'':NSTAT==='ok'?'☁️ Зачувани и на GitHub, ги гледаш на секој телефон.':NSTAT==='err'?'⚠️ Не се зачуваа на GitHub. Ќе пробам пак при следната промена.':NSTAT==='local'?'📱 Само на овој телефон. За да се чуваат и на GitHub, поврзи се со GitHub во „Ловец“.':'')}
+  const wn=NT&&NT.sw?NT.sw.r.length:0;$('nst').textContent=n+(n===1?' белешка':' белешки')+(wn?', '+wn+' полиња за напојување':'')+(NT&&NT.up&&NT.up.length?', '+NT.up.length+' упатства':'')+', шифрирани со лозинката на Електрана. '+(!n&&!wn&&!(NT&&NT.up&&NT.up.length)?'':NSTAT==='ok'?'☁️ Зачувани и на GitHub, ги гледаш на секој телефон.':NSTAT==='err'?'⚠️ Не се зачуваа на GitHub. Ќе пробам пак при следната промена.':NSTAT==='local'?'📱 Само на овој телефон. За да се чуваат и на GitHub, поврзи се со GitHub во „Ловец“.':'')}
 const nhl=x=>esc(x).replace(/(?<![A-Za-zА-Яа-яЀ-ӿ\d])(−?\d[\d.,]*(?:\s?[–-]\s?\d[\d.,]*)?\s?(?:%|bar|°C|MW|MVA|kV|mbar|mm|m³\/h|m³|t\/h|kg\/h|µS\/cm|мин|ч|s|V|A|mA|вртежи\/мин)(?![A-Za-zА-Яа-яЀ-ӿ]))/g,'<b>$1</b>');
 function nBody(b,q){let h='',ul=0;const mk=t=>{let x=nhl(t);if(q){const e=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');x=x.replace(new RegExp('('+e+')(?![^<]*>)','gi'),'<mark>$1</mark>')}return x};
   for(const l0 of String(b).split('\n')){const l=l0.trim();if(!l){if(ul){h+='</ul>';ul=0}continue}
@@ -452,12 +460,24 @@ $('nsv').onclick=()=>{const t=$('nt').value.trim(),g=$('ng').value.trim()||'Оп
 $('ndl').onclick=()=>{if(!NE||!confirm('Да ја избришам белешката?'))return;NT.n=NT.n.filter(x=>x.id!==NE);$('nform').hidden=true;NE=null;nSave()};
 $('nim').onclick=()=>$('nfile').click();
 $('nfile').onchange=async e=>{let add=0;for(const f of e.target.files){const t=await f.text();let arr=null;
-    if(/\.json$/i.test(f.name))try{const j=JSON.parse(t);if(j&&Array.isArray(j.del)){const n0=NT.n.length;NT.n=NT.n.filter(x=>!j.del.includes(x.id));add+=n0-NT.n.length}if(j&&Array.isArray(j.sys)){NT.sys=(NT.sys||[]).filter(u=>!j.sys.some(v=>v.n===u.n));NT.sys.push(...j.sys);add+=j.sys.length}if(j&&j.seq&&typeof j.seq==='object'){NT.seq=Object.assign(NT.seq||{},j.seq);add+=Object.keys(j.seq).length}if(j&&j.sw&&j.sw.b&&j.sw.r){NT.sw=j.sw;add+=j.sw.r.length;WB=null}arr=Array.isArray(j)?j:(j.notes||j.n||(j.seq||j.sys||j.del||j.sw?[]:null))}catch(x){}
+    if(/\.json$/i.test(f.name))try{const j=JSON.parse(t);if(j&&Array.isArray(j.del)){const n0=NT.n.length;NT.n=NT.n.filter(x=>!j.del.includes(x.id));add+=n0-NT.n.length}if(j&&Array.isArray(j.sys)){NT.sys=(NT.sys||[]).filter(u=>!j.sys.some(v=>v.n===u.n));NT.sys.push(...j.sys);add+=j.sys.length}if(j&&j.seq&&typeof j.seq==='object'){NT.seq=Object.assign(NT.seq||{},j.seq);add+=Object.keys(j.seq).length}if(j&&j.sw&&j.sw.b&&j.sw.r){NT.sw=j.sw;add+=j.sw.r.length;WB=null}if(j&&Array.isArray(j.up)){NT.up=j.up.filter(x=>x&&x.t).map(x=>({id:String(x.id||''),t:String(x.t),g:String(x.g||'Општо'),b:String(x.b||'')}));add+=NT.up.length}arr=Array.isArray(j)?j:(j.notes||j.n||(j.seq||j.sys||j.del||j.sw||j.up?[]:null))}catch(x){}
     if(!arr)arr=[{t:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),g:'Општо',b:t.trim()}];
     for(const x of arr){if(!x||!(x.t||x.b))continue;if(NT.n.some(y=>(x.id&&y.id===x.id)||(y.t===x.t&&y.b===x.b)))continue;
       NT.n.push({id:x.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:String(x.t||''),g:String(x.g||'Општо'),b:String(x.b||''),d:x.d||today()});add++}}
-  e.target.value='';if(add)await nSave();wDraw();nSeq();lkUI();alert(add?'✅ Додадено: '+add+'.':'Нема ништо ново за додавање.')};
-$('nex').onclick=()=>{if(!NT)return;const o={v:1,notes:NT.n};if(NT.sw)o.sw=NT.sw;if(NT.sys)o.sys=NT.sys;if(NT.seq)o.seq=NT.seq;if(!NT.n.length&&!NT.sw&&!NT.sys&&!NT.seq)return alert('Нема ништо за извоз.');if(!confirm('Ќе се направи ОТВОРЕН фајл (без лозинка) со белешките, напојувањето и додадените делови. Чувај го само кај тебе. Продолжи?'))return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='elektrana-moi-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+  e.target.value='';if(add)await nSave();wDraw();uDraw();nSeq();lkUI();alert(add?'✅ Додадено: '+add+'.':'Нема ништо ново за додавање.')};
+$('nex').onclick=()=>{if(!NT)return;const o={v:1,notes:NT.n};if(NT.sw)o.sw=NT.sw;if(NT.sys)o.sys=NT.sys;if(NT.seq)o.seq=NT.seq;if(NT.up)o.up=NT.up;if(!NT.n.length&&!NT.sw&&!NT.sys&&!NT.seq&&!NT.up)return alert('Нема ништо за извоз.');if(!confirm('Ќе се направи ОТВОРЕН фајл (без лозинка) со белешките, напојувањето, упатствата и додадените делови. Чувај го само кај тебе. Продолжи?'))return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='elektrana-moi-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+/* ---------- упатства за работа (NT.up, шифрирано) ---------- */
+let UQ='',UG='';
+function uDraw(){if(!$('ul'))return;const U=(NT&&NT.up)||[];
+  if(!U.length){$('ugs').innerHTML='';$('ul').innerHTML='<div class="card"><b>📋 Упатства за работа</b><p class="hint" style="margin:6px 0 0">Уште не се увезени. Увези го фајлот upatstva.json. Се заклучуваат со лозинката, како белешките.</p><button class="btn" id="uimp">📥 Увези фајл</button></div>';return}
+  const q=UQ.trim(),ql=q.toLowerCase(),gs=[...new Set(U.map(x=>x.g))];
+  $('ugs').innerHTML=['',...gs].map(g=>'<button data-g="'+esc(g)+'" aria-pressed="'+(UG===g)+'">'+(g?esc(g):'Сите')+' <small>'+(g?U.filter(x=>x.g===g).length:U.length)+'</small></button>').join('');
+  const xs=U.filter(x=>(!UG||x.g===UG)&&(!ql||(x.t+' '+x.b+' '+x.g).toLowerCase().includes(ql)));
+  const by=gs.filter(g=>xs.some(x=>x.g===g));let h='';
+  by.forEach(g=>{if(!UG)h+='<div class="sg">'+esc(g)+'</div>';xs.filter(x=>x.g===g).forEach(x=>{h+='<details class="card note"'+(ql&&xs.length<6?' open':'')+'><summary><b>'+esc(x.t)+'</b></summary><div class="nb">'+nBody(x.b,q)+'</div></details>'})});
+  $('ul').innerHTML=h||'<p class="hint" style="margin:14px 4px">Ништо не најдов за „'+esc(q)+'“.</p>'}
+$('uq').oninput=e=>{UQ=e.target.value;uDraw()};
+$('p-u').addEventListener('click',e=>{if(e.target.closest('#uimp')){$('nfile').click();return}const b=e.target.closest('#ugs [data-g]');if(!b)return;UG=UG===b.dataset.g?'':b.dataset.g;uDraw()});
 /* ---------- напојување: кој потрошувач од која собирница (во NT.sw, шифрирано) ---------- */
 let WQ='',WB=null;
 function nSeq(){if(!NT||!NT.seq)return;for(const k in NT.seq){const q=NT.seq[k];if(q&&q.n&&Array.isArray(q.s)&&q.s.length>1)SEQ['u_'+k]={n:q.n,s:q.s}}fillSq()}
