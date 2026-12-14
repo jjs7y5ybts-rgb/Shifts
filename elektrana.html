@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 10:00">
+<meta name="appv" content="2026-12-14 10:20">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -460,8 +460,8 @@ const wSpare=r=>/^(spare|empty)\b/i.test(String(r[3]||r[2]).trim());
 function wChain(bi){const W=NT.sw,out=[];let b=W.b[bi],g=0;while(b&&b.up&&g++<8){const u=W.b[b.up[0]];out.push('<button data-b="'+b.up[0]+'">'+esc(u.id)+(b.up[1]?' · '+esc(b.up[1]):'')+'</button>');b=u}return out}
 function wDraw(){const W=NT&&NT.sw;if(!$('wl'))return;
   if(!W){$('wbs').innerHTML='';$('wl').innerHTML='<div class="card"><b>⚡ Кој потрошувач од која собирница</b><p class="hint" style="margin:6px 0 0">Уште не е увезена листата. Долу: 📥 Увези фајл → switchgear.json. Се заклучува со лозинката, како белешките.</p></div>';return}
-  const T=['MV','LV','UPS','24V DC'];const ord=W.b.map((b,i)=>i).sort((a,b)=>T.indexOf(W.b[a].t)-T.indexOf(W.b[b].t));
-  $('wbs').innerHTML=ord.map(i=>'<button data-b="'+i+'" aria-pressed="'+(WB===i)+'">'+esc(W.b[i].id)+' <small>'+esc(W.b[i].t)+'</small></button>').join('');
+  const T=['MV','LV','UPS','230V нормално','24V DC'];const ord=W.b.map((b,i)=>i).sort((a,b)=>T.indexOf(W.b[a].t)-T.indexOf(W.b[b].t));
+  $('wbs').innerHTML=ord.map(i=>'<button data-b="'+i+'" aria-pressed="'+(WB===i)+'">'+esc(W.b[i].id)+(/UPS|нормално/.test(W.b[i].id)?'':' <small>'+esc(W.b[i].t)+'</small>')+'</button>').join('');
   const q=WQ.trim().toLowerCase(),qs=q.split(/\s+/).filter(Boolean);$('wbs').hidden=!!q;
   if(WB!=null&&!q){const b=W.b[WB],rs=W.r.filter(r=>r[0]===WB),ch=wChain(WB);
     $('wl').innerHTML='<div class="card wr"><b style="font-size:18px">⚡ '+esc(b.id)+'</b> <small>'+esc(b.t)+' · '+esc(b.loc)+'</small>'+(ch.length?'<div class="wup">Се напојува од: '+ch.join(' ← ')+'</div>':'')+'</div>'+
