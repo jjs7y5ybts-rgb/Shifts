@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 23:55">
+<meta name="appv" content="2026-12-15 00:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -45,6 +45,32 @@ body.lkd .tabs,body.lkd section,body.lkd h1{display:none!important}
 .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;gap:3px}.tabs button{min-width:0;padding:6px 2px;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;min-height:54px;justify-content:center}.tabs button i{font-style:normal;font-size:19px}
 .gw{background:color-mix(in srgb,var(--warn,#e8a317) 16%,transparent);border-radius:8px;padding:6px 8px}.gn{background:color-mix(in srgb,var(--ok,#2e9e5b) 16%,transparent);border-radius:8px;padding:6px 8px;font-weight:600}.gi{background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:8px;padding:6px 8px}
 .gf{margin:10px 0 4px;text-align:center}.gf img{max-width:100%;height:auto;border-radius:8px;background:#fff;cursor:zoom-in;display:block;margin:0 auto}.gf figcaption{font-size:13px;color:var(--mut);margin-top:4px}.gfw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.gfw .gf{margin:0}
+.gnp{position:relative;overflow:hidden;border-radius:20px;padding:18px 16px 16px;color:#eef2f7;background:linear-gradient(160deg,#27303d,#161b23)}
+.gnp::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#f6c445,#f08a24 45%,#d9372b)}
+.gnp b{display:block;font-size:34px;line-height:1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.gnp span{display:block;margin-top:6px;font-size:14px;color:#aeb8c6}
+.gnp input{margin-top:14px;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16);color:#fff}.gnp input::placeholder{color:#9aa5b4}
+.gnp-t{position:absolute;right:12px;top:14px;width:96px;color:#fff;opacity:.09}
+.gtl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.gtl>*{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:72px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.gtl i{font-style:normal;font-size:20px;line-height:1.2}.gtl b{font-size:14.5px;font-weight:700}.gtl small{font-size:12.5px;color:var(--mut)}
+.gh{font-size:20px;font-weight:800;margin:22px 4px 8px}
+.gix{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.gix>button,.gix>details>summary{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 40px 8px 14px;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;position:relative;list-style:none}
+.gix>details>summary::-webkit-details-marker{display:none}
+.gix>details{border:0;border-radius:0;margin:0;padding:0}.gix>details+details,.gix>button+button{border-top:1px solid var(--line)}
+.gix>button::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-52%);font-size:22px;color:var(--mut)}
+.gix>details>summary::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}
+.gix>details[open]>summary::after{transform:rotate(-135deg);margin-top:-2px}
+.gix .gn0{flex:none;width:26px;font-size:20px;font-weight:800;color:var(--mut);font-variant-numeric:tabular-nums;text-align:right}
+.gix .gt0{flex:1;display:flex;flex-direction:column;font-weight:600;line-height:1.3}.gix .gt0 small{font-weight:400;font-size:12.5px;color:var(--mut)}
+.gix .gc0{flex:none;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.gix>details>.nb{padding:0 14px 14px}
+.gix>details[open]{background:var(--bg)}
+.gbk{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 4px;border:0;background:none;color:var(--ac);font:inherit;font-weight:600;cursor:pointer}
+.gch{display:flex;align-items:baseline;gap:10px;margin:2px 4px 10px}.gch span{font-size:34px;font-weight:800;color:var(--mut);line-height:1}.gch b{font-size:22px;font-weight:800;line-height:1.2}
+.gnote{font-size:13.5px;color:var(--mut);margin:10px 4px 0}
+@media(prefers-reduced-motion:reduce){.gix>details>summary::after{transition:none}}
 #gfz{border:0;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:rgba(0,0,0,.92);color:#fff}#gfz::backdrop{background:rgba(0,0,0,.92)}#gfz div{height:100%;overflow:auto;padding:60px 8px 12px;box-sizing:border-box;text-align:center}#gfz img{display:block;margin:auto;max-width:none;width:100%;background:#fff;border-radius:6px;cursor:zoom-in}#gfz img.big{width:250%;cursor:zoom-out}#gfz p{margin:10px 0 0;text-align:center;font-size:14px}#gfz button{position:fixed;top:10px;right:10px;min-width:44px;min-height:44px;font-size:22px;border-radius:22px;border:0;background:rgba(255,255,255,.2);color:#fff}
 .opg{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin:0 0 10px;padding:12px 14px}.opg>span:first-child{font-size:26px}.opg>span:nth-child(2){flex:1}.opg small{display:block;color:var(--mut);font-size:13px}.opg>span:last-child{font-size:22px;color:var(--mut)}
 body.lkd .wrap{min-height:100svh;display:flex;flex-direction:column}body.lkd .back{align-self:flex-start}
@@ -136,12 +162,14 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 </section>
 
 <section id="p-g" hidden>
-  <a class="card opg" href="obuka.html#gt"><span>🎓</span><span><b>Испит од GT упатството</b><small>Прашања од упатството за гасната турбина, со оценка</small></span><span>›</span></a>
-  <div id="gwrap">
-    <input id="gq" type="search" placeholder="🔎 Барај во GT упатството: purge, VIGV, SFC…" aria-label="Барај во GT упатството">
-    <div class="chips" id="ggs"></div>
-    <div id="gl"></div>
+  <div class="gnp">
+    <svg class="gnp-t" viewBox="0 0 120 60" aria-hidden="true"><path d="M4 22h8l30-12v40L12 38H4zM42 10h22v40H42zM64 14l34-10v52L64 46z" fill="currentColor"/><rect x="0" y="28" width="120" height="4" rx="2" fill="currentColor"/></svg>
+    <b>GT13E2</b>
+    <span id="gsub">Упатство за работа на гасната турбина</span>
+    <input id="gq" type="search" placeholder="🔎 Барај: purge, VIGV, SFC, LPL…" aria-label="Барај во GT упатството">
   </div>
+  <div id="ggs"></div>
+  <div id="gl"></div>
   <dialog id="gfz"><div><img alt=""><p>Допри го цртежот за да го зголемиш.</p></div><button aria-label="Затвори">✕</button></dialog>
 </section>
 
@@ -518,24 +546,31 @@ async function gLoadF(){const fv=NT&&NT.gt&&NT.gt.fv;if(!fv||(GF&&GFL===fv)||GFL
     if(t.trim()){const o=await decJ(t.trim());if(o.fv===fv){GF=gClean(o.f);GFL=fv;try{await idbDo(1,{fv,c:t.trim()})}catch(e){}gDraw();return}}}catch(e){}
   GFL=0;gDraw()}
 const gFig=id=>{const x=GF&&GF[id];return x?'<figure class="gf"><img loading="lazy" src="'+x.d+'" alt="'+esc(x.t)+'" data-z="'+esc(id)+'"><figcaption>'+esc(x.t)+'</figcaption></figure>':''};
+const gSplit=c=>{const m=String(c).match(/^(\d+)\.\s*(.*)$/);return m?[m[1],m[2]]:['',c]};
+function gRow(x,ql,showC){const f=(x.f||[]).map(gFig).join('')||((x.f||[]).length?(NT.gt.fv&&!GF?'<p class="hint">'+(GFL==='…'?'Цртежот се вчитува…':'Цртежот не е вчитан (нема интернет?).')+'</p>':''):''),pin=x.b.includes('📌'),im=(x.f||[]).length;
+  const meta=[showC?gSplit(x.c)[1]:'',pin?'📌 наше упатство':'',im?'🖼 цртеж':''].filter(Boolean).join(', ');
+  return '<details'+(ql&&GN<6?' open':'')+'><summary><span class="gt0">'+esc(x.t)+(meta?'<small>'+esc(meta)+'</small>':'')+'</span></summary><div class="nb">'+nBody(x.b,GQ.trim()).replace(/<(p|li)>⚠️/g,'<$1 class="gw">⚠️').replace(/<(p|li)>💡/g,'<$1 class="gi">💡').replace(/<p>📌/g,'<p class="gn">📌')+f+'</div></details>'}
+let GN=0;
 function gDraw(){if(!$('gl'))return;const S=(NT&&NT.gt&&NT.gt.s)||[];
-  if(!S.length){$('ggs').innerHTML='';$('gl').innerHTML='<div class="card"><b>🔥 GT упатство</b><p class="hint" style="margin:6px 0 0">Уште не е увезено. Увези го фајлот gt-upatstvo.json. Се заклучува со лозинката, како белешките.</p><button class="btn" id="gimp">📥 Увези фајл</button></div>';return}
-  const cs=[...new Set(S.map(x=>x.c))],nf=GF?Object.keys(GF).length:0,np=S.filter(x=>x.b.includes('📌')).length;if(GC&&GC!=='🖼'&&GC!=='📌'&&!cs.includes(GC))GC='';
-  $('ggs').innerHTML=(np?'<button data-c="📌" aria-pressed="'+(GC==='📌')+'">📌 Кај нас <small>'+np+'</small></button>':'')+['',...cs].map(c=>'<button data-c="'+esc(c)+'" aria-pressed="'+(GC===c)+'">'+(c?esc(c):'Сите')+' <small>'+(c?S.filter(x=>x.c===c).length:S.length)+'</small></button>').join('')+(nf?'<button data-c="🖼" aria-pressed="'+(GC==='🖼')+'">🖼 Цртежи <small>'+nf+'</small></button>':'');
-  if(GC==='🖼'){$('gl').innerHTML='<div class="gfw">'+Object.keys(GF).map(gFig).join('')+'</div>';return}
-  const q=GQ.trim(),ql=q.toLowerCase(),xs=S.filter(x=>(!GC||x.c===GC||(GC==='📌'&&x.b.includes('📌')))&&(!ql||(x.t+' '+x.b+' '+x.c).toLowerCase().includes(ql)));let h='',lc=null;
-  const wait=NT.gt.fv&&!GF?'<p class="hint">'+(GFL==='…'?'Цртежот се вчитува…':'Цртежот не е вчитан (нема интернет?).')+'</p>':'';
-  if(np&&!GC&&!ql)h+='<p class="hint" style="margin:10px 4px 0">📌 = наше упатство. Каде се разликува од Alstom, важи нашето (понови промени).</p>';
-  xs.forEach(x=>{if((!GC||GC==='📌')&&x.c!==lc){lc=x.c;h+='<div class="sg">'+esc(lc)+'</div>'}
-    const f=(x.f||[]).map(gFig).join('')||((x.f||[]).length?wait:'');
-    h+='<details class="card note"'+(ql&&xs.length<6?' open':'')+'><summary><b>'+esc(x.t)+'</b>'+((x.f||[]).length||x.b.includes('📌')?'<small>'+(x.b.includes('📌')?'📌 наше упатство ':'')+((x.f||[]).length?'🖼 со цртеж':'')+'</small>':'')+'</summary><div class="nb">'+nBody(x.b,q).replace(/<(p|li)>⚠️/g,'<$1 class="gw">⚠️').replace(/<(p|li)>💡/g,'<$1 class="gi">💡').replace(/<p>📌/g,'<p class="gn">📌')+f+'</div></details>'});
-  $('gl').innerHTML=h||'<p class="hint" style="margin:14px 4px">Ништо не најдов за „'+esc(q)+'“.</p>'}
+  if(!S.length){$('ggs').innerHTML='';$('gl').innerHTML='<div class="card"><b>Уште не е увезено</b><p class="hint" style="margin:6px 0 0">Увези го фајлот gt-upatstvo.json. Се заклучува со лозинката, како белешките.</p><button class="btn" id="gimp">📥 Увези фајл</button></div>';return}
+  const cs=[...new Set(S.map(x=>x.c))],nf=GF?Object.keys(GF).length:0,np=S.filter(x=>x.b.includes('📌')).length,q=GQ.trim(),ql=q.toLowerCase();
+  if(GC&&GC!=='🖼'&&GC!=='📌'&&!cs.includes(GC))GC='';
+  $('gsub').textContent='Упатство за работа на гасната турбина. '+S.length+' дела'+(nf?', '+nf+' цртежи':'')+'.';
+  if(ql){const xs=S.filter(x=>(x.t+' '+x.b+' '+x.c).toLowerCase().includes(ql));GN=xs.length;$('ggs').innerHTML='';
+    $('gl').innerHTML=xs.length?'<div class="gh">'+xs.length+(xs.length===1?' дел':' дела')+' за „'+esc(q)+'“</div><div class="gix">'+xs.map(x=>gRow(x,1,1)).join('')+'</div>':'<p class="hint" style="margin:14px 4px">Ништо не најдов за „'+esc(q)+'“. Пробај друг збор или кратенка.</p>';return}
+  if(!GC){$('ggs').innerHTML='<div class="gtl">'+(np?'<button data-c="📌"><i>📌</i><b>Кај нас</b><small>'+np+' дела со наши промени</small></button>':'')+(nf?'<button data-c="🖼"><i>🖼</i><b>Цртежи</b><small>'+nf+' слики</small></button>':'')+'<a href="obuka.html#gt"><i>🎓</i><b>Испит</b><small>Прашања со оценка</small></a></div>';
+    $('gl').innerHTML='<div class="gh">Содржина</div><div class="gix">'+cs.map(c=>{const [n,t]=gSplit(c);return'<button data-c="'+esc(c)+'"><span class="gn0">'+esc(n)+'</span><span class="gt0">'+esc(t)+'</span><span class="gc0">'+S.filter(x=>x.c===c).length+'</span></button>'}).join('')+'</div>'+(np?'<p class="gnote">📌 значи наше упатство. Каде се разликува од Alstom, важи нашето.</p>':'');return}
+  $('ggs').innerHTML='<button class="gbk" data-c="">‹ Содржина</button>';
+  if(GC==='🖼'){$('gl').innerHTML='<div class="gch"><b>Цртежи</b></div><div class="gfw">'+Object.keys(GF||{}).map(gFig).join('')+'</div>';return}
+  if(GC==='📌'){const xs=S.filter(x=>x.b.includes('📌'));GN=xs.length;$('gl').innerHTML='<div class="gch"><b>Кај нас</b></div><p class="gnote" style="margin:-4px 4px 10px">Дела каде важи нашето упатство пред она на Alstom.</p><div class="gix">'+xs.map(x=>gRow(x,0,1)).join('')+'</div>';return}
+  const [n,t]=gSplit(GC),xs=S.filter(x=>x.c===GC);GN=xs.length;
+  $('gl').innerHTML='<div class="gch">'+(n?'<span>'+esc(n)+'</span>':'')+'<b>'+esc(t)+'</b></div><div class="gix">'+xs.map(x=>gRow(x,0,0)).join('')+'</div>'}
 $('gq').oninput=e=>{GQ=e.target.value;gDraw()};
 $('p-g').addEventListener('click',e=>{if(e.target.closest('#gimp')){$('nfile').click();return}
   const z=e.target.closest('img[data-z]');if(z&&GF&&GF[z.dataset.z]){const d=$('gfz');const im=d.querySelector('img');im.src=GF[z.dataset.z].d;im.className='';d.querySelector('p').textContent=GF[z.dataset.z].t+' · допри за зголемување';d.showModal();return}
   if(e.target.matches('#gfz img')){e.target.classList.toggle('big');return}
   if(e.target.closest('#gfz')){$('gfz').close();return}
-  const b=e.target.closest('#ggs [data-c]');if(!b)return;GC=GC===b.dataset.c?'':b.dataset.c;gDraw()});
+  const b=e.target.closest('#ggs [data-c],#gl .gix>button[data-c]');if(!b)return;GC=b.dataset.c;gDraw();$('p-g').scrollIntoView({block:'start'})});
 /* ---------- упатства за работа (NT.up, шифрирано) ---------- */
 let UQ='',UG='';
 function uDraw(){if(!$('ul'))return;const U=(NT&&NT.up)||[];
