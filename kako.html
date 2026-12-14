@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 19:10">
+<meta name="appv" content="2026-12-14 20:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Како да…</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -138,15 +138,23 @@ function ifSearchUI(q){$('guide').innerHTML='<h1 class="gh">🔧 iFixit</h1><p c
   ifj('search/'+encodeURIComponent(q)+'?filter=guide&limit=30').then(j=>{const r=(j.results||[]).filter(x=>x&&x.guideid);
     $('ifr').innerHTML='<p class="cnt">'+(r.length?'Најдов '+r.length+(j.totalResults>r.length?' од '+j.totalResults:''):'Ништо за „'+esc(q)+'“. Пробај со име на уредот на англиски.')+'</p><div class="gl">'+r.map(x=>{const im=okImg(x.image&&(x.image.thumbnail||x.image.mini));return'<button class="gi" data-ifg="'+(+x.guideid)+'">'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<i>🔧</i>')+'<span><b>'+esc(txt(x.title))+'</b><small>'+(x.difficulty?esc(IFL[x.difficulty]||x.difficulty)+' · ':'')+'iFixit</small></span></button>'}).join('')+'</div><p class="src">Содржина: <a href="'+esc(IFS(q))+'" target="_blank" rel="noopener">iFixit</a>, лиценца CC BY-NC-SA.</p>'})
    .catch(()=>{$('ifr').innerHTML=ifFail(q)})}
+
+/* превод: прво вграден превод во прелистувачот (на уредот, ако го има), инаку Google Translate на оригиналната страница */
+async function ifTr(b){const u=b.dataset.u,gt='https://translate.google.com/translate?sl=en&tl=mk&hl=mk&u='+encodeURIComponent(u);
+  if(!self.Translator){open(gt,'_blank','noopener');return}
+  try{const av=self.Translator?await Promise.race([Translator.availability({sourceLanguage:'en',targetLanguage:'mk'}),new Promise(r=>setTimeout(()=>r('x'),1500))]):'x';if(av==='available'){b.disabled=true;b.textContent='Преведувам…';
+    const t=await Translator.create({sourceLanguage:'en',targetLanguage:'mk'}),c=$('ifc'),w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())if(w.currentNode.nodeValue.trim().length>1)ns.push(w.currentNode);
+    for(const n of ns)n.nodeValue=await t.translate(n.nodeValue);c.lang='mk';b.textContent='✓ Преведено на уредот (машински превод)';return}}catch(e){}
+  open(gt,'_blank','noopener')}
 function ifGuideUI(id){$('guide').innerHTML='<p class="cnt">Го вчитувам упатството…</p>';$('home').hidden=true;$('guide').hidden=false;$('back').textContent='‹ Назад';scrollTo(0,0);
   ifj('guides/'+id).then(g=>{const L=(h,a)=>a&&a.length?'<div class="box"><h3>'+h+'</h3><ul>'+a.map(x=>'<li>'+esc(txt(x.text||x.name||''))+(x.quantity>1?' ×'+(+x.quantity):'')+'</li>').join('')+'</ul></div>':'';
     const st=(g.steps||[]);const url=/^https:\/\/www\.ifixit\.com\//.test(g.url||'')?g.url:'https://www.ifixit.com/Guide/_/'+id;
-    $('guide').innerHTML='<span class="hint" style="margin:0">🔧 iFixit · англиски</span><h1 class="gh">'+esc(txt(g.title))+'</h1><div class="meta">'+(g.difficulty?'<span class="lv '+({'Very easy':'l1','Easy':'l1','Moderate':'l2'}[g.difficulty]||'l3')+'">'+esc(IFL[g.difficulty]||g.difficulty)+'</span>':'')+(g.time_required?'<span>⏱ '+esc(txt(g.time_required))+'</span>':'')+'<span>'+st.length+' чекори</span></div>'
+    $('guide').innerHTML='<span class="hint" style="margin:0">🔧 iFixit · англиски</span><button class="btn" id="tr" data-u="'+esc(url)+'" style="display:block;width:100%;margin:10px 0 0">🌐 Преведи на македонски</button><div id="ifc" lang="en"><h1 class="gh">'+esc(txt(g.title))+'</h1><div class="meta">'+(g.difficulty?'<span class="lv '+({'Very easy':'l1','Easy':'l1','Moderate':'l2'}[g.difficulty]||'l3')+'">'+esc(IFL[g.difficulty]||g.difficulty)+'</span>':'')+(g.time_required?'<span>⏱ '+esc(txt(g.time_required))+'</span>':'')+'<span>'+st.length+' чекори</span></div>'
      +(g.introduction_rendered?'<p style="margin:10px 0 0;line-height:1.5">'+esc(txt(g.introduction_rendered)).slice(0,900)+'</p>':'')
      +L('🧰 Алат',g.tools)+L('🔩 Делови',g.parts)
      +st.map((s,i)=>{const im=s.media&&s.media.type==='image'&&(s.media.data||[]).map(d=>okImg(d.standard||d.medium||d.thumbnail)).filter(Boolean);
        return'<div class="is">'+(im&&im.length?'<img src="'+esc(im[0])+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'')+'<div class="b"><h3>'+(i+1)+'. '+esc(txt(s.title)||'Чекор')+'</h3><ul>'+(s.lines||[]).map(l=>'<li class="l'+Math.min(2,+l.level||0)+(l.bullet==='icon_caution'?' cw':l.bullet==='icon_note'||l.bullet==='icon_reminder'?' ci':'')+'">'+(l.bullet==='icon_caution'?'⚠️ ':l.bullet==='icon_note'?'ℹ️ ':'')+esc(txt(l.text_rendered||l.text_raw))+'</li>').join('')+'</ul>'+(im&&im.length>1?'<div class="rel">'+im.slice(1).map((u,k)=>'<a href="'+esc(u)+'" target="_blank" rel="noopener" class="hint">слика '+(k+2)+'</a>').join(' ')+'</div>':'')+'</div></div>'}).join('')
-     +'<p class="src">Извор: <a href="'+esc(url)+'" target="_blank" rel="noopener">„'+esc(txt(g.title))+'“ на iFixit</a>'+(g.author&&g.author.username?', автор '+esc(txt(g.author.username)):'')+'. Лиценца CC BY-NC-SA 3.0. Прикажано без промени, само за лична употреба.</p>'})
+     +'</div><p class="src">Извор: <a href="'+esc(url)+'" target="_blank" rel="noopener">„'+esc(txt(g.title))+'“ на iFixit</a>'+(g.author&&g.author.username?', автор '+esc(txt(g.author.username)):'')+'. Лиценца CC BY-NC-SA 3.0. Прикажано без промени, само за лична употреба.</p>'})
    .catch(()=>{$('guide').innerHTML=ifFail('')})}
 function pg(g){const n=(ST.d[g.id]||[]).length;$('pg').style.width=(100*n/g.s.length)+'%'}
 function go(id){if(id)location.hash='g='+id;else history.replaceState(null,'',location.pathname+location.search);route()}
@@ -156,7 +164,7 @@ addEventListener('hashchange',route);
 $('q').oninput=e=>{Q=e.target.value;home()};
 $('lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){CF='';home();return}LF=+b.dataset.l;home()};
 $('res').onclick=e=>{const f=e.target.closest('[data-if]');if(f){location.hash='if='+encodeURIComponent(f.dataset.if);return}const c=e.target.closest('[data-c]');if(c){CF=c.dataset.c;home();scrollTo(0,0);return}const g=e.target.closest('[data-g]');if(g)go(g.dataset.g)};
-$('guide').onclick=e=>{const ig=e.target.closest('[data-ifg]');if(ig){location.hash='ifg='+ig.dataset.ifg;return}const m=location.hash.match(/^#g=([\w-]+)/);if(!m)return;const id=m[1],g=BY[id];
+$('guide').onclick=e=>{const tb=e.target.closest('#tr');if(tb){ifTr(tb);return}const ig=e.target.closest('[data-ifg]');if(ig){location.hash='ifg='+ig.dataset.ifg;return}const m=location.hash.match(/^#g=([\w-]+)/);if(!m)return;const id=m[1],g=BY[id];
   const s=e.target.closest('#st [data-i]');if(s){const i=+s.dataset.i,d=new Set(ST.d[id]||[]);d.has(i)?d.delete(i):d.add(i);ST.d[id]=[...d];if(!ST.d[id].length)delete ST.d[id];save();const on=d.has(i);s.setAttribute('aria-pressed',on);s.querySelector('.n').textContent=on?'✓':i+1;pg(g);return}
   if(e.target.closest('#fav')){ST.f=ST.f.includes(id)?ST.f.filter(x=>x!==id):[id,...ST.f];save();const b=$('fav');b.setAttribute('aria-pressed',ST.f.includes(id));b.textContent=ST.f.includes(id)?'⭐':'☆';return}
   if(e.target.closest('#rst')){delete ST.d[id];save();show(id);return}
