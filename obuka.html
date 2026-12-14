@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 21:20">
+<meta name="appv" content="2026-12-14 22:00">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Обука</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -129,7 +129,7 @@ function timeQ(z,src){const m=z.match(/(?<!\d)([01]?\d|2[0-3]):([0-5]\d)(?!\d)/)
 /* кратенки/ознаки (LPL, VIGV, HP…) од самите упатства: празно место со други ознаки од истата група */
 const TRE=/(?<![\p{L}\d])([A-Z][A-Z0-9∆/-]{1,7})(?![\p{L}\d])/u,TX=new Set(['MW','MVA','OFF','ON','GAS','RESET','TRIP','ALSTOM','GE','MEPSO','OK','NO','SP']);
 let TERMS={};
-function termQ(z,src,g){const mm=[...z.matchAll(new RegExp(TRE.source,'gu'))].find(x=>!TX.has(x[1])&&!/\d{3}/.test(x[1]));if(!mm)return null;const m=mm[1];
+function termQ(z,src,g){const cl=t=>t.replace(/[/-]+$/,''),mm=[...z.matchAll(new RegExp(TRE.source,'gu'))].find(x=>cl(x[1]).length>1&&!TX.has(cl(x[1]))&&!/\d{3}/.test(x[1]));if(!mm)return null;const m=cl(mm[1]);
   const own=(TERMS[g]||[]).filter(t=>t!==m),all=Object.values(TERMS).flat().filter(t=>t!==m&&!own.includes(t));const w=[...new Set(shuf(own).concat(shuf(all)))].slice(0,3);if(w.length<3)return null;
   return{tp:UPT,src,q:z.slice(0,mm.index)+'____'+z.slice(mm.index+m.length),a:m,w,e:z,k:'c'}}
 /* точно/неточно: иста реченица, бројката е сменета или не (одлуката зависи од реченицата, па прашањето е секогаш исто) */
@@ -137,15 +137,30 @@ function tfQ(z,src){const m=z.match(NRE);if(!m)return null;const v=+m[1].replace
   const h=parseInt(hash(z),36),tr=h%2===0;let q=z;
   if(!tr){let f=v*(h%4===1?2:.5);f=dec?+f.toFixed(dec):Math.max(1,Math.round(f));if(m[3]==='%'&&f>100)f=Math.round(v/2);const fs=fmt(f,dec);if(fs===m[1])return null;q=z.replace(m[0],fs+m[2]+m[3])}
   return{tp:UPT,src,q:'Точно или неточно: „'+q+'“',a:tr?'✔️ Точно':'✖️ Неточно',w:[tr?'✖️ Неточно':'✔️ Точно'],e:tr?'Точно е.':'Точно е: '+z,k:'t'}}
+/* секоја бројка во реченицата посебно прашање */
+function clozeAt(z,m,src){if(z.length>320)return null;const v=+m[1].replace(',','.'),dec=(m[1].split(',')[1]||'').length;if(!v)return null;
+  const f=fakes(v,dec,m[3]==='%');if(f.length<3)return null;return{tp:UPT,src,q:z.slice(0,m.index)+'____'+m[2]+m[3]+z.slice(m.index+m[0].length),a:m[1]+m[2]+m[3],w:f.map(x=>x+m[2]+m[3]),e:z,k:'c'}}
+/* спротивни зборови: над/под, отвора/затвора, рачно/автоматски… → избери го точниот */
+const OPP=[['над','под'],['поголем','помал'],['поголема','помала'],['поголемо','помало'],['повисок','понизок'],['повисока','пониска'],['висок','низок'],['висока','ниска'],['високо','ниско'],['отвора','затвора'],['отвори','затвори'],['отворен','затворен'],['отворена','затворена'],['отворање','затворање'],['вклучи','исклучи'],['вклучен','исклучен'],['вклучена','исклучена'],['вклучува','исклучува'],['вклучување','исклучување'],['рачен','автоматски'],['рачно','автоматски'],['рачна','автоматска'],['пред','после'],['минимум','максимум'],['минимална','максимална'],['минимално','максимално'],['зголеми','намали'],['зголемува','намалува'],['зголемување','намалување'],['пораст','пад'],['горна','долна'],['почеток','крај'],['ON','OFF'],['AUTO','MANUAL'],['open','close'],['дозволено','забрането'],['задолжително','опционално'],['веднаш','подоцна']];
+const OPM=new Map(OPP.flatMap(([a,b])=>[[a.toLowerCase(),b],[b.toLowerCase(),a]]));
+const ORE=new RegExp('(?<![\\p{L}\\d])('+[...OPM.keys()].sort((a,b)=>b.length-a.length).join('|')+')(?![\\p{L}\\d])','iu');
+function oppQ(z,src){const m=z.match(ORE);if(!m||z.length>320)return null;const w=m[1],o=OPM.get(w.toLowerCase());
+  const cs=t=>w[0]===w[0].toUpperCase()&&w[0]!==w[0].toLowerCase()?(w===w.toUpperCase()&&w.length>1?t.toUpperCase():t[0].toUpperCase()+t.slice(1)):t;
+  return{tp:UPT,src,q:'Избери го точниот збор: „'+z.slice(0,m.index)+'____'+z.slice(m.index+w.length)+'“',a:w,w:[cs(o)],e:z,k:'c'}}
+/* точно/неточно со „не“: без „не“ реченицата е неточна */
+function negQ(z,src){const m=z.match(/(?<![\p{L}])не (?=\p{L})/u);if(!m||z.length<40||z.length>320)return null;const h=parseInt(hash(z),36),tr=h%2===0;
+  const q=tr?z:z.slice(0,m.index)+z.slice(m.index+3);return{tp:UPT,src,q:'Точно или неточно: „'+q+'“',a:tr?'✔️ Точно':'✖️ Неточно',w:[tr?'✖️ Неточно':'✔️ Точно'],e:tr?'Точно е.':'Точно е: '+z,k:'t'}}
 function upBuild(U){const C=[],T=U.filter(x=>x&&x.t&&x.b);TERMS={};
-  T.forEach(x=>{const g=x.g||'';TERMS[g]=[...new Set((TERMS[g]||[]).concat([...String(x.b).matchAll(new RegExp(TRE.source,'gu'))].map(m=>m[1]).filter(t=>!TX.has(t)&&!/\d{3}/.test(t))))]});
+  T.forEach(x=>{const g=x.g||'';TERMS[g]=[...new Set((TERMS[g]||[]).concat([...String(x.b).matchAll(new RegExp(TRE.source,'gu'))].map(m=>m[1].replace(/[/-]+$/,'')).filter(t=>t.length>1&&!TX.has(t)&&!/\d{3}/.test(t))))]});
   T.forEach(x=>{const src='Упатство: '+x.t;
     const ab=[...String(x.b).matchAll(/^\s*[-•]?\s*([A-ZА-Ш∆][\w∆./-]{0,10})\s+[–-]\s+(.{3,80})$/gmu)].map(m=>[m[1],m[2].trim()]);
     if(ab.length>=4){ab.forEach(([k,v])=>C.push({tp:UPT,src,q:'Што значи „'+k+'“?',a:v,w:shuf(ab.filter(z=>z[1]!==v).map(z=>z[1])).slice(0,3),k:'u'}));return}
-    let nt=0;sents(x).forEach((z,i)=>{let c=cloze(z,UPT,src);
-      if(c&&i%3===2){const tf=tfQ(z,src);if(tf){C.push(tf);return}}
-      if(c||(c=timeQ(z,src))){C.push(c);return}
-      if(nt<3){const k=termQ(z,src,x.g);if(k){C.push(k);nt++}}})});
+    sents(x).forEach(z=>{
+      for(const m of z.matchAll(new RegExp(NRE.source,'gu'))){const c=clozeAt(z,m,src);if(c)C.push(c)}
+      const tm=timeQ(z,src);if(tm)C.push(tm);
+      const tf=tfQ(z,src)||negQ(z,src);if(tf)C.push(tf);
+      const k=termQ(z,src,x.g);if(k)C.push(k);
+      const o=oppQ(z,src);if(o)C.push(o)})});
   return C}
 /* ---------- распоред ---------- */
 let CARDS=[],Q=[],QI=0,RUN=null;
