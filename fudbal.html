@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-18 00:10">
+<meta name="appv" content="2026-12-18 00:25">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -298,9 +298,12 @@ function tkDel(i){const z=S.tk[i];if(!z)return;S.tk.splice(i,1);const u={id:++UI
 function useq(L){const q=L.map((x,r)=>({r,k:x.k}));let left=UNDS.slice(),go=1;
   while(left.length&&go){go=0;left=left.filter(u=>{if(u.nk==null)return true;const j=q.findIndex(e=>e.k===u.nk);if(j<0)return true;q.splice(j,0,{u,k:u.z.k});go=1;return false})}
   left.forEach(u=>q.push({u,k:u.z.k}));return q}
-function undH(u){const z=u.z;return'<div class="und" data-u="'+u.id+'"><span>🗑 Тргнато: <b>'+esc(z.h)+' – '+esc(z.a)+'</b></span><button data-ub="'+u.id+'">↩ Врати</button><i style="animation-delay:-'+(Date.now()-u.t0)+'ms"></i></div>'}
+// „Испразни тикет“ – целиот тикет може да се врати 5 секунди
+function tkClr(){if(!S.tk.length)return;const u={id:++UID,all:S.tk.slice(),z:{k:'*all'},nk:null,t0:Date.now()};S.tk=[];
+  u.tm=setTimeout(()=>{UNDS=UNDS.filter(q=>q!==u);const g=document.querySelector('#tkc .und[data-u="'+u.id+'"]');if(g){g.classList.add('out');setTimeout(()=>g.remove(),300)}},5000);UNDS.push(u);save();all()}
+function undH(u){const z=u.z;return'<div class="und" data-u="'+u.id+'"><span>🗑 '+(u.all?'Испразнето: <b>'+u.all.length+(u.all.length===1?' утакмица':' утакмици')+'</b>':'Тргнато: <b>'+esc(z.h)+' – '+esc(z.a)+'</b>')+'</span><button data-ub="'+u.id+'">↩ Врати</button><i style="animation-delay:-'+(Date.now()-u.t0)+'ms"></i></div>'}
 function undGo(id){const u=UNDS.find(q=>q.id===id);if(!u)return;clearTimeout(u.tm);const q=useq(S.tk),j=q.findIndex(e=>e.u===u),nx=q.slice(j+1).find(e=>e.r!=null);
-  UNDS=UNDS.filter(x=>x!==u);if(!S.tk.some(x=>sameM(x,u.z)))S.tk.splice(nx?nx.r:S.tk.length,0,u.z);save();all();toast('✓ Вратено во тикетот')}
+  UNDS=UNDS.filter(x=>x!==u);if(u.all){S.tk=u.all.filter(z=>!S.tk.some(x=>sameM(x,z))).concat(S.tk);save();all();toast('✓ Тикетот е вратен');return}if(!S.tk.some(x=>sameM(x,u.z)))S.tk.splice(nx?nx.r:S.tk.length,0,u.z);save();all();toast('✓ Вратено во тикетот')}
 function undB(){document.querySelectorAll('#tkc [data-ub]').forEach(b=>b.onclick=()=>undGo(+b.dataset.ub))}
 function tkAdd(x,t){const k=keyT(x,t),L={k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]},i=S.tk.findIndex(q=>q.k===k);
   if(i>=0){S.tk.splice(i,1);return 'del'}const j=S.tk.findIndex(q=>sameM(q,x));if(j>=0){swapAsk(x,S.tk[j],t,()=>{const j2=S.tk.findIndex(q=>sameM(q,x));if(j2>=0)S.tk[j2]=L;save();tk();list();dnes();toast('✓ Сменето во '+TYS[t].n)});return 'ask'}S.tk.push(L);return 'add'}
@@ -621,7 +624,7 @@ $('tkc').addEventListener('focusout',e=>{if(e.target.dataset.ko)list()});
 $('tkc').addEventListener('click',e=>{const tg=e.target.closest('[data-tg]');if(tg){const z=S.tk[+tg.dataset.tg];S.tgo=S.tgo===z.k?null:z.k;tk();return}
   const cb=e.target.closest('.tkb [data-ct]');if(cb){const i=S.tk.findIndex(z=>z.k===S.tgo),z=S.tk[i],x=z&&fxOf(z),t=cb.dataset.ct;if(!x)return;const k=keyT(x,t);
     if(k!==z.k){if(S.tk.some(q=>q.k===k)){alert('Оваа игра за таа утакмица веќе е во тикетот.');return}S.tk[i]={k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]};S.tgo=k;save();tk();list()}return}if(e.target.dataset.sw){swp(e.target.dataset.sw);return}if(e.target.dataset.r){tkDel(+e.target.dataset.r);return}
-  else if(e.target.id==='clr'){S.tk=[];save();all()}
+  else if(e.target.id==='clr'){tkClr()}
   else if(e.target.id==='cpy')cpy(e.target);
   else if(e.target.id==='img')img(e.target);
   else if(e.target.id==='kset'){S.st=e.target.dataset.v;save();tk()}
