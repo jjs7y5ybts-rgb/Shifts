@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-16 16:30">
+<meta name="appv" content="2026-12-16 17:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -73,6 +73,8 @@
 .tt{border-top:1px solid var(--line);padding:7px 0}.tt summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;list-style:none;cursor:pointer;font-size:14px}.tt summary::-webkit-details-marker{display:none}.tt .lg{font-size:13px;padding:2px 0 2px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto auto 16px;gap:6px}
 .mt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0}.mt label{font-weight:700;font-size:14px;grid-column:1/-1}.mt input{margin:0;text-align:center}.mt .btn{margin:0;width:auto;padding:8px 12px}
 .dn{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 10px;font-size:14px;padding:6px 0;border-top:1px solid var(--line);align-items:center}.dn b{font-variant-numeric:tabular-nums;text-align:right}.dn.hd{border-top:0;color:var(--mut);font-size:12px}
+#mlc details{border:0;padding:0;margin:0;background:none}
+.mlg{display:grid;grid-template-columns:1fr;gap:0;margin-top:8px}.mlg label{display:flex;gap:10px;align-items:center;min-height:42px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}.mlg input{width:22px;height:22px;min-height:0;accent-color:var(--turf2);flex:0 0 auto}
 .tyt{display:inline-block;font-size:11.5px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);border-radius:7px;padding:0 6px;margin-left:4px}
 
 /* ===== Изглед: ноќен натпревар – трева, креда, семафор, хартиено ливче ===== */
@@ -143,7 +145,7 @@ h1{font-family:var(--disp);font-weight:600;font-size:44px;letter-spacing:.01em;m
 
 <section id="p-p">
 <div class="fl"><select id="fd"><option value="">Сите денови</option></select><select id="flg"><option value="">Сите лиги</option></select></div>
-<div class="seg" id="srt" style="margin-top:8px"><button data-s="p" aria-pressed="true">Шанса</button><button data-s="v" aria-pressed="false">Вредност</button><button data-s="t" aria-pressed="false">Време</button></div>
+<p class="hint" id="xlh" style="margin:6px 0 0" hidden></p><div class="seg" id="srt" style="margin-top:8px"><button data-s="p" aria-pressed="true">Шанса</button><button data-s="v" aria-pressed="false">Вредност</button><button data-s="t" aria-pressed="false">Време</button></div>
 <div id="list"></div>
 </section>
 
@@ -154,6 +156,7 @@ h1{font-family:var(--disp);font-weight:600;font-size:44px;letter-spacing:.01em;m
 
 <section id="p-b" hidden>
 <div class="sum" id="bs"></div>
+<div class="card" id="mst"></div>
 <div class="card" id="tb"></div>
 <div class="card" id="bl"></div>
 <div class="card" id="dn"></div>
@@ -165,6 +168,7 @@ h1{font-family:var(--disp);font-weight:600;font-size:44px;letter-spacing:.01em;m
 <div id="tml"></div></div>
 </section>
 <section id="p-l" hidden>
+<div class="card" id="mlc"></div>
 <div class="card"><p class="hint" style="margin:0 0 8px" id="li"></p><div id="lgl"></div></div>
 </section>
 
@@ -196,6 +200,7 @@ const num=s=>{const v=parseFloat(String(s).replace(',','.'));return isFinite(v)&
 const DN=['нед','пон','вто','сре','чет','пет','саб'];
 const nowhm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const started=x=>{const t=today();return x.d<t||(x.d===t&&!!x.t&&x.t<=nowhm())};
+const LOK=x=>!(S.xl||[]).includes(x.lg);  // мои лиги: S.xl = тргнати лиги
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function dlab(s){const t=today(),d=new Date(s+'T12:00'),tm=new Date(Date.now()+864e5),tms=tm.getFullYear()+'-'+String(tm.getMonth()+1).padStart(2,'0')+'-'+String(tm.getDate()).padStart(2,'0');
   return s===t?'Денес':s===tms?'Утре':DN[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.'}
@@ -259,7 +264,7 @@ function goals(x){if(!x.sh&&!x.sa)return '';
   (x.mm&&x.mm.length?'<div class="gs"><h4>Меѓусебно</h4>'+x.mm.map(r=>'<div class="gr"><span>'+r[0]+'</span><span>'+esc(r[1])+' – '+esc(r[2])+'</span><b>'+r[3]+':'+r[4]+hts(r[5],r[6])+'</b><i>'+(ok(TY,r[3],r[4],r[5],r[6])?'✓':'')+'</i></div>').join('')+'</div>':'')+
   '<p class="hint" style="margin:6px 0 0">Резултат (полувреме). Зелено = победа, црвено = пораз, ✓ = типот паднал.</p></details>'}
 function list(){if(!J)return;const fd=$('fd').value,fl=$('flg').value,t=today();
-  let L=J.fx.filter(x=>x.d>=t&&!started(x)&&P(x)!=null&&hitq(x.h,x.a)&&(!fd||x.d===fd)&&(!fl||x.lg===fl));
+  let L=J.fx.filter(x=>x.d>=t&&LOK(x)&&!started(x)&&P(x)!=null&&hitq(x.h,x.a)&&(!fd||x.d===fd)&&(!fl||x.lg===fl));
   if(SORT==='p')L.sort((a,b)=>P(b)-P(a));else if(SORT==='t')L.sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));else L.sort((a,b)=>(val(b)??-9)-(val(a)??-9)||P(b)-P(a));
   $('list').innerHTML=L.length?L.map(card).join(''):Q()?'<div class="empty">Нема утакмица наскоро за „'+esc($('q').value)+'“.<br>Погледни го тимот во „🏆 Тимови“.</div>':'<div class="empty">Нема утакмици за избраното.<br>Листата се освежува секој ден – обично има повеќе за викенд.</div>'}
 
@@ -282,7 +287,7 @@ function tks(){const L=S.tk,el=$('tks');if(!el)return;const Pp=L.reduce((s,x)=>s
   '<label class="f" style="margin-top:8px">Линк до твојата обложувалница<input id="bku" inputmode="url" placeholder="на пр. www.maxbet.mk" value="'+esc(S.bk||'')+'"></label><button class="btn sec" id="clr" style="margin-top:8px">Испразни тикет</button>'}
 // замени: следната најдобра утакмица од истиот тип што не е во тикетот и не почнала
 function swp(k){const i=S.tk.findIndex(x=>x.k===k);if(i<0||!J)return;const t0=S.tk[i].ty,t=today(),d3=[...new Set(J.fx.filter(x=>x.d>=t).map(x=>x.d))].sort().slice(0,3);
-  const c=J.fx.filter(x=>d3.includes(x.d)&&!started(x)&&x.p[t0]!=null&&!S.tk.some(z=>z.h===x.h&&z.a===x.a)).sort((a,b)=>b.p[t0]-a.p[t0])[0];
+  const c=J.fx.filter(x=>d3.includes(x.d)&&LOK(x)&&!started(x)&&x.p[t0]!=null&&!S.tk.some(z=>z.h===x.h&&z.a===x.a)).sort((a,b)=>b.p[t0]-a.p[t0])[0];
   if(!c){alert('Нема друга добра утакмица од овој тип во следните 3 дена.');return}
   S.tk[i]={k:keyT(c,t0),ty:t0,lg:c.lg,d:c.d,t:c.t,h:c.h,a:c.a,p:c.p[t0]};save();tk();const n=document.querySelector('[data-ko="'+CSS.escape(S.tk[i].k)+'"]');if(n)n.focus()}
 
@@ -325,8 +330,29 @@ async function img(btn){const L=S.tk;if(!L.length)return;
   btn.textContent='✓ Зачувано';setTimeout(()=>btn.textContent='📸 Слика',1500)}
 function stat(b){let w=0,l=0;for(const x of b.m){const r=res(x);if(r===false)return 'l';if(r===true)w++;else l++}return l?'p':'w'}
 const rfind=x=>J&&J.res.find(y=>y.lg===x.lg&&y.h===x.h&&y.a===x.a&&Math.abs(new Date(y.d)-new Date(x.d))<3*864e5);
-function res(x){const r=rfind(x);if(!r)return null;return ok(x.ty||'a',r.g[0],r.g[1],r.ht[0],r.ht[1])}
-function rstr(x){const r=rfind(x);return r?r.g.join(':')+(r.ht&&r.ht[0]!=null?' ('+r.ht.join(':')+')':''):'чека'}
+let BD=0;function res(x){if(x.r!=null)return x.r;const r=rfind(x);if(!r)return null;x.r=ok(x.ty||'a',r.g[0],r.g[1],r.ht[0],r.ht[1]);x.g=r.g.join(':')+(r.ht&&r.ht[0]!=null?' ('+r.ht.join(':')+')':'');BD=1;return x.r}
+function rstr(x){if(x.g)return x.g;const r=rfind(x);return r?r.g.join(':')+(r.ht&&r.ht[0]!=null?' ('+r.ht.join(':')+')':''):'чека'}
+// мојата статистика: од запишаните облози
+function mst(){const el=$('mst'),B=S.b,D=B.map(b=>({b,s:stat(b)})).filter(z=>z.s!=='p');
+  let h='<h3 style="margin:0">📊 Мојата статистика</h3>';
+  if(!D.length)return el.innerHTML=h+'<p class="hint" style="margin:4px 0 0">Ќе се појави кога ќе има завршени облози. Запиши ги облозите со „💾 Запиши го облогот“ во Тикет.</p>';
+  const pr=z=>(z.s==='w'?z.b.s*z.b.o:0)-z.b.s,dd=z=>{const [d,m,y]=z.b.at.split('.');return y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0')};
+  let c=0;const pts=[0,...D.map(z=>c+=pr(z))],lo=Math.min(0,...pts),hi=Math.max(0,...pts),W=340,H=120,X=i=>6+i*(W-12)/Math.max(1,pts.length-1),Y=v=>H-6-(hi===lo?.5:(v-lo)/(hi-lo))*(H-12);
+  h+='<p class="hint" style="margin:4px 0 2px">Заработка облог по облог (испрекината линија = 0)</p><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;background:var(--bg);border-radius:10px"><line x1="0" x2="'+W+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#adb5bd" stroke-dasharray="4 3"/><polyline fill="none" stroke="'+(c>=0?'#2f9e44':'#e03131')+'" stroke-width="2.5" points="'+pts.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')+'"/></svg>';
+  const grp=(keyf,A)=>{const G={};for(const z of A){const k=keyf(z);(G[k]=G[k]||[]).push(z)}return G};
+  const trow=(l,A)=>{const w=A.filter(z=>z.s==='w').length,p=A.reduce((s,z)=>s+pr(z),0);return '<div class="dn"><span>'+l+'</span><span class="hint" style="margin:0">'+w+'/'+A.length+'</span><b>'+Math.round(A.reduce((s,z)=>s+z.b.s,0))+'</b><b style="color:'+(p>=0?'var(--ok)':'var(--no)')+'">'+(p>=0?'+':'')+Math.round(p)+'</b></div>'};
+  const MN=['јан','феб','мар','апр','мај','јун','јул','авг','сеп','окт','ное','дек'];
+  const GM=grp(z=>dd(z).slice(0,7),D);
+  h+='<p class="hint" style="margin:10px 0 0"><b>По месец</b></p><div class="dn hd"><span>Месец</span><span>добиени</span><span>вложено</span><span>заработка</span></div>'+Object.keys(GM).sort().reverse().map(k=>trow(MN[+k.slice(5)-1]+' '+k.slice(0,4),GM[k])).join('');
+  const SZ=['1–3 утакмици','4–6 утакмици','7+ утакмици'],GS=grp(z=>SZ[z.b.m.length<=3?0:z.b.m.length<=6?1:2],D);
+  h+='<p class="hint" style="margin:10px 0 0"><b>По големина на ливчето</b></p><div class="dn hd"><span>Ливче</span><span>добиени</span><span>вложено</span><span>заработка</span></div>'+SZ.filter(k=>GS[k]).map(k=>trow(k,GS[k])).join('');
+  const legs=B.flatMap(b=>b.m).map(x=>({x,r:res(x)})).filter(z=>z.r!=null);
+  const lrow=(l,A)=>{const k=A.filter(z=>z.r).length,ps=A.filter(z=>z.x.p),pe=ps.length?ps.reduce((s,z)=>s+z.x.p,0)/ps.length:null,ac=k/A.length;
+    return '<div class="dn"><span>'+l+'</span><span class="hint" style="margin:0">'+k+'/'+A.length+'</span><b>'+(pe!=null?pct(pe):'–')+'</b><b style="color:'+(pe==null||ac>=pe-.03?'var(--ok)':'var(--no)')+'">'+pct(ac)+'</b></div>'};
+  const GT=grp(z=>z.x.ty,legs),GL=grp(z=>z.x.lg,legs);
+  h+='<p class="hint" style="margin:10px 0 0"><b>По тип</b>: колку од твоите утакмици поминале</p><div class="dn hd"><span>Тип</span><span>поминале</span><span>очекувано</span><span>стварно</span></div>'+Object.keys(GT).sort((a,b)=>GT[b].length-GT[a].length).map(k=>lrow((TYS[k]||TYS.a).n,GT[k])).join('');
+  h+='<p class="hint" style="margin:10px 0 0"><b>По лига</b></p><div class="dn hd"><span>Лига</span><span>поминале</span><span>очекувано</span><span>стварно</span></div>'+Object.keys(GL).sort((a,b)=>GL[b].length-GL[a].length).slice(0,12).map(k=>lrow(esc((J&&J.lg[k]||{n:k}).n),GL[k])).join('');
+  el.innerHTML=h}
 function bets(){const B=S.b;let st=0,win=0,n=0,wn=0;
   for(const b of B){const s=stat(b);if(s==='p')continue;n++;st+=b.s;if(s==='w'){wn++;win+=b.s*b.o}}
   $('bs').innerHTML='<div><b>'+wn+' / '+n+'</b><small>добиени</small></div><div><b>'+Math.round(st)+'</b><small>вложено (ден.)</small></div><div><b style="color:'+(win-st>=0?'var(--ok)':'var(--no)')+'">'+(win-st>=0?'+':'')+Math.round(win-st)+'</b><small>заработка</small></div>';
@@ -334,7 +360,12 @@ function bets(){const B=S.b;let st=0,win=0,n=0,wn=0;
     b.m.map(x=>{const r=res(x);return '<div class="l">'+(r===true?'✓':r===false?'✗':'·')+' '+esc(x.h)+' – '+esc(x.a)+tyl(x)+' · '+rstr(x)+'</div>'}).join('')+'<div class="l">'+b.at+' · <a href="#" data-del="'+i+'" style="color:var(--mut)">избриши</a></div></div>'}).join(''):'<div class="empty">Сè уште нема запишани облози.<br>Направи тикет и притисни „Запиши го облогот“.</div>'}
 
 const LX=v=>v.x?v.x[TY]:(TY==='a'?{k:v.k,k3:v.k3,r:v.r}:null);
-function lgs(){if(!J)return;const b=T().b;
+function mlc(){if(!J)return;const xl=S.xl||[],L=Object.entries(J.lg).sort((a,b)=>a[1].n.localeCompare(b[1].n)),on=L.filter(([k])=>!xl.includes(k)).length;
+  $('mlc').innerHTML='<details'+(S.mlo?' open':'')+' id="mld"><summary style="font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center">⭐ Мои лиги: '+on+' од '+L.length+'</summary><p class="hint" style="margin:4px 0 8px">Тргни ги лигите што ги нема твојата обложувалница. Предлозите и паметните ливчиња се прават само од штиклираните.</p>'+
+  '<div class="g2"><button class="btn sec sm" data-ml="all" style="width:100%">✓ Сите</button><button class="btn sec sm" data-ml="none" style="width:100%">Ниедна</button></div>'+
+  '<div class="mlg">'+L.map(([k,v])=>'<label><input type="checkbox" data-mk="'+k+'"'+(xl.includes(k)?'':' checked')+'><span>'+esc(v.n)+'</span></label>').join('')+'</div></details>';
+  const n=xl.filter(k=>J.lg[k]).length,h=$('xlh');h.hidden=!n;h.textContent=n?'⭐ Скриени се '+n+(n===1?' лига':' лиги')+' што ги тргна (во табот Лиги).':''}
+function lgs(){if(!J)return;mlc();const b=T().b;
   $('li').innerHTML='Колку често паднал типот <b>'+T().n+'</b> во последните 3 сезони, по лига (просек '+pct(b)+'). Зелено = лигата е над просекот, црвено = под. Шансата кај секоја утакмица веќе го зема ова предвид. <b>Фер коеф.</b> покажува под кој коефициент не се исплаќа во таа лига.';
   const L=Object.entries(J.lg).filter(([k,v])=>v.m3>=100&&LX(v)).sort((a,c)=>LX(c[1]).r-LX(a[1]).r);
   $('lgl').innerHTML=L.map(([k,v])=>{const x=LX(v),r=x.k3/v.m3,c=x.r>=b+.012?'#2f9e44':x.r<=b-.012?'#e03131':'#f59f00';return '<div class="lg"><span>'+esc(v.n)+'<br><small class="hint" style="margin:0">оваа сезона '+(v.m?Math.round(x.k/v.m*100)+' % ('+x.k+'/'+v.m+')':'–')+' · фер коеф. '+f2(1/x.r)+'</small></span><span class="hint" style="margin:0">'+x.k3+'/'+v.m3+'</span><b style="color:'+c+'">'+pct(r)+'</b><div class="bar"><i style="width:'+Math.round(r*100)+'%;background:'+c+'"></i></div></div>'+ltab(k)}).join('')}
@@ -356,7 +387,7 @@ function tms(){if(!J||!J.tm)return;const lg=$('mlg').value,f=$('mf').value,t=tod
     '<div class="s">Дома '+z[2]+'/'+x.hn+' · гости '+z[3]+'/'+x.an+' · сезона '+z[4]+'/'+x.sn+(x.g1!=null?' · гола I пол. '+f2(x.g1)+', II пол. '+f2(x.g2):' · гола по утакм. '+f2(x.gt||0))+'</div>'+
     (nx[x.lg+'|'+x.t]?nxt(nx[x.lg+'|'+x.t]):'')+'</div>'}).join(''):'<div class="empty">Нема тимови за избраното.</div>'}
 function hero(){const b=T().b;$('ht').innerHTML=T().t;$('hk').innerHTML='<div><small>Паѓа околу</small><b>'+pct(b)+'</b></div><div><small>Фер коеф.</small><b>'+f2(1/b)+'</b></div><div class="am"><small>Барај</small><b>'+f2(look(b))+'+</b></div>';
-  if(!J)return;const t=today(),up=J.fx.filter(x=>x.d>=t&&!started(x)&&P(x)!=null),best=up.slice().sort((a,c)=>P(c)-P(a))[0];
+  if(!J)return;const t=today(),up=J.fx.filter(x=>x.d>=t&&LOK(x)&&!started(x)&&P(x)!=null),best=up.slice().sort((a,c)=>P(c)-P(a))[0];
   $('hs').textContent='Вкупно за двата тима. '+up.length+' утакмици'+(best?' · најдобра: '+best.h+' – '+best.a+' ('+pct(P(best))+')':'');
   try{localStorage.setItem('fudbal-sum',JSON.stringify({n:up.length,b:best?{h:best.h,a:best.a,p:P(best)}:null,at:Date.now()}))}catch(e){}}
 let LG_=null;
@@ -411,7 +442,7 @@ function build(pool,kind,tg,mx){const C=[];
 function smc(){const el=$('smc');if(!J){el.innerHTML='';return}
   const t=today(),nw=new Date(Date.now()+9e5),hm=String(nw.getHours()).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0');
   const ds=[...new Set(J.fx.filter(x=>x.d>=t).map(x=>x.d))].sort(),dsel=S.smd&&ds.includes(S.smd)?S.smd:'',d3=ds.slice(0,3);
-  const pool=J.fx.filter(x=>(dsel?x.d===dsel:d3.includes(x.d))&&!(x.d===t&&x.t&&x.t<hm));
+  const pool=J.fx.filter(x=>LOK(x)&&(dsel?x.d===dsel:d3.includes(x.d))&&!(x.d===t&&x.t&&x.t<hm));
   // моето ливче: корисникот пишува коефициент; се прават двата начина и се зема тој со поголема шанса
   const mt=+S.mt||0,mine=mt>=1.2?[build(pool,'s',mt,20),build(pool,'p',mt,20)].filter(L=>L.length).sort((a,b)=>b.reduce((s,y)=>s*y.p,1)-a.reduce((s,y)=>s*y.p,1))[0]||[]:null;
   const T3=[...(mine?[['🎯 Мое ливче','коеф. околу '+f2(mt)+' – најголема шанса за тој коефициент',mine]]:[]),['🛡️ Сигурен','коеф. околу 2 – утакмици со најголема шанса',build(pool,'s',2,8)],['⚖️ Паметен','коеф. околу 4 – мешано сите типови',build(pool,'p',4,12)],['🚀 Голем','коеф. околу 10 – за поголема добивка со мал влог',build(pool,'g',10,16)]];
@@ -425,11 +456,11 @@ function smc(){const el=$('smc');if(!J){el.innerHTML='';return}
       '<button class="btn sec" data-sm="'+esc(JSON.stringify(L.map(y=>[keyT(y.x,y.t),y.t])))+'">➕ Стави го во тикет</button>'}
   if(!any_)h+='<div class="empty">Нема доволно добри утакмици за избраниот ден.</div>';
   el.innerHTML=h+'</div>'}
-function opts(){if(!J)return;const t=today(),up=J.fx.filter(x=>x.d>=t&&!started(x)&&P(x)!=null),days=[...new Set(up.map(x=>x.d))].sort(),fd=$('fd').value,fl=$('flg').value;
+function opts(){if(!J)return;const t=today(),up=J.fx.filter(x=>x.d>=t&&LOK(x)&&!started(x)&&P(x)!=null),days=[...new Set(up.map(x=>x.d))].sort(),fd=$('fd').value,fl=$('flg').value;
   $('fd').innerHTML='<option value="">Сите денови</option>'+days.map(d=>'<option value="'+d+'">'+dlab(d)+' ('+up.filter(x=>x.d===d).length+')</option>').join('');$('fd').value=days.includes(fd)?fd:'';
   const ls=[...new Set(up.map(x=>x.lg))].sort((a,b)=>J.lg[a].n.localeCompare(J.lg[b].n));
   $('flg').innerHTML='<option value="">Сите лиги</option>'+ls.map(k=>'<option value="'+k+'">'+esc(J.lg[k].n)+'</option>').join('');$('flg').value=ls.includes(fl)?fl:'';}
-function all(){opts();hero();list();smc();tk();bets();tms();lgs();dnk();tbk()}
+function all(){opts();hero();list();smc();tk();bets();mst();tms();lgs();dnk();tbk();if(BD){BD=0;save()}}
 $('ty').value=TY;
 $('ty').onchange=()=>{TY=$('ty').value;S.ty=TY;save();all()};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const t of 'ptbml')$('p-'+t).hidden=t!==b.dataset.t};
@@ -451,8 +482,11 @@ $('tkc').addEventListener('click',e=>{if(e.target.dataset.sw){swp(e.target.datas
   else if(e.target.id==='obk'){let u=(S.bk||'').trim();if(!u){$('bku').focus();alert('Прво внеси го линкот до обложувалницата (сајтот каде играте).');return}
     if(!/^https?:\/\//i.test(u))u='https://'+u;try{u=new URL(u).href}catch(_){alert('Линкот не е добар.');return}open(u,'_blank','noopener')}
   else if(e.target.id==='bet'){const O=S.tk.reduce((s,x)=>s*num(S.o[x.k]),1),d=new Date();
-    S.b.push({at:d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear(),o:+O.toFixed(2),s:+S.st||0,p:+S.tk.reduce((s,x)=>s*x.p,1).toFixed(3),m:S.tk.map(({lg,d,h,a,ty})=>({lg,d,h,a,ty:ty||'a'}))});
+    S.b.push({at:d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear(),o:+O.toFixed(2),s:+S.st||0,p:+S.tk.reduce((s,x)=>s*x.p,1).toFixed(3),m:S.tk.map(({k,lg,d,h,a,ty,p})=>({lg,d,h,a,ty:ty||'a',p,o:num(S.o[k])||null}))});
     S.tk=[];save();all();document.querySelector('.tabs [data-t=b]').click()}});
+$('mlc').addEventListener('toggle',e=>{if(e.target.id==='mld'){S.mlo=e.target.open;save()}},true);
+$('mlc').addEventListener('change',e=>{const k=e.target.dataset.mk;if(!k)return;const xl=new Set(S.xl||[]);if(e.target.checked)xl.delete(k);else xl.add(k);S.xl=[...xl];save();all()});
+$('mlc').addEventListener('click',e=>{const m=e.target.dataset.ml;if(!m)return;S.xl=m==='all'?[]:Object.keys(J.lg);save();all()});
 $('tkc').addEventListener('change',e=>{if(e.target.id==='kbk')tks()});
 $('smc').addEventListener('change',e=>{if(e.target.id==='smd'){S.smd=e.target.value;save();smc()}else if(e.target.id==='mt')mtset()});
 function mtset(){const v=parseFloat(($('mt').value||'').replace(',','.'));S.mt=v>=1.2?Math.min(v,500):0;save();smc()}
