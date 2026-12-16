@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-17 11:00">
+<meta name="appv" content="2026-12-17 11:20">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -279,7 +279,7 @@ function goals(x){if(!x.sh&&!x.sa)return '';
   (x.mm&&x.mm.length?'<div class="gs"><h4>Меѓусебно</h4>'+x.mm.map(r=>'<div class="gr"><span>'+r[0]+'</span><span>'+esc(r[1])+' – '+esc(r[2])+'</span><b>'+r[3]+':'+r[4]+hts(r[5],r[6])+'</b><i>'+(ok(TY,r[3],r[4],r[5],r[6])?'✓':'')+'</i></div>').join('')+'</div>':'')+
   '<p class="hint" style="margin:6px 0 0">Резултат (полувреме). Зелено = победа, црвено = пораз, ✓ = типот паднал.</p></details>'}
 // ===== Денес: 5 најдобри утакмици по сите типови (за секоја утакмица најдобриот тип, коеф. барем 1,30)
-function dnes(){const el=$('dnes');if(!J)return el.hidden=true;el.hidden=false;const t=today(),op=S.dz!==1;
+function dnes(){const el=$('dnes');if(!J)return el.hidden=true;el.hidden=false;const t=today(),op=S.dzo===1;
   const pick=d=>J.fx.filter(x=>x.d===d&&LOK(x)&&!started(x)).map(x=>{let b=null;for(const k in TYS){const p=x.p&&x.p[k];if(p==null||p>.77)continue;const r=p/TYS[k].b;if(!b||r>b.r)b={k,p,r}}return b&&{x,...b}}).filter(Boolean).sort((a,c)=>c.r-a.r).slice(0,5);
   let d=t,L=pick(t);if(L.length<3){const n=[...new Set(J.fx.map(x=>x.d))].filter(z=>z>t).sort()[0];if(n){d=n;L=pick(n)}}
   let h='<button class="dzh" id="dzt" aria-expanded="'+op+'"><span>🎯 '+(d===t?'Денес':dlab(d))+' – најдобро</span><i>'+(op?'▴':'▾')+'</i></button>';
@@ -508,7 +508,7 @@ $('q').oninput=()=>{$('qx').hidden=!$('q').value;list();tms();srs()};$('qx').onc
 const byk=k=>J.fx.find(y=>key(y)===k);
 $('list').addEventListener('input',e=>{const k=e.target.dataset.o;if(!k)return;S.o[k]=e.target.value;save();const m=e.target.closest('.m'),x=byk(k),v=val(x);let el=m.querySelector('.vl');
   if(v==null){el&&el.remove()}else{if(!el){el=document.createElement('div');m.querySelector('.od').after(el)}el.className='vl '+(v>0?'y':'n');el.textContent=v>0?'✅ Вредно: +'+Math.round(v*100)+' % над фер':'❌ Не вреди: '+Math.round(v*100)+' % под фер'}tk()});
-$('dnes').addEventListener('click',e=>{if(e.target.closest('#dzt')){S.dz=S.dz===1?0:1;save();dnes();return}const b=e.target.closest('[data-dz]');if(!b)return;const k=b.dataset.dz,t=b.dataset.zt,i=S.tk.findIndex(q=>q.k===k);if(i>=0)S.tk.splice(i,1);else{const x=J.fx.find(y=>keyT(y,t)===k);if(x)S.tk.push({k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]})}save();dnes();tk()});
+$('dnes').addEventListener('click',e=>{if(e.target.closest('#dzt')){S.dzo=S.dzo===1?0:1;save();dnes();return}const b=e.target.closest('[data-dz]');if(!b)return;const k=b.dataset.dz,t=b.dataset.zt,i=S.tk.findIndex(q=>q.k===k);if(i>=0)S.tk.splice(i,1);else{const x=J.fx.find(y=>keyT(y,t)===k);if(x)S.tk.push({k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]})}save();dnes();tk()});
 $('list').addEventListener('click',e=>{const k=e.target.dataset.a;if(!k)return;const i=S.tk.findIndex(t=>t.k===k);
   if(i>=0)S.tk.splice(i,1);else{const x=byk(k);S.tk.push({k,ty:TY,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:P(x)})}save();e.target.classList.toggle('on',i<0);e.target.textContent=i<0?'✓ Во тикет':'+ Тикет';tk()});
 
