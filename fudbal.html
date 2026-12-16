@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-16 13:30">
+<meta name="appv" content="2026-12-16 14:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -68,7 +68,7 @@
 .sm .st{font-size:13px;color:var(--mut);margin:4px 0}
 .kl{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .tbx{background:var(--bg);border-radius:10px;padding:8px 10px;margin:8px 0 0}.tbr{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px;font-size:14px;padding:3px 0}.fd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:2px;background:#adb5bd;vertical-align:middle}.fd.W{background:#2f9e44}.fd.L{background:#e03131}
-.ltb{grid-column:1/-1;margin:-2px 0 6px}.ltb summary{font-size:13px;color:var(--ac);font-weight:700;cursor:pointer}.tr{display:grid;grid-template-columns:22px minmax(0,1fr) 26px 62px 48px 28px;gap:4px;font-size:13px;padding:2px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.tr.hd{color:var(--mut);font-size:11.5px;border-top:0}
+.ltb{grid-column:1/-1;margin:-2px 0 6px}.ltb summary{font-size:13px;color:var(--ac);font-weight:700;cursor:pointer}.ltr{display:grid;grid-template-columns:22px minmax(0,1fr) 26px 62px 48px 28px;gap:4px;font-size:13px;padding:2px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.ltr.hd{color:var(--mut);font-size:11.5px;border-top:0}
 .tbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.tbs div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 4px;text-align:center;font-size:12px;color:var(--mut)}.tbs b{display:block;font-size:17px;color:var(--ink)}
 .tt{border-top:1px solid var(--line);padding:7px 0}.tt summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;list-style:none;cursor:pointer;font-size:14px}.tt summary::-webkit-details-marker{display:none}.tt .lg{font-size:13px;padding:2px 0 2px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto auto 16px;gap:6px}
 .mt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0}.mt label{font-weight:700;font-size:14px;grid-column:1/-1}.mt input{margin:0;text-align:center}.mt .btn{margin:0;width:auto;padding:8px 12px}
@@ -273,7 +273,7 @@ function lgs(){if(!J)return;const b=T().b;
   const L=Object.entries(J.lg).filter(([k,v])=>v.m3>=100&&LX(v)).sort((a,c)=>LX(c[1]).r-LX(a[1]).r);
   $('lgl').innerHTML=L.map(([k,v])=>{const x=LX(v),r=x.k3/v.m3,c=x.r>=b+.012?'#2f9e44':x.r<=b-.012?'#e03131':'#f59f00';return '<div class="lg"><span>'+esc(v.n)+'<br><small class="hint" style="margin:0">оваа сезона '+(v.m?Math.round(x.k/v.m*100)+' % ('+x.k+'/'+v.m+')':'–')+' · фер коеф. '+f2(1/x.r)+'</small></span><span class="hint" style="margin:0">'+x.k3+'/'+v.m3+'</span><b style="color:'+c+'">'+pct(r)+'</b><div class="bar"><i style="width:'+Math.round(r*100)+'%;background:'+c+'"></i></div></div>'+ltab(k)}).join('')}
 function ltab(k){const T_=J.tb&&J.tb[k];if(!T_||!T_.length)return '';
-  return '<details class="ltb"><summary>📊 Табела</summary><div class="tr hd"><span>#</span><span>Тим</span><span>У</span><span>П-Н-И</span><span>Гол</span><span>Б</span></div>'+T_.map((r,i)=>'<div class="tr"><span>'+(i+1)+'</span><span>'+esc(r[0])+'</span><span>'+r[1]+'</span><span>'+r[2]+'-'+r[3]+'-'+r[4]+'</span><span>'+r[5]+':'+r[6]+'</span><b>'+r[7]+'</b></div>').join('')+'</details>'}
+  return '<details class="ltb"><summary>📊 Табела</summary><div class="ltr hd"><span>#</span><span>Тим</span><span>У</span><span>П-Н-И</span><span>Гол</span><span>Б</span></div>'+T_.map((r,i)=>'<div class="ltr"><span>'+(i+1)+'</span><span>'+esc(r[0])+'</span><span>'+r[1]+'</span><span>'+r[2]+'-'+r[3]+'-'+r[4]+'</span><span>'+r[5]+':'+r[6]+'</span><b>'+r[7]+'</b></div>').join('')+'</details>'}
 
 const TX=x=>x.x?x.x[TY]:(TY==='a'?[x.k,x.f,x.hk,x.ak,x.sk]:[0,'',0,0,0]);
 const sc=(k,n)=>(k+5*T().b)/(n+5);
