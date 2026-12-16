@@ -151,7 +151,8 @@ CO = {
     'f': ((0.174, 0.268, 0.52), (0.083, 0.015, 1.03, -0.134)),
     'g': ((0.058, 0.417, 0.508), (0.017, -0.038, 1.177, -0.141)),
 }
-BT = NLT + ('f', 'g')  # типови за паметните ливчиња (f само во главните лиги – треба полувреме)
+BT = NLT + ('f', 'g')
+LT = BT  # типови што учат од дневникот  # типови за паметните ливчиња (f само во главните лиги – треба полувреме)
 
 
 def hit(t, g):
@@ -314,15 +315,23 @@ def main():
     except Exception:
         LJ0 = {'e': []}
     AD = {}
-    for i, t in enumerate(NLT):
+    for t in LT:
         A = []
         for e in LJ0.get('e', []):
             if e[6] is None:
                 continue
-            raw = e[9][i] if len(e) > 9 and e[9] else (e[(4, 5, 8)[i]] if len(e) > (4, 5, 8)[i] else None)
+            if t in NLT:
+                i = NLT.index(t)
+                raw = e[9][i] if len(e) > 9 and e[9] else (e[(4, 5, 8)[i]] if len(e) > (4, 5, 8)[i] else None)
+                ht = (0, 0)
+            else:
+                ex = e[10] if len(e) > 10 and e[10] else {}
+                raw, ht = ex.get('r', {}).get(t), ex.get('ht')
+                if not ht:
+                    continue
             if raw is None:
                 continue
-            A.append((e[1], raw, 1 if TY[t](e[6], e[7], 0, 0) else 0))
+            A.append((e[1], raw, 1 if TY[t](e[6], e[7], ht[0], ht[1]) else 0))
         gd = (sum(h for _, _, h in A) - sum(p for _, p, _ in A)) / (len(A) + 150)
         lgd = {}
         for lg_, p, h in A:
@@ -374,7 +383,7 @@ def main():
             else:
                 c = CO[ty][0]
                 v = c[0] + c[1] * pm + c[2] * lr
-            if ty in NLT:
+            if ty in LT:
                 rw[ty] = round(min(0.97, max(0.03, v)), 3)
                 v = adj(ty, code, v)
             pt[ty] = round(min(0.97, max(0.03, v)), 3)
@@ -550,17 +559,20 @@ def main():
         if dd <= today + dt.timedelta(days=1):
             k = (x['d'], x['lg'], x['h'], x['a'])
             e = E.get(k)
+            ex = {'p': {t: x['p'][t] for t in ('a', 'b', 'f', 'g') if t in x['p']}, 'r': {t: x['rw'][t] for t in ('f', 'g') if t in x['rw']}, 'ht': None}
             if e is None:
-                E[k] = [x['d'], x['lg'], x['h'], x['a'], x['p']['c'], x['p']['d'], None, None, x['p']['e'], [x['rw'][t] for t in NLT]]
+                E[k] = [x['d'], x['lg'], x['h'], x['a'], x['p']['c'], x['p']['d'], None, None, x['p']['e'], [x['rw'][t] for t in NLT], ex]
             elif e[6] is None:
                 e[4], e[5] = x['p']['c'], x['p']['d']  # последна проценка пред почеток
-                e[8:] = [x['p']['e'], [x['rw'][t] for t in NLT]]  # rw = шанса без учењето (за учење)
+                e[8:] = [x['p']['e'], [x['rw'][t] for t in NLT], ex]  # rw = шанса без учењето (за учење); ex = a, b, f, g + полувреме
     for k, e in list(E.items()):
         dd = dt.date.fromisoformat(e[0])
         if e[6] is None:
             for g in games.get(e[1], []):
                 if g[1] == e[2] and g[2] == e[3] and abs((g[0] - dd).days) <= 3:
                     e[6], e[7] = g[3], g[4]
+                    if len(e) > 10 and e[10] and g[5] is not None:
+                        e[10]['ht'] = [g[5], g[6]]
                     break
         if (today - dd).days > 150 or (e[6] is None and (today - dd).days > 7):
             del E[k]

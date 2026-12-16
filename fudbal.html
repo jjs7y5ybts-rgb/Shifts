@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-16 12:15">
+<meta name="appv" content="2026-12-16 12:45">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -211,7 +211,7 @@ function tk(){const L=S.tk;$('tkn').textContent=L.length||'';
   '<label class="f" style="margin-top:8px">Линк до твојата обложувалница<input id="bku" inputmode="url" placeholder="на пр. www.обложувалница.mk" value="'+esc(S.bk||'')+'"></label><button class="btn sec" id="clr" style="margin-top:8px">Испразни тикет</button>'}
 
 // паметен влог (Кели/4, најмногу 5 % од касата) – само за тикети со 2+ и 3+
-function kel(Pp,O,L){if(!L.every(x=>SM.includes(x.ty)))return '';
+function kel(Pp,O,L){if(!L.every(x=>'cdefg'.includes(x.ty)))return '';
   const bank=num(S.kb)||0;let r='<div class="kl"><label class="f">💰 Каса за облози (ден.)<input id="kbk" inputmode="decimal" placeholder="на пр. 2000" value="'+esc(S.kb||'')+'"></label>';
   if(!O)return r+'<p class="hint">Внеси коефициент кај сите утакмици.</p></div>';
   const f=(Pp*O-1)/(O-1);
@@ -282,17 +282,17 @@ function hero(){const b=T().b;$('ht').innerHTML=T().t;$('hk').innerHTML='💡 П
   $('hs').textContent='Вкупно за двата тима. '+up.length+' утакмици'+(best?' · најдобра: '+best.h+' – '+best.a+' ('+pct(P(best))+')':'');
   try{localStorage.setItem('fudbal-sum',JSON.stringify({n:up.length,b:best?{h:best.h,a:best.a,p:P(best)}:null,at:Date.now()}))}catch(e){}}
 let LG_=null;
-const BANDS={e:[[.75,1,'75 %+'],[.7,.75,'70–75 %'],[.65,.7,'65–70 %'],[0,.65,'под 65 %']],c:[[.85,1,'85 %+'],[.8,.85,'80–85 %'],[.75,.8,'75–80 %'],[0,.75,'под 75 %']],d:[[.65,1,'65 %+'],[.55,.65,'55–65 %'],[.45,.55,'45–55 %'],[0,.45,'под 45 %']]};
+const BANDS={a:[[.37,1,'37 %+'],[.35,.37,'35–37 %'],[0,.35,'под 35 %']],b:[[.76,1,'76 %+'],[.7,.76,'70–76 %'],[0,.7,'под 70 %']],f:[[.83,1,'83 %+'],[.79,.83,'79–83 %'],[.75,.79,'75–79 %'],[0,.75,'под 75 %']],g:[[.65,1,'65 %+'],[.58,.65,'58–65 %'],[.5,.58,'50–58 %'],[0,.5,'под 50 %']],e:[[.75,1,'75 %+'],[.7,.75,'70–75 %'],[.65,.7,'65–70 %'],[0,.65,'под 65 %']],c:[[.85,1,'85 %+'],[.8,.85,'80–85 %'],[.75,.8,'75–80 %'],[0,.75,'под 75 %']],d:[[.65,1,'65 %+'],[.55,.65,'55–65 %'],[.45,.55,'45–55 %'],[0,.45,'под 45 %']]};
 function dnk(){const el=$('dn');if(!LG_){el.innerHTML='<h3 style="margin:0">🤖 Дневник на апликацијата</h3><p class="hint">Се вчитува…</p>';return}
-  const t=SM.includes(TY)?TY:'c',ix={c:4,d:5,e:8}[t],E=LG_.e.filter(e=>e[6]!=null&&e[ix]!=null),hit=e=>TYS[t].f(e[6],e[7]);
-  let h='<h3 style="margin:0">🤖 Дневник на апликацијата · '+TYS[t].n+'</h3><p class="hint" style="margin:4px 0 8px">Апликацијата сама ја запишува шансата пред секоја утакмица, па потоа проверува дали паднало. Така се гледа дали „85 %“ навистина паѓа околу 85 %.'+(SM.includes(TY)?'':' (Дневникот е само за 2+, 3+ и 2–5.)')+'</p>';
+  const t=TY,hf='abfg'.includes(t),pp=e=>hf?(e[10]&&e[10].p[t]):e[{c:4,d:5,e:8}[t]],E=LG_.e.filter(e=>e[6]!=null&&pp(e)!=null&&(!hf||e[10].ht)),hit=e=>hf?TYS[t].f(e[6],e[7],e[10].ht[0],e[10].ht[1]):TYS[t].f(e[6],e[7]);
+  let h='<h3 style="margin:0">🤖 Дневник на апликацијата · '+TYS[t].n+'</h3><p class="hint" style="margin:4px 0 8px">Апликацијата сама ја запишува шансата пред секоја утакмица, па потоа проверува дали паднало. Така се гледа дали „85 %“ навистина паѓа околу 85 %.'+(hf?' (Новите типови се запишуваат од 16.12.2026.)':'')+'</p>';
   if(!E.length)return el.innerHTML=h+'<div class="empty">Почнува од денес. По неколку дена тука ќе има резултати.<br>'+LG_.e.length+' утакмици чекаат резултат.</div>';
-  const row=(lab,A)=>{if(!A.length)return '';const pe=A.reduce((s,e)=>s+e[ix],0)/A.length,k=A.filter(hit).length,ac=k/A.length;
+  const row=(lab,A)=>{if(!A.length)return '';const pe=A.reduce((s,e)=>s+pp(e),0)/A.length,k=A.filter(hit).length,ac=k/A.length;
     return '<div class="dn"><span>'+lab+'</span><span class="hint" style="margin:0">'+k+'/'+A.length+'</span><b>'+pct(pe)+'</b><b style="color:'+(ac>=pe-.03?'var(--ok)':'var(--no)')+'">'+pct(ac)+'</b></div>'};
-  h+='<div class="dn hd"><span>Шанса</span><span>паднало</span><span>очекувано</span><span>стварно</span></div>'+row('Сите',E)+BANDS[t].map(([a,b,l])=>row(l,E.filter(e=>e[ix]>=a&&e[ix]<b))).join('');
-  const top=E.filter(e=>e[ix]>=BANDS[t][0][0]).slice(-12).reverse();
-  if(top.length)h+='<p class="hint" style="margin:10px 0 4px">Последни најдобри предлози ('+BANDS[t][0][2]+'):</p>'+top.map(e=>'<div class="gr"><span>'+e[0].slice(8)+'.'+e[0].slice(5,7)+'</span><span>'+esc(e[2])+' – '+esc(e[3])+'</span><b>'+e[6]+':'+e[7]+' <small>'+pct(e[ix])+'</small></b><i>'+(hit(e)?'✓':'<span style="color:var(--no)">✗</span>')+'</i></div>').join('');
-  const ad=J&&J.ad&&J.ad[t];
+  h+='<div class="dn hd"><span>Шанса</span><span>паднало</span><span>очекувано</span><span>стварно</span></div>'+row('Сите',E)+BANDS[t].map(([a,b,l])=>row(l,E.filter(e=>pp(e)>=a&&pp(e)<b))).join('');
+  const top=E.filter(e=>pp(e)>=BANDS[t][0][0]).slice(-12).reverse();
+  if(top.length)h+='<p class="hint" style="margin:10px 0 4px">Последни најдобри предлози ('+BANDS[t][0][2]+'):</p>'+top.map(e=>'<div class="gr"><span>'+e[0].slice(8)+'.'+e[0].slice(5,7)+'</span><span>'+esc(e[2])+' – '+esc(e[3])+'</span><b>'+e[6]+':'+e[7]+(hf?' <small>('+e[10].ht[0]+':'+e[10].ht[1]+')</small>':'')+' <small>'+pct(pp(e))+'</small></b><i>'+(hit(e)?'✓':'<span style="color:var(--no)">✗</span>')+'</i></div>').join('');
+  const ad=J&&J.ad&&J.ad[t];if(!J||!J.ad||!(t in J.ad))return el.innerHTML=h+'<p class="hint" style="margin:8px 0 0">'+LG_.e.filter(e=>e[6]==null).length+' утакмици чекаат резултат.</p>';
   el.innerHTML=h+'<p class="hint" style="margin:8px 0 0">'+LG_.e.filter(e=>e[6]==null).length+' утакмици чекаат резултат.</p>'+
     '<p class="hint" style="margin:6px 0 0">🧠 <b>Самоучење:</b> '+(ad&&ad.n?'од '+ad.n+' резултати шансите за '+TYS[t].n+' се поправени за '+(ad.g>=0?'+':'')+(ad.g*100).toFixed(1).replace('.',',')+' % (и посебно по лига). Што повеќе резултати, толку посилно учи.':'почнува кога ќе има резултати во дневникот.')+'</p>'}
 // тест-каса: роботот сам ги „уплаќа“ паметните ливчиња со виртуелни пари
