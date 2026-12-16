@@ -569,6 +569,27 @@ def main():
     print('утакмици', len(fx), 'резултати', len(res))
 
 
+MINP = {'c': 0.75, 'd': 0.55, 'e': 0.68}
+
+
+def build(pool, kind, tg, mx):
+    """Ливче до целниот коефициент tg. Сигурен: најголема шанса; другите: најдобра вредност (шанса × коеф.). Исто како во fudbal.html."""
+    C = []
+    for x in pool:
+        op = [(x['p'][k], x['q'][k], k) for k in NLT if x['p'].get(k) is not None and x['p'][k] >= MINP[k] and x['q'].get(k)]
+        if op:
+            p, o, k = max(op, key=(lambda y: y[0]) if kind == 's' else (lambda y: y[0] * y[1]))
+            C.append((p if kind == 's' else p * o, p, x, k, o))
+    C.sort(key=lambda y: -y[0])
+    out, o = [], 1.0
+    for _, p, x, k, q in C:
+        if o >= tg or len(out) >= mx:
+            break
+        out.append((x, k))
+        o *= q
+    return out if len(out) >= 2 and o >= 0.75 * tg else []
+
+
 def test(fx, games, lgo, today):
     """Тест-каса: роботот секој ден сам ги „уплаќа“ трите паметни ливчиња со виртуелни пари и ги проверува."""
     try:
@@ -607,44 +628,26 @@ def test(fx, games, lgo, today):
                 if m[6] == 1:
                     o *= m[5]
             T['r'], T['w'] = 1, round(T['s'] * o)
-    # 2) нови ливчиња за денес (еднаш на ден), само утакмици што уште не почнале
+    # проценет коефициент на обложувалница по утакмица и тип (и за апликацијата: fx.q)
+    def odds(x, t):  # за 3+ вистинскиот европски просек, инаку проценка со маржа
+        if t == 'd' and x['o'].get('o'):
+            return round(x['o']['o'], 2)
+        q = TM[t](x['mk'] * 0.45, x['mk'] * 0.55) if x.get('mk') else (x['p'][t] + lgo[x['lg']]['x'][t]['r']) / 2
+        return round(max(1.03, 0.94 / q), 2)
+    for x in fx:
+        x['q'] = {k: odds(x, k) for k in NLT if x['p'].get(k) is not None}
+    # 2) нови ливчиња (еднаш на ден): утакмици денес (што не почнале) + следните 2 дена, додаваат додека не стигнат до целниот коефициент
     if not any(T['d'] == td for T in TJ['t']):
         bank = TJ['b0'] + sum(T['w'] - T['s'] for T in TJ['t'] if T['r'] is not None) - sum(T['s'] for T in TJ['t'] if T['r'] is None)
-        MINP = {'c': 0.8, 'd': 0.6, 'e': 0.72}
-        tm_ = (now.date() + dt.timedelta(days=1)).isoformat()
+        ds = {(now.date() + dt.timedelta(days=i)).isoformat() for i in (1, 2)}
         usd = {(m[0], m[1], m[2]) for T in TJ['t'] for m in T['m']}  # да не се повторува иста утакмица
-        pool = [x for x in fx if (x['d'] == tm_ or (x['d'] == td and (not x['t'] or x['t'] >= hm)))
-                and (x['lg'], x['h'], x['a']) not in usd
-                and any(x['p'].get(k) is not None and x['p'][k] >= MINP[k] for k in NLT)]
-
-        def odds(x, t):  # коефициент на обложувалница: за 3+ вистинскиот европски просек, инаку проценка со маржа
-            if t == 'd' and x['o'].get('o'):
-                return round(x['o']['o'], 2)
-            q = TM[t](x['mk'] * 0.45, x['mk'] * 0.55) if x.get('mk') else (x['p'][t] + lgo[x['lg']]['x'][t]['r']) / 2
-            return round(max(1.03, 0.94 / q), 2)
-
-        safe = sorted((max(((x['p'][k], k) for k in NLT if x['p'].get(k) is not None)), id(x), x) for x in pool)[::-1]
-        safe = [(x, k) for (p, k), _, x in safe]
-
-        def mix(n):
-            C = {k: sorted((x for x in pool if x['p'].get(k) is not None and x['p'][k] >= MINP[k]), key=lambda x: -x['p'][k]) for k in NLT}
-            out, used, i, miss = [], set(), 0, 0
-            while len(out) < n and miss < 3:
-                k = NLT[i % 3]
-                i += 1
-                y = next((x for x in C[k] if id(x) not in used), None)
-                if not y:
-                    miss += 1
-                    continue
-                miss = 0
-                used.add(id(y))
-                out.append((y, k))
-            return out
-        for kind, L, f, mn in (('s', safe[:3], 0.03, 2), ('p', mix(5), 0.02, 4), ('g', mix(8), 0.01, 6)):
+        pool = [x for x in fx if (x['d'] in ds or (x['d'] == td and (not x['t'] or x['t'] >= hm))) and (x['lg'], x['h'], x['a']) not in usd]
+        for kind, f, tg, mx in (('s', 0.03, 2.0, 8), ('p', 0.02, 4.0, 12), ('g', 0.01, 10.0, 16)):
+            L = build(pool, kind, tg, mx)
             st = max(10, round(bank * f))
-            if len(L) < mn or st > bank:
+            if not L or st > bank:
                 continue
-            m = [[x['lg'], x['h'], x['a'], k, x['p'][k], odds(x, k), None, None, x['t']] for x, k in L]
+            m = [[x['lg'], x['h'], x['a'], k, x['p'][k], x['q'][k], None, None, x['t']] for x, k in L]
             o, p = 1.0, 1.0
             for q in m:
                 o, p = o * q[5], p * q[4]
