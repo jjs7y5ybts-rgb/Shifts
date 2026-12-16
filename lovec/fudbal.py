@@ -132,10 +132,11 @@ TY = {
     '1': lambda hg, ag, hh, ha: hg > ag,  # чист 1 (победа дома)
     '2': lambda hg, ag, hh, ha: ag > hg,  # чиста 2 (победа гости)
     'y': lambda hg, ag, hh, ha: hg >= 1 and ag >= 1,  # ГГ – двата тима даваат гол
+    'w': lambda hg, ag, hh, ha: hg >= 1 and ag >= 1 and hg + ag >= 3,  # ГГ и 3+
     'u': lambda hg, ag, hh, ha: hg >= ag,  # 1X
     'v': lambda hg, ag, hh, ha: ag >= hg,  # X2
 }
-NH = NLT + ('1', '2', 'y', 'u', 'v')  # типови што не бараат полувреме
+NH = NLT + ('1', '2', 'y', 'w', 'u', 'v')  # типови што не бараат полувреме
 # модел (Поасон) од очекувани голови по полувреме
 TM = {
     'a': lambda l1, l2: p12(l1) * p12(l2),
@@ -146,7 +147,7 @@ TM = {
     'f': lambda l1, l2: 1 - math.exp(-l2),
     'g': lambda l1, l2: (1 - math.exp(-l1)) * (1 - math.exp(-l2)),
 }
-BR = {'a': 0.353, 'b': 0.711, 'c': 0.758, 'd': 0.522, 'e': 0.699, 'f': 0.789, 'g': 0.566, '1': 0.439, '2': 0.302, 'y': 0.540, 'u': 0.698, 'v': 0.561}
+BR = {'a': 0.353, 'b': 0.711, 'c': 0.758, 'd': 0.522, 'e': 0.699, 'f': 0.789, 'g': 0.566, '1': 0.439, '2': 0.302, 'y': 0.540, 'w': 0.419, 'u': 0.698, 'v': 0.561}
 # проверка наназад, 14.158 утакмици, 3 сезони: p = c0 + c1·модел (+ c2·пазар) + c3·процент на лигата
 CO = {
     'a': ((0.009, 0.21, 0.785), (-0.254, 0.107, 0.912, 0.761)),
@@ -159,6 +160,7 @@ CO = {
 }
 # ГГ: проверка 14.158 – без пазар (c0, модел, лига), со пазар (c0, модел, пазар, лига)
 CY = ((0.194, 0.345, 0.313), (0.104, 0.023, 0.979, -0.163))
+CW = ((0.182, 0.337, 0.244), (0.123, -0.011, 1.108, -0.372))  # ГГ и 3+ (проверка 14.158)
 BT = NLT + ('f', 'g')
 
 
@@ -188,8 +190,20 @@ def ltot(o):  # очекувани голови од коеф. над/под 2,5
     return (lo_ + hi_) / 2
 
 
-def pgg(lh, la, lr, o):  # ГГ: модел дом/гост + пазар (над/под + 1-X-2) + процент на лигата
-    pm = (1 - math.exp(-lh)) * (1 - math.exp(-la))
+def pjt(t, lh, la):  # Поасон: ГГ (y) или ГГ и 3+ (w)
+    if t == 'y':
+        return (1 - math.exp(-lh)) * (1 - math.exp(-la))
+    v = 0.0
+    for i in range(1, 11):
+        for j in range(1, 11):
+            if i + j >= 3:
+                v += math.exp(-lh) * lh ** i / math.factorial(i) * math.exp(-la) * la ** j / math.factorial(j)
+    return v
+
+
+def pgg(lh, la, lr, o, t='y'):  # ГГ / ГГ и 3+: модел дом/гост + пазар (над/под + 1-X-2) + процент на лигата
+    C = CY if t == 'y' else CW
+    pm = pjt(t, lh, la)
     lt = ltot(o)
     if lt and o.get('h') and o.get('d') and o.get('a') and min(o['h'], o['d'], o['a']) > 1:
         z = 1 / o['h'] + 1 / o['d'] + 1 / o['a']
@@ -203,10 +217,10 @@ def pgg(lh, la, lr, o):  # ГГ: модел дом/гост + пазар (над
             else:
                 hi_ = sp
         sp = (lo_ + hi_) / 2
-        c = CY[1]
-        v = c[0] + c[1] * pm + c[2] * (1 - math.exp(-lt * sp)) * (1 - math.exp(-lt * (1 - sp))) + c[3] * lr
+        c = C[1]
+        v = c[0] + c[1] * pm + c[2] * pjt(t, lt * sp, lt * (1 - sp)) + c[3] * lr
     else:
-        c = CY[0]
+        c = C[0]
         v = c[0] + c[1] * pm + c[2] * lr
     return round(min(0.97, max(0.03, v)), 3)
 
@@ -489,6 +503,7 @@ def main():
         if low:
             pt['a'] = round(min(pt['a'], lgo[code]['x']['a']['r'] - 0.028), 3)
         pt['y'] = pgg(LH, LA, lgo[code]['x']['y']['r'], o)
+        pt['w'] = pgg(LH, LA, lgo[code]['x']['w']['r'], o, 'w')
         uv(pt, o)
         # по полувреме, за прикажување
         hp = {'a': [round(0.59 + 0.25 * (P1 - 0.58), 3), round(0.595 + 0.25 * (P2 - 0.58), 3)],
@@ -522,6 +537,7 @@ def main():
             rw[ty] = round(min(0.97, max(0.03, v)), 3)
             pt[ty] = round(min(0.97, max(0.03, adj(ty, code, v))), 3)
         pt['y'] = pgg(LH, LA, lgo[code]['x']['y']['r'], o)
+        pt['w'] = pgg(LH, LA, lgo[code]['x']['w']['r'], o, 'w')
         uv(pt, o)
         fx.append({'lg': code, 'd': d.isoformat(), 't': tm, 'h': h, 'a': a, 'l1': None, 'l2': None, 'eg': round(L, 2),
                    'p': pt, 'rw': rw, 'mk': None, 'hp': {}, 'lo': 0, 'fh': form(code, h), 'fa': form(code, a),
@@ -680,7 +696,7 @@ def main():
         if dd <= today + dt.timedelta(days=1):
             k = (x['d'], x['lg'], x['h'], x['a'])
             e = E.get(k)
-            ex = {'p': {t: x['p'][t] for t in ('a', 'b', 'f', 'g', '1', '2', 'y', 'u', 'v') if t in x['p']}, 'r': {t: x['rw'][t] for t in ('f', 'g') if t in x['rw']}, 'ht': None}
+            ex = {'p': {t: x['p'][t] for t in ('a', 'b', 'f', 'g', '1', '2', 'y', 'w', 'u', 'v') if t in x['p']}, 'r': {t: x['rw'][t] for t in ('f', 'g') if t in x['rw']}, 'ht': None}
             if e is None:
                 E[k] = [x['d'], x['lg'], x['h'], x['a'], x['p']['c'], x['p']['d'], None, None, x['p']['e'], [x['rw'][t] for t in NLT], ex]
             elif e[6] is None:
