@@ -100,7 +100,20 @@ def main():
     today = dt.date.today()
     cur, prev = season(today)
     games = {}  # лига -> листа (датум, дом, гост, hg, ag, hh, ha, тежина)
+    prev2 = '%02d%02d' % ((int(prev[:2]) - 1) % 100, (int(prev[2:]) - 1) % 100)
+    old = {}  # лига -> (погодоци, утакмици) во сезоната пред минатата, само за процент по лига
     for code in LG:
+        k0 = n0 = 0
+        try:
+            for r in rows(get('mmz4281/%s/%s.csv' % (prev2, code))):
+                v = [num(r.get(k)) for k in ('FTHG', 'FTAG', 'HTHG', 'HTAG')]
+                if None in v:
+                    continue
+                n0 += 1
+                k0 += 1 if ok12(v[2] + v[3]) and ok12(v[0] + v[1] - v[2] - v[3]) else 0
+        except Exception:
+            pass
+        old[code] = (k0, n0)
         G = []
         for s, w in ((prev, .4), (cur, 1.0)):
             for r in rows(get('mmz4281/%s/%s.csv' % (s, code))):
@@ -135,7 +148,11 @@ def main():
         M[code] = (S, avg)
         curg = [g for g in G if g[7] == 1.0]
         hit = sum(1 for g in curg if ok12(g[5] + g[6]) and ok12(g[3] + g[4] - g[5] - g[6]))
-        lgo[code] = {'n': LG[code], 'm': len(curg), 'k': hit,
+        # процент по лига низ 3 сезони (проверка наназад: најкорисниот знак, лигите со повеќе ~39 % се држат)
+        k3 = old[code][0] + sum(1 for g in G if ok12(g[5] + g[6]) and ok12(g[3] + g[4] - g[5] - g[6]))
+        m3 = old[code][1] + len(G)
+        lgo[code] = {'n': LG[code], 'm': len(curg), 'k': hit, 'k3': k3, 'm3': m3,
+                     'r': round((k3 + 400 * 0.353) / (m3 + 400), 3),
                      'h1': round(avg[0] + avg[1], 2), 'h2': round(avg[2] + avg[3], 2)}
 
     def rate(code, t, side, i, avg_i):
@@ -201,7 +218,8 @@ def main():
         P1, P2 = p12(lam[0]), p12(lam[1])
         # проверка наназад (14 000 утакмици, 3 сезони): типот паѓа ~35 %, моделот разликува многу малку,
         # па шансата се поместува кон реалноста; полувреме ~59 %
-        pc = 0.274 + 0.246 * P1 * P2
+        lr = lgo[code]['r']
+        pc = 0.274 + 0.246 * P1 * P2 + (lr - 0.353)
         P1c, P2c = 0.59 + 0.25 * (P1 - 0.58), 0.595 + 0.25 * (P2 - 0.58)
         lt = None  # очекувани голови од европските коефициенти над/под 2,5
         if o.get('o') and o.get('u') and o['o'] > 1 and o['u'] > 1:
@@ -216,7 +234,7 @@ def main():
             lt = (lo_ + hi_) / 2
         low = (lt if lt else lam[0] + lam[1]) < 2.2  # малку гола: паѓа ~31–33 %
         if low:
-            pc = min(pc, 0.325)
+            pc = min(pc, lr - 0.028)
         fh, fa = form(code, h), form(code, a)
         fx.append({'lg': code, 'd': d.isoformat(), 't': tm, 'h': h, 'a': a,
                    'l1': round(lam[0], 2), 'l2': round(lam[1], 2), 'p1': round(P1c, 3), 'p2': round(P2c, 3), 'p': round(pc, 3), 'lo': 1 if low else 0,

@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-16 04:30">
+<meta name="appv" content="2026-12-16 05:10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -88,13 +88,14 @@
 <div id="tml"></div></div>
 </section>
 <section id="p-l" hidden>
-<div class="card"><p class="hint" style="margin:0 0 8px">Колку често паднал овој тип во сезоната, по лига. Подобро е да се игра во лигите со повисок процент.</p><div id="lgl"></div></div>
+<div class="card"><p class="hint" style="margin:0 0 8px">Колку често паднал типот во последните 3 сезони, по лига. Ова е <b>најкорисниот знак</b> што го најдовме: лигите горе (Шкотска, Серија Б, Грција, Премиер лига) се држат над просекот сезона по сезона (~37–40 %), а долу (Сегунда, Лига 2 Франција) под (~32 %). Шансата кај секоја утакмица веќе го зема ова предвид. <b>Фер коеф.</b> покажува под кој коефициент не се исплаќа во таа лига.</p><div id="lgl"></div></div>
 </section>
 
 <p class="hint" id="upd"></p>
 <details><summary>Како се пресметува</summary>
 <p class="hint">Податоци: <b>football-data.co.uk</b> (бесплатно), 20 европски лиги, оваа и минатата сезона, со резултат на полувреме. Се освежуваат сами секој ден.</p>
 <p class="hint">За секој тим: колку гола дава и прима во прво и во второ полувреме, посебно дома и на гости. Од тоа се очекуваните голови во секое полувреме, па шансата да паднат 1 или 2 гола во секое.</p>
+<p class="hint"><b>Лигата е најважна:</b> во проверката лигите со висок процент во претходните сезони продолжија да бидат над просекот (Шкотска Премиершип ~40 %, Серија Б ~39 %, Грција ~39 %), а Сегунда и Лига 2 Франција под (~32 %). Затоа шансата се поместува според процентот на лигата во 3 сезони.</p>
 <p class="hint"><b>Проверка наназад</b> на 14.158 одиграни утакмици (20 лиги, 3 сезони): типот паднал во <b>35,3 %</b>, речиси исто кај сите утакмици (34–38 %). Форма, тимови, лиги и меѓусебни не помагаат многу. Единствено кога се очекуваат малку гола паѓа помалку (~31 %) – тие се означени со ⚠️. Затоа шансите во апликацијата се околу 35 %.</p>
 <p class="hint"><b>Фер коеф.</b> = 1 ÷ шанса ≈ 2,85. Ако обложувалницата дава повеќе (3,00+), тоа е <b>вредност</b> и на долг рок се исплаќа. Под фер (на пр. 2,60) на долг рок се губи, без разлика кои утакмици ќе се изберат. Кај тикет со повеќе утакмици ова се множи.</p>
 <p class="hint">Квадратчињата се последните 20 утакмици на тимот (најновата лево): зелено = типот паднал. Само за информација.</p>
@@ -180,8 +181,8 @@ function bets(){const B=S.b;let st=0,win=0,n=0,wn=0;
   $('bl').innerHTML=B.length?B.slice().reverse().map((b,j)=>{const i=B.length-1-j,s=stat(b);return '<div class="bt"><div class="h"><span>'+(s==='w'?'✅ Добиен':s==='l'?'❌ Изгубен':'⏳ Чека')+' · '+f2(b.o)+'</span><span>'+Math.round(b.s)+' ден.'+(s==='w'?' → '+Math.round(b.s*b.o):'')+'</span></div>'+
     b.m.map(x=>{const r=res(x);return '<div class="l">'+(r===true?'✓':r===false?'✗':'·')+' '+esc(x.h)+' – '+esc(x.a)+' · '+rstr(x)+'</div>'}).join('')+'<div class="l">'+b.at+' · <a href="#" data-del="'+i+'" style="color:var(--mut)">избриши</a></div></div>'}).join(''):'<div class="empty">Сè уште нема запишани облози.<br>Направи тикет и притисни „Запиши го облогот“.</div>'}
 
-function lgs(){if(!J)return;const L=Object.entries(J.lg).filter(([k,v])=>v.m>=20).sort((a,b)=>b[1].k/b[1].m-a[1].k/a[1].m);
-  $('lgl').innerHTML=L.map(([k,v])=>'<div class="lg"><span>'+esc(v.n)+'</span><span class="hint" style="margin:0">'+v.k+'/'+v.m+'</span><b>'+pct(v.k/v.m)+'</b><div class="bar"><i style="width:'+Math.round(v.k/v.m*100/.5)+'%"></i></div></div>').join('')}
+function lgs(){if(!J)return;const L=Object.entries(J.lg).filter(([k,v])=>v.m3>=100).sort((a,b)=>(b[1].r||0)-(a[1].r||0));
+  $('lgl').innerHTML=L.map(([k,v])=>{const r=v.k3/v.m3,c=v.r>=.365?'#2f9e44':v.r<=.34?'#e03131':'#f59f00';return '<div class="lg"><span>'+esc(v.n)+'<br><small class="hint" style="margin:0">оваа сезона '+(v.m?Math.round(v.k/v.m*100)+' % ('+v.k+'/'+v.m+')':'–')+' · фер коеф. '+f2(1/v.r)+'</small></span><span class="hint" style="margin:0">'+v.k3+'/'+v.m3+'</span><b style="color:'+c+'">'+pct(r)+'</b><div class="bar"><i style="width:'+Math.round(r*100/.5)+'%;background:'+c+'"></i></div></div>'}).join('')}
 
 function nxt(n){const o=J.tm.find(y=>y.lg===n.lg&&y.t===n.op);
   return '<button class="nx" data-go="'+esc(n.id)+'">⚽ Следна: '+esc(n.s)+'<b>'+esc(n.op)+'</b> '+(o?bd(o.k,o.n)+' '+o.k+'/'+o.n:'')+' <span>Отвори ›</span></button>'}
