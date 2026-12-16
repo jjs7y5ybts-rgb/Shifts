@@ -127,6 +127,7 @@ TY = {
     'c': lambda hg, ag, hh, ha: hg + ag >= 2,
     'd': lambda hg, ag, hh, ha: hg + ag >= 3,
     'e': lambda hg, ag, hh, ha: 2 <= hg + ag <= 5,
+    'f': lambda hg, ag, hh, ha: hg + ag - hh - ha >= 1,  # 1+ гол во второто полувреме
 }
 # модел (Поасон) од очекувани голови по полувреме
 TM = {
@@ -135,8 +136,9 @@ TM = {
     'c': lambda l1, l2: 1 - le(l1 + l2, 1),
     'd': lambda l1, l2: 1 - le(l1 + l2, 2),
     'e': lambda l1, l2: le(l1 + l2, 5) - le(l1 + l2, 1),
+    'f': lambda l1, l2: 1 - math.exp(-l2),
 }
-BR = {'a': 0.353, 'b': 0.711, 'c': 0.758, 'd': 0.522, 'e': 0.699}
+BR = {'a': 0.353, 'b': 0.711, 'c': 0.758, 'd': 0.522, 'e': 0.699, 'f': 0.789}
 # проверка наназад, 14.158 утакмици, 3 сезони: p = c0 + c1·модел (+ c2·пазар) + c3·процент на лигата
 CO = {
     'a': ((0.009, 0.21, 0.785), (-0.254, 0.107, 0.912, 0.761)),
@@ -144,7 +146,9 @@ CO = {
     'c': ((0.016, 0.396, 0.594), (-0.01, -0.036, 1.181, -0.127)),
     'd': ((0.101, 0.434, 0.391), (0.165, -0.025, 1.173, -0.455)),
     'e': ((0.0, 0.273, 0.737), (-0.227, -0.077, 1.173, 0.243)),
+    'f': ((0.174, 0.268, 0.52), (0.083, 0.015, 1.03, -0.134)),
 }
+BT = NLT + ('f',)  # типови за паметните ливчиња (f само во главните лиги – треба полувреме)
 
 
 def hit(t, g):
@@ -376,7 +380,8 @@ def main():
             pt['a'] = round(min(pt['a'], lgo[code]['x']['a']['r'] - 0.028), 3)
         # по полувреме, за прикажување
         hp = {'a': [round(0.59 + 0.25 * (P1 - 0.58), 3), round(0.595 + 0.25 * (P2 - 0.58), 3)],
-              'b': [round(le(lam[0], 2), 3), round(le(lam[1], 2), 3)]}
+              'b': [round(le(lam[0], 2), 3), round(le(lam[1], 2), 3)],
+              'f': [round(1 - math.exp(-lam[0]), 3), round(1 - math.exp(-lam[1]), 3)]}
         fh, fa = form(code, h), form(code, a)
         fx.append({'lg': code, 'd': d.isoformat(), 't': tm, 'h': h, 'a': a,
                    'l1': round(lam[0], 2), 'l2': round(lam[1], 2), 'eg': round(lt if lt else lam[0] + lam[1], 2),
@@ -569,14 +574,14 @@ def main():
     print('утакмици', len(fx), 'резултати', len(res))
 
 
-MINP = {'c': 0.75, 'd': 0.55, 'e': 0.68}
+MINP = {'c': 0.75, 'd': 0.55, 'e': 0.68, 'f': 0.8}
 
 
 def build(pool, kind, tg, mx):
     """Ливче до целниот коефициент tg. Сигурен: најголема шанса; другите: најдобра вредност (шанса × коеф.). Исто како во fudbal.html."""
     C = []
     for x in pool:
-        op = [(x['p'][k], x['q'][k], k) for k in NLT if x['p'].get(k) is not None and x['p'][k] >= MINP[k] and x['q'].get(k)]
+        op = [(x['p'][k], x['q'][k], k) for k in BT if x['p'].get(k) is not None and x['p'][k] >= MINP[k] and x['q'].get(k)]
         if op:
             p, o, k = max(op, key=(lambda y: y[0]) if kind == 's' else (lambda y: y[0] * y[1]))
             C.append((p if kind == 's' else p * o, p, x, k, o))
@@ -614,7 +619,7 @@ def test(fx, games, lgo, today):
                 continue
             for g in games.get(m[0], []):
                 if g[1] == m[1] and g[2] == m[2] and abs((g[0] - dd).days) <= 3:
-                    m[6], m[7] = (1 if TY[m[3]](g[3], g[4], 0, 0) else 0), [g[3], g[4]]
+                    m[6], m[7] = hit(m[3], g), [g[3], g[4]]
                     break
             else:
                 if (today - dd).days > 7:
@@ -635,7 +640,7 @@ def test(fx, games, lgo, today):
         q = TM[t](x['mk'] * 0.45, x['mk'] * 0.55) if x.get('mk') else (x['p'][t] + lgo[x['lg']]['x'][t]['r']) / 2
         return round(max(1.03, 0.94 / q), 2)
     for x in fx:
-        x['q'] = {k: odds(x, k) for k in NLT if x['p'].get(k) is not None}
+        x['q'] = {k: odds(x, k) for k in BT if x['p'].get(k) is not None}
     # 2) нови ливчиња (еднаш на ден): утакмици денес (што не почнале) + следните 2 дена, додаваат додека не стигнат до целниот коефициент
     if not any(T['d'] == td for T in TJ['t']):
         bank = TJ['b0'] + sum(T['w'] - T['s'] for T in TJ['t'] if T['r'] is not None) - sum(T['s'] for T in TJ['t'] if T['r'] is None)
