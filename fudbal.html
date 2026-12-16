@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-17 18:10">
+<meta name="appv" content="2026-12-17 18:25">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -80,6 +80,7 @@
 .bgr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
 .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;padding:4px 2px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--ink) 4%,transparent);color:var(--ink);font:inherit;cursor:pointer}
 .tb span{font-size:11px;line-height:1.1;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tb b{font-family:var(--disp);font-weight:600;font-size:18px;line-height:1}
+.tb b i{font-style:normal;font-size:12px;margin-left:1px;opacity:.75}
 .tb.up b{color:#2f9e44}.tb.dn b{color:var(--mut)}
 .tb.on{background:var(--chalk);border-color:var(--chalk)}.tb.on span{color:var(--turf);font-weight:700}.tb.on b{color:var(--turf)}
 .tb:focus-visible{outline:2px solid var(--amb);outline-offset:1px}
@@ -247,7 +248,7 @@ const TSN={1:'1',2:'2',u:'1X',v:'X2',c:'2+',d:'3+',e:'2–5',y:'ГГ',w:'ГГ 3+
 // табла со сите игри (како кај обложувалница): ознака = колку паѓа во однос на вообичаено
 function board(x){return '<div class="bd2" role="group" aria-label="Сите игри">'+TYG.map(([g,ks])=>{const k2=ks.filter(t=>x.p[t]!=null);if(!k2.length)return '';
   return '<div class="bg"><span class="bgl">'+g+'</span><div class="bgr" style="--n:'+k2.length+'">'+k2.map(t=>{const p=x.p[t],r=p/TYS[t].b;
-    return '<button class="tb'+(t===TY?' on':'')+(r>=1.1?' up':r<=.9?' dn':'')+'" data-ct="'+t+'" aria-pressed="'+(t===TY)+'" title="'+TYS[t].s+'"><span>'+TSN[t]+'</span><b>'+Math.round(p*100)+'</b></button>'}).join('')+'</div></div>'}).join('')+'</div>'}
+    return '<button class="tb'+(t===TY?' on':'')+(r>=1.1?' up':r<=.9?' dn':'')+'" data-ct="'+t+'" aria-pressed="'+(t===TY)+'" title="'+TYS[t].s+'"><span>'+TSN[t]+'</span><b>'+Math.round(p*100)+'<i>%</i></b></button>'}).join('')+'</div></div>'}).join('')+'</div>'}
 const withT=(t,f)=>{const o=TY;TY=t;try{return f()}finally{TY=o}};
 // „Сите облози“: тип по утакмица – избран (S.ct) или оној што паѓа најмногу над вообичаеното
 const ctOf=x=>{const c=(S.ct||{})[id(x)];if(c&&x.p&&x.p[c]!=null)return c;let b=null,r=-1;for(const k in TYS){const p=x.p&&x.p[k];if(p==null||p>.9)continue;const q=p/TYS[k].b;if(q>r){r=q;b=k}}return b||'c'};
