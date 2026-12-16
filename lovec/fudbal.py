@@ -225,6 +225,33 @@ def pgg(lh, la, lr, o, t='y'):  # ГГ / ГГ и 3+: модел дом/гост 
     return round(min(0.97, max(0.03, v)), 3)
 
 
+def clp(o):
+    # фер шанси од затворачките коефициенти (Pinnacle, инаку просек), без маржа – за „Дали ја бив кладилницата“
+    out = {}
+    if o.get('h') and o.get('d') and o.get('a') and min(o['h'], o['d'], o['a']) > 1:
+        z = 1 / o['h'] + 1 / o['d'] + 1 / o['a']
+        ph, pa = 1 / o['h'] / z, 1 / o['a'] / z
+        out.update({'1': ph, '2': pa, 'u': 1 - pa, 'v': 1 - ph})
+    lt = ltot(o)
+    if lt:
+        out['d'] = (1 / o['o']) / (1 / o['o'] + 1 / o['u'])
+        sp = 0.5
+        if '1' in out:
+            lo_, hi_ = 0.05, 0.95
+            for _ in range(30):
+                sp = (lo_ + hi_) / 2
+                a_, b_ = pwin(lt * sp, lt * (1 - sp))
+                if a_ - b_ < out['1'] - out['2']:
+                    lo_ = sp
+                else:
+                    hi_ = sp
+        lh, la = lt * sp, lt * (1 - sp)
+        for t in ('a', 'b', 'c', 'e', 'f', 'g'):
+            out[t] = TM[t](lt * 0.45, lt * 0.55)
+        out['y'], out['w'] = pjt('y', lh, la), pjt('w', lh, la)
+    return {k: round(v, 3) for k, v in out.items()}
+
+
 def uv(pt, o):  # двојна шанса: 1X = не победува гостинот, X2 = не победува домаќинот (со коеф. – пазарот)
     if o.get('h') and o.get('d') and o.get('a') and min(o['h'], o['d'], o['a']) > 1:
         z = 1 / o['h'] + 1 / o['d'] + 1 / o['a']
@@ -245,6 +272,7 @@ def hit(t, g):
 def main():
     today = dt.date.today()
     cur, prev = season(today)
+    CL = {}  # (лига, датум, дом, гост) -> затворачки коеф.
     games = {}  # лига -> листа (датум, дом, гост, hg, ag, hh, ha, тежина)
     prev2 = '%02d%02d' % ((int(prev[:2]) - 1) % 100, (int(prev[2:]) - 1) % 100)
     old = {}  # лига -> (погодоци, утакмици) во сезоната пред минатата, само за процент по лига
@@ -273,6 +301,9 @@ def main():
                 except Exception:
                     continue
                 G.append((d, r['HomeTeam'], r['AwayTeam'], int(v[0]), int(v[1]), int(v[2]), int(v[3]), w))
+                if w == 1.0:
+                    cz = {k: num(r.get(c1)) or num(r.get(c2)) for k, c1, c2 in (('h', 'PSCH', 'AvgCH'), ('d', 'PSCD', 'AvgCD'), ('a', 'PSCA', 'AvgCA'), ('o', 'PC>2.5', 'AvgC>2.5'), ('u', 'PC<2.5', 'AvgC<2.5'))}
+                    CL[(code, d, r['HomeTeam'], r['AwayTeam'])] = cz
             time.sleep(1)
         G.sort()
         games[code] = G
@@ -317,6 +348,8 @@ def main():
             except Exception:
                 continue
             R_.append((d, r.get('Season', ''), r['Home'], r['Away'], int(hg_), int(ag_)))
+            if (today - d).days <= 30:
+                CL[(code, d, r['Home'], r['Away'])] = {k: num(r.get(c1)) or num(r.get(c2)) for k, c1, c2 in (('h', 'PSCH', 'AvgCH'), ('d', 'PSCD', 'AvgCD'), ('a', 'PSCA', 'AvgCA'))}
         time.sleep(1)
         R_.sort()
         seas = []
@@ -690,7 +723,11 @@ def main():
     for code, G in games.items():
         for d, h, a, hg, ag, hh, ha, w in G:
             if d >= since:
-                res.append({'lg': code, 'd': d.isoformat(), 'h': h, 'a': a, 'g': [hg, ag], 'ht': [hh, ha]})
+                rr = {'lg': code, 'd': d.isoformat(), 'h': h, 'a': a, 'g': [hg, ag], 'ht': [hh, ha]}
+                cp = clp(CL.get((code, d, h, a)) or {})
+                if cp:
+                    rr['cl'] = cp
+                res.append(rr)
     res.sort(key=lambda x: x['d'], reverse=True)
 
     if not fx and not res:

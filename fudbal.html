@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-18 00:25">
+<meta name="appv" content="2026-12-18 01:10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -13,6 +13,8 @@
 :root{--ac:#2b8a3e}
 .hero{background:linear-gradient(150deg,#2b8a3e,#0b5d2a)}
 .hero .tip{font-size:20px;font-weight:800;line-height:1.2}
+.clb,.tru{margin-top:12px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent);border:1px solid var(--line)}.clb h4,.tru h4{margin:0 0 6px;font-size:15px}.clb .sum{margin:0}
+.wk{display:flex;align-items:center;gap:10px;margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#e03131 12%,transparent);font-size:14px}.wk span{flex:1;min-width:0}.wk .btn{width:auto;flex:none;margin:0}
 .fcc{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:2px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.fcc::-webkit-scrollbar{display:none}
 .fcc button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;border-radius:999px;padding:7px 12px;min-height:38px;cursor:pointer;white-space:nowrap}.fcc button small{color:var(--mut);font-size:12px;margin-left:2px}
 .fcc button[aria-pressed="true"]{background:var(--chalk);color:var(--turf);border-color:var(--chalk);font-weight:700}.fcc button[aria-pressed="true"] small{color:inherit;opacity:.7}
@@ -396,9 +398,18 @@ function tk(){const L=S.tk;$('tkn').textContent=L.length||'';
   $('tkc').innerHTML='<p class="hint" style="margin:0 0 4px">Отвори ја обложувалницата и препиши ги нивните коефициенти во полињата. Апликацијата веднаш кажува кои се добри и дали ливчето вреди.</p>'+
   L.map((x,i)=>'<div class="tk"><span>'+esc(x.h)+' – '+esc(x.a)+tyl(x)+'<br><small class="hint" style="margin:0">'+dlab(x.d)+(x.t?' · '+x.t:'')+' · шанса '+pct(x.p)+' · фер '+f2(1/x.p)+'</small>'+(started(x)?'<small style="color:var(--no);display:block;font-weight:700">⏱️ Почната – тргни ја</small>':'')+'<small class="tv" data-tv="'+esc(x.k)+'">'+tvd(x)+'</small>'+(fxOf(x)?'<button class="tgb" data-tg="'+i+'" aria-expanded="'+(S.tgo===x.k)+'">🔁 Смени игра '+(S.tgo===x.k?'▴':'▾')+'</button>':'')+'</span><input class="tko" inputmode="decimal" enterkeyhint="next" placeholder="коеф." aria-label="Коефициент за '+esc(x.h)+' – '+esc(x.a)+'" data-ko="'+esc(x.k)+'" value="'+esc(S.o[x.k]||'')+'"><button data-r="'+i+'" aria-label="Тргни">✕</button>'+(S.tgo===x.k&&fxOf(x)?'<div class="tkb">'+withT(x.ty,()=>board(fxOf(x)))+'</div>':'')+'</div>').reduce((R,h,j,A)=>j?R:useq(L).map(e=>e.u?undH(e.u):A[e.r]).join(''),'')+
   '<div id="tks"></div>';tks();undB()}
+// 🧾 Вистината за тикетот: маржата се множи со секој пар + најслабиот пар
+function tru(L,os,Pp,O){if(L.length<2)return '';const n=L.length,mg=1-Math.pow(1/1.05,n);
+  let h='<div class="tru"><h4>🧾 Вистината за тикетот</h4><p class="hint" style="margin:0">Кладилницата зема маржа на секој пар и таа се множи: со <b>'+n+' пара</b> губиш околу <b>'+Math.round(mg*100)+' %</b> само од маржата (ако е ~5 % по пар). Помалку пара = помала загуба.</p>';
+  const V=L.map((x,i)=>os[i]?{x,i,v:os[i]*x.p-1}:null).filter(Boolean);
+  if(V.length){const bad=V.filter(z=>z.v<0).length,w=V.reduce((a,b)=>b.v<a.v?b:a);
+    h+='<p class="hint" style="margin:6px 0 0">'+(bad?'⚠️ <b>'+bad+' од '+V.length+'</b> пара се под фер цената.':'✅ Сите пара со коефициент се над фер цената.')+'</p>';
+    if(w.v<0&&O){const P2=Pp/w.x.p,O2=O/os[w.i],r2=P2*O2-1;h+='<div class="wk">🔻 <span>Најслаб пар: <b>'+esc(w.x.h)+' – '+esc(w.x.a)+'</b> ('+Math.round(w.v*100)+' %). Без него ливчето е '+clvS(r2)+' наместо '+clvS(Pp*O-1)+'.</span><button class="btn sec sm" data-tw="'+w.i+'">Тргни го</button></div>'}}
+  return h+'</div>'}
 function tks(){const L=S.tk,el=$('tks');if(!el)return;const Pp=L.reduce((s,x)=>s*x.p,1),os=L.map(x=>num(S.o[x.k])),O=os.every(Boolean)?os.reduce((s,x)=>s*x,1):null,st=+S.st||0,miss=os.filter(o=>!o).length,bad=L.filter((x,i)=>os[i]&&os[i]<1/x.p).length;
   el.innerHTML='<div class="sum"><div><b>'+pct(Pp)+'</b><small>шанса тикетот да помине</small></div><div><b>'+f2(1/Pp)+'</b><small>фер коеф.</small></div><div><b>'+(O?f2(O):'–')+'</b><small>твој коеф.</small></div></div>'+
   (O?'<div class="vl '+(Pp*O>1?'y':'n')+'" style="text-align:center">'+(Pp*O>1?'✅ Ливчето вреди (+'+Math.round((Pp*O-1)*100)+' %)':'❌ Ливчето не вреди ('+Math.round((Pp*O-1)*100)+' %)'+(bad?' – замени ги утакмиците со ⚠️':''))+'</div>':'<p class="hint" style="text-align:center">Уште '+miss+(miss===1?' коефициент':' коефициенти')+' до пресметката.</p>')+
+  tru(L,os,Pp,O)+
   '<div class="g2" style="margin-top:12px"><label class="f">Влог (ден.)<input id="stk" inputmode="decimal" value="'+esc(S.st)+'"></label><label class="f">Можна добивка<input disabled value="'+(O?Math.round(st*O):'–')+'"></label></div>'+
   kel(Pp,O,L)+
   '<button class="btn" id="bet" style="margin-top:12px"'+(O?'':' disabled')+'>💾 Запиши го облогот</button>'+
@@ -449,15 +460,33 @@ async function img(btn){const L=S.tk;if(!L.length)return;
   btn.textContent='✓ Зачувано';setTimeout(()=>btn.textContent='📸 Слика',1500)}
 function stat(b){let w=0,l=0;for(const x of b.m){const r=res(x);if(r===false)return 'l';if(r===true)w++;else l++}return l?'p':'w'}
 const rfind=x=>J&&J.res.find(y=>y.lg===x.lg&&y.h===x.h&&y.a===x.a&&Math.abs(new Date(y.d)-new Date(x.d))<3*864e5);
-let BD=0;function res(x){if(x.r!=null)return x.r;const r=rfind(x);if(!r)return null;x.r=ok(x.ty||'a',r.g[0],r.g[1],r.ht[0],r.ht[1]);x.g=r.g.join(':')+(r.ht&&r.ht[0]!=null?' ('+r.ht.join(':')+')':'');BD=1;return x.r}
+// cp = фер шанса од затворачкиот коеф. (без маржа), се памети во облогот бидејќи J.res е само 21 ден
+const CLD='12uvd';function cpf(x,r){if(x.cp==null&&r&&r.cl&&r.cl[x.ty||'a']!=null){x.cp=r.cl[x.ty||'a'];BD=1}}
+const clv=x=>x.o&&x.cp?x.o*x.cp-1:null,clvS=v=>'<b style="color:'+(v>=0?'var(--ok)':'var(--no)')+'">'+(v>=0?'+':'')+Math.round(v*100)+' %</b>';
+let BD=0;function res(x){if(x.r!=null){if(x.cp==null&&J)cpf(x,rfind(x));return x.r}const r=rfind(x);if(!r)return null;cpf(x,r);x.r=ok(x.ty||'a',r.g[0],r.g[1],r.ht[0],r.ht[1]);x.g=r.g.join(':')+(r.ht&&r.ht[0]!=null?' ('+r.ht.join(':')+')':'');BD=1;return x.r}
 function rstr(x){if(x.g)return x.g;const r=rfind(x);return r?r.g.join(':')+(r.ht&&r.ht[0]!=null?' ('+r.ht.join(':')+')':''):'чека'}
 // мојата статистика: од запишаните облози
 function mst(){const el=$('mst'),B=S.b,D=B.map(b=>({b,s:stat(b)})).filter(z=>z.s!=='p');
   let h='<h3 style="margin:0">📊 Мојата статистика</h3>';
   if(!D.length)return el.innerHTML=h+'<p class="hint" style="margin:4px 0 0">Ќе се појави кога ќе има завршени облози. Запиши ги облозите со „💾 Запиши го облогот“ во Тикет.</p>';
   const pr=z=>(z.s==='w'?z.b.s*z.b.o:0)-z.b.s,dd=z=>{const [d,m,y]=z.b.at.split('.');return y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0')};
-  let c=0;const pts=[0,...D.map(z=>c+=pr(z))],lo=Math.min(0,...pts),hi=Math.max(0,...pts),W=340,H=120,X=i=>6+i*(W-12)/Math.max(1,pts.length-1),Y=v=>H-6-(hi===lo?.5:(v-lo)/(hi-lo))*(H-12);
-  h+='<p class="hint" style="margin:4px 0 2px">Заработка облог по облог (испрекината линија = 0)</p><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;background:var(--bg);border-radius:10px"><line x1="0" x2="'+W+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#adb5bd" stroke-dasharray="4 3"/><polyline fill="none" stroke="'+(c>=0?'#2f9e44':'#e03131')+'" stroke-width="2.5" points="'+pts.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')+'"/></svg>';
+  // 📏 Дали ја бив кладилницата: твојот коеф. × фер шанса од затворачкиот коеф. (CLV)
+  const CL_=S.b.flatMap(b=>b.m).map(x=>(res(x),{x,v:clv(x)})).filter(z=>z.v!=null);
+  h+='<div class="clb"><h4>📏 Дали ја бив кладилницата</h4>';
+  if(!CL_.length)h+='<p class="hint" style="margin:0">Кога ќе запишеш облог со твои коефициенти, по утакмицата роботот ги споредува со последниот коефициент пред почеток кај најостра кладилница (без нејзината маржа). Ако редовно земаш повеќе од тоа – долгорочно си во плус, дури и кога губиш тикети.</p>';
+  else{const av=CL_.reduce((s,z)=>s+z.v,0)/CL_.length,bt=CL_.filter(z=>z.v>0).length,ap=CL_.filter(z=>!CLD.includes(z.x.ty)).length;
+    h+='<div class="sum"><div><b style="color:'+(av>=0?'var(--ok)':'var(--no)')+'">'+(av>=0?'+':'')+(av*100).toFixed(1).replace('.',',')+' %</b><small>просечно над фер цената</small></div><div><b>'+bt+' / '+CL_.length+'</b><small>пара подобри од пазарот</small></div></div>'+
+    '<p class="hint" style="margin:6px 0 0">'+(CL_.length<30?'⏳ Уште е рано – по '+CL_.length+(CL_.length===1?' пар':' пара')+' ова е повеќе среќа отколку знак. Гледај го после 30+ пара. ':av>=.02?'✅ Земаш подобри коефициенти од пазарот – ова е најдобриот знак дека долгорочно ќе бидеш во плус. ':av>=-.02?'➖ Приближно колку пазарот – без предност, кладилницата ја зема маржата. ':'❌ Земаш послаби коефициенти од фер цената – долгорочно ова губи, дури и со добри погодоци. ')+
+    (ap?'Кај голови по полувреме, 2+, 2–5 и ГГ фер цената е проценка од пазарот за 1-X-2 и над/под 2,5.':'')+'</p>'}
+  h+='</div>';
+  // 🍀 Мерач на среќа: очекувана заработка (по фер шансите) наспроти стварната, со зона ±2σ
+  let c=0,e=0,vv=0;const pts=[0],ex=[0],bh=[0],bl=[0];
+  for(const z of D){const b=z.b,P=b.m.every(x=>x.cp)?b.m.reduce((s,x)=>s*x.cp,1):b.p||1/b.o;c+=pr(z);e+=b.s*(P*b.o-1);vv+=b.s*b.s*b.o*b.o*P*(1-P);pts.push(c);ex.push(e);bh.push(e+2*Math.sqrt(vv));bl.push(e-2*Math.sqrt(vv))}
+  const lo=Math.min(0,...pts,...bl),hi=Math.max(0,...pts,...bh),W=340,H=140,X=i=>6+i*(W-12)/Math.max(1,pts.length-1),Y=v=>H-6-(hi===lo?.5:(v-lo)/(hi-lo))*(H-12),pl=a=>a.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+  const sd=2*Math.sqrt(vv),lk=c-e;
+  h+='<h4 style="margin:12px 0 2px">🍀 Мерач на среќа</h4><p class="hint" style="margin:0 0 4px">Зелена/црвена = стварна заработка · жолта испрекината = колку требаше да заработиш по фер шансите · сиво поле = нормална среќа/несреќа</p><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;background:var(--bg);border-radius:10px"><polygon fill="color-mix(in srgb,var(--ink) 10%,transparent)" points="'+pl(bh)+' '+bl.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).reverse().join(' ')+'"/><line x1="0" x2="'+W+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#adb5bd" stroke-dasharray="4 3"/><polyline fill="none" stroke="#ffc23d" stroke-width="2" stroke-dasharray="6 4" points="'+pl(ex)+'"/><polyline fill="none" stroke="'+(c>=0?'#2f9e44':'#e03131')+'" stroke-width="2.5" points="'+pl(pts)+'"/></svg>'+
+    '<div class="sum" style="margin-top:8px"><div><b>'+(e>=0?'+':'')+Math.round(e)+'</b><small>требаше (ден.)</small></div><div><b style="color:'+(c>=0?'var(--ok)':'var(--no)')+'">'+(c>=0?'+':'')+Math.round(c)+'</b><small>стварно (ден.)</small></div><div><b style="color:'+(lk>=0?'var(--ok)':'var(--no)')+'">'+(lk>=0?'+':'')+Math.round(lk)+'</b><small>среќа</small></div></div>'+
+    '<p class="hint" style="margin:6px 0 0">'+(lk>sd?'🍀 Имаш многу повеќе среќа од нормално – не очекувај вака да продолжи.':lk<-sd?'🌧️ Имаш многу лош пат – повеќе од нормалната несреќа. Ако „Дали ја бив кладилницата“ е во плус, само продолжи.':lk>=0?'🙂 Малку подобро од очекуваното – во рамки на нормалната среќа.':'😐 Малку полошо од очекуваното – во рамки на нормалната несреќа.')+'</p>';
   const grp=(keyf,A)=>{const G={};for(const z of A){const k=keyf(z);(G[k]=G[k]||[]).push(z)}return G};
   const trow=(l,A)=>{const w=A.filter(z=>z.s==='w').length,p=A.reduce((s,z)=>s+pr(z),0);return '<div class="dn"><span>'+l+'</span><span class="hint" style="margin:0">'+w+'/'+A.length+'</span><b>'+Math.round(A.reduce((s,z)=>s+z.b.s,0))+'</b><b style="color:'+(p>=0?'var(--ok)':'var(--no)')+'">'+(p>=0?'+':'')+Math.round(p)+'</b></div>'};
   const MN=['јан','феб','мар','апр','мај','јун','јул','авг','сеп','окт','ное','дек'];
@@ -476,7 +505,7 @@ function bets(){const B=S.b;let st=0,win=0,n=0,wn=0;
   for(const b of B){const s=stat(b);if(s==='p')continue;n++;st+=b.s;if(s==='w'){wn++;win+=b.s*b.o}}
   $('bs').innerHTML='<div><b>'+wn+' / '+n+'</b><small>добиени</small></div><div><b>'+Math.round(st)+'</b><small>вложено (ден.)</small></div><div><b style="color:'+(win-st>=0?'var(--ok)':'var(--no)')+'">'+(win-st>=0?'+':'')+Math.round(win-st)+'</b><small>заработка</small></div>';
   $('bl').innerHTML=B.length?B.slice().reverse().map((b,j)=>{const i=B.length-1-j,s=stat(b);return '<div class="bt"><div class="h"><span>'+(s==='w'?'✅ Добиен':s==='l'?'❌ Изгубен':'⏳ Чека')+' · '+f2(b.o)+'</span><span>'+Math.round(b.s)+' ден.'+(s==='w'?' → '+Math.round(b.s*b.o):'')+'</span></div>'+
-    b.m.map(x=>{const r=res(x);return '<div class="l">'+(r===true?'✓':r===false?'✗':'·')+' '+esc(x.h)+' – '+esc(x.a)+tyl(x)+' · '+rstr(x)+'</div>'}).join('')+'<div class="l">'+b.at+' · <a href="#" data-del="'+i+'" style="color:var(--mut)">избриши</a></div></div>'}).join(''):'<div class="empty">Сè уште нема запишани облози.<br>Направи тикет и притисни „Запиши го облогот“.</div>'}
+    b.m.map(x=>{const r=res(x),c=clv(x);return '<div class="l">'+(r===true?'✓':r===false?'✗':'·')+' '+esc(x.h)+' – '+esc(x.a)+tyl(x)+' · '+rstr(x)+(c!=null?' · 📏 '+clvS(c):'')+'</div>'}).join('')+'<div class="l">'+b.at+' · <a href="#" data-del="'+i+'" style="color:var(--mut)">избриши</a></div></div>'}).join(''):'<div class="empty">Сè уште нема запишани облози.<br>Направи тикет и притисни „Запиши го облогот“.</div>'}
 
 const LX=v=>v.x?v.x[TY]:(TY==='a'?{k:v.k,k3:v.k3,r:v.r}:null);
 function mlc(){if(!J)return;const xl=S.xl||[],L=Object.entries(J.lg).sort((a,b)=>a[1].n.localeCompare(b[1].n)),on=L.filter(([k])=>!xl.includes(k)).length;
@@ -623,7 +652,7 @@ $('tkc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.ko)
 $('tkc').addEventListener('focusout',e=>{if(e.target.dataset.ko)list()});
 $('tkc').addEventListener('click',e=>{const tg=e.target.closest('[data-tg]');if(tg){const z=S.tk[+tg.dataset.tg];S.tgo=S.tgo===z.k?null:z.k;tk();return}
   const cb=e.target.closest('.tkb [data-ct]');if(cb){const i=S.tk.findIndex(z=>z.k===S.tgo),z=S.tk[i],x=z&&fxOf(z),t=cb.dataset.ct;if(!x)return;const k=keyT(x,t);
-    if(k!==z.k){if(S.tk.some(q=>q.k===k)){alert('Оваа игра за таа утакмица веќе е во тикетот.');return}S.tk[i]={k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]};S.tgo=k;save();tk();list()}return}if(e.target.dataset.sw){swp(e.target.dataset.sw);return}if(e.target.dataset.r){tkDel(+e.target.dataset.r);return}
+    if(k!==z.k){if(S.tk.some(q=>q.k===k)){alert('Оваа игра за таа утакмица веќе е во тикетот.');return}S.tk[i]={k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]};S.tgo=k;save();tk();list()}return}if(e.target.dataset.sw){swp(e.target.dataset.sw);return}if(e.target.dataset.r){tkDel(+e.target.dataset.r);return}if(e.target.dataset.tw){tkDel(+e.target.dataset.tw);return}
   else if(e.target.id==='clr'){tkClr()}
   else if(e.target.id==='cpy')cpy(e.target);
   else if(e.target.id==='img')img(e.target);
