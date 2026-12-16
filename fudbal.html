@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-17 19:25">
+<meta name="appv" content="2026-12-17 19:50">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -215,7 +215,7 @@ h1{font-family:var(--disp);font-weight:600;font-size:44px;letter-spacing:.01em;m
 <script>
 const $=id=>document.getElementById(id),SK='fudbal-v1';
 let S={};try{S=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
-S.o=S.o||{};S.tk=S.tk||[];S.b=S.b||[];S.st=S.st||10;S.ty=S.ty||'a';
+S.o=S.o||{};S.tk=(S.tk||[]).filter((a,i,L)=>L.findIndex(b=>a.lg===b.lg&&a.d===b.d&&a.h===b.h&&a.a===b.a)===i);S.b=S.b||[];S.st=S.st||10;S.ty=S.ty||'a';
 const save=()=>localStorage.setItem(SK,JSON.stringify(S));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const f2=v=>(+v).toFixed(2).replace('.',','),pct=v=>Math.round(v*100)+' %';
@@ -249,6 +249,11 @@ let ALL=S.ty==='*',TY=TYS[S.ty]?S.ty:TYS[S.ty1]?S.ty1:ALL?'c':'a';
 const TYG=[['Исход',['1','2','u','v']],['Голови',['c','d','e','y','w']],['Полувреме',['a','b','f','g']]];
 const TSN={1:'1',2:'2',u:'1X',v:'X2',c:'2+',d:'3+',e:'2–5',y:'ГГ',w:'ГГ 3+',a:'1–2/1–2',b:'0–2/0–2',f:'1+ II',g:'1+/1+'};
 // табла со сите игри (како кај обложувалница): ознака = колку паѓа во однос на вообичаено
+// една утакмица само еднаш во тикетот: истата игра → се вади, друга игра → се заменува
+const sameM=(a,b)=>a.lg===b.lg&&a.d===b.d&&a.h===b.h&&a.a===b.a;
+function toast(t){const n=document.createElement('div');n.className='toast';n.textContent=t;document.body.appendChild(n);setTimeout(()=>n.remove(),1600)}
+function tkAdd(x,t){const k=keyT(x,t),L={k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]},i=S.tk.findIndex(q=>q.k===k);
+  if(i>=0){S.tk.splice(i,1);return 'del'}const j=S.tk.findIndex(q=>sameM(q,x));if(j>=0){const o=S.tk[j].ty;S.tk[j]=L;toast('Утакмицата веќе беше во тикетот – '+(TYS[o]||{n:o}).n+' заменето со '+TYS[t].n);return 'rep'}S.tk.push(L);return 'add'}
 const fxOf=z=>J&&J.fx.find(y=>y.lg===z.lg&&y.d===z.d&&y.h===z.h&&y.a===z.a);
 function board(x){return '<div class="bd2" role="group" aria-label="Сите игри">'+TYG.map(([g,ks])=>{const k2=ks.filter(t=>x.p[t]!=null);if(!k2.length)return '';
   return '<div class="bg"><span class="bgl">'+g+'</span><div class="bgr" style="--n:'+k2.length+'">'+k2.map(t=>{const p=x.p[t],r=p/TYS[t].b;
@@ -537,14 +542,12 @@ $('q').oninput=()=>{$('qx').hidden=!$('q').value;list();tms();srs()};$('qx').onc
 const byk=k=>J.fx.find(y=>key(y)===k)||J.fx.find(y=>Object.keys(TYS).some(t=>keyT(y,t)===k));
 $('list').addEventListener('input',e=>{const k=e.target.dataset.o;if(!k)return;S.o[k]=e.target.value;save();const m=e.target.closest('.m'),x=byk(k),v=withT(m.dataset.t,()=>val(x));let el=m.querySelector('.vl');
   if(v==null){el&&el.remove()}else{if(!el){el=document.createElement('div');m.querySelector('.od').after(el)}el.className='vl '+(v>0?'y':'n');el.textContent=v>0?'✅ Вредно: +'+Math.round(v*100)+' % над фер':'❌ Не вреди: '+Math.round(v*100)+' % под фер'}tk()});
-$('dnes').addEventListener('click',e=>{if(e.target.closest('#dzt')){S.dzo=S.dzo===1?0:1;save();dnes();return}const b=e.target.closest('[data-dz]');if(!b)return;const k=b.dataset.dz,t=b.dataset.zt,i=S.tk.findIndex(q=>q.k===k);if(i>=0)S.tk.splice(i,1);else{const x=J.fx.find(y=>keyT(y,t)===k);if(x)S.tk.push({k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]})}save();dnes();tk()});
+$('dnes').addEventListener('click',e=>{if(e.target.closest('#dzt')){S.dzo=S.dzo===1?0:1;save();dnes();return}const b=e.target.closest('[data-dz]');if(!b)return;const k=b.dataset.dz,t=b.dataset.zt,x=J.fx.find(y=>keyT(y,t)===k);if(x)tkAdd(x,t);save();dnes();tk()});
 let LTAP=null;
 $('list').addEventListener('click',e=>{const cb=e.target.closest('[data-ct]');if(cb){const m=cb.closest('.m'),x=J.fx.find(y=>id(y)===m.dataset.x);if(!x)return;
   const tt=cb.dataset.ct,now=Date.now(),dbl=LTAP&&LTAP.k===id(x)+'|'+tt&&now-LTAP.t<450;LTAP=dbl?null:{k:id(x)+'|'+tt,t:now};
-  if(dbl){const k=keyT(x,tt),i=S.tk.findIndex(q=>q.k===k);if(i>=0)S.tk.splice(i,1);else S.tk.push({k,ty:tt,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[tt]});tk();
-    const n=document.createElement('div');n.className='toast';n.textContent=i>=0?'Тргнато од тикетот':'✓ '+TYS[tt].n+' – во тикетот';document.body.appendChild(n);setTimeout(()=>n.remove(),1400)}S.ct=S.ct||{};S.ct[id(x)]=cb.dataset.ct;save();const gl=m.querySelector('.gl'),op=gl&&gl.open;m.outerHTML=withT(cb.dataset.ct,()=>card(x));if(op){const n=document.querySelector('#list .m[data-x="'+CSS.escape(id(x))+'"] .gl');if(n)n.open=true}return}
-  const k=e.target.dataset.a;if(!k)return;const TY0=TY;TY=e.target.closest('.m').dataset.t;try{const i=S.tk.findIndex(t=>t.k===k);
-  if(i>=0)S.tk.splice(i,1);else{const x=byk(k);S.tk.push({k,ty:TY,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:P(x)})}save();e.target.classList.toggle('on',i<0);e.target.textContent=i<0?'✓ Во тикет':'+ Тикет';tk()}finally{TY=TY0}});
+  if(dbl){const r=tkAdd(x,tt);tk();if(r!=='rep')toast(r==='del'?'Тргнато од тикетот':'✓ '+TYS[tt].n+' – во тикетот')}S.ct=S.ct||{};S.ct[id(x)]=cb.dataset.ct;save();const gl=m.querySelector('.gl'),op=gl&&gl.open;m.outerHTML=withT(cb.dataset.ct,()=>card(x));if(op){const n=document.querySelector('#list .m[data-x="'+CSS.escape(id(x))+'"] .gl');if(n)n.open=true}return}
+  const k=e.target.dataset.a;if(!k)return;const TY0=TY;TY=e.target.closest('.m').dataset.t;try{const r=tkAdd(byk(k),TY);save();e.target.classList.toggle('on',r!=='del');e.target.textContent=r!=='del'?'✓ Во тикет':'+ Тикет';tk()}finally{TY=TY0}});
 
 $('tkc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.ko){e.preventDefault();const a=[...document.querySelectorAll('.tko')],n=a[a.indexOf(e.target)+1];if(n)n.focus();else e.target.blur()}});
 $('tkc').addEventListener('focusout',e=>{if(e.target.dataset.ko)list()});
@@ -568,7 +571,7 @@ $('smc').addEventListener('change',e=>{if(e.target.id==='smd'){S.smd=e.target.va
 function mtset(){const v=parseFloat(($('mt').value||'').replace(',','.'));S.mt=v>=1.2?Math.min(v,500):0;save();smc()}
 $('smc').addEventListener('keydown',e=>{if(e.target.id==='mt'&&e.key==='Enter')mtset()});
 $('smc').addEventListener('click',e=>{if(e.target.id==='mtb'){mtset();return}if(e.target.id==='mtr'){S.mt=0;S.smd='';save();smc();return}const b=e.target.closest('[data-sm]');if(!b)return;
-  for(const [k,t] of JSON.parse(b.dataset.sm)){if(S.tk.some(z=>z.k===k))continue;const x=J.fx.find(y=>keyT(y,t)===k);if(x)S.tk.push({k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]})}
+  for(const [k,t] of JSON.parse(b.dataset.sm)){const x=J.fx.find(y=>keyT(y,t)===k);if(!x||S.tk.some(z=>sameM(z,x)))continue;S.tk.push({k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]})}
   save();all();b.textContent='✓ Додадено во тикетот';$('tkc').scrollIntoView({behavior:'smooth'})});
 $('tkc').addEventListener('input',e=>{const ko=e.target.dataset.ko;if(ko){S.o[ko]=e.target.value;save();const x=S.tk.find(z=>z.k===ko),tv=x&&document.querySelector('[data-tv="'+CSS.escape(ko)+'"]');if(tv)tv.innerHTML=tvd(x);tks();return}
   if(e.target.id==='bku'){S.bk=e.target.value;save();return}if(e.target.id==='kbk'){S.kb=e.target.value;save();return}if(e.target.id!=='stk')return;S.st=e.target.value;save();const O=S.tk.map(x=>num(S.o[x.k]));if(O.every(Boolean)){const v=O.reduce((s,x)=>s*x,1);e.target.closest('.g2').querySelector('[disabled]').value=Math.round((+S.st||0)*v)}});
