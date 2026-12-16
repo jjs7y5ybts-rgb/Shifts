@@ -155,6 +155,35 @@ def main():
                     break
         return out
 
+    def side(code, t, sd, n=6):
+        # сезона: дома (sd='h') или на гости (sd='a') – просеци и последни n утакмици
+        G = [g for g in games.get(code, []) if g[7] == 1.0 and g[1 if sd == 'h' else 2] == t]
+        if not G:
+            return None
+        m = len(G)
+        f = a_ = f1 = a1 = 0
+        last = []
+        for d, h, a, hg, ag, hh, ha, w in G:
+            if sd == 'h':
+                gf, ga, hf, hag, op = hg, ag, hh, ha, a
+            else:
+                gf, ga, hf, hag, op = ag, hg, ha, hh, h
+            f += gf; a_ += ga; f1 += hf; a1 += hag
+            last.append([d.strftime('%d.%m'), op, gf, ga, hf, hag])
+        return {'n': m, 'f': round(f / m, 2), 'a': round(a_ / m, 2),
+                'g1': round((f1 + a1) / m, 2), 'g2': round((f + a_ - f1 - a1) / m, 2),
+                'k': sum(1 for x in last if ok12(x[4] + x[5]) and ok12(x[2] + x[3] - x[4] - x[5])),
+                'l': last[-n:][::-1]}
+
+    def h2h(code, h, a, n=4):
+        out = []
+        for d, x, y, hg, ag, hh, ha, w in reversed(games.get(code, [])):
+            if {x, y} == {h, a}:
+                out.append([d.strftime('%d.%m.%y'), x, y, hg, ag, hh, ha])
+                if len(out) >= n:
+                    break
+        return out
+
     fx = []
     seen = set()
 
@@ -174,6 +203,7 @@ def main():
         fx.append({'lg': code, 'd': d.isoformat(), 't': tm, 'h': h, 'a': a,
                    'l1': round(lam[0], 2), 'l2': round(lam[1], 2), 'p1': round(P1, 3), 'p2': round(P2, 3), 'p': round(P1 * P2, 3),
                    'fh': ''.join(map(str, fh)), 'fa': ''.join(map(str, fa)),
+                   'sh': side(code, h, 'h'), 'sa': side(code, a, 'a'), 'mm': h2h(code, h, a),
                    'o': {k: v for k, v in o.items() if v}})
 
     def shift(d, tm, hours):
