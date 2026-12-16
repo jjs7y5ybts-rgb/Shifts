@@ -146,7 +146,7 @@ def main():
         k = s[0] / (s[0] + 6)  # смалување кон просекот кога има малку утакмици
         return k * r + (1 - k)
 
-    def form(code, t, n=15):
+    def form(code, t, n=20):
         out = []
         for d, h, a, hg, ag, hh, ha, w in reversed(games.get(code, [])):
             if t in (h, a):
@@ -280,6 +280,26 @@ def main():
         print(' openfootball', of, '→', code, 'имиња', len(NM), '+', len(fx) - n0)
     fx.sort(key=lambda x: (x['d'], x['t'], -x['p']))
 
+    # тимови: колку често паѓа типот во нивните последни 20 утакмици (дома и гости)
+    tms = []
+    for code, G in games.items():
+        if code not in M:
+            continue
+        teams = {g[1] for g in G if g[7] == 1.0} | {g[2] for g in G if g[7] == 1.0}
+        for t in teams:
+            L = [g for g in reversed(G) if t in (g[1], g[2])][:20]
+            if len(L) < 8:
+                continue
+            hit = [1 if ok12(g[5] + g[6]) and ok12(g[3] + g[4] - g[5] - g[6]) else 0 for g in L]
+            hm = [x for x, g in zip(hit, L) if g[1] == t][:10]
+            aw = [x for x, g in zip(hit, L) if g[2] == t][:10]
+            sz = [1 if ok12(g[5] + g[6]) and ok12(g[3] + g[4] - g[5] - g[6]) else 0 for g in G if g[7] == 1.0 and t in (g[1], g[2])]
+            tms.append({'lg': code, 't': t, 'n': len(L), 'k': sum(hit), 'f': ''.join(map(str, hit)),
+                        'hk': sum(hm), 'hn': len(hm), 'ak': sum(aw), 'an': len(aw), 'sk': sum(sz), 'sn': len(sz),
+                        'g1': round(sum(g[5] + g[6] for g in L) / len(L), 2),
+                        'g2': round(sum(g[3] + g[4] - g[5] - g[6] for g in L) / len(L), 2)})
+    tms.sort(key=lambda x: (-x['k'] / x['n'], x['t']))
+
     since = today - dt.timedelta(days=21)
     res = []
     for code, G in games.items():
@@ -291,7 +311,7 @@ def main():
     if not fx and not res:
         print('Нема податоци – не го менувам фајлот')
         return
-    J = {'at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'sz': cur, 'lg': lgo, 'fx': fx, 'res': res}
+    J = {'at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'sz': cur, 'lg': lgo, 'fx': fx, 'tm': tms, 'res': res}
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(J, f, ensure_ascii=False, separators=(',', ':'))
     print('утакмици', len(fx), 'резултати', len(res))

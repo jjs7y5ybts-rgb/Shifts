@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-16 01:20">
+<meta name="appv" content="2026-12-16 02:10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -43,6 +43,12 @@
 .gs .av div{background:var(--bg);border-radius:10px;padding:5px 2px}.gs .av b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.gs .av small{font-size:11px;color:var(--mut)}
 .gr{display:grid;grid-template-columns:58px minmax(0,1fr) auto 18px;gap:6px;font-size:13.5px;padding:3px 0;align-items:center}.gr span:first-child{color:var(--mut);font-variant-numeric:tabular-nums}
 .gr b{font-variant-numeric:tabular-nums}.gr b.w{color:var(--ok)}.gr b.l{color:var(--no)}.gr small{color:var(--mut);font-weight:400}.gr i{font-style:normal;color:#2f9e44;text-align:center}
+.tr{padding:9px 0;border-top:1px solid var(--line);font-size:14px}.tr:first-child{border-top:0}
+.tr .h{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:6px;align-items:baseline}.tr .h b:last-child{font-size:17px;font-variant-numeric:tabular-nums}
+.tr .n{color:var(--mut);font-variant-numeric:tabular-nums}.tr .s{color:var(--mut);font-size:12.5px;margin:3px 0 0 32px}.tr .fm{margin:5px 0 0 32px}
+.bd{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:1px 7px;white-space:nowrap}.bd.g{background:color-mix(in srgb,#2f9e44 18%,transparent);color:#2f9e44}.bd.m{background:color-mix(in srgb,#f59f00 20%,transparent);color:#c77c00}.bd.b{background:color-mix(in srgb,#e03131 15%,transparent);color:#e03131}
+.dt .tn{display:block;color:var(--ink);font-weight:500;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm i{width:8px;height:8px}
 .empty{text-align:center;padding:24px 10px;color:var(--mut)}
 </style>
 </head>
@@ -51,11 +57,11 @@
 <a class="back" href="./">‹ Почетна</a>
 <h1>Фудбал</h1>
 <div class="hero"><div class="tip">1–2 гола прво полувреме<br>и 1–2 гола второ полувреме</div><div class="sub" id="hs">Вкупно за двата тима. Се вчитува…</div></div>
-<div class="tabs" role="tablist" style="margin-top:14px"><button data-t="p" aria-selected="true">⚽ Предлози</button><button data-t="t" aria-selected="false">🎫 Тикет <span id="tkn"></span></button><button data-t="b" aria-selected="false">📒 Облози</button><button data-t="l" aria-selected="false">📊 Лиги</button></div>
+<div class="tabs" role="tablist" style="margin-top:14px"><button data-t="p" aria-selected="true">⚽ Предлози</button><button data-t="t" aria-selected="false">🎫 Тикет <span id="tkn"></span></button><button data-t="b" aria-selected="false">📒 Облози</button><button data-t="m" aria-selected="false">🏆 Тимови</button><button data-t="l" aria-selected="false">📊 Лиги</button></div>
 
 <section id="p-p">
 <div class="fl"><select id="fd"><option value="">Сите денови</option></select><select id="flg"><option value="">Сите лиги</option></select></div>
-<div class="seg" id="srt" style="margin-top:8px"><button data-s="p" aria-pressed="true">По шанса</button><button data-s="v" aria-pressed="false">По вредност</button><button data-s="t" aria-pressed="false">По време</button></div>
+<div class="seg" id="srt" style="margin-top:8px"><button data-s="p" aria-pressed="true">По шанса</button><button data-s="m" aria-pressed="false">По тимови</button><button data-s="v" aria-pressed="false">По вредност</button><button data-s="t" aria-pressed="false">По време</button></div>
 <div id="list"></div>
 </section>
 
@@ -68,6 +74,11 @@
 <div class="card" id="bl"></div>
 </section>
 
+<section id="p-m" hidden>
+<div class="card"><p class="hint" style="margin:0 0 8px">Кои тимови се најдобри за типот: колку пати паднал „1–2 + 1–2“ во нивните последни 20 утакмици (дома и на гости). Горе се најдобрите.</p>
+<div class="fl" style="margin-top:0"><select id="mlg"><option value="">Сите лиги</option></select><select id="mf"><option value="">Сите тимови</option><option value="g">🟢 Само добри</option><option value="n">Само со утакмица наскоро</option><option value="b">🔴 Само слаби</option></select></div>
+<div id="tml"></div></div>
+</section>
 <section id="p-l" hidden>
 <div class="card"><p class="hint" style="margin:0 0 8px">Колку често паднал овој тип во сезоната, по лига. Подобро е да се игра во лигите со повисок процент.</p><div id="lgl"></div></div>
 </section>
@@ -76,7 +87,7 @@
 <details><summary>Како се пресметува</summary>
 <p class="hint">Податоци: <b>football-data.co.uk</b> (бесплатно), 20 европски лиги, оваа и минатата сезона, со резултат на полувреме. Се освежуваат сами секој ден.</p>
 <p class="hint">За секој тим: колку гола дава и прима во прво и во второ полувреме, посебно дома и на гости, споредено со просекот на лигата. Од тоа се очекуваните голови во секое полувреме, па шансата да паднат 1 или 2 гола во секое (Поасон).</p>
-<p class="hint"><b>Фер коеф.</b> = 1 ÷ шанса. Ако твојата обложувалница дава повисок коефициент од фер, тоа е <b>вредност</b> – на долг рок се исплаќа повеќе. Квадратчињата се последните 15 утакмици на тимот (најновата лево): зелено = типот паднал.</p>
+<p class="hint"><b>Фер коеф.</b> = 1 ÷ шанса. Ако твојата обложувалница дава повисок коефициент од фер, тоа е <b>вредност</b> – на долг рок се исплаќа повеќе. Квадратчињата се последните 20 утакмици на тимот, дома и на гости (најновата лево): зелено = типот паднал. Тимот е <b>добар</b> за типот ако паднал во 45 % или повеќе, <b>слаб</b> ако под 25 % (просекот во лигите е околу 35 %). „По тимови“ ги става горе утакмиците каде двата тима се добри за типот.</p>
 <p class="hint">⚠️ Ова е проценка, не сигурна добивка. Само 18+. Играј со пари што смееш да ги изгубиш.</p>
 </details>
 </div>
@@ -96,7 +107,12 @@ const id=x=>x.lg+'|'+x.d+'|'+x.h+'|'+x.a;
 const ok12=n=>n>=1&&n<=2;
 let J=null,SORT='p';
 
-function fm(l,s){s=s||'';return '<span class="f">'+l+' <b>'+[...s].filter(c=>c==='1').length+'/'+s.length+'</b><span class="fm">'+[...s].map(c=>'<i'+(c==='1'?' class="y"':'')+'></i>').join('')+'</span></span>'}
+const sq=s=>'<span class="fm">'+[...(s||'')].map(c=>'<i'+(c==='1'?' class="y"':'')+'></i>').join('')+'</span>';
+const kk=s=>[...(s||'')].filter(c=>c==='1').length;
+const sc=(k,n)=>(k+1.75)/(n+5);  // оценка, за мал број утакмици оди кон просекот
+function bd(k,n){if(!n)return '';const r=k/n;return r>=.45?'<span class="bd g">добар</span>':r<.25?'<span class="bd b">слаб</span>':'<span class="bd m">просечен</span>'}
+function fm(t,s){s=s||'';return '<span class="tn">'+esc(t)+' '+bd(kk(s),s.length)+' <b>'+kk(s)+'/'+s.length+'</b></span>'+sq(s)}
+const tr=x=>((x.fh?sc(kk(x.fh),x.fh.length):.35)+(x.fa?sc(kk(x.fa),x.fa.length):.35))/2;
 function col(p){return p>=.36?'#2f9e44':p>=.31?'#f59f00':'#adb5bd'}
 function val(x){const o=num(S.o[id(x)]);if(!o)return null;return x.p*o-1}
 
@@ -105,7 +121,7 @@ function card(x){const k=id(x),o=S.o[k]||'',v=val(x),on=S.tk.some(t=>t.k===k),L=
   '<div class="tm">'+esc(x.h)+' – '+esc(x.a)+'</div>'+
   '<div class="row"><div class="pc" style="--p:'+Math.round(x.p*100)+';--c:'+col(x.p)+'"><span>'+Math.round(x.p*100)+'%<small>шанса</small></span></div>'+
   '<div class="dt"><span>Фер коеф.: <b>'+f2(1/x.p)+'</b></span><span>I пол. 1–2: <b>'+pct(x.p1)+'</b> · II пол. 1–2: <b>'+pct(x.p2)+'</b></span>'+
-  fm('Дома',x.fh)+fm('Гости',x.fa)+'</div></div>'+
+  fm(x.h,x.fh)+fm(x.a,x.fa)+'</div></div>'+
   '<div class="od"><input inputmode="decimal" placeholder="Твој коеф. (на пр. 3,20)" value="'+esc(o)+'" data-o="'+esc(k)+'"><button class="add'+(on?' on':'')+'" data-a="'+esc(k)+'">'+(on?'✓ Во тикет':'+ Тикет')+'</button></div>'+
   (v==null?'':'<div class="vl '+(v>0?'y':'n')+'">'+(v>0?'✅ Вредно: +'+Math.round(v*100)+' % над фер':'❌ Не вреди: '+Math.round(v*100)+' % под фер')+'</div>')+
   (x.o&&x.o.h?'<p class="hint" style="margin-top:6px">Просечни коеф. во Европа: 1 '+f2(x.o.h)+' · X '+f2(x.o.d)+' · 2 '+f2(x.o.a)+(x.o.o?' · над 2,5 '+f2(x.o.o):'')+'</p>':'')+goals(x)+'</div>'}
@@ -121,7 +137,7 @@ function goals(x){if(!x.sh&&!x.sa)return '';
   '<p class="hint" style="margin:6px 0 0">Резултат (полувреме). Зелено = победа, црвено = пораз, ✓ = типот паднал.</p></details>'}
 function list(){if(!J)return;const fd=$('fd').value,fl=$('flg').value,t=today();
   let L=J.fx.filter(x=>x.d>=t&&(!fd||x.d===fd)&&(!fl||x.lg===fl));
-  if(SORT==='p')L.sort((a,b)=>b.p-a.p);else if(SORT==='t')L.sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));else L.sort((a,b)=>(val(b)??-9)-(val(a)??-9)||b.p-a.p);
+  if(SORT==='p')L.sort((a,b)=>b.p-a.p);else if(SORT==='m')L.sort((a,b)=>tr(b)-tr(a)||b.p-a.p);else if(SORT==='t')L.sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));else L.sort((a,b)=>(val(b)??-9)-(val(a)??-9)||b.p-a.p);
   $('list').innerHTML=L.length?L.map(card).join(''):'<div class="empty">Нема утакмици за избраното.<br>Листата се освежува секој ден – обично има повеќе за викенд.</div>'}
 
 function tk(){const T=S.tk;$('tkn').textContent=T.length?'('+T.length+')':'';
@@ -145,10 +161,17 @@ function bets(){const B=S.b;let st=0,win=0,n=0,wn=0;
 function lgs(){if(!J)return;const L=Object.entries(J.lg).filter(([k,v])=>v.m>=20).sort((a,b)=>b[1].k/b[1].m-a[1].k/a[1].m);
   $('lgl').innerHTML=L.map(([k,v])=>'<div class="lg"><span>'+esc(v.n)+'</span><span class="hint" style="margin:0">'+v.k+'/'+v.m+'</span><b>'+pct(v.k/v.m)+'</b><div class="bar"><i style="width:'+Math.round(v.k/v.m*100/.5)+'%"></i></div></div>').join('')}
 
-function all(){list();tk();bets();lgs()}
-document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const t of 'ptbl')$('p-'+t).hidden=t!==b.dataset.t;scrollTo(0,0)};
+function tms(){if(!J||!J.tm)return;const lg=$('mlg').value,f=$('mf').value,t=today(),nx={};
+  for(const x of J.fx)if(x.d>=t)for(const [me,op,w] of [[x.h,x.a,'дома'],[x.a,x.h,'гости']]){const k=x.lg+'|'+me;if(!nx[k])nx[k]=dlab(x.d)+' '+w+' со '+op}
+  let L=J.tm.filter(x=>(!lg||x.lg===lg)&&(f!=='g'||x.k/x.n>=.45)&&(f!=='b'||x.k/x.n<.25)&&(f!=='n'||nx[x.lg+'|'+x.t])).sort((a,b)=>sc(b.k,b.n)-sc(a.k,a.n));
+  if(f==='b')L.reverse();
+  $('tml').innerHTML=L.length?L.slice(0,150).map((x,i)=>'<div class="tr"><div class="h"><span class="n">'+(i+1)+'.</span><span><b>'+esc(x.t)+'</b> '+bd(x.k,x.n)+'<br><small class="hint" style="margin:0">'+esc((J.lg[x.lg]||{n:x.lg}).n)+'</small></span><b>'+x.k+'/'+x.n+'</b></div>'+sq(x.f)+
+    '<div class="s">Дома '+x.hk+'/'+x.hn+' · гости '+x.ak+'/'+x.an+' · сезона '+x.sk+'/'+x.sn+' · гола I пол. '+f2(x.g1)+', II пол. '+f2(x.g2)+'</div>'+
+    (nx[x.lg+'|'+x.t]?'<div class="s">⚽ Следна: '+esc(nx[x.lg+'|'+x.t])+'</div>':'')+'</div>').join(''):'<div class="empty">Нема тимови за избраното.</div>'}
+function all(){list();tk();bets();tms();lgs()}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const t of 'ptbml')$('p-'+t).hidden=t!==b.dataset.t;scrollTo(0,0)};
 $('srt').onclick=e=>{const b=e.target.closest('button');if(!b)return;SORT=b.dataset.s;document.querySelectorAll('#srt button').forEach(x=>x.setAttribute('aria-pressed',x===b));list()};
-$('fd').onchange=$('flg').onchange=list;
+$('fd').onchange=$('flg').onchange=list;$('mlg').onchange=$('mf').onchange=tms;
 $('list').addEventListener('input',e=>{const k=e.target.dataset.o;if(!k)return;S.o[k]=e.target.value;save();const m=e.target.closest('.m'),x=J.fx.find(y=>id(y)===k),v=val(x);let el=m.querySelector('.vl');
   if(v==null){el&&el.remove()}else{if(!el){el=document.createElement('div');m.querySelector('.od').after(el)}el.className='vl '+(v>0?'y':'n');el.textContent=v>0?'✅ Вредно: +'+Math.round(v*100)+' % над фер':'❌ Не вреди: '+Math.round(v*100)+' % под фер'}tk()});
 $('list').addEventListener('click',e=>{const k=e.target.dataset.a;if(!k)return;const i=S.tk.findIndex(t=>t.k===k);
@@ -166,6 +189,8 @@ async function load(){try{J=await (await fetch('lovec/fudbal.json?'+Math.floor(D
   $('fd').innerHTML='<option value="">Сите денови</option>'+days.map(d=>'<option value="'+d+'">'+dlab(d)+' ('+up.filter(x=>x.d===d).length+')</option>').join('');$('fd').value=days.includes(fd)?fd:'';
   const ls=[...new Set(up.map(x=>x.lg))].sort((a,b)=>J.lg[a].n.localeCompare(J.lg[b].n));
   $('flg').innerHTML='<option value="">Сите лиги</option>'+ls.map(k=>'<option value="'+k+'">'+esc(J.lg[k].n)+'</option>').join('');$('flg').value=ls.includes(fl)?fl:'';
+  const ml=$('mlg').value,al=Object.keys(J.lg).sort((a,b)=>J.lg[a].n.localeCompare(J.lg[b].n));
+  $('mlg').innerHTML='<option value="">Сите лиги</option>'+al.map(k=>'<option value="'+k+'">'+esc(J.lg[k].n)+'</option>').join('');$('mlg').value=ml;
   const best=up.slice().sort((a,b)=>b.p-a.p)[0];
   $('hs').textContent='Вкупно за двата тима. '+up.length+' утакмици'+(best?' · најдобра: '+best.h+' – '+best.a+' ('+pct(best.p)+')':'');
   const a=new Date(J.at);$('upd').textContent='Освежено: '+a.getDate()+'.'+(a.getMonth()+1)+'. во '+String(a.getHours()).padStart(2,'0')+':'+String(a.getMinutes()).padStart(2,'0')+' · се освежува 3 пати дневно';
