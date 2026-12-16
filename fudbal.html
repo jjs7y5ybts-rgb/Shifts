@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-17 21:55">
+<meta name="appv" content="2026-12-17 22:10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -96,7 +96,7 @@
 .shx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.shx .btn{margin:0}.shx .btn.sec{background:transparent;color:var(--chalk);border:1px solid rgba(238,244,236,.3)}.shx [data-ok]{background:var(--chalk);color:var(--turf);font-weight:700}
 #ptr{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-60px);opacity:0;z-index:55;display:flex;align-items:center;gap:8px;background:var(--turf);color:var(--chalk);border:1px solid rgba(238,244,236,.2);padding:8px 14px;border-radius:20px;font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none}
 #ptr i{font-style:normal;transition:transform .2s}#ptr.go i{transform:rotate(180deg)}#ptr.run i{animation:ptrS .8s linear infinite}@keyframes ptrS{to{transform:rotate(360deg)}}
-.tk{transition:transform .15s ease-out}.tk.swp{transition:none;position:relative}.tk.swp::after{content:'🗑 Тргни';position:absolute;top:0;bottom:0;left:100%;width:110px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,#e03131 30%,transparent);color:#ff8787;font-weight:700;border-radius:0 10px 10px 0}.tk.del::after{background:#e03131;color:#fff}
+#tkc{overflow:hidden}.tk{transition:transform .15s ease-out;touch-action:pan-y}.tk.swp{transition:none;position:relative}.tk.swp::after{content:'🗑 Тргни';position:absolute;top:0;bottom:0;left:100%;width:110px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,#e03131 30%,transparent);color:#ff8787;font-weight:700;border-radius:0 10px 10px 0}.tk.del::after{background:#e03131;color:#fff}
 .und{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;max-width:500px;margin:0 auto;background:var(--chalk);color:var(--turf);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 26px rgba(0,0,0,.4);overflow:hidden;font-size:14.5px}
 .und span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.und button{border:0;background:var(--turf);color:var(--chalk);font:inherit;font-weight:700;padding:8px 12px;border-radius:10px;cursor:pointer}
 .und i{position:absolute;left:0;bottom:0;height:3px;background:var(--amb);width:100%;animation:undT 5s linear forwards}@keyframes undT{to{width:0}}
