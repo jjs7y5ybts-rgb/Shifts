@@ -131,8 +131,11 @@ TY = {
     'g': lambda hg, ag, hh, ha: hh + ha >= 1 and hg + ag - hh - ha >= 1,  # 1+ гол во двете полувремиња
     '1': lambda hg, ag, hh, ha: hg > ag,  # чист 1 (победа дома)
     '2': lambda hg, ag, hh, ha: ag > hg,  # чиста 2 (победа гости)
+    'y': lambda hg, ag, hh, ha: hg >= 1 and ag >= 1,  # ГГ – двата тима даваат гол
+    'u': lambda hg, ag, hh, ha: hg >= ag,  # 1X
+    'v': lambda hg, ag, hh, ha: ag >= hg,  # X2
 }
-NH = NLT + ('1', '2')  # типови што не бараат полувреме
+NH = NLT + ('1', '2', 'y', 'u', 'v')  # типови што не бараат полувреме
 # модел (Поасон) од очекувани голови по полувреме
 TM = {
     'a': lambda l1, l2: p12(l1) * p12(l2),
@@ -143,7 +146,7 @@ TM = {
     'f': lambda l1, l2: 1 - math.exp(-l2),
     'g': lambda l1, l2: (1 - math.exp(-l1)) * (1 - math.exp(-l2)),
 }
-BR = {'a': 0.353, 'b': 0.711, 'c': 0.758, 'd': 0.522, 'e': 0.699, 'f': 0.789, 'g': 0.566, '1': 0.439, '2': 0.302}
+BR = {'a': 0.353, 'b': 0.711, 'c': 0.758, 'd': 0.522, 'e': 0.699, 'f': 0.789, 'g': 0.566, '1': 0.439, '2': 0.302, 'y': 0.540, 'u': 0.698, 'v': 0.561}
 # проверка наназад, 14.158 утакмици, 3 сезони: p = c0 + c1·модел (+ c2·пазар) + c3·процент на лигата
 CO = {
     'a': ((0.009, 0.21, 0.785), (-0.254, 0.107, 0.912, 0.761)),
@@ -154,7 +157,68 @@ CO = {
     'f': ((0.174, 0.268, 0.52), (0.083, 0.015, 1.03, -0.134)),
     'g': ((0.058, 0.417, 0.508), (0.017, -0.038, 1.177, -0.141)),
 }
+# ГГ: проверка 14.158 – без пазар (c0, модел, лига), со пазар (c0, модел, пазар, лига)
+CY = ((0.194, 0.345, 0.313), (0.104, 0.023, 0.979, -0.163))
 BT = NLT + ('f', 'g')
+
+
+def pwin(lh, la):  # Поасон: (дома победа, гости победа)
+    ph = pa = 0.0
+    for i in range(11):
+        for j in range(11):
+            q = math.exp(-lh) * lh ** i / math.factorial(i) * math.exp(-la) * la ** j / math.factorial(j)
+            if i > j:
+                ph += q
+            elif j > i:
+                pa += q
+    return ph, pa
+
+
+def ltot(o):  # очекувани голови од коеф. над/под 2,5
+    if not (o.get('o') and o.get('u') and o['o'] > 1 and o['u'] > 1):
+        return None
+    po = (1 / o['o']) / (1 / o['o'] + 1 / o['u'])
+    lo_, hi_ = 0.2, 6.0
+    for _ in range(50):
+        m_ = (lo_ + hi_) / 2
+        if 1 - le(m_, 2) < po:
+            lo_ = m_
+        else:
+            hi_ = m_
+    return (lo_ + hi_) / 2
+
+
+def pgg(lh, la, lr, o):  # ГГ: модел дом/гост + пазар (над/под + 1-X-2) + процент на лигата
+    pm = (1 - math.exp(-lh)) * (1 - math.exp(-la))
+    lt = ltot(o)
+    if lt and o.get('h') and o.get('d') and o.get('a') and min(o['h'], o['d'], o['a']) > 1:
+        z = 1 / o['h'] + 1 / o['d'] + 1 / o['a']
+        dd = 1 / o['h'] / z - 1 / o['a'] / z
+        lo_, hi_ = 0.05, 0.95
+        for _ in range(30):
+            sp = (lo_ + hi_) / 2
+            ph, pa = pwin(lt * sp, lt * (1 - sp))
+            if ph - pa < dd:
+                lo_ = sp
+            else:
+                hi_ = sp
+        sp = (lo_ + hi_) / 2
+        c = CY[1]
+        v = c[0] + c[1] * pm + c[2] * (1 - math.exp(-lt * sp)) * (1 - math.exp(-lt * (1 - sp))) + c[3] * lr
+    else:
+        c = CY[0]
+        v = c[0] + c[1] * pm + c[2] * lr
+    return round(min(0.97, max(0.03, v)), 3)
+
+
+def uv(pt, o):  # двојна шанса: 1X = не победува гостинот, X2 = не победува домаќинот (со коеф. – пазарот)
+    if o.get('h') and o.get('d') and o.get('a') and min(o['h'], o['d'], o['a']) > 1:
+        z = 1 / o['h'] + 1 / o['d'] + 1 / o['a']
+        u, v = 1 - 1 / o['a'] / z, 1 - 1 / o['h'] / z
+    else:
+        u, v = 1 - pt['2'], 1 - pt['1']
+    pt['u'] = round(min(0.95, max(0.05, u)), 3)
+    pt['v'] = round(min(0.95, max(0.05, v)), 3)
 LT = BT  # типови што учат од дневникот  # типови за паметните ливчиња (f само во главните лиги – треба полувреме)
 
 
@@ -292,14 +356,7 @@ def main():
             z = 1 / o['h'] + 1 / o['d'] + 1 / o['a']
             v1, v2 = -0.044 + 1.117 / o['h'] / z, -0.039 + 1.1 / o['a'] / z
         else:
-            ph = pa = 0.0
-            for i in range(11):
-                for j in range(11):
-                    q = math.exp(-lh) * lh ** i / math.factorial(i) * math.exp(-la) * la ** j / math.factorial(j)
-                    if i > j:
-                        ph += q
-                    elif j > i:
-                        pa += q
+            ph, pa = pwin(lh, la)
             dp = ppg(code, h) - ppg(code, a)
             v1, v2 = 0.184 + 0.587 * ph + 0.108 * dp, 0.118 + 0.581 * pa - 0.095 * dp
         return {'1': round(min(0.97, max(0.03, v1)), 3), '2': round(min(0.97, max(0.03, v2)), 3)}
@@ -431,6 +488,8 @@ def main():
         low = (lt if lt else lam[0] + lam[1]) < 2.2  # за типот a: малку гола, паѓа ~31–33 %
         if low:
             pt['a'] = round(min(pt['a'], lgo[code]['x']['a']['r'] - 0.028), 3)
+        pt['y'] = pgg(LH, LA, lgo[code]['x']['y']['r'], o)
+        uv(pt, o)
         # по полувреме, за прикажување
         hp = {'a': [round(0.59 + 0.25 * (P1 - 0.58), 3), round(0.595 + 0.25 * (P2 - 0.58), 3)],
               'b': [round(le(lam[0], 2), 3), round(le(lam[1], 2), 3)],
@@ -462,6 +521,8 @@ def main():
             v = c[0] + c[1] * TM[ty](L * 0.45, L * 0.55) + c[2] * lgo[code]['x'][ty]['r']
             rw[ty] = round(min(0.97, max(0.03, v)), 3)
             pt[ty] = round(min(0.97, max(0.03, adj(ty, code, v))), 3)
+        pt['y'] = pgg(LH, LA, lgo[code]['x']['y']['r'], o)
+        uv(pt, o)
         fx.append({'lg': code, 'd': d.isoformat(), 't': tm, 'h': h, 'a': a, 'l1': None, 'l2': None, 'eg': round(L, 2),
                    'p': pt, 'rw': rw, 'mk': None, 'hp': {}, 'lo': 0, 'fh': form(code, h), 'fa': form(code, a),
                    'sh': side(code, h, 'h'), 'sa': side(code, a, 'a'), 'mm': h2h(code, h, a),
@@ -579,6 +640,24 @@ def main():
                         'gt': round(sum(g[3] + g[4] for g in L) / len(L), 2)})
     tms.sort(key=lambda x: (-x['x']['c'][0] / x['n'], x['t']))
 
+    # серии: колку утакмици по ред (од последната наназад) важи нешто за тимот
+    SRK = {'W': (4, lambda f, a: f > a), 'N': (7, lambda f, a: f >= a), 'L': (4, lambda f, a: f < a), 'B': (6, lambda f, a: f <= a),
+           'c': (7, lambda f, a: f + a >= 2), 'd': (5, lambda f, a: f + a >= 3), 'y': (5, lambda f, a: f >= 1 and a >= 1),
+           'U': (5, lambda f, a: f + a <= 2), 'k': (3, lambda f, a: a == 0), 's': (9, lambda f, a: f >= 1), 'z': (3, lambda f, a: f == 0)}
+    srs = []
+    for code, G in games.items():
+        if code not in M and code not in MN:
+            continue
+        for t in {g[1] for g in G if g[7] == 1.0} | {g[2] for g in G if g[7] == 1.0}:
+            L = [(g[3], g[4]) if g[1] == t else (g[4], g[3]) for g in reversed(G) if t in (g[1], g[2])][:30]
+            for k, (mn, f) in SRK.items():
+                n = 0
+                while n < len(L) and f(*L[n]):
+                    n += 1
+                if n >= mn:
+                    srs.append([code, t, k, n])
+    srs.sort(key=lambda x: -x[3])
+
     since = today - dt.timedelta(days=21)
     res = []
     for code, G in games.items():
@@ -601,7 +680,7 @@ def main():
         if dd <= today + dt.timedelta(days=1):
             k = (x['d'], x['lg'], x['h'], x['a'])
             e = E.get(k)
-            ex = {'p': {t: x['p'][t] for t in ('a', 'b', 'f', 'g', '1', '2') if t in x['p']}, 'r': {t: x['rw'][t] for t in ('f', 'g') if t in x['rw']}, 'ht': None}
+            ex = {'p': {t: x['p'][t] for t in ('a', 'b', 'f', 'g', '1', '2', 'y', 'u', 'v') if t in x['p']}, 'r': {t: x['rw'][t] for t in ('f', 'g') if t in x['rw']}, 'ht': None}
             if e is None:
                 E[k] = [x['d'], x['lg'], x['h'], x['a'], x['p']['c'], x['p']['d'], None, None, x['p']['e'], [x['rw'][t] for t in NLT], ex]
             elif e[6] is None:
@@ -624,7 +703,7 @@ def main():
     print('дневник', len(LJ['e']), 'решени', sum(1 for e in LJ['e'] if e[6] is not None))
 
     test(fx, games, lgo, today)
-    J = {'at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'sz': cur, 'lg': lgo, 'fx': fx, 'tm': tms, 'res': res, 'tb': TB,
+    J = {'at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'sz': cur, 'lg': lgo, 'fx': fx, 'tm': tms, 'res': res, 'tb': TB, 'sr': srs,
          'ad': {t: {'n': a['n'], 'g': a['g']} for t, a in AD.items()}}
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(J, f, ensure_ascii=False, separators=(',', ':'))
