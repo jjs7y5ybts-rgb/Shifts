@@ -96,6 +96,40 @@ def p12(l):
     return math.exp(-l) * (l + l * l / 2)
 
 
+def pk(l, k):
+    return math.exp(-l) * l ** k / math.factorial(k)
+
+
+def le(l, n):
+    return sum(pk(l, k) for k in range(n + 1))
+
+
+# типови: a = 1–2 гола I пол. И 1–2 II пол.; b = 0–2 I пол. И 0–2 II пол.; c = 2+ гола на утакмица (над 1,5)
+# хит (hg, ag, hh, ha) – конечен и полувреме резултат
+TY = {
+    'a': lambda hg, ag, hh, ha: ok12(hh + ha) and ok12(hg + ag - hh - ha),
+    'b': lambda hg, ag, hh, ha: hh + ha <= 2 and hg + ag - hh - ha <= 2,
+    'c': lambda hg, ag, hh, ha: hg + ag >= 2,
+}
+# модел (Поасон) од очекувани голови по полувреме
+TM = {
+    'a': lambda l1, l2: p12(l1) * p12(l2),
+    'b': lambda l1, l2: le(l1, 2) * le(l2, 2),
+    'c': lambda l1, l2: 1 - le(l1 + l2, 1),
+}
+BASE = {'a': 0.353, 'b': 0.711, 'c': 0.758}
+# проверка наназад, 14.158 утакмици, 3 сезони: p = c0 + c1·модел (+ c2·пазар) + c3·процент на лигата
+CO = {
+    'a': ((0.009, 0.21, 0.785), (-0.254, 0.107, 0.912, 0.761)),
+    'b': ((0.059, 0.427, 0.493), (0.168, -0.015, 1.119, -0.324)),
+    'c': ((0.016, 0.396, 0.594), (-0.01, -0.036, 1.181, -0.127)),
+}
+
+
+def hit(t, g):
+    return 1 if TY[t](g[3], g[4], g[5], g[6]) else 0
+
+
 def main():
     today = dt.date.today()
     cur, prev = season(today)
@@ -103,14 +137,16 @@ def main():
     prev2 = '%02d%02d' % ((int(prev[:2]) - 1) % 100, (int(prev[2:]) - 1) % 100)
     old = {}  # лига -> (погодоци, утакмици) во сезоната пред минатата, само за процент по лига
     for code in LG:
-        k0 = n0 = 0
+        k0 = {t: 0 for t in TY}
+        n0 = 0
         try:
             for r in rows(get('mmz4281/%s/%s.csv' % (prev2, code))):
                 v = [num(r.get(k)) for k in ('FTHG', 'FTAG', 'HTHG', 'HTAG')]
                 if None in v:
                     continue
                 n0 += 1
-                k0 += 1 if ok12(v[2] + v[3]) and ok12(v[0] + v[1] - v[2] - v[3]) else 0
+                for t in TY:
+                    k0[t] += 1 if TY[t](*v) else 0
         except Exception:
             pass
         old[code] = (k0, n0)
@@ -147,12 +183,13 @@ def main():
         avg = [x / L[0] for x in L[1:]]
         M[code] = (S, avg)
         curg = [g for g in G if g[7] == 1.0]
-        hit = sum(1 for g in curg if ok12(g[5] + g[6]) and ok12(g[3] + g[4] - g[5] - g[6]))
-        # процент по лига низ 3 сезони (проверка наназад: најкорисниот знак, лигите со повеќе ~39 % се држат)
-        k3 = old[code][0] + sum(1 for g in G if ok12(g[5] + g[6]) and ok12(g[3] + g[4] - g[5] - g[6]))
+        # процент по лига низ 3 сезони (проверка наназад: најкорисниот знак за типот a)
         m3 = old[code][1] + len(G)
-        lgo[code] = {'n': LG[code], 'm': len(curg), 'k': hit, 'k3': k3, 'm3': m3,
-                     'r': round((k3 + 400 * 0.353) / (m3 + 400), 3),
+        x = {}
+        for t in TY:
+            k3 = old[code][0][t] + sum(hit(t, g) for g in G)
+            x[t] = {'k': sum(hit(t, g) for g in curg), 'k3': k3, 'r': round((k3 + 400 * BASE[t]) / (m3 + 400), 3)}
+        lgo[code] = {'n': LG[code], 'm': len(curg), 'm3': m3, 'x': x,
                      'h1': round(avg[0] + avg[1], 2), 'h2': round(avg[2] + avg[3], 2)}
 
     def rate(code, t, side, i, avg_i):
@@ -164,13 +201,8 @@ def main():
         return k * r + (1 - k)
 
     def form(code, t, n=20):
-        out = []
-        for d, h, a, hg, ag, hh, ha, w in reversed(games.get(code, [])):
-            if t in (h, a):
-                out.append(1 if ok12(hh + ha) and ok12(hg + ag - hh - ha) else 0)
-                if len(out) >= n:
-                    break
-        return out
+        L = [g for g in reversed(games.get(code, [])) if t in (g[1], g[2])][:n]
+        return {ty: ''.join(str(hit(ty, g)) for g in L) for ty in TY}
 
     def side(code, t, sd, n=6):
         # сезона: дома (sd='h') или на гости (sd='a') – просеци и последни n утакмици
@@ -189,7 +221,7 @@ def main():
             last.append([d.strftime('%d.%m'), op, gf, ga, hf, hag])
         return {'n': m, 'f': round(f / m, 2), 'a': round(a_ / m, 2),
                 'g1': round((f1 + a1) / m, 2), 'g2': round((f + a_ - f1 - a1) / m, 2),
-                'k': sum(1 for x in last if ok12(x[4] + x[5]) and ok12(x[2] + x[3] - x[4] - x[5])),
+                'k': {ty: sum(1 for g in G if hit(ty, g)) for ty in TY},
                 'l': last[-n:][::-1]}
 
     def h2h(code, h, a, n=4):
@@ -216,29 +248,38 @@ def main():
             la = av[2 * half + 1] * rate(code, a, 'a', ia, av[2 * half + 1]) * rate(code, h, 'h', ib, av[2 * half + 1])
             lam.append(lh + la)
         P1, P2 = p12(lam[0]), p12(lam[1])
-        # проверка наназад (14 000 утакмици, 3 сезони): типот паѓа ~35 %, моделот разликува многу малку,
-        # па шансата се поместува кон реалноста; полувреме ~59 %
-        lr = lgo[code]['r']
-        pc = 0.274 + 0.246 * P1 * P2 + (lr - 0.353)
-        P1c, P2c = 0.59 + 0.25 * (P1 - 0.58), 0.595 + 0.25 * (P2 - 0.58)
         lt = None  # очекувани голови од европските коефициенти над/под 2,5
         if o.get('o') and o.get('u') and o['o'] > 1 and o['u'] > 1:
             po = (1 / o['o']) / (1 / o['o'] + 1 / o['u'])
             lo_, hi_ = 0.2, 6.0
             for _ in range(50):
                 m_ = (lo_ + hi_) / 2
-                if 1 - math.exp(-m_) * (1 + m_ + m_ * m_ / 2) < po:
+                if 1 - le(m_, 2) < po:
                     lo_ = m_
                 else:
                     hi_ = m_
             lt = (lo_ + hi_) / 2
-        low = (lt if lt else lam[0] + lam[1]) < 2.2  # малку гола: паѓа ~31–33 %
+        pt = {}
+        for ty in TY:
+            pm = TM[ty](lam[0], lam[1])
+            lr = lgo[code]['x'][ty]['r']
+            if lt:
+                c = CO[ty][1]
+                v = c[0] + c[1] * pm + c[2] * TM[ty](lt * 0.45, lt * 0.55) + c[3] * lr
+            else:
+                c = CO[ty][0]
+                v = c[0] + c[1] * pm + c[2] * lr
+            pt[ty] = round(min(0.97, max(0.03, v)), 3)
+        low = (lt if lt else lam[0] + lam[1]) < 2.2  # за типот a: малку гола, паѓа ~31–33 %
         if low:
-            pc = min(pc, lr - 0.028)
+            pt['a'] = round(min(pt['a'], lgo[code]['x']['a']['r'] - 0.028), 3)
+        # по полувреме, за прикажување
+        hp = {'a': [round(0.59 + 0.25 * (P1 - 0.58), 3), round(0.595 + 0.25 * (P2 - 0.58), 3)],
+              'b': [round(le(lam[0], 2), 3), round(le(lam[1], 2), 3)]}
         fh, fa = form(code, h), form(code, a)
         fx.append({'lg': code, 'd': d.isoformat(), 't': tm, 'h': h, 'a': a,
-                   'l1': round(lam[0], 2), 'l2': round(lam[1], 2), 'p1': round(P1c, 3), 'p2': round(P2c, 3), 'p': round(pc, 3), 'lo': 1 if low else 0,
-                   'fh': ''.join(map(str, fh)), 'fa': ''.join(map(str, fa)),
+                   'l1': round(lam[0], 2), 'l2': round(lam[1], 2), 'eg': round(lt if lt else lam[0] + lam[1], 2),
+                   'p': pt, 'hp': hp, 'lo': 1 if low else 0, 'fh': fh, 'fa': fa,
                    'sh': side(code, h, 'h'), 'sa': side(code, a, 'a'), 'mm': h2h(code, h, a),
                    'o': {k: v for k, v in o.items() if v}})
 
@@ -314,7 +355,7 @@ def main():
             d, tm = shift(d, m.get('time') or '', hrs)
             add(code, d, tm, h, a, {})
         print(' openfootball', of, '→', code, 'имиња', len(NM), '+', len(fx) - n0)
-    fx.sort(key=lambda x: (x['d'], x['t'], -x['p']))
+    fx.sort(key=lambda x: (x['d'], x['t'], -x['p']['a']))
 
     # тимови: колку често паѓа типот во нивните последни 20 утакмици (дома и гости)
     tms = []
@@ -326,15 +367,17 @@ def main():
             L = [g for g in reversed(G) if t in (g[1], g[2])][:20]
             if len(L) < 8:
                 continue
-            hit = [1 if ok12(g[5] + g[6]) and ok12(g[3] + g[4] - g[5] - g[6]) else 0 for g in L]
-            hm = [x for x, g in zip(hit, L) if g[1] == t][:10]
-            aw = [x for x, g in zip(hit, L) if g[2] == t][:10]
-            sz = [1 if ok12(g[5] + g[6]) and ok12(g[3] + g[4] - g[5] - g[6]) else 0 for g in G if g[7] == 1.0 and t in (g[1], g[2])]
-            tms.append({'lg': code, 't': t, 'n': len(L), 'k': sum(hit), 'f': ''.join(map(str, hit)),
-                        'hk': sum(hm), 'hn': len(hm), 'ak': sum(aw), 'an': len(aw), 'sk': sum(sz), 'sn': len(sz),
+            hm = [g for g in L if g[1] == t][:10]
+            aw = [g for g in L if g[2] == t][:10]
+            sz = [g for g in G if g[7] == 1.0 and t in (g[1], g[2])]
+            x = {}
+            for ty in TY:
+                hs = [hit(ty, g) for g in L]
+                x[ty] = [sum(hs), ''.join(map(str, hs)), sum(hit(ty, g) for g in hm), sum(hit(ty, g) for g in aw), sum(hit(ty, g) for g in sz)]
+            tms.append({'lg': code, 't': t, 'n': len(L), 'hn': len(hm), 'an': len(aw), 'sn': len(sz), 'x': x,
                         'g1': round(sum(g[5] + g[6] for g in L) / len(L), 2),
                         'g2': round(sum(g[3] + g[4] - g[5] - g[6] for g in L) / len(L), 2)})
-    tms.sort(key=lambda x: (-x['k'] / x['n'], x['t']))
+    tms.sort(key=lambda x: (-x['x']['a'][0] / x['n'], x['t']))
 
     since = today - dt.timedelta(days=21)
     res = []
