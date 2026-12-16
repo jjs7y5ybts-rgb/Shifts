@@ -12,10 +12,25 @@ LG = {
  'SP1': 'Шпанија · Ла Лига', 'SP2': 'Шпанија · Сегунда', 'F1': 'Франција · Лига 1', 'F2': 'Франција · Лига 2',
  'N1': 'Холандија · Ередивизи', 'B1': 'Белгија · Про лига', 'P1': 'Португалија · Примеира', 'T1': 'Турција · Супер лига',
  'G1': 'Грција · Суперлига'}
+OF = {'en.1': 'E0', 'en.2': 'E1', 'en.3': 'E2', 'en.4': 'E3', 'sco.1': 'SC0', 'de.1': 'D1', 'de.2': 'D2', 'it.1': 'I1', 'it.2': 'I2',
+      'es.1': 'SP1', 'es.2': 'SP2', 'fr.1': 'F1', 'fr.2': 'F2', 'nl.1': 'N1', 'be.1': 'B1', 'pt.1': 'P1', 'tr.1': 'T1', 'gr.1': 'G1'}
+OF_URL = 'https://raw.githubusercontent.com/openfootball/football.json/master/%s/%s.json'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fudbal.json')
 
 
 def get(path):
+    cd = os.environ.get('FD_CACHE')  # за тест: кеш на диск
+    if cd:
+        f = os.path.join(cd, path.replace('/', '_'))
+        if os.path.exists(f):
+            return open(f, encoding='utf-8').read()
+        r = get.__wrapped__(path)
+        open(f, 'w', encoding='utf-8').write(r)
+        return r
+    return _get(path)
+
+
+def _get(path):
     for i in range(3):
         try:
             with urllib.request.urlopen(urllib.request.Request(BASE + path, headers=UA), timeout=40) as r:
@@ -25,6 +40,21 @@ def get(path):
             time.sleep(3 + 5 * i)
     print('  ! не успеа', path, err, file=sys.stderr)
     return ''
+
+
+get.__wrapped__ = _get
+
+
+def get_of(sdir, of):
+    loc = os.environ.get('OF_DIR')  # за тест: локална копија
+    if loc:
+        f = os.path.join(loc, sdir, of + '.json')
+        return open(f, encoding='utf-8').read() if os.path.exists(f) else ''
+    try:
+        with urllib.request.urlopen(urllib.request.Request(OF_URL % (sdir, of), headers=UA), timeout=40) as r:
+            return r.read().decode('utf-8')
+    except Exception:
+        return ''
 
 
 def rows(txt):
@@ -49,6 +79,13 @@ def date(s):
 def season(today):
     y = today.year if today.month >= 7 else today.year - 1
     return '%02d%02d' % (y % 100, (y + 1) % 100), '%02d%02d' % ((y - 1) % 100, y % 100)
+
+
+def ftof(m):
+    s = m.get('score')
+    if isinstance(s, dict):
+        return s.get('ft')
+    return s if isinstance(s, list) and len(s) == 2 else None
 
 
 def ok12(n):
@@ -119,14 +156,13 @@ def main():
         return out
 
     fx = []
-    for r in rows(get('fixtures.csv')):
-        code = r.get('Div')
-        if code not in M:
-            continue
-        h, a = r['HomeTeam'], r['AwayTeam']
+    seen = set()
+
+    def add(code, d, tm, h, a, o):
         S, av = M[code]
-        if (h, 'h') not in S or (a, 'a') not in S:
-            continue
+        if (h, 'h') not in S or (a, 'a') not in S or (code, h, a) in seen:
+            return
+        seen.add((code, h, a))
         lam = []
         for half in (0, 1):
             ia, ib = 1 + 2 * half, 2 + 2 * half  # индекси за дадени/примени
@@ -134,21 +170,84 @@ def main():
             la = av[2 * half + 1] * rate(code, a, 'a', ia, av[2 * half + 1]) * rate(code, h, 'h', ib, av[2 * half + 1])
             lam.append(lh + la)
         P1, P2 = p12(lam[0]), p12(lam[1])
-        try:
-            d = date(r['Date'])
-        except Exception:
-            continue
-        tm = (r.get('Time') or '').strip()
-        if tm:  # време во Англија → кај нас +1 час
-            hh_, mm_ = map(int, tm.split(':'))
-            t0 = dt.datetime(d.year, d.month, d.day, hh_, mm_) + dt.timedelta(hours=1)
-            d, tm = t0.date(), t0.strftime('%H:%M')
-        o = {k: num(r.get(c)) for k, c in (('h', 'AvgH'), ('d', 'AvgD'), ('a', 'AvgA'), ('o', 'Avg>2.5'), ('u', 'Avg<2.5'))}
         fh, fa = form(code, h), form(code, a)
         fx.append({'lg': code, 'd': d.isoformat(), 't': tm, 'h': h, 'a': a,
                    'l1': round(lam[0], 2), 'l2': round(lam[1], 2), 'p1': round(P1, 3), 'p2': round(P2, 3), 'p': round(P1 * P2, 3),
                    'fh': ''.join(map(str, fh)), 'fa': ''.join(map(str, fa)),
                    'o': {k: v for k, v in o.items() if v}})
+
+    def shift(d, tm, hours):
+        if not tm:
+            return d, ''
+        try:
+            hh_, mm_ = map(int, tm.split(':'))
+        except Exception:
+            return d, ''
+        t0 = dt.datetime(d.year, d.month, d.day, hh_, mm_) + dt.timedelta(hours=hours)
+        return t0.date(), t0.strftime('%H:%M')
+
+    # 1) football-data: утакмици со коефициенти (само неколку дена напред)
+    for r in rows(get('fixtures.csv')):
+        code = r.get('Div')
+        if code not in M:
+            continue
+        try:
+            d = date(r['Date'])
+        except Exception:
+            continue
+        d, tm = shift(d, (r.get('Time') or '').strip(), 1)  # време во Англија → кај нас +1 час
+        o = {k: num(r.get(c)) for k, c in (('h', 'AvgH'), ('d', 'AvgD'), ('a', 'AvgA'), ('o', 'Avg>2.5'), ('u', 'Avg<2.5'))}
+        add(code, d, tm, r['HomeTeam'], r['AwayTeam'], o)
+
+    # 2) openfootball: цел распоред (CC0), имињата се спаруваат преку одиграни утакмици (датум + резултат)
+    yy = int(cur[:2]) + 2000
+    sdir = '%d-%02d' % (yy, (yy + 1) % 100)
+    for of, code in OF.items():
+        if code not in M:
+            continue
+        try:
+            Jo = json.loads(get_of(sdir, of))
+        except Exception:
+            continue
+        idx = {}
+        for g in games[code]:
+            if g[7] == 1.0:
+                idx.setdefault((g[0].isoformat(), g[3], g[4]), []).append(g)
+        votes = {}
+        for m in Jo.get('matches', []):
+            ft = ftof(m)
+            if not ft:
+                continue
+            for dd in (0, -1, 1):
+                k = ((dt.date.fromisoformat(m['date']) + dt.timedelta(days=dd)).isoformat(), ft[0], ft[1])
+                if k in idx:
+                    for g in idx[k]:
+                        for o_, f_ in ((m['team1'], g[1]), (m['team2'], g[2])):
+                            votes.setdefault(o_, {}).setdefault(f_, 0)
+                            votes[o_][f_] += 1
+                    break
+        NM = {}
+        for o_, c in votes.items():
+            f_, n = max(c.items(), key=lambda x: x[1])
+            if n >= 3 and n >= 0.6 * sum(c.values()):
+                NM[o_] = f_
+        hrs = 1 if of.split('.')[0] in ('en', 'pt', 'sco') else 0
+        n0 = len(fx)
+        for m in Jo.get('matches', []):
+            if ftof(m):
+                continue
+            try:
+                d = dt.date.fromisoformat(m['date'])
+            except Exception:
+                continue
+            if not (today <= d <= today + dt.timedelta(days=10)):
+                continue
+            h, a = NM.get(m.get('team1')), NM.get(m.get('team2'))
+            if not h or not a:
+                continue
+            d, tm = shift(d, m.get('time') or '', hrs)
+            add(code, d, tm, h, a, {})
+        print(' openfootball', of, '→', code, 'имиња', len(NM), '+', len(fx) - n0)
     fx.sort(key=lambda x: (x['d'], x['t'], -x['p']))
 
     since = today - dt.timedelta(days=21)
