@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-16 17:30">
+<meta name="appv" content="2026-12-16 19:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -57,7 +57,7 @@
 .nx span{color:var(--ac);font-weight:700;white-space:nowrap}
 .m{transition:box-shadow .3s}.m.hi{box-shadow:0 0 0 3px var(--ac)}
 .empty{text-align:center;padding:24px 10px;color:var(--mut)}
-.tabs.t5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible}
+.tabs.t5{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;overflow:visible}
 .tabs.t5 button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px;padding:5px 1px;min-height:52px;white-space:normal;line-height:1.15;position:relative}
 .tabs.t5 button i{font-style:normal;font-size:19px;line-height:1}
 .tabs.t5 #tkn{position:absolute;top:2px;right:6px;font-size:10.5px;font-weight:800;background:#e03131;color:#fff;border-radius:9px;padding:0 5px;line-height:16px}.tabs.t5 #tkn:empty{display:none}
@@ -74,6 +74,8 @@
 .mt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0}.mt label{font-weight:700;font-size:14px;grid-column:1/-1}.mt input{margin:0;text-align:center}.mt .btn{margin:0;width:auto;padding:8px 12px}
 .dn{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 10px;font-size:14px;padding:6px 0;border-top:1px solid var(--line);align-items:center}.dn b{font-variant-numeric:tabular-nums;text-align:right}.dn.hd{border-top:0;color:var(--mut);font-size:12px}
 #mlc details{border:0;padding:0;margin:0;background:none}
+.wb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14.5px;padding:8px 0;cursor:pointer}.wb b{font-family:var(--disp);font-weight:500;font-size:19px}
+#bsg{margin-top:2px}
 .mlg{display:grid;grid-template-columns:1fr;gap:0;margin-top:8px}.mlg label{display:flex;gap:10px;align-items:center;min-height:42px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}.mlg input{width:22px;height:22px;min-height:0;accent-color:var(--turf2);flex:0 0 auto}
 .tyt{display:inline-block;font-size:11.5px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);border-radius:7px;padding:0 6px;margin-left:4px}
 
@@ -101,7 +103,7 @@ h1{font-family:var(--disp);font-weight:600;font-size:44px;letter-spacing:.01em;m
 .tyw select{border:2px solid var(--turf2);background-color:var(--card)}
 /* табови: клупа покрај теренот */
 .tabs.t5{background:var(--turf);border-radius:16px;padding:4px}
-.tabs.t5 button{color:rgba(238,244,236,.78);font-weight:500}
+.tabs.t5 button{color:rgba(238,244,236,.78);font-weight:500;font-size:11px;letter-spacing:-.01em}
 .tabs.t5 button[aria-selected=true]{background:var(--chalk);color:var(--turf);font-weight:700;box-shadow:none}
 .tabs.t5 #tkn{background:var(--amb);color:#2a1d00}
 .seg button[aria-pressed=true]{background:var(--turf2);box-shadow:none}
@@ -141,7 +143,7 @@ h1{font-family:var(--disp);font-weight:600;font-size:44px;letter-spacing:.01em;m
 <div class="hero"><div class="tip" id="ht">1–2 гола прво полувреме<br>и 1–2 гола второ полувреме</div><div class="sub" id="hs">Се вчитува…</div><div class="k3" id="hk"></div></div>
 <div class="tyw"><label for="ty">Тип на облог</label><select id="ty"><option value="a">⚽ 1–2 гола I пол. и 1–2 гола II пол.</option><option value="b">🛡️ 0–2 гола I пол. и 0–2 гола II пол.</option><option value="c">🎯 2+ гола на утакмица (над 1,5)</option><option value="d">🔥 3+ гола на утакмица (над 2,5)</option><option value="e">🎲 2–5 гола на утакмица</option><option value="f">⏱️ 1+ гол во II полувреме</option><option value="g">🔁 1+ гол I пол. и 1+ гол II пол.</option><option value="1">🏠 Чист 1 – победа дома</option><option value="2">✈️ Чиста 2 – победа на гости</option></select></div>
 <div class="srch"><input id="q" type="text" enterkeyhint="search" placeholder="🔍 Пребарај тим" autocomplete="off"><button id="qx" aria-label="Избриши" hidden>✕</button></div>
-<div class="tabs t5" role="tablist" style="margin-top:10px"><button data-t="p" aria-selected="true"><i>⚽</i>Предлози</button><button data-t="t" aria-selected="false"><i>🎫</i>Тикет<span id="tkn"></span></button><button data-t="b" aria-selected="false"><i>📒</i>Облози</button><button data-t="m" aria-selected="false"><i>🏆</i>Тимови</button><button data-t="l" aria-selected="false"><i>📊</i>Лиги</button></div>
+<div class="tabs t5" role="tablist" style="margin-top:10px"><button data-t="p" aria-selected="true"><i>⚽</i>Предлози</button><button data-t="t" aria-selected="false"><i>🎫</i>Тикет<span id="tkn"></span></button><button data-t="s" aria-selected="false"><i>🧩</i>Систем</button><button data-t="b" aria-selected="false"><i>📒</i>Облози</button><button data-t="m" aria-selected="false"><i>🏆</i>Тимови</button><button data-t="l" aria-selected="false"><i>📊</i>Лиги</button></div>
 
 <section id="p-p">
 <div class="fl"><select id="fd"><option value="">Сите денови</option></select><select id="flg"><option value="">Сите лиги</option></select></div>
@@ -154,12 +156,19 @@ h1{font-family:var(--disp);font-weight:600;font-size:44px;letter-spacing:.01em;m
 <div class="card" id="tkc"></div>
 </section>
 
+<section id="p-s" hidden>
+<div class="card" id="syc"></div>
+<div class="card" id="wif"></div>
+</section>
+
 <section id="p-b" hidden>
-<div class="sum" id="bs"></div>
+<div class="seg" id="bsg"><button data-g="m" aria-pressed="true">👤 Мои облози</button><button data-g="r" aria-pressed="false">🤖 Робот</button></div>
+<div id="bgm"><div class="sum" id="bs"></div>
 <div class="card" id="mst"></div>
+<div class="card" id="bl"></div></div>
+<div id="bgr" hidden><p class="hint" style="margin:10px 2px 0">Овде е само она што роботот го прави сам: тест-каса со измислени пари и дневник на неговите предлози. Твоите облози се во „👤 Мои облози“.</p>
 <div class="card" id="tb"></div>
-<div class="card" id="bl"></div>
-<div class="card" id="dn"></div>
+<div class="card" id="dn"></div></div>
 </section>
 
 <section id="p-m" hidden>
@@ -460,10 +469,69 @@ function opts(){if(!J)return;const t=today(),up=J.fx.filter(x=>x.d>=t&&LOK(x)&&!
   $('fd').innerHTML='<option value="">Сите денови</option>'+days.map(d=>'<option value="'+d+'">'+dlab(d)+' ('+up.filter(x=>x.d===d).length+')</option>').join('');$('fd').value=days.includes(fd)?fd:'';
   const ls=[...new Set(up.map(x=>x.lg))].sort((a,b)=>J.lg[a].n.localeCompare(J.lg[b].n));
   $('flg').innerHTML='<option value="">Сите лиги</option>'+ls.map(k=>'<option value="'+k+'">'+esc(J.lg[k].n)+'</option>').join('');$('flg').value=ls.includes(fl)?fl:'';}
-function all(){opts();hero();list();smc();tk();bets();mst();tms();lgs();dnk();tbk();if(BD){BD=0;save()}}
+
+// ===== Систем: калкулатор за системски тикети =====
+const comb=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+function sysO(x){const o=num(S.o[x.k]);if(o)return {o,e:0};const f=J&&J.fx.find(y=>y.h===x.h&&y.a===x.a&&y.d===x.d),q=f&&f.q&&f.q[x.ty];return {o:q||Math.max(1.03,Math.round(92/x.p)/100),e:1}}
+// сите исходи (2^n): шанса и исплата за систем k од n, влог st
+function sysCalc(L,k,st){const n=L.length,os=L.map(x=>sysO(x).o),cb=[];
+  (function g(i,a){if(a.length===k){cb.push(a.slice());return}for(let j=i;j<n;j++){a.push(j);g(j+1,a);a.pop()}})(0,[]);
+  const per=st/cb.length,cp=cb.map(c=>[c,c.reduce((s,i)=>s*os[i],per)]),byj=Array.from({length:n+1},()=>({p:0,mn:Infinity,mx:0}));let ev=0,pp=0;
+  for(let m=0;m<(1<<n);m++){let pr=1,j=0;for(let i=0;i<n;i++){if(m>>i&1){pr*=L[i].p;j++}else pr*=1-L[i].p}
+    let pay=0;for(const [c,v] of cp)if(c.every(i=>m>>i&1))pay+=v;ev+=pr*pay;if(pay>st+1e-9)pp+=pr;const b=byj[j];b.p+=pr;b.mn=Math.min(b.mn,pay);b.mx=Math.max(b.mx,pay)}
+  return {nc:cb.length,per,ev,pp,byj,all:cp.reduce((s,[,v])=>s+v,0)}}
+function sysPick(n){if(!J)return [];const t=today(),t7=new Date(Date.now()+7*864e5).toISOString().slice(0,10),ds=[...new Set(J.fx.filter(x=>x.d>=t&&x.d<=t7).map(x=>x.d))];
+  return J.fx.filter(x=>ds.includes(x.d)&&LOK(x)&&!started(x)&&P(x)!=null).sort((a,b)=>P(b)-P(a)).slice(0,n).map(x=>({k:key(x),ty:TY,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:P(x)}))}
+function syc(){const el=$('syc'),Y=S.sy=S.sy||{L:[],k:0,st:100,n:4};const L=Y.L,n=L.length;
+  let h='<h3 style="margin:0">🧩 Системски тикет</h3><p class="hint" style="margin:4px 0 8px">Со систем добиваш и кога ќе падне некоја утакмица. На пример <b>3/4</b>: 4 утакмици, ги игра сите можни тројки (4 комбинации), па ако поминат 3 од 4 – пак добиваш. Најкорисно за типови со голем коефициент како <b>1–2 / 1–2</b>.</p>'+
+    '<div class="mt" style="grid-template-columns:auto 80px minmax(0,1fr)"><label for="syn" style="grid-column:auto">Утакмици:</label><select id="syn">'+[3,4,5,6,7,8].map(v=>'<option'+(v===Y.n?' selected':'')+'>'+v+'</option>').join('')+'</select><button class="btn sec" id="syp" style="margin:0">🤖 Предложи ('+T().n+')</button></div>'+
+    '<button class="btn sec" id="syt" style="margin-top:0">🎫 Земи ги утакмиците од тикетот'+(S.tk.length?' ('+S.tk.length+')':'')+'</button>';
+  if(n<2)return el.innerHTML=h+'<div class="empty">Избери тип горе (на пр. 1–2 / 1–2), па притисни „🤖 Предложи“ – или земи ги утакмиците од тикетот.</div>';
+  const k=Y.k>=1&&Y.k<=n?Y.k:Math.max(1,n-1),st=+Y.st||100;
+  h+=L.map((x,i)=>{const so=sysO(x);return '<div class="tk"><span>'+esc(x.h)+' – '+esc(x.a)+tyl(x)+'<br><small class="hint" style="margin:0">'+dlab(x.d)+(x.t?' · '+x.t:'')+' · шанса '+pct(x.p)+(so.e?' · коеф. проценет '+f2(so.o):'')+'</small></span><input class="tko" inputmode="decimal" enterkeyhint="next" placeholder="'+f2(so.o)+'" aria-label="Коефициент" data-ko="'+esc(x.k)+'" value="'+esc(S.o[x.k]||'')+'"><button data-sr="'+i+'" aria-label="Тргни">✕</button></div>'}).join('');
+  h+='<div class="g2" style="margin-top:10px"><label class="f">Систем<select id="syk">'+Array.from({length:n},(_,i)=>i+1).reverse().map(v=>'<option value="'+v+'"'+(v===k?' selected':'')+'>'+v+'/'+n+(v===n?' (обично ливче)':'')+' – '+comb(n,v)+(comb(n,v)===1?' комбинација':' комбинации')+'</option>').join('')+'</select></label><label class="f">Вкупен влог (ден.)<input id="sys" inputmode="decimal" value="'+esc(String(st))+'"></label></div><div id="syr"></div>';
+  el.innerHTML=h;syr()}
+function syr(){const el=$('syr');if(!el)return;const Y=S.sy,L=Y.L,n=L.length,k=Y.k>=1&&Y.k<=n?Y.k:Math.max(1,n-1),st=+Y.st||100,R=sysCalc(L,k,st),roi=R.ev/st-1;
+  let h='<div class="sum"><div><b>'+pct(R.pp)+'</b><small>шанса да бидеш во плус</small></div><div><b>'+den(R.all)+'</b><small>ако поминат сите</small></div><div><b style="color:'+(roi>=0?'var(--ok)':'var(--no)')+'">'+(roi>=0?'+':'')+Math.round(roi*100)+' %</b><small>очекуван поврат</small></div></div>'+
+    '<p class="hint" style="margin:8px 0 2px">'+R.nc+(R.nc===1?' комбинација од ':' комбинации по ')+den(R.per)+' Колку добиваш според тоа колку утакмици ќе поминат:</p><div class="dn hd"><span>Поминале</span><span>шанса</span><span>добиваш</span><span></span></div>';
+  for(let j=n;j>=0;j--){const b=R.byj[j];if(b.p<.0005&&j<k)continue;const pay=Math.round(b.mn)===Math.round(b.mx)?den(b.mx):den(b.mn).replace(' ден.','')+'–'+den(b.mx);
+    h+='<div class="dn"><span>'+j+' од '+n+'</span><span class="hint" style="margin:0">'+pct(b.p)+'</span><b style="color:'+(b.mx>st?'var(--ok)':b.mx>0?'var(--amb-ink)':'var(--mut)')+'">'+(b.mx>0?pay:'0')+'</b><span></span></div>'}
+  // споредба на системите
+  const all=Array.from({length:n},(_,i)=>i+1).map(v=>({v,...sysCalc(L,v,st)}));const best=all.slice().sort((a,b)=>b.ev-a.ev)[0],safe=all.slice().sort((a,b)=>b.pp-a.pp)[0];
+  h+='<p class="hint" style="margin:12px 0 2px"><b>Споредба на системите</b> (со истиот влог)</p><div class="dn hd"><span>Систем</span><span>во плус</span><span>ако сите</span><span>поврат</span></div>'+
+    all.slice().reverse().map(a=>'<div class="dn"'+(a.v===k?' style="background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:8px"':'')+'><span>'+a.v+'/'+n+(a.v===best.v?' 💰':'')+(a.v===safe.v?' 🛡️':'')+'</span><span class="hint" style="margin:0">'+pct(a.pp)+'</span><b>'+den(a.all).replace(' ден.','')+'</b><b style="color:'+(a.ev>=st?'var(--ok)':'var(--no)')+'">'+(a.ev>=st?'+':'')+Math.round((a.ev/st-1)*100)+' %</b></div>').join('')+
+    '<p class="hint" style="margin:6px 0 0">💰 = најголем очекуван поврат · 🛡️ = најчесто во плус. '+(L.some(x=>sysO(x).e)?'Некои коефициенти се проценети – препиши ги вистинските од обложувалницата за точна пресметка.':'')+'</p>';
+  el.innerHTML=h}
+
+// ===== Што ако: проверка на стратегии на 3 сезони =====
+let ST_=null;const QTN={s:'сите утакмици',h:'горни 50 % по шанса',t:'горни 20 % по шанса',x:'горни 10 % по шанса'};
+function wif(){const el=$('wif');if(!ST_){el.innerHTML='<h3 style="margin:0">🧪 Што ако</h3><p class="hint">Се вчитува…</p>';fetch('lovec/fudbal-strat.json?'+Math.floor(Date.now()/864e5)).then(r=>r.json()).then(j=>{ST_=j;wif()}).catch(()=>{el.innerHTML='<h3 style="margin:0">🧪 Што ако</h3><p class="hint">Не може да се вчита. Провери интернет.</p>'});return}
+  const W=S.wi=S.wi||{t:TY,q:'t',n:3,k:3},R=ST_.r,ks=Object.keys(R),ty=[...new Set(ks.map(k=>k.split('|')[0]))],t=ty.includes(W.t)?W.t:'c';
+  const ns=[...new Set(ks.filter(k=>k.startsWith(t+'|'+W.q+'|')).map(k=>+k.split('|')[2]))].sort((a,b)=>a-b),n=ns.includes(+W.n)?+W.n:ns[0];
+  const kk=[...new Set(ks.filter(k=>k.startsWith(t+'|'+W.q+'|'+n+'|')).map(k=>+k.split('|')[3]))].sort((a,b)=>b-a),k=kk.includes(+W.k)?+W.k:kk[0],v=R[t+'|'+W.q+'|'+n+'|'+k];
+  let h='<h3 style="margin:0">🧪 Што ако</h3><p class="hint" style="margin:4px 0 8px">Избери начин на игра – апликацијата го пробува на одиграните утакмици од последните 3 сезони: секој ден по едно ливче од најдобрите утакмици, влог 100 ден. Кажува дали би заработил.</p>'+
+    '<div class="g2"><label class="f">Тип<select id="wt">'+ty.map(x=>'<option value="'+x+'"'+(x===t?' selected':'')+'>'+(TYS[x]||{n:x}).n+'</option>').join('')+'</select></label><label class="f">Кои утакмици<select id="wq">'+Object.entries(QTN).map(([a,b])=>'<option value="'+a+'"'+(a===W.q?' selected':'')+'>'+b+'</option>').join('')+'</select></label>'+
+    '<label class="f">Утакмици на ливче<select id="wn">'+ns.map(x=>'<option'+(x===n?' selected':'')+'>'+x+'</option>').join('')+'</select></label><label class="f">Систем<select id="wk">'+kk.map(x=>'<option value="'+x+'"'+(x===k?' selected':'')+'>'+(x===n?'обично ливче':x+'/'+n)+'</option>').join('')+'</select></label></div>';
+  if(!v)return el.innerHTML=h+'<div class="empty">Нема доволно денови со толку добри утакмици. Пробај помалку утакмици или „сите утакмици“.</div>';
+  const [nt,nw,st,ret,dd,mon]=v,pr=ret-st,roi=pr/st;
+  h+='<div class="sum"><div><b style="color:'+(pr>=0?'var(--ok)':'var(--no)')+'">'+(pr>=0?'+':'')+den(pr)+'</b><small>заработка</small></div><div><b>'+(roi>=0?'+':'')+Math.round(roi*100)+' %</b><small>поврат</small></div><div><b>'+nw+'/'+nt+'</b><small>ливчиња во плус</small></div></div>'+
+    '<p class="hint" style="margin:6px 0 0">Вложено '+den(st)+', вратено '+den(ret)+' Најголем пад во текот на играњето: <b>'+den(dd)+'</b> – толку пари треба да имаш за да ја издржиш лошата серија.</p>';
+  if(mon.length>1){const pts=[0,...mon.map(m=>m[1])],lo=Math.min(...pts),hi=Math.max(...pts),Wd=340,H=110,X=i=>6+i*(Wd-12)/(pts.length-1),Y=y=>H-6-(hi===lo?.5:(y-lo)/(hi-lo))*(H-12);
+    h+='<svg viewBox="0 0 '+Wd+' '+H+'" style="width:100%;height:auto;background:var(--bg);border-radius:10px;margin-top:8px"><line x1="0" x2="'+Wd+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#adb5bd" stroke-dasharray="4 3"/><polyline fill="none" stroke="'+(pr>=0?'#2f9e44':'#e03131')+'" stroke-width="2.5" points="'+pts.map((y,i)=>X(i).toFixed(1)+','+Y(y).toFixed(1)).join(' ')+'"/></svg><p class="hint" style="margin:2px 0 0">'+mon[0][0].slice(5)+'.'+mon[0][0].slice(0,4)+' – '+mon[mon.length-1][0].slice(5)+'.'+mon[mon.length-1][0].slice(0,4)+'</p>'}
+  if(nw<20)h+='<div class="vl n">⚠️ Само '+nw+' ливчиња во плус – резултатот е многу од среќа (неколку големи добивки). Не се потпирај на ова.</div>';
+  else if(pr>0)h+='<div class="vl y">✅ Во минатото ова носело пари, со доволно добиени ливчиња за да не е само среќа.</div>';
+  else h+='<div class="vl n">❌ Во минатото ова губело пари.</div>';
+  // најдобри комбинации со доволно добиени
+  const top=ks.map(x=>[x,R[x]]).filter(([,a])=>a[0]>=80&&a[1]>=25).sort((a,b)=>(b[1][3]-b[1][2])/b[1][2]-(a[1][3]-a[1][2])/a[1][2]).slice(0,8);
+  h+='<p class="hint" style="margin:12px 0 2px"><b>🏆 Најдобри начини на игра</b> (барем 25 ливчиња во плус) – притисни за детали:</p>'+top.map(([x,a])=>{const [tt,q,nn,k2]=x.split('|'),r=(a[3]-a[2])/a[2];
+    return '<button class="wb" data-w="'+x+'"><span>'+(TYS[tt]||{n:tt}).n+' · '+nn+(k2===nn?' утак.':' утак., систем '+k2+'/'+nn)+'<br><small class="hint" style="margin:0">'+QTN[q]+' · '+a[1]+'/'+a[0]+' во плус</small></span><b style="color:'+(r>=0?'var(--ok)':'var(--no)')+'">'+(r>=0?'+':'')+Math.round(r*100)+' %</b></button>'}).join('');
+  h+='<p class="hint" style="margin:8px 0 0">Важно: за 3+, „1“ и „2“ се користат вистинските европски коефициенти, за другите типови проценети (со маржа како кај обложувалниците) – тие резултати се приближни. Минатото не гарантира иднина.</p>';
+  el.innerHTML=h}
+function sysAll(){syc();wif()}
+function all(){opts();hero();list();smc();tk();if(!$('p-s').hidden)sysAll();bets();mst();tms();lgs();dnk();tbk();if(BD){BD=0;save()}}
 $('ty').value=TY;
 $('ty').onchange=()=>{TY=$('ty').value;S.ty=TY;save();all()};
-document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const t of 'ptbml')$('p-'+t).hidden=t!==b.dataset.t};
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const t of 'ptsbml')$('p-'+t).hidden=t!==b.dataset.t;if(b.dataset.t==='s')sysAll()};
 $('srt').onclick=e=>{const b=e.target.closest('button');if(!b)return;SORT=b.dataset.s;document.querySelectorAll('#srt button').forEach(x=>x.setAttribute('aria-pressed',x===b));list()};
 $('fd').onchange=$('flg').onchange=list;
 $('q').oninput=()=>{$('qx').hidden=!$('q').value;list();tms()};$('qx').onclick=()=>{$('q').value='';$('qx').hidden=true;list();tms();$('q').focus()};$('mlg').onchange=$('mf').onchange=tms;$('tml').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
@@ -472,6 +540,18 @@ $('list').addEventListener('input',e=>{const k=e.target.dataset.o;if(!k)return;S
   if(v==null){el&&el.remove()}else{if(!el){el=document.createElement('div');m.querySelector('.od').after(el)}el.className='vl '+(v>0?'y':'n');el.textContent=v>0?'✅ Вредно: +'+Math.round(v*100)+' % над фер':'❌ Не вреди: '+Math.round(v*100)+' % под фер'}tk()});
 $('list').addEventListener('click',e=>{const k=e.target.dataset.a;if(!k)return;const i=S.tk.findIndex(t=>t.k===k);
   if(i>=0)S.tk.splice(i,1);else{const x=byk(k);S.tk.push({k,ty:TY,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:P(x)})}save();e.target.classList.toggle('on',i<0);e.target.textContent=i<0?'✓ Во тикет':'+ Тикет';tk()});
+
+$('syc').addEventListener('click',e=>{const Y=S.sy;if(e.target.id==='syp'){Y.L=sysPick(+$('syn').value);Y.k=0;save();syc()}
+  else if(e.target.id==='syt'){Y.L=S.tk.map(x=>({...x}));Y.n=Y.L.length;Y.k=0;save();syc()}
+  else if(e.target.dataset.sr){Y.L.splice(+e.target.dataset.sr,1);save();syc()}});
+$('syc').addEventListener('change',e=>{const Y=S.sy;if(e.target.id==='syn'){Y.n=+e.target.value;save()}else if(e.target.id==='syk'){Y.k=+e.target.value;save();syr()}});
+$('syc').addEventListener('input',e=>{const Y=S.sy;if(e.target.id==='sys'){Y.st=e.target.value;save();syr()}else if(e.target.dataset.ko){S.o[e.target.dataset.ko]=e.target.value;save();syr()}});
+$('syc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.ko){e.preventDefault();const a=[...document.querySelectorAll('#syc .tko')],n=a[a.indexOf(e.target)+1];if(n)n.focus();else e.target.blur()}});
+$('wif').addEventListener('change',e=>{const W=S.wi,m={wt:'t',wq:'q',wn:'n',wk:'k'}[e.target.id];if(!m)return;W[m]=e.target.value;if(m!=='k')W.k=0;save();wif()});
+$('wif').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const [t,q,n,k]=b.dataset.w.split('|');S.wi={t,q,n:+n,k:+k};save();wif();$('wif').scrollIntoView({behavior:'smooth'})});
+$('bsg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.bg=b.dataset.g;save();bsg()});
+function bsg(){const g=S.bg==='r'?'r':'m';document.querySelectorAll('#bsg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));$('bgm').hidden=g!=='m';$('bgr').hidden=g!=='r'}
+bsg();
 $('tkc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.ko){e.preventDefault();const a=[...document.querySelectorAll('.tko')],n=a[a.indexOf(e.target)+1];if(n)n.focus();else e.target.blur()}});
 $('tkc').addEventListener('focusout',e=>{if(e.target.dataset.ko)list()});
 $('tkc').addEventListener('click',e=>{if(e.target.dataset.sw){swp(e.target.dataset.sw);return}if(e.target.dataset.r){S.tk.splice(+e.target.dataset.r,1);save();all()}
