@@ -25,6 +25,7 @@ NL = {'AUT': ('Austria', 'Австрија · Бундеслига'), 'SWZ': ('S
 NLT = ('c', 'd', 'e')
 LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fudbal-log.json')
 OF_URL = 'https://raw.githubusercontent.com/openfootball/football.json/master/%s/%s.json'
+TST = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fudbal-test.json')
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fudbal.json')
 
 
@@ -300,6 +301,36 @@ def main():
                     break
         return out
 
+    # учење од дневникот: колку стварно паѓа наспроти шансата на моделот (2+, 3+, 2–5), по тип и по лига
+    try:
+        LJ0 = json.load(open(LOG, encoding='utf-8'))
+    except Exception:
+        LJ0 = {'e': []}
+    AD = {}
+    for i, t in enumerate(NLT):
+        A = []
+        for e in LJ0.get('e', []):
+            if e[6] is None:
+                continue
+            raw = e[9][i] if len(e) > 9 and e[9] else (e[(4, 5, 8)[i]] if len(e) > (4, 5, 8)[i] else None)
+            if raw is None:
+                continue
+            A.append((e[1], raw, 1 if TY[t](e[6], e[7], 0, 0) else 0))
+        gd = (sum(h for _, _, h in A) - sum(p for _, p, _ in A)) / (len(A) + 150)
+        lgd = {}
+        for lg_, p, h in A:
+            q = lgd.setdefault(lg_, [0, 0.0])
+            q[0] += 1
+            q[1] += h - p - gd
+        AD[t] = {'n': len(A), 'g': round(gd, 4), 'l': {k: round(v[1] / (v[0] + 250), 4) for k, v in lgd.items() if v[0] >= 5}}
+    print('учење', {t: (a['n'], a['g']) for t, a in AD.items()})
+
+    def adj(t, code, v):
+        a = AD.get(t)
+        if not a:
+            return v
+        return v + max(-0.08, min(0.08, a['g'] + a['l'].get(code, 0)))
+
     fx = []
     seen = set()
 
@@ -326,7 +357,7 @@ def main():
                 else:
                     hi_ = m_
             lt = (lo_ + hi_) / 2
-        pt = {}
+        pt, rw = {}, {}
         for ty in TY:
             pm = TM[ty](lam[0], lam[1])
             lr = lgo[code]['x'][ty]['r']
@@ -336,6 +367,9 @@ def main():
             else:
                 c = CO[ty][0]
                 v = c[0] + c[1] * pm + c[2] * lr
+            if ty in NLT:
+                rw[ty] = round(min(0.97, max(0.03, v)), 3)
+                v = adj(ty, code, v)
             pt[ty] = round(min(0.97, max(0.03, v)), 3)
         low = (lt if lt else lam[0] + lam[1]) < 2.2  # за типот a: малку гола, паѓа ~31–33 %
         if low:
@@ -346,7 +380,7 @@ def main():
         fh, fa = form(code, h), form(code, a)
         fx.append({'lg': code, 'd': d.isoformat(), 't': tm, 'h': h, 'a': a,
                    'l1': round(lam[0], 2), 'l2': round(lam[1], 2), 'eg': round(lt if lt else lam[0] + lam[1], 2),
-                   'p': pt, 'hp': hp, 'lo': 1 if low else 0, 'fh': fh, 'fa': fa,
+                   'p': pt, 'rw': rw, 'mk': round(lt, 2) if lt else None, 'hp': hp, 'lo': 1 if low else 0, 'fh': fh, 'fa': fa,
                    'sh': side(code, h, 'h'), 'sa': side(code, a, 'a'), 'mm': h2h(code, h, a),
                    'o': {k: v for k, v in o.items() if v}})
 
@@ -363,12 +397,14 @@ def main():
             k = q[0] / (q[0] + 6)
             return k * (q[i] / q[0] / avg) + 1 - k
         L = av[0] * rt(h, 'h', 1, av[0]) * rt(a, 'a', 2, av[0]) + av[1] * rt(a, 'a', 1, av[1]) * rt(h, 'h', 2, av[1])
-        pt = {}
+        pt, rw = {}, {}
         for ty in NLT:
             c = CO[ty][0]
-            pt[ty] = round(min(0.97, max(0.03, c[0] + c[1] * TM[ty](L * 0.45, L * 0.55) + c[2] * lgo[code]['x'][ty]['r'])), 3)
+            v = c[0] + c[1] * TM[ty](L * 0.45, L * 0.55) + c[2] * lgo[code]['x'][ty]['r']
+            rw[ty] = round(min(0.97, max(0.03, v)), 3)
+            pt[ty] = round(min(0.97, max(0.03, adj(ty, code, v))), 3)
         fx.append({'lg': code, 'd': d.isoformat(), 't': tm, 'h': h, 'a': a, 'l1': None, 'l2': None, 'eg': round(L, 2),
-                   'p': pt, 'hp': {}, 'lo': 0, 'fh': form(code, h), 'fa': form(code, a),
+                   'p': pt, 'rw': rw, 'mk': None, 'hp': {}, 'lo': 0, 'fh': form(code, h), 'fa': form(code, a),
                    'sh': side(code, h, 'h'), 'sa': side(code, a, 'a'), 'mm': h2h(code, h, a),
                    'o': {k: v for k, v in o.items() if v}})
 
@@ -507,10 +543,10 @@ def main():
             k = (x['d'], x['lg'], x['h'], x['a'])
             e = E.get(k)
             if e is None:
-                E[k] = [x['d'], x['lg'], x['h'], x['a'], x['p']['c'], x['p']['d'], None, None, x['p']['e']]
+                E[k] = [x['d'], x['lg'], x['h'], x['a'], x['p']['c'], x['p']['d'], None, None, x['p']['e'], [x['rw'][t] for t in NLT]]
             elif e[6] is None:
                 e[4], e[5] = x['p']['c'], x['p']['d']  # последна проценка пред почеток
-                e[8:] = [x['p']['e']]
+                e[8:] = [x['p']['e'], [x['rw'][t] for t in NLT]]  # rw = шанса без учењето (за учење)
     for k, e in list(E.items()):
         dd = dt.date.fromisoformat(e[0])
         if e[6] is None:
@@ -525,10 +561,100 @@ def main():
         json.dump(LJ, f, ensure_ascii=False, separators=(',', ':'))
     print('дневник', len(LJ['e']), 'решени', sum(1 for e in LJ['e'] if e[6] is not None))
 
-    J = {'at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'sz': cur, 'lg': lgo, 'fx': fx, 'tm': tms, 'res': res}
+    test(fx, games, lgo, today)
+    J = {'at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'sz': cur, 'lg': lgo, 'fx': fx, 'tm': tms, 'res': res,
+         'ad': {t: {'n': a['n'], 'g': a['g']} for t, a in AD.items()}}
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(J, f, ensure_ascii=False, separators=(',', ':'))
     print('утакмици', len(fx), 'резултати', len(res))
+
+
+def test(fx, games, lgo, today):
+    """Тест-каса: роботот секој ден сам ги „уплаќа“ трите паметни ливчиња со виртуелни пари и ги проверува."""
+    try:
+        TJ = json.load(open(TST, encoding='utf-8'))
+    except Exception:
+        TJ = {'b0': 10000, 't': []}
+    try:
+        from zoneinfo import ZoneInfo
+        now = dt.datetime.now(ZoneInfo('Europe/Skopje'))
+    except Exception:
+        now = dt.datetime.utcnow() + dt.timedelta(hours=1)
+    if os.environ.get('FD_NOW'):  # само за тест
+        now = dt.datetime.fromisoformat(os.environ['FD_NOW'])
+    td, hm = now.date().isoformat(), (now + dt.timedelta(minutes=15)).strftime('%H:%M')
+    # 1) проверка на отворените ливчиња
+    for T in TJ['t']:
+        if T['r'] is not None:
+            continue
+        dd = dt.date.fromisoformat(T['d'])
+        for m in T['m']:
+            if m[6] is not None:
+                continue
+            for g in games.get(m[0], []):
+                if g[1] == m[1] and g[2] == m[2] and abs((g[0] - dd).days) <= 3:
+                    m[6], m[7] = (1 if TY[m[3]](g[3], g[4], 0, 0) else 0), [g[3], g[4]]
+                    break
+            else:
+                if (today - dd).days > 7:
+                    m[6] = -1  # не се одиграла: се брои коеф. 1
+        rs = [m[6] for m in T['m']]
+        if 0 in rs:
+            T['r'], T['w'] = 0, 0
+        elif None not in rs:
+            o = 1.0
+            for m in T['m']:
+                if m[6] == 1:
+                    o *= m[5]
+            T['r'], T['w'] = 1, round(T['s'] * o)
+    # 2) нови ливчиња за денес (еднаш на ден), само утакмици што уште не почнале
+    if not any(T['d'] == td for T in TJ['t']):
+        bank = TJ['b0'] + sum(T['w'] - T['s'] for T in TJ['t'] if T['r'] is not None) - sum(T['s'] for T in TJ['t'] if T['r'] is None)
+        MINP = {'c': 0.8, 'd': 0.6, 'e': 0.72}
+        tm_ = (now.date() + dt.timedelta(days=1)).isoformat()
+        usd = {(m[0], m[1], m[2]) for T in TJ['t'] for m in T['m']}  # да не се повторува иста утакмица
+        pool = [x for x in fx if (x['d'] == tm_ or (x['d'] == td and (not x['t'] or x['t'] >= hm)))
+                and (x['lg'], x['h'], x['a']) not in usd
+                and any(x['p'].get(k) is not None and x['p'][k] >= MINP[k] for k in NLT)]
+
+        def odds(x, t):  # коефициент на обложувалница: за 3+ вистинскиот европски просек, инаку проценка со маржа
+            if t == 'd' and x['o'].get('o'):
+                return round(x['o']['o'], 2)
+            q = TM[t](x['mk'] * 0.45, x['mk'] * 0.55) if x.get('mk') else (x['p'][t] + lgo[x['lg']]['x'][t]['r']) / 2
+            return round(max(1.03, 0.94 / q), 2)
+
+        safe = sorted((max(((x['p'][k], k) for k in NLT if x['p'].get(k) is not None)), id(x), x) for x in pool)[::-1]
+        safe = [(x, k) for (p, k), _, x in safe]
+
+        def mix(n):
+            C = {k: sorted((x for x in pool if x['p'].get(k) is not None and x['p'][k] >= MINP[k]), key=lambda x: -x['p'][k]) for k in NLT}
+            out, used, i, miss = [], set(), 0, 0
+            while len(out) < n and miss < 3:
+                k = NLT[i % 3]
+                i += 1
+                y = next((x for x in C[k] if id(x) not in used), None)
+                if not y:
+                    miss += 1
+                    continue
+                miss = 0
+                used.add(id(y))
+                out.append((y, k))
+            return out
+        for kind, L, f, mn in (('s', safe[:3], 0.03, 2), ('p', mix(5), 0.02, 4), ('g', mix(8), 0.01, 6)):
+            st = max(10, round(bank * f))
+            if len(L) < mn or st > bank:
+                continue
+            m = [[x['lg'], x['h'], x['a'], k, x['p'][k], odds(x, k), None, None, x['t']] for x, k in L]
+            o, p = 1.0, 1.0
+            for q in m:
+                o, p = o * q[5], p * q[4]
+            TJ['t'].append({'d': td, 'k': kind, 'm': m, 's': st, 'o': round(o, 2), 'p': round(p, 3), 'r': None, 'w': None})
+            bank -= st
+    TJ['t'] = [T for T in TJ['t'] if (today - dt.date.fromisoformat(T['d'])).days <= 180]
+    TJ['at'] = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
+    with open(TST, 'w', encoding='utf-8') as f:
+        json.dump(TJ, f, ensure_ascii=False, separators=(',', ':'))
+    print('тест-каса', len(TJ['t']), 'ливчиња')
 
 
 if __name__ == '__main__':

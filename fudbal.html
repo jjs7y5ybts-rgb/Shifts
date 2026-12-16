@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-16 08:30">
+<meta name="appv" content="2026-12-16 09:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -67,6 +67,8 @@
 .sm .h b{font-size:15.5px}.sm .r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;font-size:13.5px;padding:3px 0}.sm .r b{font-variant-numeric:tabular-nums}
 .sm .st{font-size:13px;color:var(--mut);margin:4px 0}
 .kl{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.tbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.tbs div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 4px;text-align:center;font-size:12px;color:var(--mut)}.tbs b{display:block;font-size:17px;color:var(--ink)}
+.tt{border-top:1px solid var(--line);padding:7px 0}.tt summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;list-style:none;cursor:pointer;font-size:14px}.tt summary::-webkit-details-marker{display:none}.tt .lg{font-size:13px;padding:2px 0 2px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto auto 16px;gap:6px}
 .dn{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 10px;font-size:14px;padding:6px 0;border-top:1px solid var(--line);align-items:center}.dn b{font-variant-numeric:tabular-nums;text-align:right}.dn.hd{border-top:0;color:var(--mut);font-size:12px}
 .tyt{display:inline-block;font-size:11.5px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);border-radius:7px;padding:0 6px;margin-left:4px}
 </style>
@@ -93,6 +95,7 @@
 
 <section id="p-b" hidden>
 <div class="sum" id="bs"></div>
+<div class="card" id="tb"></div>
 <div class="card" id="bl"></div>
 <div class="card" id="dn"></div>
 </section>
@@ -262,7 +265,24 @@ function dnk(){const el=$('dn');if(!LG_){el.innerHTML='<h3 style="margin:0">🤖
   h+='<div class="dn hd"><span>Шанса</span><span>паднало</span><span>очекувано</span><span>стварно</span></div>'+row('Сите',E)+BANDS[t].map(([a,b,l])=>row(l,E.filter(e=>e[ix]>=a&&e[ix]<b))).join('');
   const top=E.filter(e=>e[ix]>=BANDS[t][0][0]).slice(-12).reverse();
   if(top.length)h+='<p class="hint" style="margin:10px 0 4px">Последни најдобри предлози ('+BANDS[t][0][2]+'):</p>'+top.map(e=>'<div class="gr"><span>'+e[0].slice(8)+'.'+e[0].slice(5,7)+'</span><span>'+esc(e[2])+' – '+esc(e[3])+'</span><b>'+e[6]+':'+e[7]+' <small>'+pct(e[ix])+'</small></b><i>'+(hit(e)?'✓':'<span style="color:var(--no)">✗</span>')+'</i></div>').join('');
-  el.innerHTML=h+'<p class="hint" style="margin:8px 0 0">'+LG_.e.filter(e=>e[6]==null).length+' утакмици чекаат резултат.</p>'}
+  const ad=J&&J.ad&&J.ad[t];
+  el.innerHTML=h+'<p class="hint" style="margin:8px 0 0">'+LG_.e.filter(e=>e[6]==null).length+' утакмици чекаат резултат.</p>'+
+    '<p class="hint" style="margin:6px 0 0">🧠 <b>Самоучење:</b> '+(ad&&ad.n?'од '+ad.n+' резултати шансите за '+TYS[t].n+' се поправени за '+(ad.g>=0?'+':'')+(ad.g*100).toFixed(1).replace('.',',')+' % (и посебно по лига). Што повеќе резултати, толку посилно учи.':'почнува кога ќе има резултати во дневникот.')+'</p>'}
+// тест-каса: роботот сам ги „уплаќа“ паметните ливчиња со виртуелни пари
+let TB_=null;const TBK={s:'🛡️ Сигурен',p:'⚖️ Паметен',g:'🚀 Голем'};
+const den=v=>Math.round(v).toLocaleString('de-DE')+' ден.';
+function tbk(){const el=$('tb');if(!TB_){el.innerHTML='<h3 style="margin:0">🧪 Тест-каса на роботот</h3><p class="hint">Се вчитува…</p>';return}
+  const T=TB_.t||[],dn=T.filter(t=>t.r!=null),op=T.filter(t=>t.r==null),pr=dn.reduce((s,t)=>s+t.w-t.s,0),ul=dn.reduce((s,t)=>s+t.s,0),bk=TB_.b0+pr;
+  let h='<h3 style="margin:0">🧪 Тест-каса на роботот</h3><p class="hint" style="margin:4px 0 0">Роботот секое утро сам ги „уплаќа“ трите паметни ливчиња со <b>измислени пари</b> (почеток '+den(TB_.b0)+'), а потоа сам проверува дали поминале. Влог: Сигурен 3 %, Паметен 2 %, Голем 1 % од касата. Коефициентите се проценети (за 3+ вистински европски просек), па бројките се приближни.</p>';
+  h+='<div class="tbs"><div><b>'+den(bk)+'</b>каса</div><div><b style="color:'+(pr>=0?'var(--ok)':'var(--no)')+'">'+(pr>=0?'+':'')+den(pr)+'</b>добивка</div><div><b>'+(ul?(pr>=0?'+':'')+Math.round(pr/ul*100)+' %':'–')+'</b>поврат</div></div>';
+  if(!T.length)return el.innerHTML=h+'<div class="empty">Почнува од утре наутро (06:41). Првите резултати по 1–2 дена.</div>';
+  h+='<div class="dn hd"><span>Ливче</span><span>поминале</span><span>уплата</span><span>добивка</span></div>'+Object.keys(TBK).map(k=>{const A=dn.filter(t=>t.k===k);if(!A.length)return '';const p=A.reduce((s,t)=>s+t.w-t.s,0);
+    return '<div class="dn"><span>'+TBK[k]+'</span><span class="hint" style="margin:0">'+A.filter(t=>t.r).length+'/'+A.length+'</span><b>'+den(A.reduce((s,t)=>s+t.s,0))+'</b><b style="color:'+(p>=0?'var(--ok)':'var(--no)')+'">'+(p>=0?'+':'')+den(p)+'</b></div>'}).join('');
+  if(op.length)h+='<p class="hint" style="margin:8px 0 0">⏳ Чекаат: '+op.length+' ливчиња, '+den(op.reduce((s,t)=>s+t.s,0))+' во игра.</p>';
+  h+=T.slice(-15).reverse().map(t=>'<details class="tt"><summary><span>'+(t.r==null?'⏳':t.r?'✅':'❌')+'</span><span>'+TBK[t.k]+' <small class="hint" style="margin:0">'+dlab(t.d)+' · '+t.m.length+' утак. · коеф. '+f2(t.o)+'</small></span><b style="color:'+(t.r==null?'var(--mut)':t.r?'var(--ok)':'var(--no)')+'">'+(t.r==null?den(t.s):t.r?'+'+den(t.w-t.s):'−'+den(t.s))+'</b></summary>'+
+    t.m.map(m=>'<div class="lg"><span>'+esc(m[1])+' – '+esc(m[2])+' <span class="tyt">'+TYS[m[3]].n+'</span></span><span class="hint" style="margin:0">'+(m[7]?m[7][0]+':'+m[7][1]:(m[8]||''))+'</span><b>'+f2(m[5])+'</b><i>'+(m[6]==null?'':m[6]===1?'✓':m[6]===-1?'–':'<span style="color:var(--no)">✗</span>')+'</i></div>').join('')+
+    '<p class="hint" style="margin:4px 0 0 8px">Уплата '+den(t.s)+' · шанса '+pct(t.p)+' · можна добивка '+den(t.s*t.o)+'</p></details>').join('');
+  el.innerHTML=h}
 // паметни ливчиња: за секоја утакмица најдобриот од 2+ / 3+ / 2–5 (најголем подем над просекот на типот)
 const MINP={c:.8,d:.6,e:.72};
 const keyT=(x,t)=>t==='a'?id(x):id(x)+'|'+t;
@@ -289,7 +309,7 @@ function opts(){if(!J)return;const t=today(),up=J.fx.filter(x=>x.d>=t&&P(x)!=nul
   $('fd').innerHTML='<option value="">Сите денови</option>'+days.map(d=>'<option value="'+d+'">'+dlab(d)+' ('+up.filter(x=>x.d===d).length+')</option>').join('');$('fd').value=days.includes(fd)?fd:'';
   const ls=[...new Set(up.map(x=>x.lg))].sort((a,b)=>J.lg[a].n.localeCompare(J.lg[b].n));
   $('flg').innerHTML='<option value="">Сите лиги</option>'+ls.map(k=>'<option value="'+k+'">'+esc(J.lg[k].n)+'</option>').join('');$('flg').value=ls.includes(fl)?fl:'';}
-function all(){opts();hero();list();smc();tk();bets();tms();lgs();dnk()}
+function all(){opts();hero();list();smc();tk();bets();tms();lgs();dnk();tbk()}
 $('ty').value=TY;
 $('ty').onchange=()=>{TY=$('ty').value;S.ty=TY;save();all()};
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));for(const t of 'ptbml')$('p-'+t).hidden=t!==b.dataset.t};
@@ -322,6 +342,7 @@ async function load(){try{J=await (await fetch('lovec/fudbal.json?'+Math.floor(D
   const ml=$('mlg').value,al=Object.keys(J.lg).sort((a,b)=>J.lg[a].n.localeCompare(J.lg[b].n));
   $('mlg').innerHTML='<option value="">Сите лиги</option>'+al.map(k=>'<option value="'+k+'">'+esc(J.lg[k].n)+'</option>').join('');$('mlg').value=ml;
   fetch('lovec/fudbal-log.json?'+Math.floor(Date.now()/6e5)).then(r=>r.json()).then(j=>{LG_=j;dnk()}).catch(()=>{LG_={e:[]};dnk()});
+  fetch('lovec/fudbal-test.json?'+Math.floor(Date.now()/6e5)).then(r=>r.json()).then(j=>{TB_=j;tbk()}).catch(()=>{TB_={b0:10000,t:[]};tbk()});
   const a=new Date(J.at);$('upd').textContent='Освежено: '+a.getDate()+'.'+(a.getMonth()+1)+'. во '+String(a.getHours()).padStart(2,'0')+':'+String(a.getMinutes()).padStart(2,'0')+' · се освежува 3 пати дневно';
   all()}
 all();load();

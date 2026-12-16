@@ -27,7 +27,7 @@ jobs:
         run: |
           git config user.name "fudbal-bot"
           git config user.email "fudbal-bot@users.noreply.github.com"
-          git add lovec/fudbal.json lovec/fudbal-log.json
+          git add lovec/fudbal.json lovec/fudbal-log.json lovec/fudbal-test.json
           git diff --cached --quiet && exit 0
           git commit -m "Фудбал: нови утакмици"
           for i in 1 2 3 4; do git pull --rebase -q && git push -q && break; sleep $((i*5)); done
