@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-17 22:10">
+<meta name="appv" content="2026-12-17 22:40">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -97,10 +97,11 @@
 #ptr{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-60px);opacity:0;z-index:55;display:flex;align-items:center;gap:8px;background:var(--turf);color:var(--chalk);border:1px solid rgba(238,244,236,.2);padding:8px 14px;border-radius:20px;font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none}
 #ptr i{font-style:normal;transition:transform .2s}#ptr.go i{transform:rotate(180deg)}#ptr.run i{animation:ptrS .8s linear infinite}@keyframes ptrS{to{transform:rotate(360deg)}}
 #tkc{overflow:hidden}.tk{transition:transform .15s ease-out;touch-action:pan-y}.tk.swp{transition:none;position:relative}.tk.swp::after{content:'🗑 Тргни';position:absolute;top:0;bottom:0;left:100%;width:110px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,#e03131 30%,transparent);color:#ff8787;font-weight:700;border-radius:0 10px 10px 0}.tk.del::after{background:#e03131;color:#fff}
-.und{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;max-width:500px;margin:0 auto;background:var(--chalk);color:var(--turf);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 26px rgba(0,0,0,.4);overflow:hidden;font-size:14.5px}
-.und span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.und button{border:0;background:var(--turf);color:var(--chalk);font:inherit;font-weight:700;padding:8px 12px;border-radius:10px;cursor:pointer}
+.und{position:relative;margin:6px 0;max-height:90px;background:color-mix(in srgb,#e03131 14%,var(--card));border:1px dashed color-mix(in srgb,#e03131 55%,transparent);color:var(--ink);border-radius:12px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;overflow:hidden;font-size:14.5px;animation:undI .2s ease-out}
+.und.out{animation:undO .28s ease-in forwards}@keyframes undI{from{opacity:0;transform:translateX(-12px)}}@keyframes undO{to{opacity:0;max-height:0;padding-top:0;padding-bottom:0;margin:0;border-width:0}}
+.und span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.und button{border:0;background:var(--chalk);color:var(--turf);font:inherit;font-weight:700;padding:8px 12px;border-radius:10px;cursor:pointer}
 .und i{position:absolute;left:0;bottom:0;height:3px;background:var(--amb);width:100%;animation:undT 5s linear forwards}@keyframes undT{to{width:0}}
-@media (prefers-reduced-motion:reduce){.und i{animation:none}#ptr.run i{animation:none}}
+@media (prefers-reduced-motion:reduce){.und,.und.out,.und i{animation:none}#ptr.run i{animation:none}}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--chalk);color:var(--turf);font-weight:700;padding:10px 16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:50;font-size:15px}
 .tb:focus-visible{outline:2px solid var(--amb);outline-offset:1px}
 .m.all .sk{grid-template-columns:1fr}
@@ -279,10 +280,11 @@ function swapAsk(x,old,t,ok){const on=(TYS[old.ty]||{n:old.ty}).n,nn=TYS[t].n,pr
   document.addEventListener('keydown',kd);document.body.appendChild(w);w.querySelector('[data-ok]').focus()}
 // бришење од тикетот со „Врати“ (5 секунди)
 let UND=null;
-function tkDel(i){const z=S.tk[i];if(!z)return;if(UND){clearTimeout(UND.tm);UND.el.remove()}S.tk.splice(i,1);save();all();
-  const el=document.createElement('div');el.className='und';el.innerHTML='<span>Тргнато: <b>'+esc(z.h)+' – '+esc(z.a)+'</b></span><button>↩ Врати</button><i></i>';document.body.appendChild(el);
-  UND={el,tm:setTimeout(()=>{el.remove();UND=null},5000)};
-  el.querySelector('button').onclick=()=>{clearTimeout(UND.tm);el.remove();UND=null;if(!S.tk.some(q=>sameM(q,z)))S.tk.splice(Math.min(i,S.tk.length),0,z);save();all();toast('✓ Вратено во тикетот')}}
+// празното место стои на истото место каде била утакмицата, па по 5 секунди се собира
+function tkDel(i){const z=S.tk[i];if(!z)return;if(UND)clearTimeout(UND.tm);S.tk.splice(i,1);save();
+  UND={z,i,t0:Date.now(),tm:setTimeout(()=>{const g=document.querySelector('#tkc .und');UND=null;if(g){g.classList.add('out');setTimeout(()=>g.remove(),300)}},5000)};all()}
+function undH(){if(!UND)return'';const z=UND.z;return'<div class="und"><span>🗑 Тргнато: <b>'+esc(z.h)+' – '+esc(z.a)+'</b></span><button id="undb">↩ Врати</button><i style="animation-delay:-'+(Date.now()-UND.t0)+'ms"></i></div>'}
+function undGo(){if(!UND)return;const {z,i}=UND;clearTimeout(UND.tm);UND=null;if(!S.tk.some(q=>sameM(q,z)))S.tk.splice(Math.min(i,S.tk.length),0,z);save();all();toast('✓ Вратено во тикетот')}
 function tkAdd(x,t){const k=keyT(x,t),L={k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]},i=S.tk.findIndex(q=>q.k===k);
   if(i>=0){S.tk.splice(i,1);return 'del'}const j=S.tk.findIndex(q=>sameM(q,x));if(j>=0){swapAsk(x,S.tk[j],t,()=>{const j2=S.tk.findIndex(q=>sameM(q,x));if(j2>=0)S.tk[j2]=L;save();tk();list();dnes();toast('✓ Сменето во '+TYS[t].n)});return 'ask'}S.tk.push(L);return 'add'}
 const fxOf=z=>J&&J.fx.find(y=>y.lg===z.lg&&y.d===z.d&&y.h===z.h&&y.a===z.a);
@@ -362,10 +364,11 @@ const tyl=x=>'<span class="tyt">'+(TYS[x.ty||'a']||TYS.a).n+'</span>';
 function tvd(x){const o=num(S.o[x.k]),fr=1/x.p;if(!o)return '<span class="hint" style="margin:0">Препиши го коефициентот од обложувалницата</span>';
   return o>=fr?'<span class="ok">✓ Добар коефициент</span>':'<span class="no">⚠️ Под фер '+f2(fr)+'</span> <button class="sw" data-sw="'+esc(x.k)+'">🔄 Замени</button>'}
 function tk(){const L=S.tk;$('tkn').textContent=L.length||'';
-  if(!L.length){$('tkc').innerHTML='<div class="empty">Тикетот е празен.<br>Во „Предлози“ притисни „+ Тикет“ кај утакмиците, или стави паметно ливче погоре.</div>';return}
+  if(!L.length){$('tkc').innerHTML=undH()+'<div class="empty">Тикетот е празен.<br>Во „Предлози“ притисни „+ Тикет“ кај утакмиците, или стави паметно ливче погоре.</div>';undB();return}
   $('tkc').innerHTML='<p class="hint" style="margin:0 0 4px">Отвори ја обложувалницата и препиши ги нивните коефициенти во полињата. Апликацијата веднаш кажува кои се добри и дали ливчето вреди.</p>'+
-  L.map((x,i)=>'<div class="tk"><span>'+esc(x.h)+' – '+esc(x.a)+tyl(x)+'<br><small class="hint" style="margin:0">'+dlab(x.d)+(x.t?' · '+x.t:'')+' · шанса '+pct(x.p)+' · фер '+f2(1/x.p)+'</small>'+(started(x)?'<small style="color:var(--no);display:block;font-weight:700">⏱️ Почната – тргни ја</small>':'')+'<small class="tv" data-tv="'+esc(x.k)+'">'+tvd(x)+'</small>'+(fxOf(x)?'<button class="tgb" data-tg="'+i+'" aria-expanded="'+(S.tgo===x.k)+'">🔁 Смени игра '+(S.tgo===x.k?'▴':'▾')+'</button>':'')+'</span><input class="tko" inputmode="decimal" enterkeyhint="next" placeholder="коеф." aria-label="Коефициент за '+esc(x.h)+' – '+esc(x.a)+'" data-ko="'+esc(x.k)+'" value="'+esc(S.o[x.k]||'')+'"><button data-r="'+i+'" aria-label="Тргни">✕</button>'+(S.tgo===x.k&&fxOf(x)?'<div class="tkb">'+withT(x.ty,()=>board(fxOf(x)))+'</div>':'')+'</div>').join('')+
-  '<div id="tks"></div>';tks()}
+  L.map((x,i)=>'<div class="tk"><span>'+esc(x.h)+' – '+esc(x.a)+tyl(x)+'<br><small class="hint" style="margin:0">'+dlab(x.d)+(x.t?' · '+x.t:'')+' · шанса '+pct(x.p)+' · фер '+f2(1/x.p)+'</small>'+(started(x)?'<small style="color:var(--no);display:block;font-weight:700">⏱️ Почната – тргни ја</small>':'')+'<small class="tv" data-tv="'+esc(x.k)+'">'+tvd(x)+'</small>'+(fxOf(x)?'<button class="tgb" data-tg="'+i+'" aria-expanded="'+(S.tgo===x.k)+'">🔁 Смени игра '+(S.tgo===x.k?'▴':'▾')+'</button>':'')+'</span><input class="tko" inputmode="decimal" enterkeyhint="next" placeholder="коеф." aria-label="Коефициент за '+esc(x.h)+' – '+esc(x.a)+'" data-ko="'+esc(x.k)+'" value="'+esc(S.o[x.k]||'')+'"><button data-r="'+i+'" aria-label="Тргни">✕</button>'+(S.tgo===x.k&&fxOf(x)?'<div class="tkb">'+withT(x.ty,()=>board(fxOf(x)))+'</div>':'')+'</div>').map((h,j)=>UND&&j===UND.i?undH()+h:h).join('')+(UND&&UND.i>=L.length?undH():'')+
+  '<div id="tks"></div>';tks();undB()}
+function undB(){const b=$('undb');if(b)b.onclick=undGo}
 function tks(){const L=S.tk,el=$('tks');if(!el)return;const Pp=L.reduce((s,x)=>s*x.p,1),os=L.map(x=>num(S.o[x.k])),O=os.every(Boolean)?os.reduce((s,x)=>s*x,1):null,st=+S.st||0,miss=os.filter(o=>!o).length,bad=L.filter((x,i)=>os[i]&&os[i]<1/x.p).length;
   el.innerHTML='<div class="sum"><div><b>'+pct(Pp)+'</b><small>шанса тикетот да помине</small></div><div><b>'+f2(1/Pp)+'</b><small>фер коеф.</small></div><div><b>'+(O?f2(O):'–')+'</b><small>твој коеф.</small></div></div>'+
   (O?'<div class="vl '+(Pp*O>1?'y':'n')+'" style="text-align:center">'+(Pp*O>1?'✅ Ливчето вреди (+'+Math.round((Pp*O-1)*100)+' %)':'❌ Ливчето не вреди ('+Math.round((Pp*O-1)*100)+' %)'+(bad?' – замени ги утакмиците со ⚠️':''))+'</div>':'<p class="hint" style="text-align:center">Уште '+miss+(miss===1?' коефициент':' коефициенти')+' до пресметката.</p>')+
