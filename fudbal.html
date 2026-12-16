@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-17 20:05">
+<meta name="appv" content="2026-12-17 20:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -85,6 +85,15 @@
 .tb.on{background:var(--chalk);border-color:var(--chalk)}.tb.on span{color:var(--turf);font-weight:700}.tb.on b{color:var(--turf)}
 .tb{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .tk .tkb{grid-column:1/-1}.tk .tkb .tb{border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent);color:var(--ink);font-size:inherit;min-height:58px}.tk .tkb .tb.on{background:var(--chalk);border-color:var(--chalk)}.tk button.tgb{border:1px solid var(--line);color:var(--ink);font-size:13px;min-height:0;padding:4px 10px;border-radius:8px}.tkb .bd2{margin-top:4px}.tgb{display:inline-block;margin-top:4px;background:none;border:1px solid var(--line);border-radius:8px;padding:3px 9px;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.sh{position:fixed;inset:0;z-index:60;background:rgba(3,12,8,.62);display:flex;align-items:flex-end;justify-content:center}
+.shb{width:100%;max-width:520px;background:var(--turf);color:var(--chalk);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.45);animation:shU .22s ease-out}
+@keyframes shU{from{transform:translateY(40px);opacity:0}}@media (prefers-reduced-motion:reduce){.shb{animation:none}}
+.shm{margin:0;font-size:14px;opacity:.75}.shb h3{margin:2px 0 14px;font-size:19px;line-height:1.25;color:var(--chalk)}
+.sub{background:#06140d;border-radius:14px;padding:6px 14px;display:grid;border:2px solid rgba(238,244,236,.12)}
+.sub>div{display:grid;grid-template-columns:22px 82px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 0}.sub>div+div{border-top:1px dashed rgba(238,244,236,.15)}
+.sub i{font-style:normal;font-size:16px}.sub span{font-size:13px;opacity:.7}.sub b{font-family:var(--disp);font-weight:600;font-size:26px;line-height:1;letter-spacing:.01em}.sub em{font-style:normal;font-family:var(--disp);font-size:20px;opacity:.85}
+.so{color:#ff6b5e}.si{color:#4ade80}
+.shx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.shx .btn{margin:0}.shx .btn.sec{background:transparent;color:var(--chalk);border:1px solid rgba(238,244,236,.3)}.shx [data-ok]{background:var(--chalk);color:var(--turf);font-weight:700}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--chalk);color:var(--turf);font-weight:700;padding:10px 16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:50;font-size:15px}
 .tb:focus-visible{outline:2px solid var(--amb);outline-offset:1px}
 .m.all .sk{grid-template-columns:1fr}
@@ -252,8 +261,17 @@ const TSN={1:'1',2:'2',u:'1X',v:'X2',c:'2+',d:'3+',e:'2–5',y:'ГГ',w:'ГГ 3+
 // една утакмица само еднаш во тикетот: истата игра → се вади, друга игра → се заменува
 const sameM=(a,b)=>a.lg===b.lg&&a.d===b.d&&a.h===b.h&&a.a===b.a;
 function toast(t){const n=document.createElement('div');n.className='toast';n.textContent=t;document.body.appendChild(n);setTimeout(()=>n.remove(),1600)}
+// табла за замена (како кај судијата): излегува / влегува
+function swapAsk(x,old,t,ok){const on=(TYS[old.ty]||{n:old.ty}).n,nn=TYS[t].n,pr=v=>v!=null?Math.round(v*100)+'%':'';
+  const w=document.createElement('div');w.className='sh';
+  w.innerHTML='<div class="shb" role="dialog" aria-modal="true" aria-labelledby="shT"><p class="shm">'+esc(x.h)+' – '+esc(x.a)+'</p><h3 id="shT">Веќе е во тикетот. Да ја смениш играта?</h3>'+
+    '<div class="sub"><div class="so"><i aria-hidden="true">▼</i><span>Излегува</span><b>'+on+'</b><em>'+pr(old.p)+'</em></div><div class="si"><i aria-hidden="true">▲</i><span>Влегува</span><b>'+nn+'</b><em>'+pr(x.p[t])+'</em></div></div>'+
+    '<div class="shx"><button class="btn sec" data-no>Остави '+on+'</button><button class="btn" data-ok>Смени во '+nn+'</button></div></div>';
+  const end=y=>{w.remove();document.removeEventListener('keydown',kd);if(y)ok()},kd=e=>{if(e.key==='Escape')end(false)};
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-no]'))end(false);else if(e.target.closest('[data-ok]'))end(true)});
+  document.addEventListener('keydown',kd);document.body.appendChild(w);w.querySelector('[data-ok]').focus()}
 function tkAdd(x,t){const k=keyT(x,t),L={k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]},i=S.tk.findIndex(q=>q.k===k);
-  if(i>=0){S.tk.splice(i,1);return 'del'}const j=S.tk.findIndex(q=>sameM(q,x));if(j>=0){const o=S.tk[j].ty,on=(TYS[o]||{n:o}).n;if(!confirm(x.h+' – '+x.a+' веќе е во тикетот со „'+on+'“.\n\nДали сигурно сакаш да ја смениш во „'+TYS[t].n+'“?'))return 'no';S.tk[j]=L;toast('✓ Сменето во '+TYS[t].n);return 'rep'}S.tk.push(L);return 'add'}
+  if(i>=0){S.tk.splice(i,1);return 'del'}const j=S.tk.findIndex(q=>sameM(q,x));if(j>=0){swapAsk(x,S.tk[j],t,()=>{const j2=S.tk.findIndex(q=>sameM(q,x));if(j2>=0)S.tk[j2]=L;save();tk();list();dnes();toast('✓ Сменето во '+TYS[t].n)});return 'ask'}S.tk.push(L);return 'add'}
 const fxOf=z=>J&&J.fx.find(y=>y.lg===z.lg&&y.d===z.d&&y.h===z.h&&y.a===z.a);
 function board(x){return '<div class="bd2" role="group" aria-label="Сите игри">'+TYG.map(([g,ks])=>{const k2=ks.filter(t=>x.p[t]!=null);if(!k2.length)return '';
   return '<div class="bg"><span class="bgl">'+g+'</span><div class="bgr" style="--n:'+k2.length+'">'+k2.map(t=>{const p=x.p[t],r=p/TYS[t].b;
@@ -547,7 +565,7 @@ let LTAP=null;
 $('list').addEventListener('click',e=>{const cb=e.target.closest('[data-ct]');if(cb){const m=cb.closest('.m'),x=J.fx.find(y=>id(y)===m.dataset.x);if(!x)return;
   const tt=cb.dataset.ct,now=Date.now(),dbl=LTAP&&LTAP.k===id(x)+'|'+tt&&now-LTAP.t<450;LTAP=dbl?null:{k:id(x)+'|'+tt,t:now};
   if(dbl){const r=tkAdd(x,tt);tk();if(r==='add'||r==='del')toast(r==='del'?'Тргнато од тикетот':'✓ '+TYS[tt].n+' – во тикетот')}S.ct=S.ct||{};S.ct[id(x)]=cb.dataset.ct;save();const gl=m.querySelector('.gl'),op=gl&&gl.open;m.outerHTML=withT(cb.dataset.ct,()=>card(x));if(op){const n=document.querySelector('#list .m[data-x="'+CSS.escape(id(x))+'"] .gl');if(n)n.open=true}return}
-  const k=e.target.dataset.a;if(!k)return;const TY0=TY;TY=e.target.closest('.m').dataset.t;try{const r=tkAdd(byk(k),TY);save();const on=r==='add'||r==='rep';e.target.classList.toggle('on',on);e.target.textContent=on?'✓ Во тикет':'+ Тикет';tk()}finally{TY=TY0}});
+  const k=e.target.dataset.a;if(!k)return;const TY0=TY;TY=e.target.closest('.m').dataset.t;try{const r=tkAdd(byk(k),TY);save();if(r==='ask')return;const on=r==='add'||r==='rep';e.target.classList.toggle('on',on);e.target.textContent=on?'✓ Во тикет':'+ Тикет';tk()}finally{TY=TY0}});
 
 $('tkc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.ko){e.preventDefault();const a=[...document.querySelectorAll('.tko')],n=a[a.indexOf(e.target)+1];if(n)n.focus();else e.target.blur()}});
 $('tkc').addEventListener('focusout',e=>{if(e.target.dataset.ko)list()});
