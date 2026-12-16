@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-17 09:05">
+<meta name="appv" content="2026-12-17 09:20">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -74,7 +74,7 @@
 .mt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0}.mt label{font-weight:700;font-size:14px;grid-column:1/-1}.mt input{margin:0;text-align:center}.mt .btn{margin:0;width:auto;padding:8px 12px}
 .dn{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 10px;font-size:14px;padding:6px 0;border-top:1px solid var(--line);align-items:center}.dn b{font-variant-numeric:tabular-nums;text-align:right}.dn.hd{border-top:0;color:var(--mut);font-size:12px}
 #mlc details{border:0;padding:0;margin:0;background:none}
-.sk{display:flex;flex-direction:column;gap:3px;margin-top:8px;padding:6px 10px;border-radius:10px;font-size:13.5px;background:color-mix(in srgb,var(--amb) 16%,transparent)}.sk b{color:var(--amb-ink)}
+.sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:10px}.sk div{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-left:3px solid var(--amb);border-radius:10px;padding:5px 9px}.sk b{font-family:var(--disp);font-weight:600;font-size:24px;line-height:1;color:var(--amb-ink)}.sk span{font-size:12.5px;line-height:1.25;color:var(--mut)}.sk i{display:block;font-style:normal;font-weight:700;font-size:13.5px;color:var(--ink,inherit)}
 .sr{border-top:1px solid var(--line);padding:9px 0}.sr .h{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center}.sr .sn{font-family:var(--disp);font-size:24px;color:var(--amb-ink);text-align:center;line-height:1}
 .mlg{display:grid;grid-template-columns:1fr;gap:0;margin-top:8px}.mlg label{display:flex;gap:10px;align-items:center;min-height:42px;border-top:1px solid var(--line);font-size:15px;cursor:pointer}.mlg input{width:22px;height:22px;min-height:0;accent-color:var(--turf2);flex:0 0 auto}
 .tyt{display:inline-block;font-size:11.5px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);border-radius:7px;padding:0 6px;margin-left:4px}
@@ -397,11 +397,11 @@ function tms(){if(!J||!J.tm)return;const lg=$('mlg').value,f=$('mf').value,t=tod
   $('tml').innerHTML=L.length?L.slice(0,150).map((x,i)=>{const z=TX(x);return '<div class="tr"><div class="h"><span class="n">'+(i+1)+'.</span><span><b>'+esc(x.t)+'</b><br><small class="hint" style="margin:0">'+esc((J.lg[x.lg]||{n:x.lg}).n)+'</small></span><b>'+z[0]+'/'+x.n+'</b></div>'+sq(z[1])+
     '<div class="s">Дома '+z[2]+'/'+x.hn+' · гости '+z[3]+'/'+x.an+' · сезона '+z[4]+'/'+x.sn+(x.g1!=null?' · гола I пол. '+f2(x.g1)+', II пол. '+f2(x.g2):' · гола по утакм. '+f2(x.gt||0))+'</div>'+
     (nx[x.lg+'|'+x.t]?nxt(nx[x.lg+'|'+x.t]):'')+'</div>'}).join(''):'<div class="empty">Нема тимови за избраното.</div>'}
-const SRM={W:4,N:7,L:4,B:6,c:7,d:5,y:5,U:5,k:3,s:9,z:3},SRN={W:'победи по ред',N:'утакмици по ред без пораз',L:'порази по ред',B:'утакмици по ред без победа',c:'утакмици по ред со 2+ гола вкупно (двата тима заедно)',d:'утакмици по ред со 3+ гола вкупно (двата тима заедно)',y:'утакмици по ред ГГ (двата тима дале гол)',U:'утакмици по ред со најмногу 2 гола вкупно',k:'утакмици по ред без примен гол',s:'утакмици по ред во кои дал гол',z:'утакмици по ред без даден гол'},SRO={W:'Победи',N:'Без пораз',L:'Порази',B:'Без победа',c:'2+ гола вкупно',d:'3+ гола вкупно',y:'ГГ',U:'0–2 гола вкупно',k:'Без примен гол',s:'Тимот дава гол',z:'Тимот не дава гол'};
+const SRM={W:4,N:7,L:4,B:6,c:7,d:5,y:5,U:5,k:3,s:9,z:3},SRN={W:'победи по ред',N:'утакмици по ред без пораз',L:'порази по ред',B:'утакмици по ред без победа',c:'утакмици по ред со 2+ гола вкупно (двата тима заедно)',d:'утакмици по ред со 3+ гола вкупно (двата тима заедно)',y:'утакмици по ред ГГ (двата тима дале гол)',U:'утакмици по ред со најмногу 2 гола вкупно',k:'утакмици по ред без примен гол',s:'утакмици по ред во кои дал гол',z:'утакмици по ред без даден гол'},SRC={W:'победи по ред',N:'по ред без пораз',L:'порази по ред',B:'по ред без победа',c:'по ред 2+ гола вкупно',d:'по ред 3+ гола вкупно',y:'по ред ГГ',U:'по ред 0–2 гола вкупно',k:'по ред без примен гол',s:'по ред дава гол',z:'по ред без даден гол'},SRO={W:'Победи',N:'Без пораз',L:'Порази',B:'Без победа',c:'2+ гола вкупно',d:'3+ гола вкупно',y:'ГГ',U:'0–2 гола вкупно',k:'Без примен гол',s:'Тимот дава гол',z:'Тимот не дава гол'};
 let SRX=null,SRJ=null;
 function srb(x){if(!J||!J.sr)return '';if(SRJ!==J){SRJ=J;SRX={};for(const r of J.sr){const q=r[0]+'|'+r[1];(SRX[q]=SRX[q]||[]).push(r)}for(const q in SRX)SRX[q].sort((a,b)=>b[3]/SRM[b[2]]-a[3]/SRM[a[2]])}
   const L=[x.h,x.a].map(t=>(SRX[x.lg+'|'+t]||[])[0]).filter(Boolean);
-  return L.length?'<div class="sk">'+L.map(r=>'<span>🔥 <b>'+esc(r[1])+'</b>: '+r[3]+(r[3]>=30?'+':'')+' '+SRN[r[2]]+'</span>').join('')+'</div>':''}
+  return L.length?'<div class="sk">'+L.map(r=>'<div><b>'+r[3]+(r[3]>=30?'+':'')+'</b><span><i>'+esc(r[1])+'</i>'+SRC[r[2]]+'</span></div>').join('')+'</div>':''}
 function msg(){const v=S.mv==='s'?'s':'t';document.querySelectorAll('#msg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));$('srs').hidden=v!=='s';$('tmc').hidden=v!=='t'}
 function srs(){const el=$('srs');msg();if(!J||!J.sr)return;const t=today(),nx={},k=S.srk||'',f=S.srf!=='a';
   for(const x of J.fx)if(x.d>=t&&!started(x))for(const [me,op,w] of [[x.h,x.a,'дома'],[x.a,x.h,'гости']]){const q=x.lg+'|'+me;if(!nx[q])nx[q]={s:dlab(x.d)+(x.t?' '+x.t:'')+' '+w+' со ',op,lg:x.lg,id:key(x)}}
