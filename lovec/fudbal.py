@@ -410,7 +410,18 @@ def main():
                 'k': {ty: sum(1 for g in G if hit(ty, g)) for ty in (NH if nh else TY)},
                 'l': last[-n:][::-1]}
 
-    def h2h(code, h, a, n=4):
+    def wdl(code, t, n=5):
+        # последни n резултати на тимот (од најстара кон најнова): W победа, D нерешено, L пораз
+        out = ''
+        for d, x, y, hg, ag, hh, ha, w in reversed(games.get(code, [])):
+            if t in (x, y):
+                gf, ga = (hg, ag) if x == t else (ag, hg)
+                out = ('W' if gf > ga else 'D' if gf == ga else 'L') + out
+                if len(out) >= n:
+                    break
+        return out
+
+    def h2h(code, h, a, n=6):
         out = []
         for d, x, y, hg, ag, hh, ha, w in reversed(games.get(code, [])):
             if {x, y} == {h, a}:
@@ -513,7 +524,7 @@ def main():
         fx.append({'lg': code, 'd': d.isoformat(), 't': tm, 'h': h, 'a': a,
                    'l1': round(lam[0], 2), 'l2': round(lam[1], 2), 'eg': round(lt if lt else lam[0] + lam[1], 2),
                    'p': pt, 'rw': rw, 'mk': round(lt, 2) if lt else None, 'hp': hp, 'lo': 1 if low else 0, 'fh': fh, 'fa': fa,
-                   'sh': side(code, h, 'h'), 'sa': side(code, a, 'a'), 'mm': h2h(code, h, a),
+                   'sh': side(code, h, 'h'), 'sa': side(code, a, 'a'), 'mm': h2h(code, h, a), 'wh': wdl(code, h), 'wa': wdl(code, a),
                    'o': {k: v for k, v in o.items() if v}})
 
     def addn(code, d, tm, h, a, o):
@@ -541,7 +552,7 @@ def main():
         uv(pt, o)
         fx.append({'lg': code, 'd': d.isoformat(), 't': tm, 'h': h, 'a': a, 'l1': None, 'l2': None, 'eg': round(L, 2),
                    'p': pt, 'rw': rw, 'mk': None, 'hp': {}, 'lo': 0, 'fh': form(code, h), 'fa': form(code, a),
-                   'sh': side(code, h, 'h'), 'sa': side(code, a, 'a'), 'mm': h2h(code, h, a),
+                   'sh': side(code, h, 'h'), 'sa': side(code, a, 'a'), 'mm': h2h(code, h, a), 'wh': wdl(code, h), 'wa': wdl(code, a),
                    'o': {k: v for k, v in o.items() if v}})
 
     def shift(d, tm, hours):
