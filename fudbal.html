@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-17 19:50">
+<meta name="appv" content="2026-12-17 20:05">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -253,7 +253,7 @@ const TSN={1:'1',2:'2',u:'1X',v:'X2',c:'2+',d:'3+',e:'2–5',y:'ГГ',w:'ГГ 3+
 const sameM=(a,b)=>a.lg===b.lg&&a.d===b.d&&a.h===b.h&&a.a===b.a;
 function toast(t){const n=document.createElement('div');n.className='toast';n.textContent=t;document.body.appendChild(n);setTimeout(()=>n.remove(),1600)}
 function tkAdd(x,t){const k=keyT(x,t),L={k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]},i=S.tk.findIndex(q=>q.k===k);
-  if(i>=0){S.tk.splice(i,1);return 'del'}const j=S.tk.findIndex(q=>sameM(q,x));if(j>=0){const o=S.tk[j].ty;S.tk[j]=L;toast('Утакмицата веќе беше во тикетот – '+(TYS[o]||{n:o}).n+' заменето со '+TYS[t].n);return 'rep'}S.tk.push(L);return 'add'}
+  if(i>=0){S.tk.splice(i,1);return 'del'}const j=S.tk.findIndex(q=>sameM(q,x));if(j>=0){const o=S.tk[j].ty,on=(TYS[o]||{n:o}).n;if(!confirm(x.h+' – '+x.a+' веќе е во тикетот со „'+on+'“.\n\nДали сигурно сакаш да ја смениш во „'+TYS[t].n+'“?'))return 'no';S.tk[j]=L;toast('✓ Сменето во '+TYS[t].n);return 'rep'}S.tk.push(L);return 'add'}
 const fxOf=z=>J&&J.fx.find(y=>y.lg===z.lg&&y.d===z.d&&y.h===z.h&&y.a===z.a);
 function board(x){return '<div class="bd2" role="group" aria-label="Сите игри">'+TYG.map(([g,ks])=>{const k2=ks.filter(t=>x.p[t]!=null);if(!k2.length)return '';
   return '<div class="bg"><span class="bgl">'+g+'</span><div class="bgr" style="--n:'+k2.length+'">'+k2.map(t=>{const p=x.p[t],r=p/TYS[t].b;
@@ -546,8 +546,8 @@ $('dnes').addEventListener('click',e=>{if(e.target.closest('#dzt')){S.dzo=S.dzo=
 let LTAP=null;
 $('list').addEventListener('click',e=>{const cb=e.target.closest('[data-ct]');if(cb){const m=cb.closest('.m'),x=J.fx.find(y=>id(y)===m.dataset.x);if(!x)return;
   const tt=cb.dataset.ct,now=Date.now(),dbl=LTAP&&LTAP.k===id(x)+'|'+tt&&now-LTAP.t<450;LTAP=dbl?null:{k:id(x)+'|'+tt,t:now};
-  if(dbl){const r=tkAdd(x,tt);tk();if(r!=='rep')toast(r==='del'?'Тргнато од тикетот':'✓ '+TYS[tt].n+' – во тикетот')}S.ct=S.ct||{};S.ct[id(x)]=cb.dataset.ct;save();const gl=m.querySelector('.gl'),op=gl&&gl.open;m.outerHTML=withT(cb.dataset.ct,()=>card(x));if(op){const n=document.querySelector('#list .m[data-x="'+CSS.escape(id(x))+'"] .gl');if(n)n.open=true}return}
-  const k=e.target.dataset.a;if(!k)return;const TY0=TY;TY=e.target.closest('.m').dataset.t;try{const r=tkAdd(byk(k),TY);save();e.target.classList.toggle('on',r!=='del');e.target.textContent=r!=='del'?'✓ Во тикет':'+ Тикет';tk()}finally{TY=TY0}});
+  if(dbl){const r=tkAdd(x,tt);tk();if(r==='add'||r==='del')toast(r==='del'?'Тргнато од тикетот':'✓ '+TYS[tt].n+' – во тикетот')}S.ct=S.ct||{};S.ct[id(x)]=cb.dataset.ct;save();const gl=m.querySelector('.gl'),op=gl&&gl.open;m.outerHTML=withT(cb.dataset.ct,()=>card(x));if(op){const n=document.querySelector('#list .m[data-x="'+CSS.escape(id(x))+'"] .gl');if(n)n.open=true}return}
+  const k=e.target.dataset.a;if(!k)return;const TY0=TY;TY=e.target.closest('.m').dataset.t;try{const r=tkAdd(byk(k),TY);save();const on=r==='add'||r==='rep';e.target.classList.toggle('on',on);e.target.textContent=on?'✓ Во тикет':'+ Тикет';tk()}finally{TY=TY0}});
 
 $('tkc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.ko){e.preventDefault();const a=[...document.querySelectorAll('.tko')],n=a[a.indexOf(e.target)+1];if(n)n.focus();else e.target.blur()}});
 $('tkc').addEventListener('focusout',e=>{if(e.target.dataset.ko)list()});
