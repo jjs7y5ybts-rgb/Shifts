@@ -133,7 +133,7 @@ TM = {
     'c': lambda l1, l2: 1 - le(l1 + l2, 1),
     'd': lambda l1, l2: 1 - le(l1 + l2, 2),
 }
-BASE = {'a': 0.353, 'b': 0.711, 'c': 0.758, 'd': 0.522}
+BR = {'a': 0.353, 'b': 0.711, 'c': 0.758, 'd': 0.522}
 # проверка наназад, 14.158 утакмици, 3 сезони: p = c0 + c1·модел (+ c2·пазар) + c3·процент на лигата
 CO = {
     'a': ((0.009, 0.21, 0.785), (-0.254, 0.107, 0.912, 0.761)),
@@ -207,7 +207,7 @@ def main():
         x = {}
         for t in TY:
             k3 = old[code][0][t] + sum(hit(t, g) for g in G)
-            x[t] = {'k': sum(hit(t, g) for g in curg), 'k3': k3, 'r': round((k3 + 400 * BASE[t]) / (m3 + 400), 3)}
+            x[t] = {'k': sum(hit(t, g) for g in curg), 'k3': k3, 'r': round((k3 + 400 * BR[t]) / (m3 + 400), 3)}
         lgo[code] = {'n': LG[code], 'm': len(curg), 'm3': m3, 'x': x,
                      'h1': round(avg[0] + avg[1], 2), 'h2': round(avg[2] + avg[3], 2)}
 
@@ -249,7 +249,7 @@ def main():
         x = {}
         for t in NLT:
             k3 = sum(1 for o_ in old_ if TY[t](o_[4], o_[5], 0, 0)) + sum(hit(t, g) for g in G)
-            x[t] = {'k': sum(hit(t, g) for g in curg), 'k3': k3, 'r': round((k3 + 400 * BASE[t]) / (m3 + 400), 3)}
+            x[t] = {'k': sum(hit(t, g) for g in curg), 'k3': k3, 'r': round((k3 + 400 * BR[t]) / (m3 + 400), 3)}
         lgo[code] = {'n': name, 'm': len(curg), 'm3': m3, 'x': x, 'h1': None, 'h2': None, 'nh': 1}
         print(code, len(G), 'утакмици (дополнителна)')
 
