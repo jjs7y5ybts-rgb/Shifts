@@ -199,9 +199,27 @@ def main():
             la = av[2 * half + 1] * rate(code, a, 'a', ia, av[2 * half + 1]) * rate(code, h, 'h', ib, av[2 * half + 1])
             lam.append(lh + la)
         P1, P2 = p12(lam[0]), p12(lam[1])
+        # проверка наназад (14 000 утакмици, 3 сезони): типот паѓа ~35 %, моделот разликува многу малку,
+        # па шансата се поместува кон реалноста; полувреме ~59 %
+        pc = 0.274 + 0.246 * P1 * P2
+        P1c, P2c = 0.59 + 0.25 * (P1 - 0.58), 0.595 + 0.25 * (P2 - 0.58)
+        lt = None  # очекувани голови од европските коефициенти над/под 2,5
+        if o.get('o') and o.get('u') and o['o'] > 1 and o['u'] > 1:
+            po = (1 / o['o']) / (1 / o['o'] + 1 / o['u'])
+            lo_, hi_ = 0.2, 6.0
+            for _ in range(50):
+                m_ = (lo_ + hi_) / 2
+                if 1 - math.exp(-m_) * (1 + m_ + m_ * m_ / 2) < po:
+                    lo_ = m_
+                else:
+                    hi_ = m_
+            lt = (lo_ + hi_) / 2
+        low = (lt if lt else lam[0] + lam[1]) < 2.2  # малку гола: паѓа ~31–33 %
+        if low:
+            pc = min(pc, 0.325)
         fh, fa = form(code, h), form(code, a)
         fx.append({'lg': code, 'd': d.isoformat(), 't': tm, 'h': h, 'a': a,
-                   'l1': round(lam[0], 2), 'l2': round(lam[1], 2), 'p1': round(P1, 3), 'p2': round(P2, 3), 'p': round(P1 * P2, 3),
+                   'l1': round(lam[0], 2), 'l2': round(lam[1], 2), 'p1': round(P1c, 3), 'p2': round(P2c, 3), 'p': round(pc, 3), 'lo': 1 if low else 0,
                    'fh': ''.join(map(str, fh)), 'fa': ''.join(map(str, fa)),
                    'sh': side(code, h, 'h'), 'sa': side(code, a, 'a'), 'mm': h2h(code, h, a),
                    'o': {k: v for k, v in o.items() if v}})
