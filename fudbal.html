@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-16 11:45">
+<meta name="appv" content="2026-12-16 12:15">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -79,7 +79,7 @@
 <a class="back" href="./">‹ Почетна</a>
 <h1>Фудбал</h1>
 <div class="hero"><div class="tip" id="ht">1–2 гола прво полувреме<br>и 1–2 гола второ полувреме</div><div class="sub" id="hs">Се вчитува…</div><div class="k3" id="hk"></div></div>
-<div class="tyw"><label for="ty">Тип на облог</label><select id="ty"><option value="a">⚽ 1–2 гола I пол. и 1–2 гола II пол.</option><option value="b">🛡️ 0–2 гола I пол. и 0–2 гола II пол.</option><option value="c">🎯 2+ гола на утакмица (над 1,5)</option><option value="d">🔥 3+ гола на утакмица (над 2,5)</option><option value="e">🎲 2–5 гола на утакмица</option><option value="f">⏱️ 1+ гол во II полувреме</option></select></div>
+<div class="tyw"><label for="ty">Тип на облог</label><select id="ty"><option value="a">⚽ 1–2 гола I пол. и 1–2 гола II пол.</option><option value="b">🛡️ 0–2 гола I пол. и 0–2 гола II пол.</option><option value="c">🎯 2+ гола на утакмица (над 1,5)</option><option value="d">🔥 3+ гола на утакмица (над 2,5)</option><option value="e">🎲 2–5 гола на утакмица</option><option value="f">⏱️ 1+ гол во II полувреме</option><option value="g">🔁 1+ гол I пол. и 1+ гол II пол.</option></select></div>
 <div class="srch"><input id="q" type="text" enterkeyhint="search" placeholder="🔍 Пребарај тим" autocomplete="off"><button id="qx" aria-label="Избриши" hidden>✕</button></div>
 <div class="tabs t5" role="tablist" style="margin-top:10px"><button data-t="p" aria-selected="true"><i>⚽</i>Предлози</button><button data-t="t" aria-selected="false"><i>🎫</i>Тикет<span id="tkn"></span></button><button data-t="b" aria-selected="false"><i>📒</i>Облози</button><button data-t="m" aria-selected="false"><i>🏆</i>Тимови</button><button data-t="l" aria-selected="false"><i>📊</i>Лиги</button></div>
 
@@ -150,7 +150,8 @@ const TYS={
   c:{n:'2+ гола',t:'2 или повеќе гола<br>на утакмицата (над 1,5)',s:'2+ гола на утакмица (над 1,5)',b:.758,e:'1,40',f:(g,a)=>g+a>=2},
   d:{n:'3+ гола',t:'3 или повеќе гола<br>на утакмицата (над 2,5)',s:'3+ гола на утакмица (над 2,5)',b:.522,e:'2,00',f:(g,a)=>g+a>=3},
   e:{n:'2–5 гола',t:'од 2 до 5 гола<br>на утакмицата',s:'2–5 гола на утакмица',b:.699,e:'1,45',f:(g,a)=>g+a>=2&&g+a<=5},
-  f:{n:'1+ II пол.',t:'1 или повеќе гола<br>во второто полувреме',s:'1+ гол во II полувреме (вкупно)',b:.789,e:'1,25',f:(g,a,h1,a1)=>g+a-h1-a1>=1}};
+  f:{n:'1+ II пол.',t:'1 или повеќе гола<br>во второто полувреме',s:'1+ гол во II полувреме (вкупно)',b:.789,e:'1,25',f:(g,a,h1,a1)=>g+a-h1-a1>=1},
+  g:{n:'1+ / 1+',t:'1 или повеќе гола во прво<br>и 1 или повеќе во второ полувреме',s:'1+ гол I пол. и 1+ гол II пол. (вкупно)',b:.566,e:'1,85',f:(g,a,h1,a1)=>h1+a1>=1&&g+a-h1-a1>=1}};
 const SM='cde';  // типови за паметни ливчиња, дневник и влог
 let TY=TYS[S.ty]?S.ty:'a';
 const T=()=>TYS[TY],P=x=>x.p&&typeof x.p==='object'?x.p[TY]:x.p;
@@ -310,7 +311,7 @@ function tbk(){const el=$('tb');if(!TB_){el.innerHTML='<h3 style="margin:0">🧪
     '<p class="hint" style="margin:4px 0 0 8px">Уплата '+den(t.s)+' · шанса '+pct(t.p)+' · можна добивка '+den(t.s*t.o)+'</p></details>').join('');
   el.innerHTML=h}
 // паметни ливчиња: додаваат утакмици додека не стигнат до целниот коефициент (исто како роботот во fudbal.py)
-const MINP={c:.75,d:.55,e:.68,f:.8},SMB='cdef';
+const MINP={c:.75,d:.55,e:.68,f:.8,g:.65},SMB='cdefg';
 const keyT=(x,t)=>t==='a'?id(x):id(x)+'|'+t;
 const qo=(x,k)=>x.q&&x.q[k]?x.q[k]:Math.max(1.03,Math.round(94/x.p[k])/100);
 function build(pool,kind,tg,mx){const C=[];
@@ -323,8 +324,8 @@ function smc(){const el=$('smc');if(!J){el.innerHTML='';return}
   const pool=J.fx.filter(x=>(dsel?x.d===dsel:d3.includes(x.d))&&!(x.d===t&&x.t&&x.t<hm));
   // моето ливче: корисникот пишува коефициент; се прават двата начина и се зема тој со поголема шанса
   const mt=+S.mt||0,mine=mt>=1.2?[build(pool,'s',mt,20),build(pool,'p',mt,20)].filter(L=>L.length).sort((a,b)=>b.reduce((s,y)=>s*y.p,1)-a.reduce((s,y)=>s*y.p,1))[0]||[]:null;
-  const T3=[...(mine?[['🎯 Мое ливче','коеф. околу '+f2(mt)+' – најголема шанса за тој коефициент',mine]]:[]),['🛡️ Сигурен','коеф. околу 2 – утакмици со најголема шанса',build(pool,'s',2,8)],['⚖️ Паметен','коеф. околу 4 – мешано 2+ / 3+ / 2–5 / 1+ II',build(pool,'p',4,12)],['🚀 Голем','коеф. околу 10 – за поголема добивка со мал влог',build(pool,'g',10,16)]];
-  let h='<h3 style="margin:0">🤖 Паметни ливчиња</h3><p class="hint" style="margin:4px 0 8px">Апликацијата сама додава утакмици додека ливчето не стигне до целниот коефициент. Ги меша 2+, 3+, 2–5 и 1+ во II пол. и бира каде шансата е најдобра во однос на коефициентот. Коефициентите се проценети – проверете ги во обложувалницата.</p>'+
+  const T3=[...(mine?[['🎯 Мое ливче','коеф. околу '+f2(mt)+' – најголема шанса за тој коефициент',mine]]:[]),['🛡️ Сигурен','коеф. околу 2 – утакмици со најголема шанса',build(pool,'s',2,8)],['⚖️ Паметен','коеф. околу 4 – мешано сите типови',build(pool,'p',4,12)],['🚀 Голем','коеф. околу 10 – за поголема добивка со мал влог',build(pool,'g',10,16)]];
+  let h='<h3 style="margin:0">🤖 Паметни ливчиња</h3><p class="hint" style="margin:4px 0 8px">Апликацијата сама додава утакмици додека ливчето не стигне до целниот коефициент. Ги меша 2+, 3+, 2–5, 1+ во II пол. и 1+/1+ и бира каде шансата е најдобра во однос на коефициентот. Коефициентите се проценети – проверете ги во обложувалницата.</p>'+
     '<select id="smd"><option value="">Следните 3 дена</option>'+ds.map(d=>'<option value="'+d+'"'+(d===dsel?' selected':'')+'>'+dlab(d)+'</option>').join('')+'</select><div class="mt"><label for="mt">🎯 Колкав коеф. сакаш?</label><input id="mt" type="text" inputmode="decimal" placeholder="на пр. 7" value="'+(S.mt?String(S.mt).replace('.',','):'')+'"><button class="btn sec" id="mtb">Направи</button><button class="btn sec" id="mtr" title="Врати ги предлозите како порано">↺ Ресет</button></div>'+(mine&&!mine.length?'<p class="hint" style="color:var(--no)">Нема доволно добри утакмици за коеф. '+f2(mt)+'. Пробај помал или „Следните 3 дена“.</p>':'')+'<div class="sm">';
   let any_=0;
   for(const [n,ds_,L] of T3){if(!L.length)continue;any_=1;const Pp=L.reduce((s,y)=>s*y.p,1),Oo=L.reduce((s,y)=>s*y.o,1);
