@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-17 20:30">
+<meta name="appv" content="2026-12-17 21:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -94,6 +94,13 @@
 .sub i{font-style:normal;font-size:16px}.sub span{font-size:13px;opacity:.7}.sub b{font-family:var(--disp);font-weight:600;font-size:26px;line-height:1;letter-spacing:.01em}.sub em{font-style:normal;font-family:var(--disp);font-size:20px;opacity:.85}
 .so{color:#ff6b5e}.si{color:#4ade80}
 .shx{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.shx .btn{margin:0}.shx .btn.sec{background:transparent;color:var(--chalk);border:1px solid rgba(238,244,236,.3)}.shx [data-ok]{background:var(--chalk);color:var(--turf);font-weight:700}
+#ptr{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-60px);opacity:0;z-index:55;display:flex;align-items:center;gap:8px;background:var(--turf);color:var(--chalk);border:1px solid rgba(238,244,236,.2);padding:8px 14px;border-radius:20px;font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.3);pointer-events:none}
+#ptr i{font-style:normal;transition:transform .2s}#ptr.go i{transform:rotate(180deg)}#ptr.run i{animation:ptrS .8s linear infinite}@keyframes ptrS{to{transform:rotate(360deg)}}
+.tk{transition:transform .15s ease-out}.tk.swp{transition:none;position:relative}.tk.swp::after{content:'🗑 Тргни';position:absolute;top:0;bottom:0;left:100%;width:110px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,#e03131 30%,transparent);color:#ff8787;font-weight:700;border-radius:0 10px 10px 0}.tk.del::after{background:#e03131;color:#fff}
+.und{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:58;max-width:500px;margin:0 auto;background:var(--chalk);color:var(--turf);border-radius:14px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 26px rgba(0,0,0,.4);overflow:hidden;font-size:14.5px}
+.und span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.und button{border:0;background:var(--turf);color:var(--chalk);font:inherit;font-weight:700;padding:8px 12px;border-radius:10px;cursor:pointer}
+.und i{position:absolute;left:0;bottom:0;height:3px;background:var(--amb);width:100%;animation:undT 5s linear forwards}@keyframes undT{to{width:0}}
+@media (prefers-reduced-motion:reduce){.und i{animation:none}#ptr.run i{animation:none}}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--chalk);color:var(--turf);font-weight:700;padding:10px 16px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.35);z-index:50;font-size:15px}
 .tb:focus-visible{outline:2px solid var(--amb);outline-offset:1px}
 .m.all .sk{grid-template-columns:1fr}
@@ -270,6 +277,12 @@ function swapAsk(x,old,t,ok){const on=(TYS[old.ty]||{n:old.ty}).n,nn=TYS[t].n,pr
   const end=y=>{w.remove();document.removeEventListener('keydown',kd);if(y)ok()},kd=e=>{if(e.key==='Escape')end(false)};
   w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-no]'))end(false);else if(e.target.closest('[data-ok]'))end(true)});
   document.addEventListener('keydown',kd);document.body.appendChild(w);w.querySelector('[data-ok]').focus()}
+// бришење од тикетот со „Врати“ (5 секунди)
+let UND=null;
+function tkDel(i){const z=S.tk[i];if(!z)return;if(UND){clearTimeout(UND.tm);UND.el.remove()}S.tk.splice(i,1);save();all();
+  const el=document.createElement('div');el.className='und';el.innerHTML='<span>Тргнато: <b>'+esc(z.h)+' – '+esc(z.a)+'</b></span><button>↩ Врати</button><i></i>';document.body.appendChild(el);
+  UND={el,tm:setTimeout(()=>{el.remove();UND=null},5000)};
+  el.querySelector('button').onclick=()=>{clearTimeout(UND.tm);el.remove();UND=null;if(!S.tk.some(q=>sameM(q,z)))S.tk.splice(Math.min(i,S.tk.length),0,z);save();all();toast('✓ Вратено во тикетот')}}
 function tkAdd(x,t){const k=keyT(x,t),L={k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]},i=S.tk.findIndex(q=>q.k===k);
   if(i>=0){S.tk.splice(i,1);return 'del'}const j=S.tk.findIndex(q=>sameM(q,x));if(j>=0){swapAsk(x,S.tk[j],t,()=>{const j2=S.tk.findIndex(q=>sameM(q,x));if(j2>=0)S.tk[j2]=L;save();tk();list();dnes();toast('✓ Сменето во '+TYS[t].n)});return 'ask'}S.tk.push(L);return 'add'}
 const fxOf=z=>J&&J.fx.find(y=>y.lg===z.lg&&y.d===z.d&&y.h===z.h&&y.a===z.a);
@@ -567,11 +580,17 @@ $('list').addEventListener('click',e=>{const cb=e.target.closest('[data-ct]');if
   if(dbl){const r=tkAdd(x,tt);tk();if(r==='add'||r==='del')toast(r==='del'?'Тргнато од тикетот':'✓ '+TYS[tt].n+' – во тикетот')}S.ct=S.ct||{};S.ct[id(x)]=cb.dataset.ct;save();const gl=m.querySelector('.gl'),op=gl&&gl.open;m.outerHTML=withT(cb.dataset.ct,()=>card(x));if(op){const n=document.querySelector('#list .m[data-x="'+CSS.escape(id(x))+'"] .gl');if(n)n.open=true}return}
   const k=e.target.dataset.a;if(!k)return;const TY0=TY;TY=e.target.closest('.m').dataset.t;try{const r=tkAdd(byk(k),TY);save();if(r==='ask')return;const on=r==='add'||r==='rep';e.target.classList.toggle('on',on);e.target.textContent=on?'✓ Во тикет':'+ Тикет';tk()}finally{TY=TY0}});
 
+// повлечи налево за бришење
+(()=>{let r=null,x0=0,y0=0,dx=0,h=false;const c=$('tkc');
+  c.addEventListener('touchstart',e=>{const t=e.target.closest('.tk');if(!t||e.target.closest('.tkb'))return;r=t;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;h=false},{passive:true});
+  c.addEventListener('touchmove',e=>{if(!r)return;const mx=e.touches[0].clientX-x0,my=e.touches[0].clientY-y0;if(!h){if(Math.abs(mx)>12&&Math.abs(mx)>Math.abs(my)*1.3)h=true;else if(Math.abs(my)>12){r=null;return}else return}
+    dx=Math.min(0,mx);r.style.transform='translateX('+dx+'px)';r.classList.add('swp');r.classList.toggle('del',dx<-90)},{passive:true});
+  c.addEventListener('touchend',()=>{if(!r)return;const t=r;r=null;if(h&&dx<-90){const i=[...c.querySelectorAll('.tk')].indexOf(t);t.style.transform='translateX(-110%)';setTimeout(()=>tkDel(i),150)}else{t.style.transform='';t.classList.remove('swp','del')}});})();
 $('tkc').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.ko){e.preventDefault();const a=[...document.querySelectorAll('.tko')],n=a[a.indexOf(e.target)+1];if(n)n.focus();else e.target.blur()}});
 $('tkc').addEventListener('focusout',e=>{if(e.target.dataset.ko)list()});
 $('tkc').addEventListener('click',e=>{const tg=e.target.closest('[data-tg]');if(tg){const z=S.tk[+tg.dataset.tg];S.tgo=S.tgo===z.k?null:z.k;tk();return}
   const cb=e.target.closest('.tkb [data-ct]');if(cb){const i=S.tk.findIndex(z=>z.k===S.tgo),z=S.tk[i],x=z&&fxOf(z),t=cb.dataset.ct;if(!x)return;const k=keyT(x,t);
-    if(k!==z.k){if(S.tk.some(q=>q.k===k)){alert('Оваа игра за таа утакмица веќе е во тикетот.');return}S.tk[i]={k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]};S.tgo=k;save();tk();list()}return}if(e.target.dataset.sw){swp(e.target.dataset.sw);return}if(e.target.dataset.r){S.tk.splice(+e.target.dataset.r,1);save();all()}
+    if(k!==z.k){if(S.tk.some(q=>q.k===k)){alert('Оваа игра за таа утакмица веќе е во тикетот.');return}S.tk[i]={k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]};S.tgo=k;save();tk();list()}return}if(e.target.dataset.sw){swp(e.target.dataset.sw);return}if(e.target.dataset.r){tkDel(+e.target.dataset.r);return}
   else if(e.target.id==='clr'){S.tk=[];save();all()}
   else if(e.target.id==='cpy')cpy(e.target);
   else if(e.target.id==='img')img(e.target);
@@ -595,14 +614,20 @@ $('tkc').addEventListener('input',e=>{const ko=e.target.dataset.ko;if(ko){S.o[ko
   if(e.target.id==='bku'){S.bk=e.target.value;save();return}if(e.target.id==='kbk'){S.kb=e.target.value;save();return}if(e.target.id!=='stk')return;S.st=e.target.value;save();const O=S.tk.map(x=>num(S.o[x.k]));if(O.every(Boolean)){const v=O.reduce((s,x)=>s*x,1);e.target.closest('.g2').querySelector('[disabled]').value=Math.round((+S.st||0)*v)}});
 $('bl').addEventListener('click',e=>{const i=e.target.dataset.del;if(i==null)return;e.preventDefault();if(confirm('Да се избрише облогот?')){S.b.splice(+i,1);save();bets()}});
 
-async function load(){try{J=await (await fetch('lovec/fudbal.json?'+Math.floor(Date.now()/6e5))).json()}catch(e){$('hs').textContent='Податоците не можат да се вчитаат. Провери интернет.';return}
+async function load(f){try{J=await (await fetch('lovec/fudbal.json?'+(f?Date.now():Math.floor(Date.now()/6e5)),f?{cache:'no-store'}:{})).json()}catch(e){$('hs').textContent='Податоците не можат да се вчитаат. Провери интернет.';return false}
   const ml=$('mlg').value,al=Object.keys(J.lg).sort((a,b)=>J.lg[a].n.localeCompare(J.lg[b].n));
   $('mlg').innerHTML='<option value="">Сите лиги</option>'+al.map(k=>'<option value="'+k+'">'+esc(J.lg[k].n)+'</option>').join('');$('mlg').value=ml;
   fetch('lovec/fudbal-log.json?'+Math.floor(Date.now()/6e5)).then(r=>r.json()).then(j=>{LG_=j;dnk()}).catch(()=>{LG_={e:[]};dnk()});
   fetch('lovec/fudbal-test.json?'+Math.floor(Date.now()/6e5)).then(r=>r.json()).then(j=>{TB_=j;tbk()}).catch(()=>{TB_={b0:10000,t:[]};tbk()});
   const a=new Date(J.at);$('upd').textContent='Освежено: '+a.getDate()+'.'+(a.getMonth()+1)+'. во '+String(a.getHours()).padStart(2,'0')+':'+String(a.getMinutes()).padStart(2,'0')+' · се освежува 3 пати дневно';
-  all()}
+  all();return true}
 all();load();
+// повлечи надолу за освежување
+(()=>{const ind=document.createElement('div');ind.id='ptr';ind.innerHTML='<i>↓</i><span>Повлечи за освежување</span>';document.body.appendChild(ind);let y0=null,dy=0,busy=false;
+  const set=d=>{ind.style.transform='translate(-50%,'+(Math.min(d,90)-60)+'px)';ind.style.opacity=Math.min(1,d/60);ind.classList.toggle('go',d>70);ind.querySelector('span').textContent=d>70?'Пушти за освежување':'Повлечи за освежување'};
+  addEventListener('touchstart',e=>{if(busy||scrollY>0||document.querySelector('.sh')||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
+  addEventListener('touchmove',e=>{if(y0==null)return;dy=(e.touches[0].clientY-y0)*.55;if(dy>4&&scrollY<=0)set(dy);else if(dy<=0){ind.style.opacity=0}},{passive:true});
+  addEventListener('touchend',async()=>{if(y0==null)return;y0=null;if(dy>70){busy=true;ind.classList.add('run');ind.querySelector('span').textContent='Се освежува…';set(80);const ok=await load(true);busy=false;ind.classList.remove('run','go');ind.style.opacity=0;ind.style.transform='';toast(ok?'✓ Освежено':'Нема интернет – обиди се пак')}else{ind.style.opacity=0;ind.style.transform=''}dy=0});})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 </script>
 <script src="upd.js"></script>
