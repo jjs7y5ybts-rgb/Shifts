@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-17 21:35">
+<meta name="appv" content="2026-12-17 21:55">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -81,8 +81,8 @@
 .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:6px 2px;border:1px solid var(--line);border-radius:11px;background:color-mix(in srgb,var(--ink) 4%,transparent);color:var(--ink);font:inherit;cursor:pointer}
 .tb span{font-size:13.5px;font-weight:600;line-height:1.1;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tb b{font-family:var(--disp);font-weight:600;font-size:24px;line-height:1}
 .tb b i{font-style:normal;font-size:14px;margin-left:1px;opacity:.75}
-.tb.up b{color:#2f9e44}.tb.up2{background:color-mix(in srgb,#2f9e44 26%,transparent);border-color:color-mix(in srgb,#2f9e44 70%,transparent)}.tb.up2 b{color:light-dark(#1b6b32,#6ee7a0)}.tb.up2 span{color:light-dark(#1b6b32,#b9f5cf)}.tb.dn b{color:var(--mut)}
-.tb.on{background:var(--chalk);border-color:var(--chalk)}.tb.on span{color:var(--turf);font-weight:700}.tb.on b{color:var(--turf)}
+.tb b{color:light-dark(hsl(var(--h) 75% 32%),hsl(var(--h) 80% 62%))}.tb.up2{background:light-dark(#bbf7d0,#9af0b8);border-color:#9af0b8}.tb.up2 b,.tb.up2 span{color:#0b3a22}
+.tb.on{background:var(--chalk);border-color:var(--amb);box-shadow:inset 0 0 0 2px var(--amb)}.tb.on span{color:var(--turf);font-weight:700}.tb.on b{color:var(--turf)}
 .tb{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .tk .tkb{grid-column:1/-1}.tk .tkb .tb{border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 4%,transparent);color:var(--ink);font-size:inherit;min-height:58px}.tk .tkb .tb.on{background:var(--chalk);border-color:var(--chalk)}.tk button.tgb{border:1px solid var(--line);color:var(--ink);font-size:13px;min-height:0;padding:4px 10px;border-radius:8px}.tkb .bd2{margin-top:4px}.tgb{display:inline-block;margin-top:4px;background:none;border:1px solid var(--line);border-radius:8px;padding:3px 9px;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
 .sh{position:fixed;inset:0;z-index:60;background:rgba(3,12,8,.62);display:flex;align-items:flex-end;justify-content:center}
@@ -288,7 +288,7 @@ function tkAdd(x,t){const k=keyT(x,t),L={k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,
 const fxOf=z=>J&&J.fx.find(y=>y.lg===z.lg&&y.d===z.d&&y.h===z.h&&y.a===z.a);
 function board(x){return '<div class="bd2" role="group" aria-label="Сите игри">'+TYG.map(([g,ks])=>{const k2=ks.filter(t=>x.p[t]!=null);if(!k2.length)return '<div class="bg"><span class="bgl">'+g+'</span><p class="hint" style="margin:0">Оваа лига нема податоци по полувреме.</p></div>';
   return '<div class="bg"><span class="bgl">'+g+'</span><div class="bgr" style="--n:'+k2.length+'">'+k2.map(t=>{const p=x.p[t],r=p/TYS[t].b;
-    return '<button class="tb'+(t===TY?' on':'')+(r>=1.25&&p<=.92?' up up2':r>=1.1?' up':r<=.9?' dn':'')+'" data-ct="'+t+'" aria-pressed="'+(t===TY)+'" title="'+TYS[t].s+'"><span>'+TSN[t]+'</span><b>'+Math.round(p*100)+'<i>%</i></b></button>'}).join('')+'</div></div>'}).join('')+'</div>'}
+    const hu=Math.round(Math.max(0,Math.min(130,(p-.2)/.6*130)));return '<button class="tb'+(t===TY?' on':'')+(r>=1.25&&p<=.92?' up2':'')+'" style="--h:'+hu+'" data-ct="'+t+'" aria-pressed="'+(t===TY)+'" title="'+TYS[t].s+'"><span>'+TSN[t]+'</span><b>'+Math.round(p*100)+'<i>%</i></b></button>'}).join('')+'</div></div>'}).join('')+'</div>'}
 const withT=(t,f)=>{const o=TY;TY=t;try{return f()}finally{TY=o}};
 // „Сите облози“: тип по утакмица – избран (S.ct) или оној што паѓа најмногу над вообичаеното
 const ctOf=x=>{const c=(S.ct||{})[id(x)];if(c&&x.p&&x.p[c]!=null)return c;let b=null,r=-1;for(const k in TYS){const p=x.p&&x.p[k];if(p==null||p>.9)continue;const q=p/TYS[k].b;if(q>r){r=q;b=k}}return b||'c'};
@@ -339,7 +339,7 @@ function goals(x){if(!x.sh&&!x.sa)return '';
 function heroAll(){$('ht').innerHTML='Сите облози<br>за секоја утакмица';if(!J){$('hk').innerHTML='';return}const t=today(),up=J.fx.filter(x=>x.d>=t&&LOK(x)&&!started(x)&&x.p);
   const L=up.map(x=>{const c=ctOf(x);return {x,c,r:x.p[c]/TYS[c].b}}).sort((a,b)=>b.r-a.r),b=L[0];
   $('hk').innerHTML='<div><small>Утакмици</small><b>'+up.length+'</b></div><div><small>Игри</small><b>'+Object.keys(TYS).length+'</b></div><div class="am"><small>Најдобра</small><b>'+(b?pct(b.x.p[b.c]):'–')+'</b></div>';
-  $('hs').textContent=b?'Најдобра: '+b.x.h+' – '+b.x.a+' · '+TYS[b.c].n+'. Допри игра на таблата за да ја избереш, двоен допир – оди во тикет. Светло зелено = паѓа повеќе од обично, темно зелено поле = многу повеќе.':''}
+  $('hs').textContent=b?'Најдобра: '+b.x.h+' – '+b.x.a+' · '+TYS[b.c].n+'. Допри игра на таблата за да ја избереш, двоен допир – оди во тикет. Боја на бројот: зелено = голема шанса, жолто = средна, црвено = мала. Светлозелено поле = паѓа многу повеќе од обично.':''}
 // ===== Денес: 5 најдобри утакмици по сите типови (за секоја утакмица најдобриот тип, коеф. барем 1,30)
 function dnes(){const el=$('dnes');if(!J)return el.hidden=true;el.hidden=false;const t=today(),op=S.dzo===1;
   const pick=d=>J.fx.filter(x=>x.d===d&&LOK(x)&&!started(x)).map(x=>{let b=null;for(const k in TYS){const p=x.p&&x.p[k];if(p==null||p>.77)continue;const r=p/TYS[k].b;if(!b||r>b.r)b={k,p,r}}return b&&{x,...b}}).filter(Boolean).sort((a,c)=>c.r-a.r).slice(0,5);
