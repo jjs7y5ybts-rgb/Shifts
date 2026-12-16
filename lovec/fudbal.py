@@ -14,6 +14,16 @@ LG = {
  'G1': 'Грција · Суперлига'}
 OF = {'en.1': 'E0', 'en.2': 'E1', 'en.3': 'E2', 'en.4': 'E3', 'sco.1': 'SC0', 'de.1': 'D1', 'de.2': 'D2', 'it.1': 'I1', 'it.2': 'I2',
       'es.1': 'SP1', 'es.2': 'SP2', 'fr.1': 'F1', 'fr.2': 'F2', 'nl.1': 'N1', 'be.1': 'B1', 'pt.1': 'P1', 'tr.1': 'T1', 'gr.1': 'G1'}
+# дополнителни лиги (football-data new/*.csv): цели сезони во еден фајл, без полувреме → само типови c и d
+NL = {'AUT': ('Austria', 'Австрија · Бундеслига'), 'SWZ': ('Switzerland', 'Швајцарија · Супер лига'),
+      'DNK': ('Denmark', 'Данска · Суперлига'), 'POL': ('Poland', 'Полска · Екстракласа'),
+      'ROU': ('Romania', 'Романија · Суперлига'), 'SWE': ('Sweden', 'Шведска · Алсвенскан'),
+      'NOR': ('Norway', 'Норвешка · Елитсерија'), 'FIN': ('Finland', 'Финска · Вејкауслига'),
+      'IRL': ('Ireland', 'Ирска · Премиер дивизија'), 'JPN': ('Japan', 'Јапонија · J1 лига'),
+      'CHN': ('China', 'Кина · Супер лига'), 'USA': ('USA', 'САД · МЛС'), 'MEX': ('Mexico', 'Мексико · Лига МХ'),
+      'ARG': ('Argentina', 'Аргентина · Лига Професионал'), 'BRA': ('Brazil', 'Бразил · Серија А')}
+NLT = ('c', 'd')
+LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fudbal-log.json')
 OF_URL = 'https://raw.githubusercontent.com/openfootball/football.json/master/%s/%s.json'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fudbal.json')
 
@@ -59,6 +69,10 @@ def get_of(sdir, of):
 
 def rows(txt):
     return [r for r in csv.DictReader(io.StringIO(txt)) if r.get('HomeTeam')]
+
+
+def rows2(txt):  # дополнителни лиги: колони Home/Away
+    return [r for r in csv.DictReader(io.StringIO(txt.lstrip('\ufeff'))) if r.get('Home')]
 
 
 def num(x):
@@ -130,6 +144,8 @@ CO = {
 
 
 def hit(t, g):
+    if g[5] is None:  # без полувреме
+        return 1 if t in NLT and TY[t](g[3], g[4], 0, 0) else 0
     return 1 if TY[t](g[3], g[4], g[5], g[6]) else 0
 
 
@@ -195,6 +211,48 @@ def main():
         lgo[code] = {'n': LG[code], 'm': len(curg), 'm3': m3, 'x': x,
                      'h1': round(avg[0] + avg[1], 2), 'h2': round(avg[2] + avg[3], 2)}
 
+    # дополнителни лиги: модел на вкупни голови (дом/гост), процент по лига низ 3 сезони
+    MN = {}
+    for code, (country, name) in NL.items():
+        R_ = []
+        for r in rows2(get('new/%s.csv' % code)):
+            hg_, ag_ = num(r.get('HG')), num(r.get('AG'))
+            if hg_ is None or ag_ is None:
+                continue
+            try:
+                d = date(r['Date'])
+            except Exception:
+                continue
+            R_.append((d, r.get('Season', ''), r['Home'], r['Away'], int(hg_), int(ag_)))
+        time.sleep(1)
+        R_.sort()
+        seas = []
+        for x in R_:
+            if x[1] not in seas:
+                seas.append(x[1])
+        if len(seas) < 2 or (today - R_[-1][0]).days > 200:  # лигата повеќе не се ажурира
+            continue
+        sc, sp = seas[-1], seas[-2]
+        old_ = [x for x in R_ if len(seas) > 2 and x[1] == seas[-3]]
+        G = [(x[0], x[2], x[3], x[4], x[5], None, None, 1.0 if x[1] == sc else 0.4) for x in R_ if x[1] in (sc, sp)]
+        games[code] = G
+        S = {}
+        L = [0.0, 0.0, 0.0]
+        for d, h, a, hg, ag, hh, ha, w in G:
+            L[0] += w; L[1] += w * hg; L[2] += w * ag
+            for t, side_, f_, a_ in ((h, 'h', hg, ag), (a, 'a', ag, hg)):
+                q = S.setdefault((t, side_), [0.0] * 3)
+                q[0] += w; q[1] += w * f_; q[2] += w * a_
+        MN[code] = (S, [L[1] / L[0], L[2] / L[0]])
+        curg = [g for g in G if g[7] == 1.0]
+        m3 = len(old_) + len(G)
+        x = {}
+        for t in NLT:
+            k3 = sum(1 for o_ in old_ if TY[t](o_[4], o_[5], 0, 0)) + sum(hit(t, g) for g in G)
+            x[t] = {'k': sum(hit(t, g) for g in curg), 'k3': k3, 'r': round((k3 + 400 * BASE[t]) / (m3 + 400), 3)}
+        lgo[code] = {'n': name, 'm': len(curg), 'm3': m3, 'x': x, 'h1': None, 'h2': None, 'nh': 1}
+        print(code, len(G), 'утакмици (дополнителна)')
+
     def rate(code, t, side, i, avg_i):
         s = M[code][0].get((t, side))
         if not s or s[0] == 0:
@@ -205,7 +263,7 @@ def main():
 
     def form(code, t, n=20):
         L = [g for g in reversed(games.get(code, [])) if t in (g[1], g[2])][:n]
-        return {ty: ''.join(str(hit(ty, g)) for g in L) for ty in TY}
+        return {ty: ''.join(str(hit(ty, g)) for g in L) for ty in (NLT if code in NL else TY)}
 
     def side(code, t, sd, n=6):
         # сезона: дома (sd='h') или на гости (sd='a') – просеци и последни n утакмици
@@ -215,16 +273,19 @@ def main():
         m = len(G)
         f = a_ = f1 = a1 = 0
         last = []
+        nh = G[0][5] is None
         for d, h, a, hg, ag, hh, ha, w in G:
             if sd == 'h':
                 gf, ga, hf, hag, op = hg, ag, hh, ha, a
             else:
                 gf, ga, hf, hag, op = ag, hg, ha, hh, h
-            f += gf; a_ += ga; f1 += hf; a1 += hag
+            f += gf; a_ += ga
+            if not nh:
+                f1 += hf; a1 += hag
             last.append([d.strftime('%d.%m'), op, gf, ga, hf, hag])
         return {'n': m, 'f': round(f / m, 2), 'a': round(a_ / m, 2),
-                'g1': round((f1 + a1) / m, 2), 'g2': round((f + a_ - f1 - a1) / m, 2),
-                'k': {ty: sum(1 for g in G if hit(ty, g)) for ty in TY},
+                'g1': None if nh else round((f1 + a1) / m, 2), 'g2': None if nh else round((f + a_ - f1 - a1) / m, 2),
+                'k': {ty: sum(1 for g in G if hit(ty, g)) for ty in (NLT if nh else TY)},
                 'l': last[-n:][::-1]}
 
     def h2h(code, h, a, n=4):
@@ -286,6 +347,28 @@ def main():
                    'sh': side(code, h, 'h'), 'sa': side(code, a, 'a'), 'mm': h2h(code, h, a),
                    'o': {k: v for k, v in o.items() if v}})
 
+    def addn(code, d, tm, h, a, o):
+        S, av = MN[code]
+        if (h, 'h') not in S or (a, 'a') not in S or (code, h, a) in seen:
+            return
+        seen.add((code, h, a))
+
+        def rt(t, side_, i, avg):
+            q = S.get((t, side_))
+            if not q or q[0] == 0 or not avg:
+                return 1.0
+            k = q[0] / (q[0] + 6)
+            return k * (q[i] / q[0] / avg) + 1 - k
+        L = av[0] * rt(h, 'h', 1, av[0]) * rt(a, 'a', 2, av[0]) + av[1] * rt(a, 'a', 1, av[1]) * rt(h, 'h', 2, av[1])
+        pt = {}
+        for ty in NLT:
+            c = CO[ty][0]
+            pt[ty] = round(min(0.97, max(0.03, c[0] + c[1] * TM[ty](L * 0.45, L * 0.55) + c[2] * lgo[code]['x'][ty]['r'])), 3)
+        fx.append({'lg': code, 'd': d.isoformat(), 't': tm, 'h': h, 'a': a, 'l1': None, 'l2': None, 'eg': round(L, 2),
+                   'p': pt, 'hp': {}, 'lo': 0, 'fh': form(code, h), 'fa': form(code, a),
+                   'sh': side(code, h, 'h'), 'sa': side(code, a, 'a'), 'mm': h2h(code, h, a),
+                   'o': {k: v for k, v in o.items() if v}})
+
     def shift(d, tm, hours):
         if not tm:
             return d, ''
@@ -308,6 +391,20 @@ def main():
         d, tm = shift(d, (r.get('Time') or '').strip(), 1)  # време во Англија → кај нас +1 час
         o = {k: num(r.get(c)) for k, c in (('h', 'AvgH'), ('d', 'AvgD'), ('a', 'AvgA'), ('o', 'Avg>2.5'), ('u', 'Avg<2.5'))}
         add(code, d, tm, r['HomeTeam'], r['AwayTeam'], o)
+
+    # 1б) дополнителни лиги: распоред за неколку дена напред
+    cmap = {v[0]: k for k, v in NL.items()}
+    for r in rows2(get('new_league_fixtures.csv')):
+        code = cmap.get(r.get('Country'))
+        if code not in MN:
+            continue
+        try:
+            d = date(r['Date'])
+        except Exception:
+            continue
+        d, tm = shift(d, (r.get('Time') or '').strip(), 1)
+        o = {k: num(r.get(c)) for k, c in (('h', 'AvgH'), ('d', 'AvgD'), ('a', 'AvgA'))}
+        addn(code, d, tm, r['Home'], r['Away'], o)
 
     # 2) openfootball: цел распоред (CC0), имињата се спаруваат преку одиграни утакмици (датум + резултат)
     yy = int(cur[:2]) + 2000
@@ -358,13 +455,14 @@ def main():
             d, tm = shift(d, m.get('time') or '', hrs)
             add(code, d, tm, h, a, {})
         print(' openfootball', of, '→', code, 'имиња', len(NM), '+', len(fx) - n0)
-    fx.sort(key=lambda x: (x['d'], x['t'], -x['p']['a']))
+    fx.sort(key=lambda x: (x['d'], x['t'], -x['p'].get('a', x['p']['c'])))
 
     # тимови: колку често паѓа типот во нивните последни 20 утакмици (дома и гости)
     tms = []
     for code, G in games.items():
-        if code not in M:
+        if code not in M and code not in MN:
             continue
+        nh = code in MN
         teams = {g[1] for g in G if g[7] == 1.0} | {g[2] for g in G if g[7] == 1.0}
         for t in teams:
             L = [g for g in reversed(G) if t in (g[1], g[2])][:20]
@@ -374,13 +472,14 @@ def main():
             aw = [g for g in L if g[2] == t][:10]
             sz = [g for g in G if g[7] == 1.0 and t in (g[1], g[2])]
             x = {}
-            for ty in TY:
+            for ty in (NLT if nh else TY):
                 hs = [hit(ty, g) for g in L]
                 x[ty] = [sum(hs), ''.join(map(str, hs)), sum(hit(ty, g) for g in hm), sum(hit(ty, g) for g in aw), sum(hit(ty, g) for g in sz)]
             tms.append({'lg': code, 't': t, 'n': len(L), 'hn': len(hm), 'an': len(aw), 'sn': len(sz), 'x': x,
-                        'g1': round(sum(g[5] + g[6] for g in L) / len(L), 2),
-                        'g2': round(sum(g[3] + g[4] - g[5] - g[6] for g in L) / len(L), 2)})
-    tms.sort(key=lambda x: (-x['x']['a'][0] / x['n'], x['t']))
+                        'g1': None if nh else round(sum(g[5] + g[6] for g in L) / len(L), 2),
+                        'g2': None if nh else round(sum(g[3] + g[4] - g[5] - g[6] for g in L) / len(L), 2),
+                        'gt': round(sum(g[3] + g[4] for g in L) / len(L), 2)})
+    tms.sort(key=lambda x: (-x['x']['c'][0] / x['n'], x['t']))
 
     since = today - dt.timedelta(days=21)
     res = []
@@ -393,6 +492,35 @@ def main():
     if not fx and not res:
         print('Нема податоци – не го менувам фајлот')
         return
+    # дневник: шансите за 2+ и 3+ пред утакмицата, па резултатот (за проверка дали апликацијата погодува)
+    try:
+        LJ = json.load(open(LOG, encoding='utf-8'))
+    except Exception:
+        LJ = {'e': []}
+    E = {(e[0], e[1], e[2], e[3]): e for e in LJ.get('e', [])}
+    for x in fx:
+        dd = dt.date.fromisoformat(x['d'])
+        if dd <= today + dt.timedelta(days=1):
+            k = (x['d'], x['lg'], x['h'], x['a'])
+            e = E.get(k)
+            if e is None:
+                E[k] = [x['d'], x['lg'], x['h'], x['a'], x['p']['c'], x['p']['d'], None, None]
+            elif e[6] is None:
+                e[4], e[5] = x['p']['c'], x['p']['d']  # последна проценка пред почеток
+    for k, e in list(E.items()):
+        dd = dt.date.fromisoformat(e[0])
+        if e[6] is None:
+            for g in games.get(e[1], []):
+                if g[1] == e[2] and g[2] == e[3] and abs((g[0] - dd).days) <= 3:
+                    e[6], e[7] = g[3], g[4]
+                    break
+        if (today - dd).days > 150 or (e[6] is None and (today - dd).days > 7):
+            del E[k]
+    LJ = {'at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'e': sorted(E.values(), key=lambda e: (e[0], e[1], e[2]))}
+    with open(LOG, 'w', encoding='utf-8') as f:
+        json.dump(LJ, f, ensure_ascii=False, separators=(',', ':'))
+    print('дневник', len(LJ['e']), 'решени', sum(1 for e in LJ['e'] if e[6] is not None))
+
     J = {'at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'sz': cur, 'lg': lgo, 'fx': fx, 'tm': tms, 'res': res}
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump(J, f, ensure_ascii=False, separators=(',', ':'))
