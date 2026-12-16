@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-17 17:30">
+<meta name="appv" content="2026-12-17 18:10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -76,8 +76,13 @@
 #mlc details{border:0;padding:0;margin:0;background:none}
 .dzh{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:700;font-size:18px;text-align:left;cursor:pointer}.dzh i{font-style:normal;color:var(--mut)}
 .dz{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0}.dz .dn1{font-family:var(--disp);font-size:22px;color:var(--mut);text-align:center}.dzt{font-family:var(--disp);font-weight:600;font-size:21px;line-height:1.1;color:var(--amb-ink)}.dzm{font-weight:700;font-size:16px;line-height:1.25;margin:2px 0}.dzp{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.dzp b{font-family:var(--disp);font-size:28px;line-height:1}.dzp small{color:var(--mut);font-size:12.5px}.dzp .add{padding:6px 10px;font-size:13px;min-height:0}
-.m.all .row{align-items:flex-start}.m.all .pc{position:sticky;top:8px}
-.dt.tl{flex:1;gap:0}.dt.tl .tf{font-size:13px;margin-bottom:4px}.tb{display:flex;justify-content:space-between;align-items:center;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:6px 4px;color:var(--ink);font:inherit;font-size:14.5px;text-align:left;cursor:pointer;border-radius:0}.tb b{font-family:var(--disp);font-weight:600;font-size:18px}.tb.on{background:color-mix(in srgb,var(--amb) 18%,transparent);border-radius:8px}.tb.on span{font-weight:700}.tb.on b{color:var(--amb-ink)}
+.bd2{margin-top:10px;display:grid;gap:6px}.bg{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:center}.bgl{font-size:12px;color:var(--mut);line-height:1.1}
+.bgr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px}
+.tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;padding:4px 2px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--ink) 4%,transparent);color:var(--ink);font:inherit;cursor:pointer}
+.tb span{font-size:11px;line-height:1.1;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.tb b{font-family:var(--disp);font-weight:600;font-size:18px;line-height:1}
+.tb.up b{color:#2f9e44}.tb.dn b{color:var(--mut)}
+.tb.on{background:var(--chalk);border-color:var(--chalk)}.tb.on span{color:var(--turf);font-weight:700}.tb.on b{color:var(--turf)}
+.tb:focus-visible{outline:2px solid var(--amb);outline-offset:1px}
 .m.all .sk{grid-template-columns:1fr}
 .sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-top:10px}.sk div{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-left:3px solid var(--amb);border-radius:10px;padding:5px 9px}.sk b{font-family:var(--disp);font-weight:600;font-size:24px;line-height:1;color:var(--amb-ink)}.sk span{font-size:12.5px;line-height:1.25;color:var(--mut)}.sk i{display:block;font-style:normal;font-weight:700;font-size:13.5px;color:var(--ink,inherit)}
 .sr{border-top:1px solid var(--line);padding:9px 0}.sr .h{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center}.sr .sn{font-family:var(--disp);font-size:24px;color:var(--amb-ink);text-align:center;line-height:1}
@@ -237,7 +242,12 @@ const TYS={
   v:{n:'X2',t:'Двојна шанса X2<br>(гостинот не губи)',s:'X2 – гостинот не губи',b:.561,e:'1,65',f:(g,a)=>a>=g}};
 const SM='cde';  // типови за паметни ливчиња, дневник и влог
 let ALL=S.ty==='*',TY=TYS[S.ty]?S.ty:TYS[S.ty1]?S.ty1:ALL?'c':'a';
-const TYO=['c','d','e','y','w','a','b','f','g','1','2','u','v'];
+const TYG=[['Исход',['1','2','u','v']],['Голови',['c','d','e','y','w']],['Полувреме',['a','b','f','g']]];
+const TSN={1:'1',2:'2',u:'1X',v:'X2',c:'2+',d:'3+',e:'2–5',y:'ГГ',w:'ГГ 3+',a:'1–2/1–2',b:'0–2/0–2',f:'1+ II',g:'1+/1+'};
+// табла со сите игри (како кај обложувалница): ознака = колку паѓа во однос на вообичаено
+function board(x){return '<div class="bd2" role="group" aria-label="Сите игри">'+TYG.map(([g,ks])=>{const k2=ks.filter(t=>x.p[t]!=null);if(!k2.length)return '';
+  return '<div class="bg"><span class="bgl">'+g+'</span><div class="bgr" style="--n:'+k2.length+'">'+k2.map(t=>{const p=x.p[t],r=p/TYS[t].b;
+    return '<button class="tb'+(t===TY?' on':'')+(r>=1.1?' up':r<=.9?' dn':'')+'" data-ct="'+t+'" aria-pressed="'+(t===TY)+'" title="'+TYS[t].s+'"><span>'+TSN[t]+'</span><b>'+Math.round(p*100)+'</b></button>'}).join('')+'</div></div>'}).join('')+'</div>'}
 const withT=(t,f)=>{const o=TY;TY=t;try{return f()}finally{TY=o}};
 // „Сите облози“: тип по утакмица – избран (S.ct) или оној што паѓа најмногу над вообичаеното
 const ctOf=x=>{const c=(S.ct||{})[id(x)];if(c&&x.p&&x.p[c]!=null)return c;let b=null,r=-1;for(const k in TYS){const p=x.p&&x.p[k];if(p==null||p>.9)continue;const q=p/TYS[k].b;if(q>r){r=q;b=k}}return b||'c'};
@@ -262,10 +272,9 @@ function card(x){const k=key(x),o=S.o[k]||'',v=val(x),on=S.tk.some(t=>t.k===k),L
   return '<div class="m'+(ALL?' all':'')+'" data-k="'+esc(k)+'" data-t="'+TY+'" data-x="'+esc(id(x))+'"><div class="top"><span>'+esc(L.n)+'</span><span>'+dlab(x.d)+(x.t?' · '+x.t:'')+'</span></div>'+
   '<div class="tm">'+esc(x.h)+' – '+esc(x.a)+'</div>'+
   '<div class="row"><div class="pc" style="--p:'+Math.round(p*100)+';--c:'+col(x)+'"><span>'+Math.round(p*100)+'%<small>шанса</small></span></div>'+
-  (ALL?'<div class="dt tl"><span class="tf">'+T().n+' · фер коеф. <b>'+f2(1/p)+'</b></span>'+TYO.filter(t=>x.p[t]!=null).map(t=>'<button class="tb'+(t===TY?' on':'')+'" data-ct="'+t+'"><span>'+TYS[t].n+'</span><b>'+Math.round(x.p[t]*100)+'%</b></button>').join('')+'</div></div>':
   '<div class="dt"><span>Фер коеф.: <b>'+f2(1/p)+'</b></span>'+
   (hp&&T().h?'<span>'+T().h[0]+': <b>'+pct(hp[0])+'</b> · '+T().h[1]+': <b>'+pct(hp[1])+'</b></span>':'<span>Очекувани голови: <b>'+f2(x.eg||(x.l1+x.l2))+'</b></span>')+
-  fm(x.h,x.fh)+fm(x.a,x.fa)+'</div></div>')+srb(x)+
+  fm(x.h,x.fh)+fm(x.a,x.fa)+'</div></div>'+(ALL?board(x):'')+srb(x)+
   ('12uv'.includes(TY)?tbl(x):'')+
   (x.lo&&TY==='a'?'<div class="lw">⚠️ Избегни: се очекуваат малку голови (тогаш паѓа само ~31–33 %)</div>':'')+
   '<div class="od"><input inputmode="decimal" placeholder="Твој коеф. (на пр. '+T().e+')" value="'+esc(o)+'" data-o="'+esc(k)+'"><button class="add'+(on?' on':'')+'" data-a="'+esc(k)+'">'+(on?'✓ Во тикет':'+ Тикет')+'</button></div>'+
@@ -289,7 +298,7 @@ function goals(x){if(!x.sh&&!x.sa)return '';
 function heroAll(){$('ht').innerHTML='Сите облози<br>за секоја утакмица';if(!J){$('hk').innerHTML='';return}const t=today(),up=J.fx.filter(x=>x.d>=t&&LOK(x)&&!started(x)&&x.p);
   const L=up.map(x=>{const c=ctOf(x);return {x,c,r:x.p[c]/TYS[c].b}}).sort((a,b)=>b.r-a.r),b=L[0];
   $('hk').innerHTML='<div><small>Утакмици</small><b>'+up.length+'</b></div><div><small>Игри</small><b>'+Object.keys(TYS).length+'</b></div><div class="am"><small>Најдобра</small><b>'+(b?pct(b.x.p[b.c]):'–')+'</b></div>';
-  $('hs').textContent=b?'Најдобра: '+b.x.h+' – '+b.x.a+' · '+TYS[b.c].n+'. Притисни игра во картичката за да ја смениш.':''}
+  $('hs').textContent=b?'Најдобра: '+b.x.h+' – '+b.x.a+' · '+TYS[b.c].n+'. Притисни игра на таблата за да ја смениш; зелен број = паѓа повеќе од обично.':''}
 // ===== Денес: 5 најдобри утакмици по сите типови (за секоја утакмица најдобриот тип, коеф. барем 1,30)
 function dnes(){const el=$('dnes');if(!J)return el.hidden=true;el.hidden=false;const t=today(),op=S.dzo===1;
   const pick=d=>J.fx.filter(x=>x.d===d&&LOK(x)&&!started(x)).map(x=>{let b=null;for(const k in TYS){const p=x.p&&x.p[k];if(p==null||p>.77)continue;const r=p/TYS[k].b;if(!b||r>b.r)b={k,p,r}}return b&&{x,...b}}).filter(Boolean).sort((a,c)=>c.r-a.r).slice(0,5);
