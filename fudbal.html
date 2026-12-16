@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-17 23:55">
+<meta name="appv" content="2026-12-18 00:10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -640,7 +640,10 @@ $('smc').addEventListener('keydown',e=>{if(e.target.id==='mt'&&e.key==='Enter')m
 $('smc').addEventListener('click',e=>{if(e.target.id==='mtb'){mtset();return}if(e.target.id==='mtr'){S.mt=0;S.smd='';save();smc();return}const b=e.target.closest('[data-sm]');if(!b)return;
   for(const [k,t] of JSON.parse(b.dataset.sm)){const x=J.fx.find(y=>keyT(y,t)===k);if(!x||S.tk.some(z=>sameM(z,x)))continue;S.tk.push({k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]})}
   save();all();b.textContent='✓ Додадено во тикетот';$('tkc').scrollIntoView({behavior:'smooth'})});
-$('tkc').addEventListener('input',e=>{const ko=e.target.dataset.ko;if(ko){S.o[ko]=e.target.value;save();const x=S.tk.find(z=>z.k===ko),tv=x&&document.querySelector('[data-tv="'+CSS.escape(ko)+'"]');if(tv)tv.innerHTML=tvd(x);tks();return}
+$('tkc').addEventListener('input',e=>{const ko=e.target.dataset.ko;if(ko){S.o[ko]=e.target.value;save();const x=S.tk.find(z=>z.k===ko),tv=x&&document.querySelector('[data-tv="'+CSS.escape(ko)+'"]');if(tv)tv.innerHTML=tvd(x);tks();
+    // iPhone тастатурата за бројки нема „Следно“: по 2 децимали (1,85) скокни на следното празно поле
+    if(e.inputType&&/^\d{1,3}[.,]\d{2}$/.test(e.target.value.trim())){const a=[...document.querySelectorAll('.tko')],i=a.indexOf(e.target),n=a.slice(i+1).concat(a.slice(0,i)).find(q=>!q.value.trim());
+      if(n){n.focus();n.scrollIntoView({block:'center',behavior:'smooth'})}else{e.target.blur();$('tks')?.scrollIntoView({block:'start',behavior:'smooth'})}}return}
   if(e.target.id==='bku'){S.bk=e.target.value;save();return}if(e.target.id==='kbk'){S.kb=e.target.value;save();return}if(e.target.id!=='stk')return;S.st=e.target.value;save();const O=S.tk.map(x=>num(S.o[x.k]));if(O.every(Boolean)){const v=O.reduce((s,x)=>s*x,1);e.target.closest('.g2').querySelector('[disabled]').value=Math.round((+S.st||0)*v)}});
 $('bl').addEventListener('click',e=>{const i=e.target.dataset.del;if(i==null)return;e.preventDefault();if(confirm('Да се избрише облогот?')){S.b.splice(+i,1);save();bets()}});
 
