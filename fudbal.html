@@ -2,12 +2,12 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-16 14:00">
+<meta name="appv" content="2026-12-16 15:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
 :root{--ac:#2b8a3e}
@@ -74,6 +74,60 @@
 .mt{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0}.mt label{font-weight:700;font-size:14px;grid-column:1/-1}.mt input{margin:0;text-align:center}.mt .btn{margin:0;width:auto;padding:8px 12px}
 .dn{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 10px;font-size:14px;padding:6px 0;border-top:1px solid var(--line);align-items:center}.dn b{font-variant-numeric:tabular-nums;text-align:right}.dn.hd{border-top:0;color:var(--mut);font-size:12px}
 .tyt{display:inline-block;font-size:11.5px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);border-radius:7px;padding:0 6px;margin-left:4px}
+
+/* ===== Изглед: ноќен натпревар – трева, креда, семафор, хартиено ливче ===== */
+:root{--ac:#1c7a45;--turf:#0f3325;--turf2:#17503a;--chalk:#eef4ec;--amb:#ffc23d;--amb-ink:light-dark(#9a6400,#ffc23d);
+  --disp:Oswald,Rubik,system-ui,sans-serif;
+  --bg:light-dark(#ffffff,#0c1310);--card:light-dark(#f1f5f0,#151f1a);--line:light-dark(#dce5dc,#24332a)}
+.card,.item,details,.m{border-color:light-dark(#e2eae2,#1f2c25)}
+h1{font-family:var(--disp);font-weight:600;font-size:44px;letter-spacing:.01em;margin:6px 0 10px}
+/* терен */
+.hero{background:var(--turf);border-radius:20px;padding:20px 20px 16px;box-shadow:0 18px 30px -22px rgba(0,30,15,.9)}
+.hero::before{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 160' preserveAspectRatio='xMaxYMid slice'%3E%3Cg fill='none' stroke='%23eef4ec' stroke-width='2' opacity='.16'%3E%3Cpath d='M188 -10V170'/%3E%3Ccircle cx='188' cy='62' r='46'/%3E%3C/g%3E%3Ccircle cx='188' cy='62' r='3.5' fill='%23eef4ec' opacity='.25'/%3E%3C/svg%3E") right center/auto 100% no-repeat,
+  repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 38px,rgba(255,255,255,0) 38px 76px),
+  radial-gradient(90% 70% at 15% 0%,rgba(255,255,255,.12),rgba(255,255,255,0) 60%)}
+.hero .tip{font-family:var(--disp);font-weight:600;font-size:28px;line-height:1.08;letter-spacing:.005em;max-width:17ch;position:relative}
+.hero .sub{font-size:14.5px;opacity:.85;max-width:34ch}
+.hero .k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:14px;padding:0;background:rgba(0,0,0,.28);border:1px solid rgba(238,244,236,.16);border-radius:12px;overflow:hidden}
+.hero .k3 div{padding:7px 10px;border-left:1px solid rgba(238,244,236,.14)}.hero .k3 div:first-child{border-left:0}
+.hero .k3 small{display:block;font-size:12px;opacity:.75}
+.hero .k3 b{display:block;font-family:var(--disp);font-weight:500;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
+.hero .k3 .am b{color:var(--amb)}
+/* тип и пребарување */
+.tyw label{color:var(--mut)}
+.tyw select{border:2px solid var(--turf2);background-color:var(--card)}
+/* табови: клупа покрај теренот */
+.tabs.t5{background:var(--turf);border-radius:16px;padding:4px}
+.tabs.t5 button{color:rgba(238,244,236,.78);font-weight:500}
+.tabs.t5 button[aria-selected=true]{background:var(--chalk);color:var(--turf);font-weight:700;box-shadow:none}
+.tabs.t5 #tkn{background:var(--amb);color:#2a1d00}
+.seg button[aria-pressed=true]{background:var(--turf2);box-shadow:none}
+/* картичка за утакмица */
+.m{border-radius:16px;padding:12px 14px 14px}
+.m .top{font-size:12.5px}
+.m .tm{font-size:18px;font-weight:700;letter-spacing:-.005em}
+.pc span{font-family:var(--disp);font-weight:500;font-size:22px;letter-spacing:0}
+.pc small{font-family:Rubik,system-ui,sans-serif;font-size:10.5px;letter-spacing:0}
+.dt b{font-family:var(--disp);font-weight:500;font-size:15.5px;letter-spacing:.02em}
+.vl.y{color:var(--ok)}
+.add.on{background:var(--turf2);border-color:var(--turf2)}
+/* семафорски бројки */
+.sum b,.tbs b,.gs .av b,.tr .h b:last-child,.lg>b,.dn b,.sm .r b,.tk b{font-family:var(--disp);font-weight:500;letter-spacing:.02em}
+.sum b,.tbs b{font-size:22px}
+.sm .h b{font-family:var(--disp);font-weight:600;font-size:19px;letter-spacing:.01em}
+.sm .st b{color:var(--amb-ink);font-family:var(--disp);font-weight:600;font-size:16px}
+/* хартиено ливче со искинати рабови */
+#tkc{--r:6px;background:light-dark(#ffffff,#1c2420);border:0;padding:22px 16px;border-radius:4px;
+  -webkit-mask:radial-gradient(var(--r) at 50% 0,#0000 98%,#000) 50% 0/calc(2*var(--r) + 6px) 51% repeat-x,radial-gradient(var(--r) at 50% 100%,#0000 98%,#000) 50% 100%/calc(2*var(--r) + 6px) 51% repeat-x;
+  mask:radial-gradient(var(--r) at 50% 0,#0000 98%,#000) 50% 0/calc(2*var(--r) + 6px) 51% repeat-x,radial-gradient(var(--r) at 50% 100%,#0000 98%,#000) 50% 100%/calc(2*var(--r) + 6px) 51% repeat-x;
+  box-shadow:none;filter:drop-shadow(0 6px 14px rgba(0,30,15,.12))}
+#tkc .tk{border-top:1px dashed light-dark(#c9d3c9,#3a4a40)}#tkc .tk:first-child{border-top:0}
+#tkc .tk b{font-size:19px}
+#tkc .sum div{background:var(--card)}
+#tkc .sum div:nth-child(3) b{color:var(--amb-ink)}
+.tyt{color:light-dark(#17603a,#6fd39a);background:color-mix(in srgb,#1c7a45 14%,transparent)}
+:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -289,7 +343,7 @@ function tms(){if(!J||!J.tm)return;const lg=$('mlg').value,f=$('mf').value,t=tod
   $('tml').innerHTML=L.length?L.slice(0,150).map((x,i)=>{const z=TX(x);return '<div class="tr"><div class="h"><span class="n">'+(i+1)+'.</span><span><b>'+esc(x.t)+'</b><br><small class="hint" style="margin:0">'+esc((J.lg[x.lg]||{n:x.lg}).n)+'</small></span><b>'+z[0]+'/'+x.n+'</b></div>'+sq(z[1])+
     '<div class="s">Дома '+z[2]+'/'+x.hn+' · гости '+z[3]+'/'+x.an+' · сезона '+z[4]+'/'+x.sn+(x.g1!=null?' · гола I пол. '+f2(x.g1)+', II пол. '+f2(x.g2):' · гола по утакм. '+f2(x.gt||0))+'</div>'+
     (nx[x.lg+'|'+x.t]?nxt(nx[x.lg+'|'+x.t]):'')+'</div>'}).join(''):'<div class="empty">Нема тимови за избраното.</div>'}
-function hero(){const b=T().b;$('ht').innerHTML=T().t;$('hk').innerHTML='💡 Паѓа околу '+pct(b)+' · фер коеф. ≈ '+f2(1/b)+' · <b>барај '+f2(look(b))+'+</b>';
+function hero(){const b=T().b;$('ht').innerHTML=T().t;$('hk').innerHTML='<div><small>Паѓа околу</small><b>'+pct(b)+'</b></div><div><small>Фер коеф.</small><b>'+f2(1/b)+'</b></div><div class="am"><small>Барај</small><b>'+f2(look(b))+'+</b></div>';
   if(!J)return;const t=today(),up=J.fx.filter(x=>x.d>=t&&!started(x)&&P(x)!=null),best=up.slice().sort((a,c)=>P(c)-P(a))[0];
   $('hs').textContent='Вкупно за двата тима. '+up.length+' утакмици'+(best?' · најдобра: '+best.h+' – '+best.a+' ('+pct(P(best))+')':'');
   try{localStorage.setItem('fudbal-sum',JSON.stringify({n:up.length,b:best?{h:best.h,a:best.a,p:P(best)}:null,at:Date.now()}))}catch(e){}}
