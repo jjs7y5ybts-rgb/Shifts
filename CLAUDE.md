@@ -11,6 +11,7 @@
 - `teretana.html`: главната скрипта е во блок `{ ... }` — новиот код оди внатре.
 - Тест: `python3 -m http.server 8765` + Playwright (serviceWorkers:'block', 400x860).
 - Commit: `git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit`, без име на модел во пораката.
+- Pull/push секогаш преку `origin` (`git pull --rebase origin main`, `git push origin HEAD:main`), не преку целото URL – инаку `origin/main` застарува и автоматската проверка бара препишување на историјата (не се прави).
 
 ## Безбедност и правила
 - Никогаш не барај и не примај лозинки/токени во разговор. Се внесуваат само во апликацијата или во GitHub Secrets.
