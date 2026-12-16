@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-17 21:20">
+<meta name="appv" content="2026-12-17 21:35">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -286,7 +286,7 @@ function tkDel(i){const z=S.tk[i];if(!z)return;if(UND){clearTimeout(UND.tm);UND.
 function tkAdd(x,t){const k=keyT(x,t),L={k,ty:t,lg:x.lg,d:x.d,t:x.t,h:x.h,a:x.a,p:x.p[t]},i=S.tk.findIndex(q=>q.k===k);
   if(i>=0){S.tk.splice(i,1);return 'del'}const j=S.tk.findIndex(q=>sameM(q,x));if(j>=0){swapAsk(x,S.tk[j],t,()=>{const j2=S.tk.findIndex(q=>sameM(q,x));if(j2>=0)S.tk[j2]=L;save();tk();list();dnes();toast('✓ Сменето во '+TYS[t].n)});return 'ask'}S.tk.push(L);return 'add'}
 const fxOf=z=>J&&J.fx.find(y=>y.lg===z.lg&&y.d===z.d&&y.h===z.h&&y.a===z.a);
-function board(x){return '<div class="bd2" role="group" aria-label="Сите игри">'+TYG.map(([g,ks])=>{const k2=ks.filter(t=>x.p[t]!=null);if(!k2.length)return '';
+function board(x){return '<div class="bd2" role="group" aria-label="Сите игри">'+TYG.map(([g,ks])=>{const k2=ks.filter(t=>x.p[t]!=null);if(!k2.length)return '<div class="bg"><span class="bgl">'+g+'</span><p class="hint" style="margin:0">Оваа лига нема податоци по полувреме.</p></div>';
   return '<div class="bg"><span class="bgl">'+g+'</span><div class="bgr" style="--n:'+k2.length+'">'+k2.map(t=>{const p=x.p[t],r=p/TYS[t].b;
     return '<button class="tb'+(t===TY?' on':'')+(r>=1.25&&p<=.92?' up up2':r>=1.1?' up':r<=.9?' dn':'')+'" data-ct="'+t+'" aria-pressed="'+(t===TY)+'" title="'+TYS[t].s+'"><span>'+TSN[t]+'</span><b>'+Math.round(p*100)+'<i>%</i></b></button>'}).join('')+'</div></div>'}).join('')+'</div>'}
 const withT=(t,f)=>{const o=TY;TY=t;try{return f()}finally{TY=o}};
