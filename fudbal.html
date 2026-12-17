@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-18 01:10">
+<meta name="appv" content="2026-12-17 11:55">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Фудбал</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -579,6 +579,9 @@ function tgraph(dn){const ds=[...new Set(dn.map(t=>t.d))].sort();if(ds.length<2)
   return '<div class="hint" style="margin:8px 0 2px">📈 Каса низ денови</div><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;background:var(--bg);border-radius:10px">'+pl(sc(tot,lo,hi),'var(--ink)',2.5)+'</svg>'+
     '<div class="hint" style="margin:8px 0 2px">Добивка/загуба по ливче (испрекината линија = 0)</div><svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;background:var(--bg);border-radius:10px"><line x1="0" x2="'+W+'" y1="'+z+'" y2="'+z+'" stroke="#adb5bd" stroke-dasharray="4 3"/>'+
     K.slice(1).map(([k,,c],i)=>pl(sc(ser[i+1],lo2,hi2),c,2)).join('')+'</svg><div class="hint" style="margin:4px 0 6px;display:flex;gap:12px">'+K.slice(1).map(([,,c,n])=>'<span><b style="color:'+c+'">━</b> '+n+'</span>').join('')+'</div>'}
+// утакмица без резултат: пред почеток часот, додека трае „се игра“, после „чека резултат“ (изворот доаѓа со доцнење)
+function mtl(d,tm){const t=today();if(d>t)return tm||'';const st=new Date(d+'T'+(tm||'12:00')),dt=(Date.now()-st)/36e5;
+  if(d<t&&!tm)return '⏳ чека резултат';if(dt<0)return tm||'';return dt<2?'⚽ се игра':'⏳ чека резултат'}
 function tbk(){const el=$('tb');if(!TB_){el.innerHTML='<h3 style="margin:0">🧪 Тест-каса на роботот</h3><p class="hint">Се вчитува…</p>';return}
   const T=TB_.t||[],dn=T.filter(t=>t.r!=null),op=T.filter(t=>t.r==null),pr=dn.reduce((s,t)=>s+t.w-t.s,0),ul=dn.reduce((s,t)=>s+t.s,0),bk=TB_.b0+pr;
   let h='<h3 style="margin:0">🧪 Тест-каса на роботот</h3><p class="hint" style="margin:4px 0 0">Роботот секое утро сам ги „уплаќа“ трите паметни ливчиња со <b>измислени пари</b> (почеток '+den(TB_.b0)+'), а потоа сам проверува дали поминале. Ливчиња до коеф. ≈2 / ≈4 / ≈10, влог 3 % / 2 % / 1 % од касата. Коефициентите се проценети (за 3+ вистински европски просек), па бројките се приближни.</p>';
@@ -589,7 +592,7 @@ function tbk(){const el=$('tb');if(!TB_){el.innerHTML='<h3 style="margin:0">🧪
     return '<div class="dn"><span>'+TBK[k]+'</span><span class="hint" style="margin:0">'+A.filter(t=>t.r).length+'/'+A.length+'</span><b>'+den(A.reduce((s,t)=>s+t.s,0))+'</b><b style="color:'+(p>=0?'var(--ok)':'var(--no)')+'">'+(p>=0?'+':'')+den(p)+'</b></div>'}).join('');
   if(op.length)h+='<p class="hint" style="margin:8px 0 0">⏳ Чекаат: '+op.length+' ливчиња, '+den(op.reduce((s,t)=>s+t.s,0))+' во игра.</p>';
   h+=T.slice(-15).reverse().map(t=>'<details class="tt"><summary><span>'+(t.r==null?'⏳':t.r?'✅':'❌')+'</span><span>'+TBK[t.k]+' <small class="hint" style="margin:0">'+dlab(t.d)+' · '+t.m.length+' утак. · коеф. '+f2(t.o)+'</small></span><b style="color:'+(t.r==null?'var(--mut)':t.r?'var(--ok)':'var(--no)')+'">'+(t.r==null?den(t.s):t.r?'+'+den(t.w-t.s):'−'+den(t.s))+'</b></summary>'+
-    t.m.map(m=>'<div class="lg"><span>'+esc(m[1])+' – '+esc(m[2])+' <span class="tyt">'+TYS[m[3]].n+'</span></span><span class="hint" style="margin:0">'+(m[7]?m[7][0]+':'+m[7][1]:(m[8]||''))+'</span><b>'+f2(m[5])+'</b><i>'+(m[6]==null?'':m[6]===1?'✓':m[6]===-1?'–':'<span style="color:var(--no)">✗</span>')+'</i></div>').join('')+
+    t.m.map(m=>'<div class="lg"><span>'+esc(m[1])+' – '+esc(m[2])+' <span class="tyt">'+TYS[m[3]].n+'</span></span><span class="hint" style="margin:0">'+(m[7]?m[7][0]+':'+m[7][1]:mtl(t.d,m[8]))+'</span><b>'+f2(m[5])+'</b><i>'+(m[6]==null?'':m[6]===1?'✓':m[6]===-1?'–':'<span style="color:var(--no)">✗</span>')+'</i></div>').join('')+
     '<p class="hint" style="margin:4px 0 0 8px">Уплата '+den(t.s)+' · шанса '+pct(t.p)+' · можна добивка '+den(t.s*t.o)+'</p></details>').join('');
   el.innerHTML=h}
 // паметни ливчиња: додаваат утакмици додека не стигнат до целниот коефициент (исто како роботот во fudbal.py)
