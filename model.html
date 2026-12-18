@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-18 18:00">
+<meta name="appv" content="2026-12-18 18:10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Трејдинг модел</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -53,6 +53,7 @@
 .ck small{display:block;color:var(--mut);font-size:13px}
 .ckh{font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:16px 0 2px}
 .rt{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}.rt th,.rt td{border-bottom:1px solid light-dark(#e6e8eb,#2a2d33);padding:7px 5px;text-align:left;vertical-align:top}.rt th{font-weight:700}
+.an{margin:6px 0 12px}.anc{display:flex;gap:6px;align-items:center;margin-bottom:6px}.anc button{min-height:40px;min-width:40px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}.anc input{flex:1;min-height:auto;padding:0;border:0;background:none}.ans{font-size:14.5px;line-height:1.55;margin-top:6px;min-height:46px}
 .verdict{margin-top:12px;padding:14px;border-radius:16px;font-weight:700;font-size:17px;text-align:center}
 .verdict.ok{background:var(--okb);color:var(--ok)}.verdict.no{background:var(--nob);color:var(--no)}.verdict.wait{background:var(--warnb);color:var(--warn)}
 .gl dt{font-weight:700;margin-top:12px;color:var(--ac)}.gl dd{margin:2px 0 0;line-height:1.45}
@@ -442,9 +443,13 @@ F.sweep=()=>{const c=[[60,56,61,55],[56,52,57,50],[52,55,56,51],[55,53,57,52],[5
 const RC1=[
  '<p>Секој концепт како <b>рецепт</b>: каде ја црташ линијата и што е сигналот. Кога правилото е точно, препознавањето станува механичко. Примерите се за <b>купување</b> — за продажба сè е обратно.</p>',
  '<h3>0. Врв и дно (swing)</h3><ol><li>Врв = свеќа чиј <b>фитил</b> е повисок од свеќата пред и по неа (дно = обратно).</li><li>Брои само врвови по кои цената тргнала барем <b>2–3 свеќи</b>. Ситните треперења не се бројат.</li><li>Бојата на свеќата <b>не е важна</b>.</li></ol><p>❌ Грешка: да ги мериш врвовите од телата наместо од фитилите.</p>',
+ '<h3>Како настанува свеќа</h3><p>Пушти: лево е патот на цената, десно свеќата што се гради. Следната свеќа почнува таму каде затворила претходната.</p>',
+ {anim:'cd'},
  '<h3>1. BOS (break of structure)</h3><ol><li>Најди го <b>последниот врв пред дното</b>.</li><li>Линија на неговиот <b>фитил</b> (боја — небитна).</li><li>Сигнал: <b>тело</b> се затвора над линијата.</li></ol><p>❌ Грешка: фитил над линијата не е BOS. Ознаката на индикаторот е на средината на линијата, не на свеќата.</p>',
  '<h3>2. CISD</h3><ol><li>Најди ја <b>последната серија црвени</b> свеќи по ред што го направија дното. Ако има зелена меѓу нив, серијата почнува по неа.</li><li>Линија на <b>отворањето</b> на <b>првата</b> црвена од серијата.</li><li>Сигнал: <b>тело</b> се затвора над линијата.</li></ol><p>CISD е пониско → доаѓа <b>пред</b> BOS: подобра цена, помала сигурност.</p>',
  fig('bc','Кафена = CISD (отворање на првата црвена), виолетова = BOS (фитилот на врвот). CISD доаѓа прво.'),
+ '<h3>BOS и CISD во живо</h3><p>Свеќите се градат една по една. Застанува по секоја затворена свеќа — прочитај, па пак Пушти. Гледај ја замката кај свеќа 9.</p>',
+ {anim:'bc'},
  '<h3>3. MSS (market structure shift)</h3><ol><li>Трендот е надолу: секој врв е понизок од претходниот.</li><li>Првото <b>затворање над последниот понизок врв</b> = MSS → трендот можеби се свртува.</li><li>Секој следен пробив во новата насока = BOS.</li></ol><p>MSS = прв пробив <b>против</b> трендот; BOS = пробив <b>со</b> трендот.</p>',
  '<h3>4. Displacement</h3><ol><li>2–3+ свеќи по ред во иста насока, <b>големи тела, мали фитили</b>.</li><li>Обично остава FVG и прави BOS/MSS.</li></ol><p>Без displacement пробивот е слаб — често лажен.</p>',
  '<table class="rt"><tr><th></th><th>BOS</th><th>CISD</th></tr><tr><td>Линија</td><td>фитил на последниот врв</td><td>отворање на 1-вата свеќа од серијата</td></tr><tr><td>Боја</td><td>небитна</td><td>спротивна серија (црвени за купување)</td></tr><tr><td>Сигнал</td><td>тело над линијата</td><td>тело над линијата</td></tr><tr><td>Доаѓа</td><td>подоцна</td><td>порано</td></tr></table>'];
@@ -705,6 +710,52 @@ function trBind(){const r=()=>{$('trb').innerHTML=trHtml();trBind()},K=ST.tr,P=T
     const v=document.querySelector('.verdict');if(v)v.scrollIntoView({block:'nearest',behavior:'smooth'})};
   if($('trh'))$('trh').onclick=()=>{P.hint=true;r()};
   if($('trn'))$('trn').onclick=()=>{TR.P=trGen(TR.d,TR.m);r();$('trb').scrollIntoView({block:'start'})}}
+/* ---------- АНИМАЦИИ: свеќа и BOS/CISD ---------- */
+let ANT=null;
+const AN={
+ cd:(()=>{const KP=[[0,50],[6,58],[17,45],[23,46],[24,46],[29,42],[40,55],[47,53],[48,53],[53,57],[60,52],[71,56]],P=[];
+  const base=t=>{for(let i=0;i<KP.length-1;i++){const[a,va]=KP[i],[b,vb]=KP[i+1];if(t>=a&&t<=b)return b===a?va:va+(vb-va)*(t-a)/(b-a)}return 56};
+  for(let t=0;t<72;t++)P.push(base(t)+(KP.some(k=>k[0]===t)?0:.5*Math.sin(t*1.9)));return{P,T:24,lo:40,hi:60,stopEach:false}})(),
+ bc:(()=>{const C=[[50,53,49,52],[52,58,51,57],[57,60,55,55.5],[55.5,56.5,52,53],[53,55,52.5,54.5],[54.5,55,49,50],[50,50.5,45,46],[46,47,44,46.8],[46.8,55.6,46.5,54],[54,56.5,53.5,56],[56,57,55,55.5],[55.5,61.5,55,61]],P=[];
+  C.forEach(([o,h,l,c])=>{const k=c>=o?[[0,o],[3,l],[7,h],[9,c]]:[[0,o],[3,h],[7,l],[9,c]];for(let i=0;i<10;i++)for(let j=0;j<3;j++){const[a,va]=k[j],[b,vb]=k[j+1];if(i>=a&&i<=b){P.push(va+(vb-va)*(i-a)/(b-a));break}}});
+  return{P,T:10,lo:42,hi:62,stopEach:true}})()};
+const ANOTE=['Растеме.','Силна зелена — уште растеме.','Црвена со фитил горе до 60. Можеби врв — уште не знаеме.','Пониско од свеќа 3 → свеќа 3 е потврден <b>врв</b>. Линија на неговиот фитил (60) = <b style="color:#7048e8">BOS ниво</b>.','Мала зелена — кратко одбивање. Ја прекинува црвената серија.','Нова серија црвени почнува тука. Отворањето на оваа прва црвена (54,5) = <b style="color:#9c6500">CISD ниво</b>.','Серијата продолжува надолу.','Дно на 44 (фитил долу). Сега чекаме затворање над линиите.','<b>Замка!</b> Фитилот отиде над CISD линијата (до 55,6), но телото <b>затвори на 54</b> — под линијата. Нема CISD.','Телото затвори на <b>56 — над 54,5</b> → <b style="color:#9c6500">CISD ✓</b>. Рано, подобра цена, помала сигурност.','Мало повлекување — нормално по CISD.','Телото затвори на <b>61 — над 60</b> → <b style="color:#7048e8">BOS ✓</b>. Подоцна, но посигурно.'];
+function anInit(el){const kind=el.dataset.an,A=AN[kind],P=A.P,T=A.T,N=P.length,G=COL.g,R=COL.r,PU=COL.p,AM=COL.a,sv='var(--mut)';
+ el.innerHTML='<div class="anc"><button data-a="pl">▶ Пушти</button><button data-a="bk" aria-label="Назад">‹</button><button data-a="fw" aria-label="Напред">›</button><input type="range" min="0" max="'+(N-1)+'" step="1" value="0" aria-label="Време"></div><div class="figx" style="margin:0"><svg viewBox="0 0 340 '+(kind==='cd'?200:190)+'"></svg></div><div class="ans"></div>';
+ const sl=el.querySelector('input'),sv0=el.querySelector('svg'),st=el.querySelector('.ans'),pl=el.querySelector('[data-a="pl"]');let t=0,tm=null;
+ const H=kind==='cd'?200:190,y=v=>H-22-(v-A.lo)/(A.hi-A.lo)*(H-40),f=v=>(Math.round(v*10)/10).toString().replace('.',',');
+ const cd=(k,u)=>{const s=k*T;if(u<s)return null;const e=Math.min(u,s+T-1),seg=P.slice(s,e+1);return{o:P[s],c:P[e],h:Math.max(...seg),l:Math.min(...seg),done:e===s+T-1}};
+ const candle=(c,x,w)=>{const col=c.c>=c.o?G:R;return'<line x1="'+x+'" x2="'+x+'" y1="'+y(c.h)+'" y2="'+y(c.l)+'" stroke="'+col+'" stroke-width="1.8"/><rect x="'+(x-w/2)+'" y="'+y(Math.max(c.o,c.c))+'" width="'+w+'" height="'+Math.max(1.5,Math.abs(y(c.o)-y(c.c)))+'" fill="'+col+'" rx="1.5" opacity="'+(c.done?1:.72)+'"/>'};
+ function draw(){let s='';const k=Math.floor(t/T),lt=t-k*T,c=cd(k,t);let m;
+  if(kind==='cd'){const xl=i=>10+i*(190/71),cx=[232,272,312];
+   s+='<text x="10" y="11" font-size="10" fill="'+sv+'">цената во времето →</text><text x="214" y="11" font-size="10" fill="'+sv+'">свеќата</text>';
+   [24,48].forEach(b=>s+='<line x1="'+xl(b-.5)+'" x2="'+xl(b-.5)+'" y1="16" y2="'+(H-20)+'" stroke="'+sv+'" stroke-width=".5" stroke-dasharray="3 3"/>');
+   ['1','2','3'].forEach((n,i)=>s+='<text x="'+xl(i*T+11.5)+'" y="'+(H-6)+'" font-size="10" text-anchor="middle" fill="'+sv+'">свеќа '+n+'</text>');
+   s+='<line x1="'+xl(k*T)+'" x2="'+xl(k*T+T-1)+'" y1="'+y(P[k*T])+'" y2="'+y(P[k*T])+'" stroke="'+sv+'" stroke-dasharray="4 3"/>';
+   let pts=[];for(let i=0;i<=t;i++)pts.push(xl(i).toFixed(1)+','+y(P[i]).toFixed(1));
+   s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="'+xl(t)+'" cy="'+y(P[t])+'" r="3.5" fill="currentColor"/>';
+   for(let j=0;j<3;j++){const q=cd(j,t);if(!q)continue;if(j>0){const p=cd(j-1,t);s+='<line x1="'+(cx[j-1]+9)+'" x2="'+(cx[j]-9)+'" y1="'+y(p.c)+'" y2="'+y(q.o)+'" stroke="'+sv+'" stroke-dasharray="3 3"/>'}s+=candle(q,cx[j],16)}
+   if(lt===0)m=k===0?'Свеќата се отвора на <b>'+f(c.o)+'</b>. Уште нема тело — само почеток.':'Нова свеќа се отвора на <b>'+f(c.o)+'</b> — точно таму каде <b>затвори претходната</b> (испрекинатата линија десно).';
+   else if(c.done)m='Времето заврши: свеќата <b>затвори на '+f(c.c)+'</b>. Тело = од отворање ('+f(c.o)+') до затворање. Фитили = највисоко ('+f(c.h)+') и најниско ('+f(c.l)+'). '+(c.c>=c.o?'Затвори над отворањето → <b>зелена</b>.':'Затвори под отворањето → <b>црвена</b>.');
+   else{m='Цената сега е <b>'+f(c.c)+'</b>. '+(c.c>=c.o?'Над отворањето → засега <b>зелена</b>.':'Под отворањето → засега <b>црвена</b>.');if(c.h>Math.max(c.o,c.c)+.3)m+=' Фитил горе: била до '+f(c.h)+', но не остана.';if(c.l<Math.min(c.o,c.c)-.3)m+=' Фитил долу: била до '+f(c.l)+' и се врати.'}}
+  else{const sx=i=>18+i*25.5,B=60,CI=54.5,showB=k>3||(k===3&&lt===T-1),showC=k>5||(k===5&&lt===T-1);
+   const ln=(v,i,col,tx)=>{s+='<line x1="'+(sx(i)-8)+'" x2="330" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+col+'" stroke-width="1.4" stroke-dasharray="5 4"/><text x="'+(sx(i)-8)+'" y="'+(y(v)-4)+'" font-size="10" font-weight="700" fill="'+col+'" stroke="var(--card)" stroke-width="3" paint-order="stroke">'+tx+'</text>'};
+   if(showB)ln(B,2,PU,'BOS ниво');if(showC)ln(CI,5,AM,'CISD ниво');
+   for(let j=0;j<12;j++){const q=cd(j,t);if(!q)break;s+=candle(q,sx(j),13);
+    if(j===k&&!q.done){let pts=[];for(let i=j*T;i<=t;i++)pts.push((sx(j)-11+(i-j*T)*22/9).toFixed(1)+','+y(P[i]).toFixed(1));s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="currentColor" stroke-width="1" opacity=".5"/><circle cx="'+(sx(j)-11+lt*22/9)+'" cy="'+y(P[t])+'" r="3" fill="currentColor"/>'}}
+   const mk=(j,col,tx)=>{if(k>j||(k===j&&lt===T-1)){const q=cd(j,t);s+='<circle cx="'+sx(j)+'" cy="'+y(q.c)+'" r="9" fill="none" stroke="'+col+'" stroke-width="2"/><text x="'+sx(j)+'" y="'+(y(q.h)-7)+'" font-size="10.5" font-weight="700" text-anchor="middle" fill="'+col+'">'+tx+'</text>'}};
+   mk(9,AM,'CISD ✓');mk(11,PU,'BOS ✓');
+   if(c.done)m='<b>Свеќа '+(k+1)+'</b> затвори на '+f(c.c)+'. '+ANOTE[k];
+   else{m='Свеќа '+(k+1)+' се гради — цената сега е <b>'+f(P[t])+'</b>. ';
+    if(k>=8&&k<=9&&P[t]>CI)m+='Над <b style="color:'+AM+'">CISD</b> линијата е — <b>но свеќата уште не затворила</b>. Чекај!';
+    else if(k===11&&P[t]>B)m+='Над <b style="color:'+PU+'">BOS</b> линијата е — <b>чекај затворање</b>, фитил не се брои.';
+    else if(lt===0&&k>0)m+='Се отвора таму каде затвори претходната.';
+    else m+=(P[t]>=c.o?'Над отворањето → засега зелена.':'Под отворањето → засега црвена.')}}
+  sv0.innerHTML=s;st.innerHTML=m;sl.value=t}
+ const go=v=>{t=Math.max(0,Math.min(N-1,v));draw()},stop=()=>{clearInterval(tm);if(ANT===tm)ANT=null;tm=null;pl.textContent='▶ Пушти'};
+ pl.onclick=()=>{if(tm){stop();return}if(ANT)clearInterval(ANT);if(t>=N-1)t=0;pl.textContent='⏸ Пауза';tm=ANT=setInterval(()=>{if(!el.isConnected||t>=N-1){stop();return}go(t+1);if(A.stopEach&&t%T===T-1)stop()},kind==='cd'?260:230)};
+ el.querySelector('[data-a="bk"]').onclick=()=>{stop();go(t-1)};el.querySelector('[data-a="fw"]').onclick=()=>{stop();go(t+1)};
+ sl.oninput=()=>{stop();go(+sl.value)};draw()}
 function lesson(id){const i=S.findIndex(s=>s.id===id),s=S[i];cur=id;
   let h='<button class="back" id="bk">‹ '+esc(CO.t)+'</button><div><span class="chip0">'+esc(CO.n)+' · етапа '+(i+1)+' / '+S.length+'</span></div><h1 style="margin-top:6px">'+s.ic+' '+esc(s.t)+'</h1>';
   if(s.ck)h+=ckHtml();
@@ -712,12 +763,13 @@ function lesson(id){const i=S.findIndex(s=>s.id===id),s=S[i];cur=id;
   else if(s.tr)h+='<div id="trb">'+trHtml()+'</div>';
   else if(s.qz){if(QS&&QS.i>=QS.o.length)qzStart();h+='<div id="qzb">'+qzHtml()+'</div>'}
   else if(s.gl)h+='<dl class="gl">'+GL.concat(GL2,GL3).map(g=>'<dt>'+esc(g[0])+'</dt><dd>'+esc(g[1])+'</dd>').join('')+'</dl>';
-  else{h+='<div class="body">'+s.body.map((b,k)=>typeof b==='string'?T(b):'<button class="figb" aria-expanded="false" data-f="'+b.fig+'" data-k="'+k+'">🖼 Прикажи слика</button><div class="figx" id="f'+k+'" hidden></div>').join('')+'</div>';
+  else{h+='<div class="body">'+s.body.map((b,k)=>typeof b==='string'?T(b):b.anim?'<div class="an" data-an="'+b.anim+'"></div>':'<button class="figb" aria-expanded="false" data-f="'+b.fig+'" data-k="'+k+'">🖼 Прикажи слика</button><div class="figx" id="f'+k+'" hidden></div>').join('')+'</div>';
     h+='<div class="key"><h3>📌 Запомни</h3><ul>'+s.key.map(x=>'<li>'+T(x)+'</li>').join('')+'</ul></div>';
     if(s.hw)h+='<div class="card hw"><b>📝 Вежба на графикон</b><p class="hint" style="margin:4px 0 6px">'+T(s.hwn||'')+'</p>'+s.hw.map((w,k)=>{const v=ST.hw[s.id+k]||0;return'<div class="hwr"><span>'+esc(w[0])+'</span><span class="st3"><button data-hw="'+s.id+k+'" data-d="-1" aria-label="Помалку">−</button><b>'+v+'/'+w[1]+'</b><button data-hw="'+s.id+k+'" data-d="1" aria-label="Повеќе">+</button></span></div>'}).join('')+'</div>';
     h+='<button class="btn'+(ST.done[s.id]?' sec':'')+'" id="dn">'+(ST.done[s.id]?'✓ Завршена (допри за врати)':'✓ Ја разбрав етапата')+'</button>'}
   h+='<div class="nav2"><button class="btn sec" style="margin:0" id="pv"'+(i?'':' disabled')+'>‹ Претходна</button><button class="btn sec" style="margin:0" id="nx"'+(i<S.length-1?'':' disabled')+'>Следна ›</button></div>';
-  $('app').innerHTML=h;
+  if(ANT){clearInterval(ANT);ANT=null}
+  $('app').innerHTML=h;document.querySelectorAll('[data-an]').forEach(anInit);
   $('bk').onclick=home;$('pv').onclick=()=>i&&lesson(S[i-1].id);$('nx').onclick=()=>i<S.length-1&&lesson(S[i+1].id);
   if($('dn'))$('dn').onclick=()=>{ST.done[s.id]=!ST.done[s.id];save();if(ST.done[s.id]&&i<S.length-1)lesson(S[i+1].id);else lesson(id)};
   if(s.ck)ckBind();
