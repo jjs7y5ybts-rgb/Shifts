@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-16 00:30">
+<meta name="appv" content="2026-12-18 17:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мои алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -537,7 +537,7 @@ try{const P=JSON.parse(localStorage.getItem('plac-v1'));if(P&&P.cars){const on=P
 try{const E=JSON.parse(localStorage.getItem('elektrana-v1'));if(E){const n=Object.keys(E.seen||{}).length;if(n)$('els').textContent=n+' / 21 делови · аларми '+((E.alm||{}).ok||0)+' ✓'}}catch(e){}
 try{const M=JSON.parse(localStorage.getItem('replay-v1'));const L=(M&&M.trades)||[];if(L.length){const r=L.reduce((a,t)=>a+t.R,0);$('rpv').textContent=(r>=0?'+':'')+r.toFixed(1)+' R';$('rps').textContent=L.length+' трејдови · '+Math.round(L.filter(t=>t.pnl>0).length/L.length*100)+'% успешни'}}catch(e){}
 try{const M=JSON.parse(localStorage.getItem('sinteza-v1'));const n=M?Object.values(M.done||{}).filter(Boolean).length:0;if(n)$('szs').textContent=n+' етапи ✓ · by Kiko'}catch(e){}
-try{const M=JSON.parse(localStorage.getItem('model-v1'));const n=M?Object.values(M.done||{}).filter(Boolean).length:0;if(n){$('mdv').textContent=n+' етапи ✓'}$('mds').textContent='4 курса'}catch(e){}
+try{const M=JSON.parse(localStorage.getItem('model-v1'));const n=M?Object.values(M.done||{}).filter(Boolean).length:0;if(n){$('mdv').textContent=n+' етапи ✓'}$('mds').textContent='5 курса'}catch(e){}
 try{const V=JSON.parse(localStorage.getItem('vreme-v1'));if(V&&V.cache){const D=V.cache.d.filter(Boolean),k=new Date().toISOString().slice(0,10);const mx=D.map(d=>{const j=d.daily.time.indexOf(k);return j>=0?d.daily.temperature_2m_max[j]:null}).filter(v=>v!=null);if(mx.length){$('vrv').textContent='Денес до '+Math.round(mx.reduce((a,b)=>a+b)/mx.length)+'°';$('vrs').textContent='разлика меѓу моделите '+Math.round(Math.max(...mx)-Math.min(...mx))+'°'}}}catch(e){}
 /* забава */
 try{const Q=JSON.parse(localStorage.getItem('prodaj-v1'));if(Q&&Q.ads&&Q.ads.length){const a=Q.ads.filter(x=>x.st===1||x.st===2).length,sd=Q.ads.filter(x=>x.st===3);$('prv').textContent=a?a+(a===1?' активен оглас':' активни огласи'):'Цена и оглас';if(sd.length)$('prs').textContent='продадено: '+sd.length}}catch(e){}
