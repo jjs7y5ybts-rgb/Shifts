@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-19 13:00">
+<meta name="appv" content="2026-12-19 13:20">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -378,14 +378,26 @@ function tfUI(){$('tfb').innerHTML=TFS.map(s=>'<button data-tf="'+s+'" aria-pres
 $('tfb').onclick=e=>{const b=e.target.closest('[data-tf]');if(!b)return;ST.set.tf=+b.dataset.tf;vis=VIS[ST.set.tf];off=0;save();tfUI();draw()};
 function toolsUI(){$('tools').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',!!ST.set.ov[b.dataset.k]));$('symb').textContent=ST.set.sym}
 $('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){ST.set.ov[b.dataset.k]=ST.set.ov[b.dataset.k]?0:1;save();toolsUI();draw();return}
-  const x=b.dataset.x;if(x==='zin')vis=Math.max(20,Math.round(vis*.75));if(x==='zout')vis=Math.min(600,Math.round(vis*1.33));if(x==='fit')off=0;
+  const x=b.dataset.x;if(x==='zin')vis=Math.max(10,Math.round(vis*.75));if(x==='zout')vis=Math.min(600,Math.round(vis*1.33));if(x==='fit')off=0;
   if(x==='sym'){if(X.pos){alert('Прво затвори ја позицијата.');return}const t=S.t[X.cur];ST.set.sym=ST.set.sym==='MNQ'?'MES':'MNQ';save();const keep=X;startDay(X.dk,X.blind,X.from);let k=S.days[S.dmap[X.dk]].i0;while(k<S.n-1&&S.t[k+1]<=t)k++;X.cur=k;X.log=keep.log;X.qa=keep.qa;X.brief=true;X.seen=X.E.findIndex(e=>e.i>X.cur);if(X.seen<0)X.seen=X.E.length;coachUI()}
   draw()};
-let drag=null;
-cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,off};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!drag)return;const cw=(cv.clientWidth-54)/vis;const d=Math.round((e.clientX-drag.x)/cw);const nv=Math.max(0,Math.min((AG?AG.n:0)-10,drag.off+d));if(nv!==off){off=nv;draw()}});
-cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
-cv.addEventListener('wheel',e=>{e.preventDefault();vis=Math.max(20,Math.min(600,Math.round(vis*(e.deltaY>0?1.15:.87))));draw()},{passive:false});
+let drag=null,pinch=null,lastTap=0;const PT=new Map();
+// зум околу точка: барот под прстите останува на место
+function zoomAt(nv,cx){const W=cv.clientWidth,R=54,n=AG?AG.n:0;nv=Math.max(10,Math.min(600,Math.round(nv)));const cw0=(W-R)/vis,cw1=(W-R)/nv;
+  const fr=Math.max(0,W-R-cx),j=(n-1-off)-fr/cw0;vis=nv;off=Math.round(Math.max(0,Math.min(n-10,n-1-(j+fr/cw1))));draw()}
+const ptDist=()=>{const [a,b]=[...PT.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+const ptMid=()=>{const [a,b]=[...PT.values()],r=cv.getBoundingClientRect();return (a.x+b.x)/2-r.left};
+cv.addEventListener('pointerdown',e=>{if(e.isPrimary){PT.clear();pinch=null}PT.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(PT.size===2){drag=null;pinch={d:ptDist(),vis};return}
+  if(PT.size===1){drag={x:e.clientX,off,t:Date.now(),x0:e.clientX,y0:e.clientY,tap:true}}else if(drag)drag.tap=false});
+cv.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&PT.size>=2){const nv=pinch.vis*pinch.d/ptDist();if(Math.abs(nv-vis)>=1)zoomAt(nv,ptMid());return}
+  if(!drag)return;const cw=(cv.clientWidth-54)/vis;const d=Math.round((e.clientX-drag.x)/cw);const nv=Math.max(0,Math.min((AG?AG.n:0)-10,drag.off+d));if(nv!==off){off=nv;draw()}});
+const ptUp=e=>{if(drag&&drag.tap&&PT.size===1&&Date.now()-drag.t<250&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<10){const now=Date.now();if(now-lastTap<350){vis=VIS[ST.set.tf]||100;off=0;draw();lastTap=0}else lastTap=now}PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(PT.size===1){const [q]=[...PT.values()];drag={x:q.x,off}}else if(!PT.size)drag=null};
+cv.addEventListener('pointerup',ptUp);cv.addEventListener('pointercancel',ptUp);
+cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(vis*(e.deltaY>0?1.15:.87),e.clientX-r.left)},{passive:false});
+// Safari: да не се зумира целата страница со два прста
+['gesturestart','gesturechange'].forEach(t=>cv.addEventListener(t,e=>e.preventDefault()));
 
 /* ---------- reply / репродукција ---------- */
 let TM=null;
