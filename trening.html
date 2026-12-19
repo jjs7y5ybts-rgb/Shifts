@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-19 11:00">
+<meta name="appv" content="2026-12-19 12:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -81,6 +81,8 @@ h3{font-size:15.5px;margin:14px 0 2px}
       <div class="dayrow"><select id="dstart" aria-label="Почеток"><option value="510">Почни во 8:30 NY (вести)</option><option value="560">Почни во 9:20 NY</option><option value="570" selected>Почни на отворање 9:30 NY</option></select><span></span></div>
       <button class="btn" id="go">▶ Почни го денот</button>
       <button class="btn sec" id="rnd">🎲 Случаен ден (датумот скриен)</button>
+      <button class="btn sec" id="cmbs">🏆 Combine $25K (случајни денови, правила на Topstep)</button>
+      <div id="cmbp"></div>
       <p class="hint" id="pinfo"></p>
     </div>
   </div>
@@ -88,12 +90,13 @@ h3{font-size:15.5px;margin:14px 0 2px}
     <div class="cw" id="cw"><canvas id="cv"></canvas><div class="ovl" id="ovl"></div></div>
     <div class="tb" id="tfb"></div>
     <div class="tb" id="tools">
-      <button data-k="ema">EMA 6/18</button><button data-k="lv">Нивоа</button><button data-k="fvg">FVG</button><button data-k="st">BOS/CISD</button><span class="sep"></span>
+      <button data-k="vw">VWAP</button><button data-k="ema">EMA 6/18</button><button data-k="lv">Нивоа</button><button data-k="fvg">FVG</button><button data-k="st">BOS/CISD</button><span class="sep"></span>
       <button data-x="sym" id="symb">MNQ</button><button data-x="zin" aria-label="Зумирај">＋</button><button data-x="zout" aria-label="Одзумирај">－</button><button data-x="fit">⤢ Сега</button>
     </div>
     <div class="play"><button id="pp" aria-label="Пушти">▶</button>
       <select id="spd" aria-label="Брзина"><option value="900">0,5×</option><option value="450" selected>1×</option><option value="180">2×</option><option value="60">5×</option><option value="15">20×</option></select>
       <button id="st1" aria-label="Една свеќа напред">⏭</button><button id="st15" aria-label="15 минути напред">+15м</button><button id="end" aria-label="До крајот на денот">16:00</button></div>
+    <div id="cmbw"></div>
     <div class="coach" id="coach"></div>
     <div class="pp3"><label>Договори<input id="qty" type="number" inputmode="numeric" min="1" value="1"></label><label>Стоп (поени)<input id="slp" type="number" inputmode="decimal" min="1" step="0.25" value="20"></label><label>Цел (R)<input id="tpr" type="number" inputmode="decimal" min="0.5" step="0.5" value="2"></label></div>
     <div class="ord"><button class="b" id="buy">BUY<small id="bq"></small></button><button class="s" id="sell">SELL<small id="sq"></small></button></div>
@@ -124,7 +127,8 @@ h3{font-size:15.5px;margin:14px 0 2px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let ST;try{ST=JSON.parse(localStorage.getItem('trening-v1'))}catch(e){}
-ST=Object.assign({set:{sym:'MNQ',tf:2,ctf:5,ask:1,ov:{ema:1,lv:1,fvg:1,st:1},qty:1,sl:20,tp:2},trades:[],days:{},sess:null,quiz:{ok:0,n:0}},ST||{});
+ST=Object.assign({set:{sym:'MNQ',tf:2,ctf:5,ask:1,ov:{ema:1,lv:1,fvg:1,st:1,vw:1},qty:1,sl:20,tp:2},trades:[],days:{},sess:null,quiz:{ok:0,n:0},cmb:null},ST||{});
+ST.set.ov=Object.assign({ema:1,lv:1,fvg:1,st:1,vw:1},ST.set.ov);
 const save=()=>{try{localStorage.setItem('trening-v1',JSON.stringify(ST))}catch(e){}};
 
 /* ---------- време ---------- */
@@ -179,7 +183,9 @@ function ema(a,n){const k=2/(n+1),r=new Array(a.length);let e=null;for(let i=0;i
 const bull=(B,j)=>B.c[j]>B.o[j],bear=(B,j)=>B.c[j]<B.o[j];
 
 /* ---------- нивоа за ден ---------- */
-function levels(S,dk){const j=S.adix[dk],d=S.alld[j],p=S.alld[j-1];const L={};
+function swings(B){const H=[],L=[];for(let k=2;k<B.n-2;k++){if(B.h[k]>B.h[k-1]&&B.h[k]>B.h[k-2]&&B.h[k]>=B.h[k+1]&&B.h[k]>=B.h[k+2])H.push(k);if(B.l[k]<B.l[k-1]&&B.l[k]<B.l[k-2]&&B.l[k]<=B.l[k+1]&&B.l[k]<=B.l[k+2])L.push(k)}return{H,L}}
+const LVC={};
+function levels(S,dk){const ck=S.k+dk;if(LVC[ck])return LVC[ck];const j=S.adix[dk],d=S.alld[j],p=S.alld[j-1];const L={};
   if(p){L.PDH={v:p.hi,s:1,n:'PDH',t:'врв од претходниот ден'};L.PDL={v:p.lo,s:-1,n:'PDL',t:'дно од претходниот ден'}}
   let ah=-1e9,al=1e9,lh=-1e9,ll=1e9,oh=-1e9,ol=1e9,mo=null;
   for(let i=d.i0;i<=d.i1;i++){const m=S.mod[i];
@@ -191,31 +197,51 @@ function levels(S,dk){const j=S.adix[dk],d=S.alld[j],p=S.alld[j-1];const L={};
   if(lh>-1e9){L.LOH={v:lh,s:1,n:'Лондон В',t:'врв на Лондон (2–5 NY)'};L.LOL={v:ll,s:-1,n:'Лондон Д',t:'дно на Лондон'}}
   if(mo!==null)L.MO={v:mo,s:0,n:'Полноќ',t:'отворање на полноќ NY'};
   L._on={h:oh,l:ol};L._d=d;L._p=p;
-  if(d.r0>=0){L.NYO={v:S.o[d.r0],s:0,n:'9:30',t:'отворање на NY'};let h=-1e9,l=1e9;for(let i=d.r0;i<=d.r1&&S.mod[i]<585;i++){if(S.h[i]>h)h=S.h[i];if(S.l[i]<l)l=S.l[i]}L.ORH={v:h,s:1,n:'OR В',t:'врв на првите 15 мин',after:585};L.ORL={v:l,s:-1,n:'OR Д',t:'дно на првите 15 мин',after:585}}
-  return L}
-const KL=['PDH','PDL','ASH','ASL','LOH','LOL','ORH','ORL'];
+  if(d.r0>=0){const c0=S.o[d.r0];L.NYO={v:c0,s:0,n:'9:30',t:'отворање на NY'};let h=-1e9,l=1e9;for(let i=d.r0;i<=d.r1&&S.mod[i]<585;i++){if(S.h[i]>h)h=S.h[i];if(S.l[i]<l)l=S.l[i]}L.ORH={v:h,s:1,n:'OR В',t:'врв на првите 15 мин',after:585};L.ORL={v:l,s:-1,n:'OR Д',t:'дно на првите 15 мин',after:585};
+    // еднакви врвови/дна на 5м пред 9:30 (до 2 поени)
+    if(d.r0-d.i0>40){const B5=agg(S,d.i0,d.r0-1,5),sw=swings(B5);
+      for(let a=sw.H.length-1;a>0&&!L.EQH;a--)for(let b=a-1;b>=Math.max(0,a-6);b--){const v1=B5.h[sw.H[a]],v2=B5.h[sw.H[b]];if(Math.abs(v1-v2)<=8&&Math.max(v1,v2)>c0){let ok=true;for(let q=sw.H[b]+1;q<sw.H[a];q++)if(B5.h[q]>Math.max(v1,v2)){ok=false;break}if(ok){L.EQH={v:Math.max(v1,v2),s:1,n:'Еднакви В',t:'еднакви врвови (5м, до 2 поени)'};break}}}
+      for(let a=sw.L.length-1;a>0&&!L.EQL;a--)for(let b=a-1;b>=Math.max(0,a-6);b--){const v1=B5.l[sw.L[a]],v2=B5.l[sw.L[b]];if(Math.abs(v1-v2)<=8&&Math.min(v1,v2)<c0){let ok=true;for(let q=sw.L[b]+1;q<sw.L[a];q++)if(B5.l[q]<Math.min(v1,v2)){ok=false;break}if(ok){L.EQL={v:Math.min(v1,v2),s:-1,n:'Еднакви Д',t:'еднакви дна (5м, до 2 поени)'};break}}}}
+    // 1ч range T/B околу цената
+    const st=S.alld[Math.max(0,j-3)].i0,H1=agg(S,st,d.r0-1,60),s1=swings(H1);let T=null,Bt=null;
+    for(let q=s1.H.length-1;q>=0;q--){if(H1.h[s1.H[q]]>c0){T=H1.h[s1.H[q]];break}}
+    for(let q=s1.L.length-1;q>=0;q--){if(H1.l[s1.L[q]]<c0){Bt=H1.l[s1.L[q]];break}}
+    if(T!==null)L.RT={v:T,s:1,n:'Range T',t:'врв на 1ч range'};if(Bt!==null)L.RB={v:Bt,s:-1,n:'Range B',t:'дно на 1ч range'};
+    L._rng={t:T!==null?T:oh,b:Bt!==null?Bt:ol}}
+  return LVC[ck]=L}
+const KL=['PDH','PDL','ASH','ASL','LOH','LOL','ORH','ORL','EQH','EQL','RT','RB'];
+
+/* ---------- VWAP (од 9:30) ---------- */
+const VWC={};
+function vwapDay(S,d){const ck=S.k+d.k;if(VWC[ck])return VWC[ck];const n=d.r1-d.r0+1,V=new Float64Array(n);let pv=0,vv=0;
+  for(let k=0;k<n;k++){const i=d.r0+k,tp=(S.h[i]+S.l[i]+S.c[i])/3,v=Math.max(1,S.v[i]);pv+=tp*v;vv+=v;V[k]=pv/vv}return VWC[ck]=V}
+function vwAt(S,i){const d=S.alld[S.dix[i]];if(d.r0<0||i<d.r0||i>d.r1)return null;return vwapDay(S,d)[i-d.r0]}
 
 /* ---------- скенер на ден: настани по рецептите (каузално) ---------- */
 function outcome(S,i,dir,en,sl,tp,end){for(let k=i+1;k<=end;k++){if(dir>0){if(S.l[k]<=sl)return{r:-1,i:k};if(S.h[k]>=tp)return{r:(tp-en)/(en-sl),i:k}}else{if(S.h[k]>=sl)return{r:-1,i:k};if(S.l[k]<=tp)return{r:(en-tp)/(sl-en),i:k}}}
   const r=dir*(S.c[end]-en)/Math.abs(en-sl);return{r,i:end,open:1}}
+function momOut(S,d,i,dir,en,st0){const V=vwapDay(S,d);let st=st0;const R=Math.abs(en-st0),end=Math.min(d.r1,d.r0+384);
+  for(let k=i+1;k<=end;k++){const vw=V[k-1-d.r0];if(dir>0?vw>st:vw<st)st=vw;
+    if(dir>0){if(S.o[k]<=st)return{r:(S.o[k]-en)/R,i:k};if(S.l[k]<=st)return{r:(st-en)/R,i:k}}else{if(S.o[k]>=st)return{r:(en-S.o[k])/R,i:k};if(S.h[k]>=st)return{r:(en-st)/R,i:k}}}
+  return{r:dir*(S.c[end]-en)/R,i:end}}
 function trend1h(S,i){const a=S.dix[i];const st=S.alld[Math.max(0,a-6)].i0;const B=agg(S,st,i,60);if(B.n<20)return 0;const n=B.n-2,c=B.c.slice(0,n+1),e6=ema(c,6),e18=ema(c,18);return e6[n]>e18[n]?1:-1}
-function scanDay(S,dk,ctf,other){const j=S.adix[dk],d=S.alld[j];if(!d||d.r0<0)return[];const L=levels(S,dk),OL=other?levels(other,dk):null;
-  const B=agg(S,d.i0,d.r1,ctf),E=[],used={};const cost=S.k==='MNQ'?5:2;  // 1,25 / 0,5 поени во тикови
+function grade(e){const g=e.gp;if(!g)return null;if(!g.bias||e.m>=660)return'B';const sc=(g.daily?1:0)+(g.loc?1:0)+(g.smt?1:0)+(g.disp?1:0)+(g.both?1:0)+(g.t930?1:0);return sc>=5?'A++':sc>=3?'A+':'A'}
+const SCC={};
+function scanDay(S,dk,ctf,other){const ck=S.k+dk+ctf;if(SCC[ck])return SCC[ck];const j=S.adix[dk],d=S.alld[j];if(!d||d.r0<0)return[];const L=levels(S,dk),OL=other?levels(other,dk):null;
+  const B=agg(S,d.i0,d.r1,ctf),E=[],used={};const cost=S.k==='MNQ'?5:2;
   const lvls=KL.filter(k=>L[k]);
-  let watch=null,lastSH=null,lastSL=null,shB=false,slB=false,lastDir=0;
-  const tr=trend1h(S,d.r0),dTr=(L._p&&L._p.cl>L._p.ema)?1:-1;
-  const fvg=[];
+  let watch=null,lastSH=null,lastSL=null,shB=false,slB=false,lastDir=0,momDone=false;
+  const tr=trend1h(S,d.r0),dTr=(L._p&&L._p.cl>L._p.ema)?1:-1,rng=L._rng,mid=rng?(rng.t+rng.b)/2:null;
+  const fvg=[],body=[];
   for(let j2=2;j2<B.n;j2++){const i=B.i[j2],m=S.mod[i],rth=m>=570&&m<960;
-    // FVG
+    body.push(Math.abs(B.c[j2]-B.o[j2]));if(body.length>20)body.shift();const avgB=body.reduce((a,b)=>a+b,0)/body.length||1;
     if(B.l[j2]>B.h[j2-2])fvg.push({s:1,b:B.h[j2-2],t:B.l[j2],j:j2});
     if(B.h[j2]<B.l[j2-2])fvg.push({s:-1,b:B.h[j2],t:B.l[j2-2],j:j2});
     for(let q=fvg.length-1;q>=0;q--){const f=fvg[q];if((f.s>0&&B.c[j2]<f.b)||(f.s<0&&B.c[j2]>f.t)||j2-f.j>60)fvg.splice(q,1)}
-    // свинг (2/2) потврден сега за j2-2
     const k=j2-2;if(k>=2){if(B.h[k]>B.h[k-1]&&B.h[k]>B.h[k-2]&&B.h[k]>=B.h[k+1]&&B.h[k]>=B.h[k+2]){lastSH={v:B.h[k],j:k};shB=false}
       if(B.l[k]<B.l[k-1]&&B.l[k]<B.l[k-2]&&B.l[k]<=B.l[k+1]&&B.l[k]<=B.l[k+2]){lastSL={v:B.l[k],j:k};slB=false}}
     if(!rth)continue;
-    let stE=null;const ev=(o)=>{o.i=i;o.j=j2;o.m=m;o.t=S.t[i];E.push(o);if(o.ty==='bos'||o.ty==='mss')stE=o};
-    // структура
+    let stE=null;const ev=(o)=>{o.i=i;o.j=j2;o.m=m;o.t=S.t[i];E.push(o);if(o.ty==='bos'||o.ty==='mss')stE=o;return o};
     if(lastSH&&!shB&&B.c[j2]>lastSH.v){shB=true;ev({ty:lastDir<0?'mss':'bos',dir:1,v:lastSH.v,sj:lastSH.j});lastDir=1}
     if(lastSL&&!slB&&B.c[j2]<lastSL.v){slB=true;ev({ty:lastDir>0?'mss':'bos',dir:-1,v:lastSL.v,sj:lastSL.j});lastDir=-1}
     // нивоа: sweep / пробив
@@ -223,24 +249,39 @@ function scanDay(S,dk,ctf,other){const j=S.adix[dk],d=S.alld[j];if(!d||d.r0<0)re
       for(const s of [1,-1]){const id=key+s;if(used[id])continue;
         const v=lv.v,pc=B.c[j2-1];
         if(s>0&&pc<=v&&B.h[j2]>v&&B.c[j2]<=v||s<0&&pc>=v&&B.l[j2]<v&&B.c[j2]>=v){used[id]=1;
-          // SMT: другиот пазар го зеде ли истото ниво во истиот момент?
           let smt=null;if(OL&&OL[key]){const oi=other.dmap[dk];const od=other.days[oi];if(od){let took=false;for(let q=od.i0;q<=od.i1;q++){if(other.t[q]<B.t[j2])continue;if(other.t[q]>S.t[i])break;if(s>0?other.h[q]>OL[key].v:other.l[q]<OL[key].v)took=true}smt=!took}}
-          // CISD ниво: отворање на првата свеќа од серијата во насока на sweep-от
           let a=j2;const opp=s>0?bull:bear;if(!opp(B,a))a--;let cl=null;if(a>=0&&opp(B,a)){while(a-1>=0&&opp(B,a-1))a--;cl=B.o[a]}
-          ev({ty:'sweep',key,dir:-s,v,ext:s>0?B.h[j2]:B.l[j2],cl,smt});
-          if(cl!==null)watch={key,dir:-s,ext:s>0?B.h[j2]:B.l[j2],cl,j:j2,smt}}
+          const ext=s>0?B.h[j2]:B.l[j2];
+          // IFVG: најблиската спротивна FVG од ногата на манипулацијата
+          const legFrom=s>0?(lastSL?lastSL.j:j2-20):(lastSH?lastSH.j:j2-20);
+          const ifv=fvg.filter(f=>f.s===s&&f.j>=legFrom&&f.j<=j2).pop()||null;
+          const judas=m<590&&-s===tr;
+          ev({ty:'sweep',key,dir:-s,v,ext,cl,smt,judas});
+          watch={key,dir:-s,ext,cl,ifv,j:j2,smt,judas,lvl:v}}
         else if(s>0&&B.c[j2]>v&&B.c[j2-1]<=v||s<0&&B.c[j2]<v&&B.c[j2-1]>=v){used[id]=1;ev({ty:'brk',key,dir:s,v})}}}
-    // CISD по sweep
-    if(watch&&j2>watch.j){if(j2-watch.j>12)watch=null;else if((watch.dir>0&&B.c[j2]>watch.cl)||(watch.dir<0&&B.c[j2]<watch.cl)){
-      const en=B.c[j2],sl=watch.ext,R=Math.abs(en-sl);if(R>=8&&R<=400){const tp=en+watch.dir*2*R;const oc=outcome(S,i,watch.dir,en,sl,tp,d.r1);
-        ev({ty:'cisd',dir:watch.dir,key:watch.key,en,sl,tp,r:oc.r-cost/R,xi:oc.i,smt:watch.smt})}watch=null}}
+    // потврда по sweep: CISD и/или IFVG
+    if(watch&&j2>watch.j){if(j2-watch.j>12)watch=null;else{const w=watch,dir=w.dir,c=B.c[j2];
+      const cOK=w.cl!==null&&(dir>0?c>w.cl:c<w.cl),iOK=w.ifv&&(dir>0?c>w.ifv.t:c<w.ifv.b);
+      if(cOK||iOK){const en=c,sl=w.ext,R=Math.abs(en-sl);
+        if(R>=8&&R<=400){const tp=en+dir*2*R;const oc=outcome(S,i,dir,en,sl,tp,d.r1);
+          let cnt=0,big=false;for(let q=Math.max(w.j,j2-2);q<=j2;q++){const bd=(B.c[q]-B.o[q])*dir;if(bd>=1.5*avgB)cnt++;if(bd>=2.5*avgB)big=true}
+          const fv=fvg.some(f=>f.s===dir&&f.j>=j2-2);const disp=cnt>=2||(big&&fv);
+          const loc=mid==null?false:(dir>0?w.ext<mid:w.ext>mid);
+          const e=ev({ty:'cisd',dir,key:w.key,en,sl,tp,r:oc.r-cost/R,xi:oc.i,smt:w.smt,judas:w.judas,cf:cOK&&iOK?'CISD+IFVG':cOK?'CISD':'IFVG',disp,
+            gp:{bias:dir===tr,daily:dir===dTr,loc,smt:!!w.smt,disp,both:cOK&&iOK,t930:m<600}});e.g=grade(e)}
+        watch=null}}}
     // FVG + BOS со тренд (Курс 5)
     const lastE=stE;
     if(lastE&&lastE.dir===tr){
       const z=fvg.find(f=>f.s===tr&&f.j<lastE.sj&&(tr>0?Math.min(...B.l.slice(lastE.sj,j2+1))<=f.t:Math.max(...B.h.slice(lastE.sj,j2+1))>=f.b));
       if(z){let ex=tr>0?1e9:-1e9;for(let q=Math.max(z.j+1,lastE.sj-6);q<=j2;q++)ex=tr>0?Math.min(ex,B.l[q]):Math.max(ex,B.h[q]);
-        const en=B.c[j2],R=Math.abs(en-ex);if(R>=8&&R<=400){const tp=en+tr*2*R,oc=outcome(S,i,tr,en,ex,tp,d.r1);ev({ty:'c5',dir:tr,en,sl:ex,tp,r:oc.r-cost/R,xi:oc.i,z})}}}}
-  return E}
+        const en=B.c[j2],R=Math.abs(en-ex);if(R>=8&&R<=400){const tp=en+tr*2*R,oc=outcome(S,i,tr,en,ex,tp,d.r1);ev({ty:'c5',dir:tr,en,sl:ex,tp,r:oc.r-cost/R,xi:oc.i,z,daily:tr===dTr})}}}
+    // насоката на денот: пробив на OR + VWAP (еднаш дневно, 9:45–12:00)
+    if(!momDone&&m>=585&&m<720&&L.ORH){const vw=vwAt(S,i),c=B.c[j2];let dir=0;
+      if(c>L.ORH.v&&c>vw)dir=1;else if(c<L.ORL.v&&c<vw)dir=-1;
+      if(dir){momDone=true;let st=vw;if(Math.abs(c-st)<16)st=c-dir*16;const R=Math.abs(c-st);
+        if(R<=400){const oc=momOut(S,d,i,dir,c,st);ev({ty:'mom',dir,en:c,sl:st,r:oc.r-cost/R,xi:oc.i,R,tr:dir===tr,daily:dir===dTr})}}}}
+  return SCC[ck]=E}
 
 /* ---------- анализа на цел ден ---------- */
 function analyze(S,dk,ctf,other){const d=S.days[S.dmap[dk]],L=levels(S,dk);let o=S.o[d.r0],c=S.c[d.r1],hi=-1e9,lo=1e9,hiI=0,loI=0;
@@ -272,7 +313,7 @@ function startDay(dk,blind,from){S=SY[ST.set.sym];D=S.days[S.dmap[dk]];if(!D){al
   X={dk,cur,blind:!!blind,E:scanDay(S,dk,ST.set.ctf,oth),seen:0,pos:null,log:[],qa:[],brief:false,from};
   X.L=levels(S,dk);X.seen=X.E.findIndex(e=>e.i>cur);if(X.seen<0)X.seen=X.E.length;
   ST.sess={dk,cur,blind:X.blind,sym:ST.set.sym,from};save();
-  vis=VIS[ST.set.tf]||100;off=0;show('chart');tfUI();toolsUI();brief();draw();coachUI();posUI()}
+  vis=VIS[ST.set.tf]||100;off=0;show('chart');tfUI();toolsUI();brief();draw();coachUI();posUI();cmbUI()}
 function show(w){$('pick').hidden=w!=='pick';$('chart').hidden=w!=='chart';$('nodata').hidden=w!=='nodata'}
 
 /* ---------- графикон ---------- */
@@ -308,6 +349,9 @@ function draw(){if(!X)return;const tf=ST.set.tf,dpr=devicePixelRatio||1,W=cv.cli
     const y1=y(Math.max(B.o[j],B.c[j])),y2=y(Math.min(B.o[j],B.c[j]));g.fillRect(x(j)-bw/2,y1,bw,Math.max(1,y2-y1))}
   // EMA
   if(ST.set.ov.ema){[[6,'#7048e8'],[18,'#1971c2']].forEach(([p,col])=>{const e=ema(B.c,p);g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let j=first;j<=last;j++){j===first?g.moveTo(x(j),y(e[j])):g.lineTo(x(j),y(e[j]))}g.stroke()})}
+  // VWAP (од 9:30, по ден)
+  if(ST.set.ov.vw){g.strokeStyle='#e8590c';g.lineWidth=2;g.beginPath();let on=false;for(let j=first;j<=last;j++){const v=vwAt(S,B.i[j]);if(v==null){on=false;continue}const d0=S.alld[S.dix[B.i[j]]];if(on&&j>first&&S.dix[B.i[j-1]]!==S.dix[B.i[j]])on=false;on?g.lineTo(x(j),y(v)):g.moveTo(x(j),y(v));on=true}g.stroke();
+    const lv=vwAt(S,X.cur);if(lv!=null&&lv<hi&&lv>lo){g.fillStyle='#e8590c';g.font='bold 10.5px Rubik,system-ui';g.fillText('VWAP',6,y(lv)-8);g.font='11px Rubik,system-ui'}}
   // структура (BOS/MSS/CISD) на овој TF
   if(ST.set.ov.st){const M=marks(B);g.font='bold 10px Rubik,system-ui';M.forEach(mk=>{if(mk.j<first||mk.j>last)return;const col=mk.dir>0?'#1f9d55':'#d6336c';g.strokeStyle=col;g.setLineDash([2,2]);g.beginPath();g.moveTo(x(Math.max(first,mk.sj)),y(mk.v));g.lineTo(x(mk.j),y(mk.v));g.stroke();g.setLineDash([]);g.fillStyle=col;g.fillText(mk.l,x(mk.j)-10,y(mk.v)+(mk.dir>0?-8:9))});g.font='11px Rubik,system-ui'}
   // позиција
@@ -359,6 +403,7 @@ $('end').onclick=()=>{stop();if(!confirm('Да одам до крајот на �
 
 /* ---------- тренер: брифинг, настани, прашања ---------- */
 const NM=k=>(X.L[k]||{}).n||k;
+const gpill=g=>g?'<span class="pill '+(g==='A++'?'g':g==='B'?'r':'y')+'">'+g+'</span>':'';
 function near(){const c=S.c[X.cur];let up=null,dn=null;for(const k of KL){const lv=X.L[k];if(!lv||lv.after)continue;if(lv.v>c&&(!up||lv.v<up.v))up={k,v:lv.v};if(lv.v<c&&(!dn||lv.v>dn.v))dn={k,v:lv.v}}return{up,dn,c}}
 function brief(){if(X.brief)return;X.brief=true;const c=S.c[X.cur],p=X.L._p,tr=trend1h(S,X.cur),nr=near();
   const dTr=p&&p.cl>p.ema?1:-1;const on={h:-1e9,l:1e9};for(let i=D.i0;i<=X.cur;i++){if(S.h[i]>on.h)on.h=S.h[i];if(S.l[i]<on.l)on.l=S.l[i]}const eq=(on.h+on.l)/2;
@@ -370,7 +415,7 @@ function brief(){if(X.brief)return;X.brief=true;const c=S.c[X.cur],p=X.L._p,tr=t
     nr.dn?'Најблиска ликвидност <b>под</b>: '+NM(nr.dn.k)+' '+P(nr.dn.v)+' (−'+pts(c-nr.dn.v)+')':'Под цената нема блиско ниво.'];
   const plan=[];if(nr.dn)plan.push('Ако цената го земе <b>'+NM(nr.dn.k)+'</b> со фитил и затвори назад → чекај CISD/BOS нагоре за купување.');
   if(nr.up)plan.push('Ако го земе <b>'+NM(nr.up.k)+'</b> со фитил и затвори назад → чекај CISD/BOS надолу за продажба.');
-  plan.push('Тело низ ниво без враќање = пробив → не бркај, чекај ретест.');plan.push('Првите 15 мин (до 9:45) се бурни: OR рангот се формира, внимавај на лажни потези.');
+  plan.push('По 9:45: 5м тело над OR врвот <b>и</b> над VWAP → сигнал за насоката на денот (стоп се влече по VWAP).');plan.push('Тело низ ниво без враќање = пробив → не бркај, чекај ретест.');plan.push('Првите 15 мин (до 9:45) се бурни: OR рангот се формира, внимавај на лажни потези.');
   X.log.push({ty:'brief',m:X.from,html:'<b>📋 Пред отворањето</b><ul class="lst">'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul><b>Што да чекаш</b><ul class="lst">'+plan.map(x=>'<li>'+x+'</li>').join('')+'</ul>'});
   if(+ST.set.ask){const qs=[];
     qs.push({q:'Кој е 1-часовниот тренд?',o:['Нагоре','Надолу'],a:tr>0?0:1,ex:'EMA 6 е '+(tr>0?'над':'под')+' EMA 18 на 1ч.'});
@@ -379,15 +424,17 @@ function brief(){if(X.brief)return;X.brief=true;const c=S.c[X.cur],p=X.L._p,tr=t
     qs.forEach(q=>X.log.push({ty:'q',m:X.from,q}))}
   coachUI()}
 function nyM(i){return S.mod[i]}
-function event(e){const ask=+ST.set.ask;logEv(e,false,!ask);return ask&&['sweep','cisd','c5','brk'].includes(e.ty)}
+function event(e){const ask=+ST.set.ask;logEv(e,false,!ask);return ask&&['sweep','cisd','c5','brk','mom'].includes(e.ty)}
 function logEv(e,silent,noQ){const m=nyM(e.i),d=e.dir>0;let html='',q=null;
   if(e.ty==='sweep'){const smt=e.smt===true?' <span class="pill g">SMT ✓</span>':e.smt===false?' <span class="pill">без SMT</span>':'';
-    html='⚡ <b>Sweep на '+NM(e.key)+'</b> ('+P(e.v)+'): фитил '+(d?'под':'над')+' нивото, телото се врати.'+smt+(e.cl!=null?'<br>CISD ниво: <b>'+P(e.cl)+'</b> (отворање на серијата).':'');
+    html='⚡ <b>Sweep на '+NM(e.key)+'</b> ('+P(e.v)+'): фитил '+(d?'под':'над')+' нивото, телото се врати.'+smt+(e.judas?' <span class="pill y">Judas</span>':'')+(e.cl!=null?'<br>CISD ниво: <b>'+P(e.cl)+'</b> (отворање на серијата).':'');
     q={q:'Што правиш сега?',o:['Влегувам веднаш '+(d?'BUY':'SELL'),'Чекам CISD / BOS '+(d?'нагоре':'надолу')+' за потврда','Влегувам во насока на sweep-от ('+(d?'SELL':'BUY')+')'],a:1,ex:'Sweep е само манипулација. Потврдата е тело низ CISD нивото ('+(e.cl!=null?P(e.cl):'отворањето на серијата')+'). Без потврда — нема влез.'}}
-  else if(e.ty==='cisd'){html='✅ <b>CISD '+(d?'нагоре':'надолу')+'</b> по sweep на '+NM(e.key)+'. Влез ~'+P(e.en)+', стоп '+P(e.sl)+' ('+pts(Math.abs(e.en-e.sl))+' п), цел 2R '+P(e.tp)+'.'+(e.smt?' <span class="pill g">SMT ✓</span>':'');
-    q={q:'Влегуваш?',o:['Да — '+(d?'BUY':'SELL')+', стоп зад sweep-от, цел 2R','Не — чекам уште','Да, но без стоп'],a:0,ex:'Ова е целосен сетап од Курс 4: ликвидност земена, потврда со CISD. Стопот секогаш зад екстремот на sweep-от. '+(m<585?'Внимание: сè уште е во првите 15 мин — помал ризик.':''),tr:e}}
+  else if(e.ty==='cisd'){html='✅ <b>'+e.cf+' '+(d?'нагоре':'надолу')+'</b> по sweep на '+NM(e.key)+'. Влез ~'+P(e.en)+', стоп '+P(e.sl)+' ('+pts(Math.abs(e.en-e.sl))+' п), цел 2R '+P(e.tp)+'.<br>'+gpill(e.g)+(e.smt?'<span class="pill g">SMT</span>':'')+(e.disp?'<span class="pill g">displacement</span>':'<span class="pill">без displacement</span>')+(e.judas?'<span class="pill y">Judas</span>':'')+(e.gp.bias?'<span class="pill g">со 1ч bias</span>':'<span class="pill r">против 1ч bias</span>');
+    const good=e.g&&e.g!=='B';q={q:'Оценка '+e.g+'. Влегуваш?',o:['Да — '+(d?'BUY':'SELL')+', стоп зад sweep-от, цел 2R','Не — '+(good?'чекам уште':'сетапот е слаб'),'Да, но без стоп'],a:good?0:1,ex:(good?'Задолжителните се тука: манипулација (sweep) + потврда ('+e.cf+') + насока на 1ч bias. ':'Оценка B: '+(e.gp.bias?'по 11:00 — премногу доцна.':'против 1ч bias — Курс 4 вели не тргувај.')+' ')+'Стопот секогаш зад екстремот на sweep-от.',tr:good?e:null}}
   else if(e.ty==='c5'){html='🎯 <b>FVG + BOS '+(d?'нагоре':'надолу')+'</b> во насока на 1ч трендот. Влез ~'+P(e.en)+', стоп '+P(e.sl)+', цел 2R '+P(e.tp)+'.';
     q={q:'Сетап од Курс 5. Влегуваш?',o:['Да — стоп под зоната, цел 2R','Не — цената е во средина','Чекам кросовер на EMA'],a:0,ex:'Зона (FVG) + BOS со трендот = правилата од Курс 5. Кросоверот е само дополнителна потврда.',tr:e}}
+  else if(e.ty==='mom'){html='🧭 <b>Насоката на денот '+(d?'нагоре':'надолу')+'</b>: 5м тело '+(d?'над OR врвот и над':'под OR дното и под')+' VWAP. Влез ~'+P(e.en)+', стоп '+P(e.sl)+' ('+pts(Math.abs(e.en-e.sl))+' п), се влече по VWAP.<br>'+(e.tr?'<span class="pill g">со 1ч тренд</span>':'<span class="pill">против 1ч тренд</span>')+(e.daily?'<span class="pill g">со дневна EMA</span>':'');
+    q={q:'Моделот со најмногу докази. Влегуваш?',o:['Да — стоп на VWAP, се влече','Не — чекам повлекување','Да, цел фиксни 1R'],a:0,ex:'Пробив на OR + VWAP: ретко погодува, но кога погодува, трае. Стопот што се влече по VWAP ги фаќа големите денови.',tr:e}}
   else if(e.ty==='brk'){html='🚧 <b>Тело затвори '+(d?'над':'под')+' '+NM(e.key)+'</b> ('+P(e.v)+'): пробив, не sweep.';
     q={q:'Што правиш?',o:['Бркам — влегувам веднаш','Чекам ретест на нивото и BOS','Влегувам спротивно'],a:1,ex:'По пробив најдобро е ретест + BOS на помал TF. Ако следната свеќа се затвори назад — лажен пробив.'}}
   else if(e.ty==='bos'||e.ty==='mss'){html=(e.ty==='mss'?'🔄 <b>MSS</b>':'📐 <b>BOS</b>')+' '+(d?'нагоре':'надолу')+': тело над/под '+P(e.v)+'.'}
@@ -399,21 +446,42 @@ function coachUI(){if(!X)return;const L=X.log.slice(-14).reverse();
     return '<div class="ev">'+(x.ty==='ev'?'<div class="tm">'+hm(x.m)+' NY</div>':'')+x.html+'</div>'}).join('')}
 $('coach').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const idx=+b.dataset.q,a=+b.dataset.a;if(X.qa[idx]!=null)return;X.qa[idx]=a;const x=X.log[idx],q=x.q;
   ST.quiz.n++;if(a===q.a)ST.quiz.ok++;save();coachUI();
-  if(q.tr&&a===0&&!X.pos){if(confirm('Да го отворам трејдот како што е предложен (стоп и цел)?')){openPos(q.tr.dir,S.c[X.cur],q.tr.sl,q.tr.tp,'сигнал: '+(q.tr.ty==='cisd'?'Sweep+CISD':'FVG+BOS'))}}};
+  if(q.tr&&a===0&&!X.pos){if(confirm('Да го отворам трејдот како што е предложен?')){const t=q.tr;if(t.ty==='mom'){openPos(t.dir,S.c[X.cur],t.sl,t.dir>0?1e9:-1e9,'сигнал: OR + VWAP');X.pos.trail=1}else openPos(t.dir,S.c[X.cur],t.sl,t.tp,'сигнал: '+(t.ty==='cisd'?'Sweep+'+t.cf+' ('+t.g+')':'FVG+BOS'))}}};
 
 /* ---------- трејдови ---------- */
-function qtyUI(){const q=+$('qty').value||1,sl=+$('slp').value||0;$('bq').textContent=$('sq').textContent=q+' × '+S?.k+' · ризик $'+(Math.round(q*sl*(S?S.pv:2)*100)/100)}
+function qtyUI(){if(!S)return;const q=+$('qty').value||1,sl=+$('slp').value||0;$('bq').textContent=$('sq').textContent=q+' × '+S.k+' · ризик $'+(Math.round(q*sl*S.pv*100)/100)}
 ['qty','slp','tpr'].forEach(id=>$(id).oninput=()=>{ST.set.qty=+$('qty').value;ST.set.sl=+$('slp').value;ST.set.tp=+$('tpr').value;save();qtyUI()});
-function openPos(dir,en,sl,tp,why){X.pos={dir,en,sl,tp,q:+$('qty').value||1,i:X.cur,why:why||'рачно',m:nyM(X.cur)};posUI();draw()}
+/* Combine: правила на Topstep $25K (Labs) */
+const CMB={bal:25000,mll:24000,tgt:27000,dll:500,maxT:2,maxL:2,cons:.55};
+const cmbOn=()=>ST.cmb&&ST.cmb.st==='run';
+function cmbDay(){const c=ST.cmb;return c.days[X.dk]=c.days[X.dk]||{pnl:0,n:0,loss:0}}
+function cmbBlock(){if(!cmbOn()||!X)return null;const d=cmbDay();if(d.pnl<=-CMB.dll)return'Дневниот лимит ($500) е достигнат — крај за денес.';if(d.loss>=CMB.maxL)return'Два губитоци денес — крај за денес (правило).';if(d.n>=CMB.maxT)return'Веќе имаш '+CMB.maxT+' трејда денес — крај за денес (правило).';return null}
+function openPos(dir,en,sl,tp,why){const b=cmbBlock();if(b){alert(b);return}X.pos={dir,en,sl,tp,q:+$('qty').value||1,i:X.cur,why:why||'рачно',m:nyM(X.cur)};posUI();draw()}
 function mkt(dir){if(X.pos){alert('Веќе имаш позиција.');return}const en=S.c[X.cur],sl=(+$('slp').value||20)*4,r=+$('tpr').value||2;openPos(dir,en,en-dir*sl,en+dir*sl*r)}
 $('buy').onclick=()=>mkt(1);$('sell').onclick=()=>mkt(-1);
-function fillPos(){const p=X.pos;if(!p)return;const i=X.cur;if(p.dir>0){if(S.l[i]<=p.sl)return closePos(p.sl,'стоп');if(S.h[i]>=p.tp)return closePos(p.tp,'цел')}else{if(S.h[i]>=p.sl)return closePos(p.sl,'стоп');if(S.l[i]<=p.tp)return closePos(p.tp,'цел')}if(S.mod[i]>=959)closePos(S.c[i],'крај на денот');posUI()}
-function closePos(pxv,why){const p=X.pos;if(!p)return;const ptsN=(pxv-p.en)*p.dir*0.25,com=1.5*p.q*(S.k==='MNQ'?1:1),usd=ptsN*S.pv*p.q-com,R=(pxv-p.en)*p.dir/Math.abs(p.en-p.sl);
-  const tr={id:Date.now(),dk:X.dk,sym:S.k,dir:p.dir,en:p.en,ex:pxv,sl:p.sl,tp:p.tp,q:p.q,usd:Math.round(usd*100)/100,R:Math.round(R*100)/100,why:p.why,out:why,m:p.m,m2:nyM(X.cur)};
-  ST.trades.push(tr);save();X.pos=null;X.log.push({ty:'ev',m:nyM(X.cur),html:(usd>=0?'💰':'🔻')+' Трејдот затворен ('+why+'): <b>'+(usd>=0?'+':'')+'$'+tr.usd+'</b> ('+(R>=0?'+':'')+tr.R+'R)'});stop();coachUI();posUI()}
+function fillPos(){const p=X.pos;if(!p)return;const i=X.cur;
+  if(p.trail){const vw=vwAt(S,i-1);if(vw!=null&&(p.dir>0?vw>p.sl:vw<p.sl))p.sl=vw}
+  if(p.dir>0){if(S.l[i]<=p.sl)return closePos(Math.min(p.sl,S.o[i]),'стоп');if(S.h[i]>=p.tp)return closePos(p.tp,'цел')}else{if(S.h[i]>=p.sl)return closePos(Math.max(p.sl,S.o[i]),'стоп');if(S.l[i]<=p.tp)return closePos(p.tp,'цел')}
+  if(cmbOn()){const un=(S.c[i]-p.en)*p.dir*0.25*S.pv*p.q,d=cmbDay();if(d.pnl+un<=-CMB.dll)return closePos(S.c[i],'дневен лимит $500');if(ST.cmb.bal+un<=CMB.mll)return closePos(S.c[i],'MLL')}
+  if(S.mod[i]>=959)closePos(S.c[i],'крај на денот');posUI()}
+function closePos(pxv,why){const p=X.pos;if(!p)return;const ptsN=(pxv-p.en)*p.dir*0.25,com=1.5*p.q,usd=ptsN*S.pv*p.q-com,R=(pxv-p.en)*p.dir/Math.abs(p.en-(p.sl0??p.sl));
+  const tr={id:Date.now(),dk:X.dk,sym:S.k,dir:p.dir,en:p.en,ex:pxv,sl:p.sl,tp:p.tp,q:p.q,usd:Math.round(usd*100)/100,R:Math.round(R*100)/100,why:p.why,out:why,m:p.m,m2:nyM(X.cur),cmb:cmbOn()?1:0};
+  ST.trades.push(tr);X.pos=null;X.log.push({ty:'ev',m:nyM(X.cur),html:(usd>=0?'💰':'🔻')+' Трејдот затворен ('+why+'): <b>'+(usd>=0?'+':'')+'$'+tr.usd+'</b> ('+(R>=0?'+':'')+tr.R+'R)'});
+  if(cmbOn()){const c=ST.cmb,d=cmbDay();d.pnl+=tr.usd;d.n++;if(tr.usd<0)d.loss++;c.bal+=tr.usd;cmbCheck()}
+  save();stop();coachUI();posUI();cmbUI()}
+function cmbCheck(){const c=ST.cmb;if(!c||c.st!=='run')return;if(c.bal<=CMB.mll){c.st='fail';c.why='Балансот падна на MLL ($24.000).';X&&X.log.push({ty:'ev',m:nyM(X.cur),html:'❌ <b>Combine пропадна</b>: балансот е на MLL.'});return}
+  const prof=c.bal-CMB.bal,best=Math.max(0,...Object.values(c.days).map(d=>d.pnl)),nd=Object.values(c.days).filter(d=>d.n>0).length;
+  if(prof>=CMB.tgt-CMB.bal&&nd>=2){if(best<=CMB.cons*prof){c.st='pass';X&&X.log.push({ty:'ev',m:nyM(X.cur),html:'🏆 <b>Combine поминат!</b> +$'+Math.round(prof)+' за '+nd+' дена.'})}else c.note='Целта е стигната, но најдобриот ден е '+Math.round(best/prof*100)+'% од добивката (дозволено 55%) — продолжи со помали денови.'}}
+function cmbUI(){const w=$('cmbw');if(!w)return;const c=ST.cmb;if(!c){w.innerHTML='';return}const prof=c.bal-CMB.bal,d=X&&c.days[X.dk]?c.days[X.dk]:{pnl:0,n:0,loss:0},nd=Object.values(c.days).filter(x=>x.n>0).length;
+  const st=c.st==='pass'?'🏆 Поминат':c.st==='fail'?'❌ Пропаднат':'🟢 Во тек';
+  w.innerHTML='<div class="posc"><div class="r1"><b>Combine $25K · '+st+'</b><span class="pl '+(prof>=0?'pos':'neg')+'">'+(prof>=0?'+':'')+'$'+Math.round(prof)+'</span></div>'+
+   '<div class="bar"><i style="width:'+Math.max(0,Math.min(100,prof/2000*100))+'%"></i></div>'+
+   '<div class="kv"><span>Баланс</span><b>$'+Math.round(c.bal).toLocaleString('mk')+'</b><span>До цел</span><b>$'+Math.max(0,Math.round(CMB.tgt-c.bal))+'</b><span>До MLL</span><b>$'+Math.round(c.bal-CMB.mll)+'</b><span>Денес</span><b>'+(d.pnl>=0?'+':'')+'$'+Math.round(d.pnl)+' · '+d.n+'/'+CMB.maxT+' трејда</b><span>Тргувани денови</span><b>'+nd+'</b></div>'+(c.note?'<p class="hint">'+esc(c.note)+'</p>':'')+(c.why?'<p class="hint">'+esc(c.why)+'</p>':'')+
+   '<div class="acts"><button id="cmbx">'+(c.st==='run'?'Прекини Combine':'Затвори')+'</button></div></div>';
+  $('cmbx').onclick=()=>{if(c.st==='run'&&!confirm('Да го прекинам Combine-от?'))return;ST.cmb=null;save();cmbUI();if(!X)pickUI()}}
 function posUI(){const p=X&&X.pos,w=$('posw');qtyUI();if(!p){w.innerHTML='';return}const c=S.c[X.cur],usd=(c-p.en)*p.dir*0.25*S.pv*p.q;
-  w.innerHTML='<div class="posc"><div class="r1"><span>'+(p.dir>0?'🟢 BUY':'🔴 SELL')+' '+p.q+' × '+S.k+' @ '+P(p.en)+'</span><span class="pl '+(usd>=0?'pos':'neg')+'">'+(usd>=0?'+':'')+'$'+Math.round(usd)+'</span></div><div class="hint">SL '+P(p.sl)+' · TP '+P(p.tp)+' · '+esc(p.why)+'</div><div class="acts"><button id="pbe">Стоп на BE</button><button id="pcl">Затвори</button></div></div>';
-  $('pbe').onclick=()=>{X.pos.sl=X.pos.en;posUI();draw()};$('pcl').onclick=()=>closePos(S.c[X.cur],'рачно')}
+  w.innerHTML='<div class="posc"><div class="r1"><span>'+(p.dir>0?'🟢 BUY':'🔴 SELL')+' '+p.q+' × '+S.k+' @ '+P(p.en)+'</span><span class="pl '+(usd>=0?'pos':'neg')+'">'+(usd>=0?'+':'')+'$'+Math.round(usd)+'</span></div><div class="hint">SL '+P(p.sl)+(p.trail?' (се влече по VWAP)':' · TP '+P(p.tp))+' · '+esc(p.why)+'</div><div class="acts"><button id="pbe">Стоп на BE</button><button id="pcl">Затвори</button></div></div>';
+  $('pbe').onclick=()=>{X.pos.sl0=X.pos.sl0??X.pos.sl;X.pos.sl=X.pos.en;posUI();draw()};$('pcl').onclick=()=>closePos(S.c[X.cur],'рачно')}
 
 /* ---------- крај на денот ---------- */
 function finish(){if(!X)return;if(X.pos)closePos(S.c[X.cur],'крај на денот');X.blind=false;ST.days[X.dk]=Object.assign(ST.days[X.dk]||{},{done:Date.now()});
@@ -421,13 +489,13 @@ function finish(){if(!X)return;if(X.pos)closePos(S.c[X.cur],'крај на де�
 $('newd').onclick=()=>{if(X&&X.pos&&!confirm('Имаш отворена позиција. Да ја затворам?'))return;if(X&&X.pos)closePos(S.c[X.cur],'рачно');stop();ST.sess=null;X=null;save();pickUI()};
 
 /* ---------- анализа ---------- */
-const TYN={sweep:'Sweep',cisd:'Sweep + CISD',c5:'FVG + BOS',brk:'Пробив',bos:'BOS',mss:'MSS'};
+const TYN={sweep:'Sweep',cisd:'Sweep + CISD',c5:'FVG + BOS',brk:'Пробив',bos:'BOS',mss:'MSS',mom:'OR + VWAP'};
 function anlUI(){const el=$('anl');if(!SY){el.innerHTML='<div class="card">Прво вчитај податоци.</div>';return}if(!X){el.innerHTML='<div class="card"><b>Избери ден</b><p class="hint">Анализата е за денот што го вежбаш. Ако сакаш само анализа, во „Ден“ избери датум и притисни „16:00“.</p></div>';return}
   if(X.cur<D.r1&&!confirm('Денот уште не е завршен. Анализата ќе ја открие иднината. Да ја покажам?')){tab('c');return}
   const oth=SY[S.k==='MNQ'?'MES':'MNQ'];const A=analyze(S,X.dk,ST.set.ctf,oth),pv=S.pv;X.blind=false;
   const tk=A.taken.map(t=>{const sw=A.E.find(e=>e.ty==='sweep'&&e.key===t.k),br=A.E.find(e=>e.ty==='brk'&&e.key===t.k);return '<li><b>'+t.lv.n+'</b> '+P(t.lv.v)+' — '+(t.ti<0?'<span class="pill">не е допрено</span>':(sw?'<span class="pill y">sweep '+hm(sw.m)+'</span>'+(sw.smt?'<span class="pill g">SMT</span>':''):'')+(br?'<span class="pill">пробив '+hm(br.m)+'</span>':'')+(!sw&&!br?'<span class="pill">допрено '+hm(S.mod[t.ti])+'</span>':''))+'<div class="t">'+t.lv.t+'</div></li>'}).join('');
-  const sig=A.E.filter(e=>e.ty==='cisd'||e.ty==='c5');
-  const sg=sig.length?sig.map(e=>'<li><span class="t">'+hm(e.m)+' NY</span><br><b>'+TYN[e.ty]+' '+(e.dir>0?'🟢 купување':'🔴 продажба')+'</b>'+(e.key?' (по '+NM2(A.L,e.key)+')':'')+' · влез '+P(e.en)+' · стоп '+pts(Math.abs(e.en-e.sl))+' п → <span class="'+(e.r>0?'pos':'neg')+'">'+(e.r>0?'+':'')+e.r.toFixed(2)+'R ($'+Math.round(e.r*Math.abs(e.en-e.sl)*.25*pv)+')</span></li>').join(''):'<li>Денес немаше целосен сетап по правилата (sweep+CISD или FVG+BOS).</li>';
+  const sig=A.E.filter(e=>e.ty==='cisd'||e.ty==='c5'||e.ty==='mom');
+  const sg=sig.length?sig.map(e=>'<li><span class="t">'+hm(e.m)+' NY</span><br><b>'+(e.ty==='cisd'?'Sweep + '+e.cf:TYN[e.ty])+' '+(e.dir>0?'🟢 купување':'🔴 продажба')+'</b> '+(e.g?gpill(e.g):'')+(e.judas?'<span class="pill y">Judas</span>':'')+(e.smt?'<span class="pill g">SMT</span>':'')+(e.key?' (по '+NM2(A.L,e.key)+')':'')+' · влез '+P(e.en)+' · стоп '+pts(Math.abs(e.en-e.sl))+' п → <span class="'+(e.r>0?'pos':'neg')+'">'+(e.r>0?'+':'')+e.r.toFixed(2)+'R ($'+Math.round(e.r*Math.abs(e.en-e.sl)*.25*pv)+')</span></li>').join(''):'<li>Денес немаше целосен сетап по правилата (sweep+CISD или FVG+BOS).</li>';
   const traps=[];if(A.fake)traps.push('<b>Лажен почеток:</b> првите 15 мин отидоа '+(A.o15>A.o?'нагоре':'надолу')+', а денот заврши '+(A.mv>0?'нагоре':'надолу')+'. Не се брзај на отворањето.');
   A.traps.forEach(t=>traps.push('<b>Лажен пробив на '+NM2(A.L,t.e.key)+'</b> во '+hm(t.e.m)+': тело надвор, па назад внатре до '+hm(S.mod[t.i])+'.'));
   A.E.filter(e=>e.ty==='cisd'&&e.r<0).forEach(e=>traps.push('<b>Сетапот во '+hm(e.m)+' не успеа</b>: '+TYN[e.ty]+' по '+NM2(A.L,e.key)+' го фати стопот.'));
@@ -435,6 +503,7 @@ function anlUI(){const el=$('anl');if(!SY){el.innerHTML='<div class="card">Пр�
   const les=[];const okS=sig.filter(e=>e.r>0),bad=sig.filter(e=>e.r<=0);
   if(okS.length)les.push('Работеше: '+okS.map(e=>TYN[e.ty]+' во '+hm(e.m)).join(', ')+'.');
   if(bad.length)les.push('Не работеше: '+bad.map(e=>TYN[e.ty]+' во '+hm(e.m)).join(', ')+' — '+(bad.some(e=>e.m<600)?'рано во сесијата, бурно.':'контекстот не беше на страна на трејдот.'));
+  const mo=A.E.find(e=>e.ty==='mom');if(mo)les.push('Насоката на денот (OR + VWAP) во '+hm(mo.m)+': '+(mo.r>0?'работеше, '+fR(mo.r)+'R':'не работеше ('+fR(mo.r)+'R)')+'.');
   if(A.typ.startsWith('trend'))les.push('Трендовски ден: повлекувањата до EMA/FVG беа подобри од обидите за свртување.');
   if(A.typ==='range')les.push('Ранг ден: sweep-овите на краевите се подобри од пробивите во средина.');
   if(A.typ==='rev')les.push('Свртување: екстремот во првиот час беше манипулација — по него вредеше чекање CISD.');
@@ -444,7 +513,7 @@ function anlUI(){const el=$('anl');if(!SY){el.innerHTML='<div class="card">Пр�
   el.innerHTML='<div class="card"><div class="t hint">'+dName(X.dk)+' · '+S.k+'</div><div class="big">'+A.tx+'</div>'+
     '<div class="kv"><span>Отворање 9:30</span><b>'+P(A.o)+'</b><span>Затворање 16:00</span><b>'+P(A.c)+' ('+(A.mv>=0?'+':'')+pts(A.mv)+')</b><span>Врв</span><b>'+P(A.hi)+' во '+hm(S.mod[A.hiI])+' NY</b><span>Дно</span><b>'+P(A.lo)+' во '+hm(S.mod[A.loI])+' NY</b><span>Ранг</span><b>'+pts(A.rg)+' поени ($'+Math.round(A.rg*.25*pv)+' по договор)</b></div></div>'+
     '<h2>🎯 Ликвидност: што беше земено</h2><div class="card"><ul class="lst">'+tk+'</ul></div>'+
-    '<h2>📐 Сигнали по правилата ('+ST.set.ctf+'м)</h2><div class="card"><ul class="lst">'+sg+'</ul><p class="hint">Цел 2R, стоп зад sweep-от / под зоната, со трошоци. Курс 4 = sweep+CISD, Курс 5 = FVG+BOS со 1ч тренд.</p></div>'+
+    '<h2>📐 Сигнали по правилата ('+ST.set.ctf+'м)</h2><div class="card"><ul class="lst">'+sg+'</ul><p class="hint">Со трошоци. Sweep + CISD/IFVG (Курс 1–4, со оценка) и FVG+BOS (Курс 5): цел 2R. OR + VWAP: стоп што се влече по VWAP.</p></div>'+
     '<h2>🪤 Замки</h2><div class="card"><ul class="lst">'+(traps.length?traps.map(x=>'<li>'+x+'</li>').join(''):'<li>Нема јасни замки денес.</li>')+'</ul></div>'+
     '<h2>🏆 Најдобар потег наназад</h2><div class="card">'+(b.p?(b.dir>0?'🟢 Купување':'🔴 Продажба')+' од '+P(b.dir>0?S.l[b.a]:S.h[b.a])+' ('+hm(S.mod[b.a])+') до '+P(b.dir>0?S.h[b.b]:S.l[b.b])+' ('+hm(S.mod[b.b])+'): <b>'+pts(b.p)+' поени</b> = $'+Math.round(b.p*.25*pv)+' по договор.<p class="hint">Никој не го фаќа целото. Поентата: од кое ниво почна и кој сигнал беше прв.</p>':'—')+'</div>'+
     '<h2>👤 Твои трејдови</h2><div class="card"><ul class="lst">'+mys+'</ul></div>'+
@@ -453,29 +522,61 @@ const NM2=(L,k)=>(L[k]||{}).n||k;
 
 /* ---------- статистика ---------- */
 let STC=null;
+function rng32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function placebo(S,d,e,rnd){const out=[],cost=S.k==='MNQ'?5:2,R=Math.abs(e.en-e.sl),lo=d.r0+15,hi=d.r1-60;if(hi<=lo)return out;
+  for(let k=0;k<3;k++){const i=lo+Math.floor(rnd()*(hi-lo)),en=S.c[i],dir=e.dir,sl=en-dir*R;
+    if(e.ty==='mom'){out.push(momOut(S,d,i,dir,en,sl).r-cost/R)}else{out.push(outcome(S,i,dir,en,sl,en+dir*2*R,d.r1).r-cost/R)}}return out}
 async function statsUI(){const el=$('sts');if(!SY){el.innerHTML='<div class="card">Прво вчитај податоци.</div>';return}
   const T=ST.trades,tot=T.reduce((a,t)=>a+t.usd,0),w=T.filter(t=>t.usd>0).length;
   let h='<h2>👤 Мои трејдови</h2><div class="card"><div class="kv"><span>Трејдови</span><b>'+T.length+'</b><span>Успешни</span><b>'+(T.length?Math.round(w/T.length*100):0)+'%</b><span>Вкупно</span><b class="'+(tot>=0?'pos':'neg')+'">'+(tot>=0?'+':'')+'$'+Math.round(tot)+'</b><span>Просек R</span><b>'+(T.length?(T.reduce((a,t)=>a+t.R,0)/T.length).toFixed(2):'—')+'</b><span>Прашања точни</span><b>'+ST.quiz.ok+' / '+ST.quiz.n+'</b><span>Изминати денови</span><b>'+Object.keys(ST.days).length+'</b></div></div>';
-  h+='<h2>📊 Правилата на сите денови</h2><div class="card"><p class="hint">Секој ден од податоците: истите детектори како во тренерот ('+ST.set.ctf+'м), цел 2R, со трошоци.</p><div id="stp"><button class="btn" id="srun">▶ Пресметај ('+SY[ST.set.sym].days.length+' дена)</button></div></div>';
+  h+='<h2>📊 Правилата на сите денови</h2><div class="card"><p class="hint">Секој ден од податоците: истите детектори како во тренерот ('+ST.set.ctf+'м), со трошоци. Секое правило е споредено со <b>случаен влез</b> со ист стоп и иста насока.</p><div id="stp"><button class="btn" id="srun">▶ Пресметај ('+SY[ST.set.sym].days.length+' дена)</button></div></div>';
   el.innerHTML=h;$('srun').onclick=runStats;if(STC&&STC.k===ST.set.sym+ST.set.ctf)renderStats()}
-async function runStats(){const S0=SY[ST.set.sym],O0=SY[ST.set.sym==='MNQ'?'MES':'MNQ'],N=S0.days.length;const R={c4:[],c5:[],byK:{},byH:{},typ:{},take:{},fake:0,rg:[],first:0};
+async function runStats(){const S0=SY[ST.set.sym],O0=SY[ST.set.sym==='MNQ'?'MES':'MNQ'],N=S0.days.length;
+  const R={rule:{},plc:{},byG:{},byCf:{},byH:{},typ:{},take:{},fake:0,rg:[],dayE:[],x:{}};const add=(o,k,v)=>{(o[k]=o[k]||[]).push(v)};
   $('stp').innerHTML='<div class="bar"><i id="spb" style="width:0"></i></div><p class="hint" id="spt">0 / '+N+'</p>';
-  for(let k=0;k<N;k++){const d=S0.days[k];try{const A=analyze(S0,d.k,ST.set.ctf,O0);
-      A.E.forEach(e=>{if(e.ty==='cisd'){R.c4.push(e.r);(R.byK[e.key]=R.byK[e.key]||[]).push(e.r)}if(e.ty==='c5')R.c5.push(e.r);if(e.ty==='cisd'||e.ty==='c5'){const hh=Math.floor(e.m/60);(R.byH[hh]=R.byH[hh]||[]).push(e.r)}});
-      R.typ[A.typ]=(R.typ[A.typ]||0)+1;A.taken.forEach(t=>{const o=R.take[t.k]=R.take[t.k]||{n:0,t:0,sw:0};o.n++;if(t.ti>=0)o.t++;if(A.E.some(e=>e.ty==='sweep'&&e.key===t.k))o.sw++});
-      if(A.fake)R.fake++;R.rg.push(A.rg)}catch(e){}
-    if(k%20===0){$('spb').style.width=(k/N*100)+'%';$('spt').textContent=k+' / '+N;await new Promise(r=>setTimeout(r,0))}}
-  R.N=N;STC={k:ST.set.sym+ST.set.ctf,R};renderStats()}
-function sm(a){if(!a||!a.length)return'<td>0</td><td>—</td><td>—</td>';const n=a.length,w=a.filter(x=>x>0).length,av=a.reduce((x,y)=>x+y,0)/n;return'<td>'+n+'</td><td>'+Math.round(w/n*100)+'%</td><td class="'+(av>0?'pos':'neg')+'">'+(av>0?'+':'')+av.toFixed(2)+'</td>'}
-function renderStats(){const R=STC.R,N=R.N;const KN={PDH:'PDH',PDL:'PDL',ASH:'Азија В',ASL:'Азија Д',LOH:'Лондон В',LOL:'Лондон Д',ORH:'OR В',ORL:'OR Д'};
-  let h='<table class="tbl"><tr><th>Правило</th><th>n</th><th>усп.</th><th>прос. R</th></tr><tr><td>Курс 4: sweep + CISD</td>'+sm(R.c4)+'</tr><tr><td>Курс 5: FVG + BOS</td>'+sm(R.c5)+'</tr></table>';
-  h+='<h3>Sweep + CISD по ниво</h3><table class="tbl"><tr><th>Ниво</th><th>n</th><th>усп.</th><th>прос. R</th></tr>'+KL.map(k=>'<tr><td>'+KN[k]+'</td>'+sm(R.byK[k])+'</tr>').join('')+'</table>';
-  h+='<h3>По час (NY)</h3><table class="tbl"><tr><th>Час</th><th>n</th><th>усп.</th><th>прос. R</th></tr>'+Object.keys(R.byH).sort((a,b)=>a-b).map(k=>'<tr><td>'+(k==9?'9:30':k+':00')+' ('+(k==9?'15:30':(+k+6)+':00')+' кај тебе)</td>'+sm(R.byH[k])+'</tr>').join('')+'</table>';
+  for(let k=0;k<N;k++){const d=S0.days[k];try{const A=analyze(S0,d.k,ST.set.ctf,O0),rnd=rng32(k*7919+13),dl=[];
+      A.E.forEach(e=>{if(!['cisd','c5','mom'].includes(e.ty))return;const key=e.ty;add(R.rule,key,e.r);placebo(S0,d,e,rnd).forEach(v=>add(R.plc,key,v));
+        if(e.ty==='cisd'){add(R.byG,e.g,e.r);add(R.byCf,e.cf,e.r);add(R.x,e.smt?'smt1':'smt0',e.r);add(R.x,e.disp?'disp1':'disp0',e.r);if(e.judas)add(R.x,'judas',e.r);add(R.x,e.gp.bias?'bias1':'bias0',e.r);add(R.x,e.gp.loc?'loc1':'loc0',e.r)}
+        if(e.ty==='mom'){add(R.x,e.tr?'momT':'momNT',e.r);if(e.tr&&e.daily)add(R.x,'momTD',e.r)}
+        if(e.ty==='c5')add(R.x,e.daily?'c5D':'c5ND',e.r);
+        add(R.byH,Math.floor(e.m/60),e.r);dl.push({ty:e.ty,g:e.g,r:e.r,R:Math.abs(e.en-e.sl),m:e.m,tr:e.tr,daily:e.daily})});
+      const fk=(dir)=>({ty:'x',dir,en:S0.c[d.r0],sl:S0.c[d.r0]-dir*80});placebo(S0,d,fk(1),rnd).forEach(v=>add(R.x,'rl',v));placebo(S0,d,fk(-1),rnd).forEach(v=>add(R.x,'rs',v));
+      dl.forEach(z=>z.judas=false);A.E.forEach((e,q)=>{});A.E.filter(e=>e.ty==='cisd'&&e.judas).forEach(e=>{const z=dl.find(y=>y.m===e.m&&y.ty==='cisd');if(z)z.judas=true});
+      R.dayE.push(dl);R.typ[A.typ]=(R.typ[A.typ]||0)+1;A.taken.forEach(t=>{const o=R.take[t.k]=R.take[t.k]||{n:0,t:0,sw:0};o.n++;if(t.ti>=0)o.t++;if(A.E.some(e=>e.ty==='sweep'&&e.key===t.k))o.sw++});
+      if(A.fake)R.fake++;R.rg.push(A.rg)}catch(err){R.dayE.push([])}
+    if(k%15===0){$('spb').style.width=(k/N*100)+'%';$('spt').textContent=k+' / '+N;await new Promise(r=>setTimeout(r,0))}}
+  R.N=N;R.pv=S0.pv;STC={k:ST.set.sym+ST.set.ctf,R};renderStats()}
+function avg(a){return a&&a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
+function se(a){if(!a||a.length<2)return null;const m=avg(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)/a.length)}
+const fR=v=>v==null?'—':(v>0?'+':'')+v.toFixed(2);
+function row(name,a,p){const m=avg(a),pm=avg(p),n=a?a.length:0,w=n?Math.round(a.filter(x=>x>0).length/n*100):0;const df=m!=null&&pm!=null?m-pm:null,s=se(a);
+  return'<tr><td>'+name+'</td><td>'+n+'</td><td>'+(n?w+'%':'—')+'</td><td class="'+(m>0?'pos':'neg')+'">'+fR(m)+'</td>'+(p!==undefined?'<td>'+fR(pm)+'</td><td class="'+(df>0?'pos':'neg')+'">'+fR(df)+(s&&df!=null&&Math.abs(df)>2*s?' ✱':'')+'</td>':'')+'</tr>'}
+const RN={cisd:'Курс 1–4: sweep → CISD/IFVG',c5:'Курс 5: FVG + BOS + 1ч',mom:'Насоката на денот: OR + VWAP'};
+function renderStats(){const R=STC.R,N=R.N;const KN={PDH:'PDH',PDL:'PDL',ASH:'Азија В',ASL:'Азија Д',LOH:'Лондон В',LOL:'Лондон Д',ORH:'OR В',ORL:'OR Д',EQH:'Еднакви В',EQL:'Еднакви Д',RT:'Range T',RB:'Range B'};
+  let h='<table class="tbl"><tr><th>Правило</th><th>n</th><th>усп.</th><th>R</th><th>случ.</th><th>разлика</th></tr>'+['cisd','c5','mom'].map(k=>row(RN[k],R.rule[k],R.plc[k]||[])).join('')+'</table><p class="hint">R = просечна добивка по трејд во ризици. „случ.“ = случаен влез со ист стоп. ✱ = разликата е поголема од шумот (2× грешка).</p>';
+  h+='<h3>Основа: случаен влез само во една насока</h3><table class="tbl"><tr><th>Насока</th><th>n</th><th>усп.</th><th>R</th></tr>'+row('Случаен LONG (стоп 20 п, 2R)',R.x.rl)+row('Случаен SHORT (стоп 20 п, 2R)',R.x.rs)+'</table><p class="hint">Ако случајниот LONG е во плус, периодот бил растечки пазар — правилата што купуваат изгледаат подобро само поради тоа.</p>';
+  h+='<h3>Твојот модел по оценка (Курс 4)</h3><table class="tbl"><tr><th>Оценка</th><th>n</th><th>усп.</th><th>R</th></tr>'+['A++','A+','A','B'].map(g=>row(g,R.byG[g])).join('')+'</table>';
+  h+='<h3>Што додава секој слој</h3><table class="tbl"><tr><th>Услов</th><th>n</th><th>усп.</th><th>R</th></tr>'+
+    row('Потврда само CISD',R.byCf.CISD)+row('Потврда само IFVG',R.byCf.IFVG)+row('CISD + IFVG',R.byCf['CISD+IFVG'])+row('Со SMT',R.x.smt1)+row('Без SMT',R.x.smt0)+row('Со displacement',R.x.disp1)+row('Без displacement',R.x.disp0)+row('Со 1ч bias',R.x.bias1)+row('Против 1ч bias',R.x.bias0)+row('Добра локација (discount/premium)',R.x.loc1)+row('Лоша локација',R.x.loc0)+row('Judas (9:30–9:50 со bias)',R.x.judas)+
+    row('OR+VWAP со 1ч тренд',R.x.momT)+row('OR+VWAP против 1ч тренд',R.x.momNT)+row('OR+VWAP со 1ч и дневен тренд',R.x.momTD)+row('FVG+BOS со дневна EMA',R.x.c5D)+row('FVG+BOS против дневна EMA',R.x.c5ND)+'</table>';
+  h+='<h3>По час (NY)</h3><table class="tbl"><tr><th>Час</th><th>n</th><th>усп.</th><th>R</th></tr>'+Object.keys(R.byH).sort((a,b)=>a-b).map(k=>row((k==9?'9:30':k+':00')+' ('+(k==9?'15:30':(+k+6)+':00')+' кај тебе)',R.byH[k])).join('')+'</table>';
   h+='<h3>Колку често NY сесијата ги зема нивоата</h3><table class="tbl"><tr><th>Ниво</th><th>допрено</th><th>sweep</th></tr>'+KL.map(k=>{const o=R.take[k];return o?'<tr><td>'+KN[k]+'</td><td>'+Math.round(o.t/o.n*100)+'%</td><td>'+Math.round(o.sw/o.n*100)+'%</td></tr>':''}).join('')+'</table>';
   const rg=R.rg.slice().sort((a,b)=>a-b),md=rg[Math.floor(rg.length/2)]||0;
   h+='<h3>Видови денови</h3><div class="kv"><span>Трендовски нагоре</span><b>'+Math.round((R.typ['trend-up']||0)/N*100)+'%</b><span>Трендовски надолу</span><b>'+Math.round((R.typ['trend-dn']||0)/N*100)+'%</b><span>Свртување</span><b>'+Math.round((R.typ.rev||0)/N*100)+'%</b><span>Ранг</span><b>'+Math.round((R.typ.range||0)/N*100)+'%</b><span>Лажен почеток (15 мин)</span><b>'+Math.round(R.fake/N*100)+'%</b><span>Типичен ранг 9:30–16:00</span><b>'+pts(md)+' поени</b></div>';
-  h+='<p class="hint">Шумот кај просекот е околу ±'+(R.c4.length?(1.3/Math.sqrt(R.c4.length)).toFixed(2):'—')+' R. Разлики помали од тоа не значат многу.</p>';
-  $('stp').innerHTML=h}
+  h+='<h2>🏆 Combine симулација</h2><div class="card"><p class="hint">Правилото се тргува автоматски на вистинските денови по ред, со правилата на твојата сметка: цел +$2.000, MLL −$1.000, дневен лимит $500, макс 2 трејда и 2 губитоци дневно, конзистентност 55%, рок ~63 трговски дена (90 дена). Се пробува од секој почетен ден.</p>'+
+    '<div class="kv"><span>Правило</span><select id="csr"><option value="mom">OR + VWAP</option><option value="momT">OR + VWAP само со 1ч тренд</option><option value="momTD">OR + VWAP со 1ч и дневен тренд</option><option value="judas">Judas (sweep 9:30–9:50 + CISD/IFVG)</option><option value="cisdA">Курс 1–4: оценка A и подобро</option><option value="cisdAp">Курс 1–4: A+ и A++</option><option value="cisd">Курс 1–4: сите</option><option value="c5">Курс 5: FVG + BOS</option><option value="all">Сè (прв сигнал)</option></select><span>Ризик по трејд</span><select id="csk"><option>100</option><option>150</option><option selected>200</option><option>300</option><option>500</option></select></div>'+
+    '<button class="btn" id="csg">▶ Симулирај</button><div id="cso"></div></div>';
+  $('stp').innerHTML=h;$('csg').onclick=simCombine}
+function simCombine(){const R=STC.R,rule=$('csr').value,risk=+$('csk').value,pv=R.pv,N=R.N;
+  const pick=e=>rule==='all'?true:rule==='mom'?e.ty==='mom':rule==='momT'?e.ty==='mom'&&e.tr:rule==='momTD'?e.ty==='mom'&&e.tr&&e.daily:rule==='judas'?e.ty==='cisd'&&e.judas:rule==='cisd'?e.ty==='cisd':rule==='cisdA'?e.ty==='cisd'&&e.g!=='B':rule==='cisdAp'?e.ty==='cisd'&&(e.g==='A+'||e.g==='A++'):e.ty==='c5';
+  let pass=0,fail=0,exp=0,dsum=0,tr=0,res=[];const H=63;
+  for(let s0=0;s0<N-5;s0++){let bal=25000,best=0,nd=0,st='exp',k=s0,days=0;const dp=[];
+    for(;k<N&&days<H;k++,days++){const L=R.dayE[k].filter(pick).sort((a,b)=>a.m-b.m);let dpnl=0,n=0,loss=0;
+      for(const e of L){if(n>=2||loss>=2||dpnl<=-500)break;const ticks=e.R,per=ticks*.25*pv,q=Math.floor(risk/per);if(q<1)continue;let p=e.r*per*q;if(dpnl+p<-500)p=-500-dpnl;dpnl+=p;n++;tr++;if(p<0)loss++}
+      if(n){nd++;bal+=dpnl;dp.push(dpnl);best=Math.max(best,dpnl)}
+      if(bal<=24000){st='fail';break}const prof=bal-25000;if(prof>=2000&&nd>=2&&best<=.55*prof){st='pass';break}}
+    if(st==='pass'){pass++;dsum+=days+1}else if(st==='fail')fail++;else exp++}
+  const T=pass+fail+exp;$('cso').innerHTML='<div class="kv"><span>Пробани почетоци</span><b>'+T+'</b><span>🏆 Поминат</span><b class="pos">'+Math.round(pass/T*100)+'%</b><span>❌ Пропаднат (MLL)</span><b class="neg">'+Math.round(fail/T*100)+'%</b><span>⏳ Истечен рок</span><b>'+Math.round(exp/T*100)+'%</b><span>Просечно денови до поминување</span><b>'+(pass?Math.round(dsum/pass):'—')+'</b></div><p class="hint">За споредба: Topstep објавува дека во 2025 се поминати 16,8% од Combine сметките. Ова е механичко правило без твој избор — рачно може да биде подобро или полошо.</p>'}
 
 /* ---------- податоци ---------- */
 function dmsg(t,c){$('dmsg').innerHTML=t?'<div class="alert '+(c||'warn')+'">'+t+'</div>':''}
@@ -489,11 +590,12 @@ $('ask').value=ST.set.ask;$('ask').onchange=()=>{ST.set.ask=+$('ask').value;save
 /* ---------- избор на ден ---------- */
 function pickUI(){if(!SY){show('nodata');return}show('pick');const a=SY[ST.set.sym]||SY.MNQ;$('dsym').value=ST.set.sym;
   $('dsel').innerHTML=a.days.slice().reverse().map(d=>'<option value="'+d.k+'">'+dName(d.k)+(ST.days[d.k]?' ✓':'')+'</option>').join('');
-  $('pinfo').textContent=a.days.length+' дена на располагање. ✓ = веќе изминат.'}
+  $('pinfo').textContent=a.days.length+' дена на располагање. ✓ = веќе изминат.';const c=ST.cmb;$('cmbs').textContent=c&&c.st==='run'?'🏆 Combine: следен ден ('+(c.bal-CMB.bal>=0?'+':'')+'$'+Math.round(c.bal-CMB.bal)+')':'🏆 Combine $25K (случајни денови, правила на Topstep)';$('cmbp').innerHTML=c&&c.st!=='run'?'<p class="hint">Последен Combine: '+(c.st==='pass'?'🏆 поминат':'❌ пропаднат')+' ('+(c.bal-CMB.bal>=0?'+':'')+'$'+Math.round(c.bal-CMB.bal)+').</p>':''}
 $('dsym').onchange=()=>{ST.set.sym=$('dsym').value;save();pickUI()};
 $('go').onclick=()=>startDay($('dsel').value,false,+$('dstart').value);
 $('rnd').onclick=()=>{const a=SY[ST.set.sym];const fresh=a.days.filter(d=>!ST.days[d.k]);const L=fresh.length?fresh:a.days;startDay(L[Math.floor(Math.random()*L.length)].k,true,+$('dstart').value)};
 $('gotoD').onclick=()=>tab('d');
+$('cmbs').onclick=()=>{if(ST.cmb&&ST.cmb.st==='run'){$('rnd').click();return}if(!confirm('Нов Combine: $25.000, цел +$2.000, MLL $24.000, дневен лимит $500, макс 2 трејда и 2 губитоци дневно, конзистентност 55%. Денови се случајни и скриени. Почнуваме?'))return;ST.cmb={st:'run',bal:CMB.bal,days:{},t0:Date.now()};save();$('rnd').click()};
 
 /* ---------- табови ---------- */
 function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['c','a','s','d'].forEach(k=>$('p-'+k).hidden=k!==t);
