@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-19 17:10">
+<meta name="appv" content="2026-12-19 17:40">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -105,7 +105,7 @@ h1{font-family:Unbounded,Onest,sans-serif;font-weight:700;font-size:24px;letter-
 .cw{background:light-dark(#fff,#0b110f);border-radius:18px;border-color:var(--line)}
 .ovl{left:6px;top:6px;padding:4px 8px;border-radius:10px;background:color-mix(in srgb,light-dark(#fff,#0b110f) 82%,transparent);font-size:11.5px}
 /* сесиска лента */
-.sess{position:relative;height:30px;margin:0 10px 8px;font-size:10.5px;font-weight:600;color:var(--mut)}
+.sess{position:relative;height:30px;margin:0 54px 8px 0;font-size:10.5px;font-weight:600;color:var(--mut)}
 .sess .tr{position:absolute;left:0;right:0;top:8px;height:6px;border-radius:99px;background:var(--line)}
 .sess .bd{position:absolute;top:8px;height:6px;border-radius:99px}
 .sess .bd.as{background:var(--as)}.sess .bd.ld{background:var(--ld)}.sess .bd.ny{background:var(--ny)}.sess .bd.or{background:color-mix(in srgb,var(--ny) 55%,#000);height:10px;top:6px}
@@ -374,12 +374,11 @@ function ctxUI(){const el=$('dctx');if(!el||!X)return;const c=dayCtx(S,X.dk,X.cu
   const g=c.gap==null?_t('<div><span>Гап</span><b>од 9:30</b><small>до вчерашното затворање</small></div>'):_t('<div><span>Гап</span><b>')+(c.gap>0?'+':'−')+pts(Math.abs(c.gap))+_t(' п</b><small>')+(c.filled?_t('✓ затворен'):_t('се затвора до 16:00 во ')+Math.round(c.fd*100)+'%')+'</small></div>';
   el.innerHTML=a+b+g}
 /* ---------- сесиска лента: денот 18:00 → 16:00 NY ---------- */
-function sessUI(){const el=$('sess');if(!el||!X)return;const P0=m=>((m-1080+1440)%1440)/1320*100,bd=(c,a,b)=>'<i class="bd '+c+'" style="left:'+P0(a)+'%;width:'+(P0(b)-P0(a))+'%"></i>';
-  const lb=(c,m,t)=>'<span class="lb '+c+'" style="left:'+P0(m)+'%">'+t+'</span>';
-  let h='<i class="tr"></i>'+bd('as',1200,1439)+bd('ld',120,300)+bd('ny',570,960)+bd('or',570,585)+lb('as',1320,_t('Азија'))+lb('ld',210,_t('Лондон'))+lb('ny',765,_t('Њујорк'));
-  const now=S.mod[X.cur];
-  (X.E||[]).forEach(e=>{if(e.i>X.cur||!['sweep','cisd','c5','mom','jud'].includes(e.ty))return;h+='<i class="dt '+(e.ty==='sweep'?'y':e.dir>0?'g':'r')+'" style="left:'+P0(e.m)+'%"></i>'});
-  h+='<i class="nw" style="left:'+P0(now)+'%"></i>';el.innerHTML=h}
+let VWIN=null;
+function sessUI(){const el=$('sess');if(!el||!X||!VWIN)return;const w=VWIN.w,nm={as:_t('Азија'),ld:_t('Лондон'),ny:_t('Њујорк')};let h='<i class="tr"></i>';
+  for(const z of VWIN.sg){if(!z.k)continue;const l=z.x0/w*100,wd=(z.x1-z.x0)/w*100;h+='<i class="bd '+z.k+'" style="left:'+l+'%;width:'+wd+'%"></i>';if(z.x1-z.x0>44)h+='<span class="lb '+z.k+'" style="left:'+(l+wd/2)+'%">'+nm[z.k]+'</span>'}
+  for(const e of VWIN.ev)h+='<i class="dt '+e.c+'" style="left:'+(e.x/w*100)+'%"></i>';
+  el.innerHTML=h}
 /* ---------- Judas (Курс 2) ---------- */
 function judasDay(S,j,d,tr,dTr,cost){if(!tr||tr!==dTr||d.r0<0)return null;const bias=tr,up=bias<0;// up = лажниот потег е нагоре
   const o=S.o[d.r0],maxD=o*.004,st=S.alld[Math.max(0,j-2)].i0,Z=[];
@@ -540,6 +539,11 @@ function draw(){if(!X)return;const tf=ST.set.tf,dpr=devicePixelRatio||1,W=cv.cli
   // последна цена
   const lc=B.c[n-1];g.fillStyle='#0f8a6a';g.fillRect(W-R,y(lc)-8,R,16);g.fillStyle='#fff';g.fillText(P(lc),W-R+4,y(lc));
   const e=S.t[X.cur]+nyOff(S.t[X.cur]),m=((e%1440)+1440)%1440;
+  // сесии за видливиот дел (за лентата под графиконот)
+  {const SK=m=>m>=1200&&m<1440?'as':m>=120&&m<300?'ld':m>=570&&m<960?'ny':'';const sg=[];
+   for(let j=first;j<=last;j++){const k=SK(S.mod[B.i[j]]),x0=Math.max(0,x(j)-cw/2),x1=Math.min(W-R,x(j)+cw/2);const L0=sg[sg.length-1];if(L0&&L0.k===k)L0.x1=x1;else sg.push({k,x0,x1})}
+   const ev=(X.E||[]).filter(e=>e.i<=X.cur&&['sweep','cisd','c5','mom','jud'].includes(e.ty)).map(e=>{let j=first;while(j<=last&&B.i[j]<e.i)j++;return j<=last&&B.i[j]>=e.i?{x:x(j),c:e.ty==='sweep'?'y':e.dir>0?'g':'r'}:null}).filter(Boolean);
+   VWIN={sg,ev,w:W-R}}
   sessUI();ctxUI();
   $('ovl').innerHTML='<b>'+S.k+' · '+tfN(tf)+'</b> · '+(X.blind?_t('скриен ден'):dName(X.dk))+'<br>'+loc(S.t[X.cur]+1)+_t(' кај тебе · <b>')+hm((m+1)%1440)+' NY</b><br>O '+P(B.o[n-1])+' H '+P(B.h[n-1])+' L '+P(B.l[n-1])+' C <b>'+P(lc)+'</b>'}
 function nice(x){const p=10**Math.floor(Math.log10(Math.max(x,1e-9))),f=x/p;return(f<1.5?1:f<3?2:f<7?5:10)*p}
