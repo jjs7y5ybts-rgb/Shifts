@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-19 13:20">
+<meta name="appv" content="2026-12-19 13:40">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -65,6 +65,23 @@ h3{font-size:15.5px;margin:14px 0 2px}
 .dayrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
 .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ac)}
 .cch{margin-top:6px;font-size:13px;line-height:1.45}.cch div{margin:3px 0}.cch .tip{margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(255,193,7,.14)}
+.pkh{display:flex;align-items:center;justify-content:space-between;gap:8px}.pkh select{width:auto;min-height:40px}
+.dayrow.one{grid-template-columns:1fr}
+.cal{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}
+.cal .ch{display:grid;grid-template-columns:44px 1.6fr 1fr 44px;gap:6px;align-items:center}
+.cal .ch button{min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
+.cal .ch button:disabled{opacity:.3}
+.cal .ch select{min-height:44px;min-width:0;font-weight:700;font-size:16px;-webkit-appearance:none;appearance:none;background-image:none;padding:0 4px;text-align:center;text-align-last:center}
+.cal .wd,.cal .gr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cal .wd{margin:10px 0 4px;font-size:12px;color:var(--mut);text-align:center;font-weight:600}
+.cal .gr button{position:relative;aspect-ratio:1.15;min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.cal .gr button:disabled{background:transparent;border-color:transparent;color:var(--mut);opacity:.45;cursor:default;font-weight:400}
+.cal .gr button.dn::after{content:'✓';position:absolute;right:5px;top:2px;font-size:11px;color:var(--ok)}
+.cal .gr button.sel{background:var(--ac);border-color:var(--ac);color:#fff}
+.cal .gr button.sel::after{color:#fff}
+.cal .gr i{display:block}
+.cal .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13.5px}
+.cal .ft button{border:0;background:none;color:var(--ac);font:inherit;font-weight:600;cursor:pointer;padding:6px 0;min-height:36px}
 </style>
 </head>
 <body>
@@ -77,9 +94,9 @@ h3{font-size:15.5px;margin:14px 0 2px}
   <div id="nodata" class="card" hidden><b>Прво вчитај ги податоците</b><p class="hint">Во „Податоци“ избери го фајлот <b>mnq-mes.trn</b>. Податоците остануваат само на овој уред.</p><button class="btn" id="gotoD">🗂️ Податоци</button></div>
   <div id="pick" hidden>
     <div class="card">
-      <b>Избери ден</b>
-      <div class="dayrow"><select id="dsel" aria-label="Ден"></select><select id="dsym" aria-label="Инструмент"><option>MNQ</option><option>MES</option></select></div>
-      <div class="dayrow"><select id="dstart" aria-label="Почеток"><option value="510">Почни во 8:30 NY (вести)</option><option value="560">Почни во 9:20 NY</option><option value="570" selected>Почни на отворање 9:30 NY</option></select><span></span></div>
+      <div class="pkh"><b>Избери ден</b><select id="dsym" aria-label="Инструмент"><option>MNQ</option><option>MES</option></select></div>
+      <input type="hidden" id="dsel"><div id="cal" class="cal"></div>
+      <div class="dayrow one"><select id="dstart" aria-label="Почеток"><option value="510">Почни во 8:30 NY (вести)</option><option value="560">Почни во 9:20 NY</option><option value="570" selected>Почни на отворање 9:30 NY</option></select></div>
       <button class="btn" id="go">▶ Почни го денот</button>
       <button class="btn sec" id="rnd">🎲 Случаен ден (датумот скриен)</button>
       <button class="btn sec" id="cmbs">🏆 Combine $25K (случајни денови, правила на Topstep)</button>
@@ -665,8 +682,32 @@ $('ask').value=ST.set.ask;$('ask').onchange=()=>{ST.set.ask=+$('ask').value;save
 
 /* ---------- избор на ден ---------- */
 function pickUI(){if(!SY){show('nodata');return}show('pick');const a=SY[ST.set.sym]||SY.MNQ;$('dsym').value=ST.set.sym;
-  $('dsel').innerHTML=a.days.slice().reverse().map(d=>'<option value="'+d.k+'">'+dName(d.k)+(ST.days[d.k]?' ✓':'')+'</option>').join('');
-  $('pinfo').textContent=a.days.length+' дена на располагање. ✓ = веќе изминат.';const c=ST.cmb;$('cmbs').textContent=c&&c.st==='run'?'🏆 Combine: следен ден ('+(c.bal-CMB.bal>=0?'+':'')+'$'+Math.round(c.bal-CMB.bal)+')':'🏆 Combine $25K (случајни денови, правила на Topstep)';$('cmbp').innerHTML=c&&c.st!=='run'?'<p class="hint">Последен Combine: '+(c.st==='pass'?'🏆 поминат':'❌ пропаднат')+' ('+(c.bal-CMB.bal>=0?'+':'')+'$'+Math.round(c.bal-CMB.bal)+').</p>':''}
+  const has=new Set(a.days.map(d=>d.k));if(!has.has(PKD))PKD=ST.set.pk&&has.has(ST.set.pk)?ST.set.pk:a.days[a.days.length-1].k;if(!CYM||!a.days.some(d=>d.k.slice(0,7)===CYM))CYM=PKD.slice(0,7);calUI();
+  $('pinfo').textContent='';const c=ST.cmb;$('cmbs').textContent=c&&c.st==='run'?'🏆 Combine: следен ден ('+(c.bal-CMB.bal>=0?'+':'')+'$'+Math.round(c.bal-CMB.bal)+')':'🏆 Combine $25K (случајни денови, правила на Topstep)';$('cmbp').innerHTML=c&&c.st!=='run'?'<p class="hint">Последен Combine: '+(c.st==='pass'?'🏆 поминат':'❌ пропаднат')+' ('+(c.bal-CMB.bal>=0?'+':'')+'$'+Math.round(c.bal-CMB.bal)+').</p>':''}
+/* ---------- календар за избор на ден ---------- */
+const MNS=['Јануари','Февруари','Март','Април','Мај','Јуни','Јули','Август','Септември','Октомври','Ноември','Декември'];
+let PKD=null,CYM=null;
+function calUI(){const a=SY[ST.set.sym]||SY.MNQ,has=new Set(a.days.map(d=>d.k)),yms=[...new Set(a.days.map(d=>d.k.slice(0,7)))],yrs=[...new Set(yms.map(x=>x.slice(0,4)))];
+  const [Y,M]=CYM.split('-').map(Number),ix=yms.indexOf(CYM);$('dsel').value=PKD;
+  const mon=yms.filter(x=>x.startsWith(Y+'-')).map(x=>'<option value="'+x+'"'+(x===CYM?' selected':'')+'>'+MNS[+x.slice(5)-1]+'</option>').join('');
+  let g='',first=true;const nd=new Date(Date.UTC(Y,M,0)).getUTCDate();
+  for(let dd=1;dd<=nd;dd++){const wd=new Date(Date.UTC(Y,M-1,dd)).getUTCDay();if(wd===0||wd===6)continue;
+    if(first){g+='<span></span>'.repeat(wd-1);first=false}
+    const k=Y+'-'+String(M).padStart(2,'0')+'-'+String(dd).padStart(2,'0'),ok=has.has(k);
+    g+='<button type="button" '+(ok?'data-k="'+k+'"':'disabled')+' class="'+(ok&&ST.days[k]?'dn ':'')+(k===PKD?'sel':'')+'" aria-label="'+(ok?dName(k)+(ST.days[k]?', изминат':''):dd+' — нема тргување')+'"'+(k===PKD?' aria-pressed="true"':'')+'>'+dd+'</button>'}
+  const done=a.days.filter(d=>ST.days[d.k]).length;
+  $('cal').innerHTML='<div class="ch"><button type="button" data-m="-1" aria-label="Претходен месец"'+(ix<=0?' disabled':'')+'>‹</button><select id="cmon" aria-label="Месец">'+mon+'</select><select id="cyr" aria-label="Година">'+yrs.map(y=>'<option'+(+y===Y?' selected':'')+'>'+y+'</option>').join('')+'</select><button type="button" data-m="1" aria-label="Следен месец"'+(ix>=yms.length-1?' disabled':'')+'>›</button></div>'+
+    '<div class="wd"><span>Пон</span><span>Вто</span><span>Сре</span><span>Чет</span><span>Пет</span></div><div class="gr" id="cgr">'+g+'</div>'+
+    '<div class="ft"><span><b>'+dName(PKD)+'</b>'+(ST.days[PKD]?' · ✓ изминат':'')+'</span><button type="button" id="cnx">Следен неизминат ›</button></div>'+
+    '<p class="hint" style="margin:4px 0 0">✓ = изминат ('+done+' од '+a.days.length+'). Сиво = празник / нема тргување.</p>';
+  const go=d=>{const j=ix+d;if(j>=0&&j<yms.length){CYM=yms[j];calUI()}};
+  $('cal').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>go(+b.dataset.m));
+  $('cmon').onchange=e=>{CYM=e.target.value;calUI()};
+  $('cyr').onchange=e=>{const y=e.target.value,m=yms.filter(x=>x.startsWith(y+'-'));CYM=m.find(x=>x.slice(5)===CYM.slice(5))||m[m.length-1];calUI()};
+  $('cgr').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;PKD=b.dataset.k;ST.set.pk=PKD;save();calUI()};
+  $('cnx').onclick=()=>{const L=a.days.filter(d=>!ST.days[d.k]);if(!L.length)return;const n=L.find(d=>d.k>PKD)||L[0];PKD=n.k;CYM=PKD.slice(0,7);calUI()};
+  // повлечи лево/десно за месец
+  let sx=null;const gr=$('cgr');gr.ontouchstart=e=>{sx=e.touches[0].clientX};gr.ontouchend=e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)go(dx<0?1:-1)}}
 $('dsym').onchange=()=>{ST.set.sym=$('dsym').value;save();pickUI()};
 $('go').onclick=()=>startDay($('dsel').value,false,+$('dstart').value);
 $('rnd').onclick=()=>{const a=SY[ST.set.sym];const fresh=a.days.filter(d=>!ST.days[d.k]);const L=fresh.length?fresh:a.days;startDay(L[Math.floor(Math.random()*L.length)].k,true,+$('dstart').value)};
