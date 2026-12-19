@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-19 15:10">
+<meta name="appv" content="2026-12-19 15:30">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -124,7 +124,7 @@ h1{font-family:Unbounded,Onest,sans-serif;font-weight:700;font-size:24px;letter-
 #tools button[data-k]::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--line)}
 #tools button[aria-pressed=true]{background:var(--card);border-color:var(--ink);color:var(--ink);font-weight:700}
 #tools button[data-k=vw][aria-pressed=true]::before{background:#e8590c}
-#tools button[data-k=ema][aria-pressed=true]::before{background:linear-gradient(90deg,#7048e8 50%,#1971c2 50%)}
+#tools button[data-k=ema][aria-pressed=true]::before{background:linear-gradient(90deg,#0ea5e9 50%,#8b2fd8 50%)}
 #tools button[data-k=lv][aria-pressed=true]::before{background:linear-gradient(90deg,var(--bear) 50%,var(--bull) 50%)}
 #tools button[data-k=fvg][aria-pressed=true]::before{border-radius:2px;background:color-mix(in srgb,var(--bear) 35%,transparent)}
 #tools button[data-k=st][aria-pressed=true]::before{background:var(--bull)}
@@ -506,7 +506,7 @@ function draw(){if(!X)return;const tf=ST.set.tf,dpr=devicePixelRatio||1,W=cv.cli
   for(let j=first;j<=last;j++){const up=B.c[j]>=B.o[j],col=up?'#1f9d55':'#d6336c';g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(x(j),y(B.h[j]));g.lineTo(x(j),y(B.l[j]));g.stroke();
     const y1=y(Math.max(B.o[j],B.c[j])),y2=y(Math.min(B.o[j],B.c[j]));g.fillRect(x(j)-bw/2,y1,bw,Math.max(1,y2-y1))}
   // EMA
-  if(ST.set.ov.ema){[[6,'#7048e8'],[18,'#1971c2']].forEach(([p,col])=>{const e=ema(B.c,p);g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let j=first;j<=last;j++){j===first?g.moveTo(x(j),y(e[j])):g.lineTo(x(j),y(e[j]))}g.stroke()})}
+  if(ST.set.ov.ema){[[6,'#0ea5e9',1.6],[18,'#8b2fd8',2.4]].forEach(([p,col,lw])=>{const e=ema(B.c,p);g.strokeStyle=col;g.lineWidth=lw;g.beginPath();for(let j=first;j<=last;j++){j===first?g.moveTo(x(j),y(e[j])):g.lineTo(x(j),y(e[j]))}g.stroke();const yv=y(e[last]);if(yv>8&&yv<H-Bt-4){g.fillStyle=col;g.font='bold 10px Onest,system-ui';g.textAlign='right';g.fillText(String(p),x(last)-cw/2-3,yv+(p===6?-7:8));g.textAlign='left'}})}
   // VWAP (од 9:30, по ден)
   if(ST.set.ov.vw){g.strokeStyle='#e8590c';g.lineWidth=2;g.beginPath();let on=false;for(let j=first;j<=last;j++){const v=vwAt(S,B.i[j]);if(v==null){on=false;continue}const d0=S.alld[S.dix[B.i[j]]];if(on&&j>first&&S.dix[B.i[j-1]]!==S.dix[B.i[j]])on=false;on?g.lineTo(x(j),y(v)):g.moveTo(x(j),y(v));on=true}g.stroke();
     const lv=vwAt(S,X.cur);if(lv!=null&&lv<hi&&lv>lo){g.fillStyle='#e8590c';g.font='bold 10.5px Onest,system-ui';g.fillText('VWAP',6,y(lv)-8);g.font='11px Onest,system-ui'}}
