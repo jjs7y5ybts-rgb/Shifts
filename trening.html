@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-19 15:30">
+<meta name="appv" content="2026-12-19 15:40">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -592,7 +592,7 @@ function brief(){if(X.brief)return;X.brief=true;const c=S.c[X.cur],p=X.L._p,tr=t
   X.log.push({ty:'brief',m:X.from,html:'<b>📋 Пред отворањето</b><ul class="lst">'+items.map(x=>'<li>'+x+'</li>').join('')+'</ul><b>Што да чекаш</b><ul class="lst">'+plan.map(x=>'<li>'+x+'</li>').join('')+'</ul>'});
   if(+ST.set.ask){const qs=[];
     qs.push({q:'Кој е 1-часовниот тренд?',o:['Нагоре','Надолу'],a:tr>0?0:1,ex:'EMA 6 е '+(tr>0?'над':'под')+' EMA 18 на 1ч.'});
-    if(nr.up&&nr.dn){const ks=KL.filter(k=>X.L[k]&&!X.L[k].after&&X.L[k].v>c).slice(0,3);if(ks.length>1){const o=ks.map(k=>NM(k));qs.push({q:'Која ликвидност е најблиску НАД цената?',o,a:ks.indexOf(nr.up.k),ex:NM(nr.up.k)+' е на '+P(nr.up.v)+', само '+pts(nr.up.v-c)+' поени над.'})}}
+    if(nr.up&&nr.dn){const all=KL.filter(k=>X.L[k]&&!X.L[k].after&&X.L[k].v>c).sort((x,y)=>X.L[x].v-X.L[y].v);const ks=[nr.up.k,...all.filter(k=>k!==nr.up.k).slice(0,2)].filter(k=>X.L[k]);const sh=X.dk.charCodeAt(9)%ks.length;for(let r=0;r<sh;r++)ks.push(ks.shift());if(ks.length>1){const o=ks.map(k=>NM(k));qs.push({q:'Која ликвидност е најблиску НАД цената?',o,a:ks.indexOf(nr.up.k),ex:NM(nr.up.k)+' е на '+P(nr.up.v)+', само '+pts(nr.up.v-c)+' поени над.'})}}
     qs.push({q:'Во која половина од ноќниот ранг е цената?',o:['Premium (горна) — подобро за продажба','Discount (долна) — подобро за купување'],a:c>eq?0:1,ex:'Средината на ноќниот ранг е '+P(eq)+'.'});
     qs.forEach(q=>X.log.push({ty:'q',m:X.from,q}))}
   coachUI()}
