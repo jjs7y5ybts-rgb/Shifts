@@ -6,13 +6,14 @@ MNQ/MES немаат бесплатен извор; ако во lovec/bt-data/ �
 се користи и тоа. Сите времиња се гледаат во Њујорк (ET), како NQ сесијата.
 Резултат: lovec/bt.json (за апликацијата) и lovec/bt.md (кратко резиме).
 """
-import json, os, sys, time, math, random, csv, glob, urllib.request
+import json, os, sys, time, math, random, csv, glob, gzip, urllib.request
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 
 ET = ZoneInfo('America/New_York')
 DAYS = int(os.environ.get('BT_DAYS', '365'))
 COST = 0.0002          # трошок по трејд (провизија + лизгање) како дел од цената
+COSTPTS = {'MNQ': 1.25, 'MES': 0.5}   # фјучерси: ~$2,5 по договор (провизија + 1 тик лизгање) во поени
 HOSTS = ['https://data-api.binance.vision', 'https://api.binance.us']
 OUT = os.path.dirname(os.path.abspath(__file__))
 
@@ -47,7 +48,8 @@ def fetch(sym, days):
 
 def load_csv(path):
     bars = []
-    with open(path, newline='') as f:
+    op = gzip.open if path.endswith('.gz') else open
+    with op(path, 'rt', newline='') as f:
         rd = csv.reader(f)
         head = next(rd)
         hl = [x.strip().lower() for x in head]
@@ -238,7 +240,8 @@ def stats(trades):
 def finish(m, trades_raw):
     out = []
     for t in trades_raw:
-        r = t['r'] - COST * t['e'] / t['risk']
+        cp = COSTPTS.get(m.name)
+        r = t['r'] - (cp if cp else COST * t['e']) / t['risk']
         out.append(dict(t, r=round(r, 3)))
     return out
 
@@ -431,13 +434,13 @@ def main():
     if os.environ.get('BT_FAKE'):
         mk = {'FAKE1': fake(DAYS, 1), 'FAKE2': fake(DAYS, 2)}
     else:
-        for sym in ('BTCUSDT', 'ETHUSDT'):
+        for sym in (() if os.environ.get('BT_LOCAL') else ('BTCUSDT', 'ETHUSDT')):
             print('симнувам', sym); b = fetch(sym, DAYS); print('  свеќи', len(b))
             if len(b) > 5000: mk[sym] = b
-        for p in sorted(glob.glob(os.path.join(OUT, 'bt-data', '*.csv'))):
+        for p in sorted(glob.glob(os.path.join(os.environ.get('BT_DIR', os.path.join(OUT, 'bt-data')), '*.csv*'))):
             try:
                 b = load_csv(p); print('csv', p, len(b))
-                if len(b) > 2000: mk[os.path.splitext(os.path.basename(p))[0].upper()] = b
+                if len(b) > 2000: mk[os.path.basename(p).split('_')[0].split('.')[0].upper()] = b
             except Exception as e:
                 print('csv грешка', p, e, file=sys.stderr)
     if not mk:
@@ -445,7 +448,7 @@ def main():
     ms = {k: M(k, v) for k, v in mk.items()}
     pair = {'BTCUSDT': 'ETHUSDT', 'ETHUSDT': 'BTCUSDT', 'FAKE1': 'FAKE2', 'FAKE2': 'FAKE1', 'MNQ': 'MES', 'MES': 'MNQ'}
     res = {'when': datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M'), 'days': DAYS, 'cost': COST, 'mk': {}}
-    md = ['# Проверка наназад', '', f'Денови: {DAYS}, трошок {COST*100:.2f}% од цената по трејд. R = ризик (до стопот).', '']
+    md = ['# Проверка наназад', '', f'Денови: {DAYS}. Трошок: крипто {COST*100:.2f}% од цената, MNQ 1,25 и MES 0,5 поени по трејд. R = ризик (до стопот).', '']
     for k, m in ms.items():
         o = ms.get(pair.get(k, ''))
         T = tests(m, o)
@@ -459,8 +462,9 @@ def main():
                 md.append(f"| {t['g']} | {t['name']} | 0 |  |  |  |  |  |  |  |"); continue
             md.append(f"| {t['g']} | {t['name']} | {t['n']} | {t['win']} | {t['avg']} ± {t['se']} | {t['tot']} | {t['pf']} | {t['dd']} | {t['h1']} | {t['h2']} |")
         md.append('')
-    with open(os.path.join(OUT, 'bt.json'), 'w') as f: json.dump(res, f, ensure_ascii=False, separators=(',', ':'))
-    with open(os.path.join(OUT, 'bt.md'), 'w') as f: f.write('\n'.join(md))
+    tag = os.environ.get('BT_TAG', '')
+    with open(os.path.join(OUT, f'bt{tag}.json'), 'w') as f: json.dump(res, f, ensure_ascii=False, separators=(',', ':'))
+    with open(os.path.join(OUT, f'bt{tag}.md'), 'w') as f: f.write('\n'.join(md))
     print('\n'.join(md))
 
 
