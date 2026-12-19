@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-19 16:00">
+<meta name="appv" content="2026-12-19 16:20">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -167,6 +167,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .dctx small{font-size:10.5px;color:var(--mut)}
 .dctx .mt{display:block;height:4px;border-radius:99px;background:var(--line);overflow:hidden}.dctx .mt i{display:block;height:100%;background:var(--ac)}.dctx .mt i.hi{background:var(--ny)}
 .yauto{position:absolute;right:8px;top:calc(min(56vh,520px) - 50px);width:38px;height:30px;border-radius:9px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:14px;cursor:pointer;z-index:2}
+#tools button[data-k=fr]::before{display:none}
 </style>
 </head>
 <body>
@@ -193,7 +194,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <div class="cw" id="cw"><canvas id="cv"></canvas><div class="ovl" id="ovl"></div><button id="yauto" class="yauto" hidden aria-label="Автоматска ценовна скала">A</button><div class="sess" id="sess" aria-hidden="true"></div><div class="dctx" id="dctx"></div></div>
     <div class="tb" id="tfb"></div>
     <div class="tb" id="tools">
-      <button data-k="vw">VWAP</button><button data-k="ema">EMA 6/18</button><button data-k="lv">Нивоа</button><button data-k="fvg">FVG</button><button data-k="st">BOS/CISD</button><span class="sep"></span>
+      <button data-k="vw">VWAP</button><button data-k="ema">EMA 6/18</button><button data-k="lv">Нивоа</button><button data-k="fvg">FVG</button><button data-k="fr">🧹 Само свежи</button><button data-x="unhide" id="unh" hidden>↺ Врати скриени</button><button data-k="st">BOS/CISD</button><span class="sep"></span>
       <button data-x="sym" id="symb">MNQ</button><button data-x="zin" aria-label="Зумирај">＋</button><button data-x="zout" aria-label="Одзумирај">－</button><button data-x="fit">⤢ Сега</button>
     </div>
     <div class="play"><button id="pp" aria-label="Пушти">▶</button>
@@ -230,8 +231,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let ST;try{ST=JSON.parse(localStorage.getItem('trening-v1'))}catch(e){}
-ST=Object.assign({set:{sym:'MNQ',tf:2,ctf:5,ask:1,ov:{ema:0,lv:1,fvg:1,st:0,vw:1},qty:1,sl:20,tp:2},trades:[],days:{},sess:null,quiz:{ok:0,n:0},cmb:null},ST||{});
-ST.set.ov=Object.assign({ema:0,lv:1,fvg:1,st:0,vw:1},ST.set.ov);if(!ST.set.ov2){ST.set.ov.ema=0;ST.set.ov.st=0;ST.set.ov2=1}
+ST=Object.assign({set:{sym:'MNQ',tf:2,ctf:5,ask:1,ov:{ema:0,lv:1,fvg:1,st:0,vw:1,fr:1},qty:1,sl:20,tp:2},trades:[],days:{},sess:null,quiz:{ok:0,n:0},cmb:null},ST||{});
+ST.set.ov=Object.assign({ema:0,lv:1,fvg:1,st:0,vw:1,fr:1},ST.set.ov);if(!ST.set.ov2){ST.set.ov.ema=0;ST.set.ov.st=0;ST.set.ov2=1}
 const save=()=>{try{localStorage.setItem('trening-v1',JSON.stringify(ST))}catch(e){}};
 
 /* ---------- време ---------- */
@@ -330,6 +331,13 @@ function momOut(S,d,i,dir,en,st0){const V=vwapDay(S,d);let st=st0;const R=Math.a
 function trend1h(S,i){const a=S.dix[i];const st=S.alld[Math.max(0,a-6)].i0;const B=agg(S,st,i,60);if(B.n<20)return 0;const n=B.n-2,c=B.c.slice(0,n+1),e6=ema(c,6),e18=ema(c,18);return e6[n]>e18[n]?1:-1}
 function grade(e){const g=e.gp;if(!g)return null;if(!g.bias||e.m>=660)return'B';const sc=(g.daily?1:0)+(g.loc?1:0)+(g.both?1:0)+(g.t930?1:0);return sc>=4?'A++':sc>=3?'A+':'A'}
 
+/* ---------- допрени зони / земени нивоа ---------- */
+const HITS=[];
+function lvTaken(k,lv){const d=X.L._d;if(!d)return false;let st=d.i0;
+  if(k==='ASH'||k==='ASL'){for(let i=d.i0;i<=d.i1;i++)if(S.mod[i]<1080){st=i;break}}
+  else if(k==='LOH'||k==='LOL'){for(let i=d.i0;i<=d.i1;i++)if(S.mod[i]>=300&&S.mod[i]<1080){st=i;break}}
+  else if(k==='ORH'||k==='ORL')st=d.r0+15;else if(k!=='PDH'&&k!=='PDL')st=d.r0;
+  for(let i=st;i<=X.cur;i++)if(lv.s>0?S.h[i]>=lv.v:S.l[i]<=lv.v)return true;return false}
 /* ---------- контекст на денот: ранг, волумен, гап ---------- */
 const DCX={};
 function dcxAll(S){if(DCX[S.k])return DCX[S.k];const D=S.alld.filter(d=>d.r0>=0),R={},rg=[],v15=[],FB={};
@@ -495,13 +503,14 @@ function draw(){if(!X)return;const tf=ST.set.tf,dpr=devicePixelRatio||1,W=cv.cli
   // време долу
   g.fillStyle=mut;const lbE=Math.max(1,Math.ceil(60/cw));for(let j=first;j<=last;j+=lbE){g.fillText(loc(B.t[j]),x(j)-14,H-8)}
   // FVG
+  const fresh=!!ST.set.ov.fr;HITS.length=0;if(!X.hid)X.hid=new Set();
   if(ST.set.ov.fvg){const F=[];for(let j=2;j<=last;j++){if(B.l[j]>B.h[j-2])F.push({s:1,b:B.h[j-2],t:B.l[j],j});if(B.h[j]<B.l[j-2])F.push({s:-1,b:B.h[j],t:B.l[j-2],j});
-      for(let q=F.length-1;q>=0;q--){const f=F[q];if(f.j<j&&((f.s>0&&B.c[j]<f.b)||(f.s<0&&B.c[j]>f.t)))F.splice(q,1)}}
-    F.filter(f=>f.j>=first-40).slice(-8).forEach(f=>{g.fillStyle=f.s>0?'rgba(31,157,85,.16)':'rgba(214,51,108,.16)';const x0=Math.max(0,x(f.j-1)-cw/2);g.fillRect(x0,y(f.t),W-R-x0,y(f.b)-y(f.t))})}
+      for(let q=F.length-1;q>=0;q--){const f=F[q];if(f.j<j&&((f.s>0&&(fresh?B.l[j]<=f.t:B.c[j]<f.b))||(f.s<0&&(fresh?B.h[j]>=f.b:B.c[j]>f.t))))F.splice(q,1)}}
+    F.filter(f=>f.j>=first-40&&!X.hid.has('F'+B.t[f.j]+f.s)).slice(-8).forEach(f=>{g.fillStyle=f.s>0?'rgba(31,157,85,.16)':'rgba(214,51,108,.16)';const x0=Math.max(0,x(f.j-1)-cw/2);g.fillRect(x0,y(f.t),W-R-x0,y(f.b)-y(f.t));HITS.push({k:'F'+B.t[f.j]+f.s,x0,x1:W-R,y0:y(f.t),y1:y(f.b)})})}
   // нивоа
-  if(ST.set.ov.lv&&X.L){for(const k of [...KL,'MO','NYO']){const lv=X.L[k];if(!lv)continue;if(lv.after&&S.mod[X.cur]<lv.after)continue;if((k==='NYO')&&S.mod[X.cur]<570)continue;if(lv.v>hi||lv.v<lo)continue;
-      const col=lv.s>0?'#d6336c':lv.s<0?'#1f9d55':'#b08900';g.strokeStyle=col;g.lineWidth=1;g.setLineDash([6,4]);g.beginPath();g.moveTo(0,y(lv.v));g.lineTo(W-R,y(lv.v));g.stroke();g.setLineDash([]);
-      g.fillStyle=col;g.font='bold 10.5px Onest,system-ui';const tw=g.measureText(lv.n).width;g.fillStyle=dark()?'rgba(13,16,23,.85)':'rgba(255,255,255,.85)';g.fillRect(W-R-tw-8,y(lv.v)-7,tw+6,13);g.fillStyle=col;g.fillText(lv.n,W-R-tw-5,y(lv.v));g.font='11px Onest,system-ui'}}
+  if(ST.set.ov.lv&&X.L){for(const k of [...KL,'MO','NYO']){const lv=X.L[k];if(!lv)continue;if(lv.after&&S.mod[X.cur]<lv.after)continue;if((k==='NYO')&&S.mod[X.cur]<570)continue;if(lv.v>hi||lv.v<lo)continue;if(X.hid.has('L'+k))continue;const tk=lv.s!==0&&lvTaken(k,lv);if(tk&&fresh)continue;g.globalAlpha=tk?.35:1;
+      const col=lv.s>0?'#d6336c':lv.s<0?'#1f9d55':'#b08900';HITS.push({k:'L'+k,x0:0,x1:W-R,y0:y(lv.v)-9,y1:y(lv.v)+9});g.strokeStyle=col;g.lineWidth=1;g.setLineDash([6,4]);g.beginPath();g.moveTo(0,y(lv.v));g.lineTo(W-R,y(lv.v));g.stroke();g.setLineDash([]);
+      g.fillStyle=col;g.font='bold 10.5px Onest,system-ui';const tw=g.measureText(lv.n).width;g.fillStyle=dark()?'rgba(13,16,23,.85)':'rgba(255,255,255,.85)';g.fillRect(W-R-tw-8,y(lv.v)-7,tw+6,13);g.fillStyle=col;g.fillText(lv.n+(tk?' ✓':''),W-R-tw-5,y(lv.v));g.font='11px Onest,system-ui';g.globalAlpha=1}}
   // свеќи
   const bw=Math.max(1,Math.min(14,cw*.68));
   for(let j=first;j<=last;j++){const up=B.c[j]>=B.o[j],col=up?'#1f9d55':'#d6336c';g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(x(j),y(B.h[j]));g.lineTo(x(j),y(B.l[j]));g.stroke();
@@ -537,12 +546,13 @@ function tfUI(){$('tfb').innerHTML=TFS.map(s=>'<button data-tf="'+s+'" aria-pres
 $('tfb').onclick=e=>{const b=e.target.closest('[data-tf]');if(!b)return;ST.set.tf=+b.dataset.tf;vis=VIS[ST.set.tf];off=0;save();tfUI();draw()};
 function toolsUI(){$('tools').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',!!ST.set.ov[b.dataset.k]));$('symb').textContent=ST.set.sym}
 $('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){ST.set.ov[b.dataset.k]=ST.set.ov[b.dataset.k]?0:1;save();toolsUI();draw();return}
-  const x=b.dataset.x;if(x==='zin')vis=Math.max(10,Math.round(vis*.75));if(x==='zout')vis=Math.min(600,Math.round(vis*1.33));if(x==='fit'){off=0;YM.on=false;YM.sc=1;YM.off=0}
+  const x=b.dataset.x;if(x==='zin')vis=Math.max(10,Math.round(vis*.75));if(x==='zout')vis=Math.min(600,Math.round(vis*1.33));if(x==='unhide'){X.hid=new Set();hidUI()}if(x==='fit'){off=0;YM.on=false;YM.sc=1;YM.off=0}
   if(x==='sym'){if(X.pos){alert('Прво затвори ја позицијата.');return}const t=S.t[X.cur];ST.set.sym=ST.set.sym==='MNQ'?'MES':'MNQ';save();const keep=X;startDay(X.dk,X.blind,X.from);let k=S.days[S.dmap[X.dk]].i0;while(k<S.n-1&&S.t[k+1]<=t)k++;X.cur=k;X.log=keep.log;X.qa=keep.qa;X.brief=true;X.seen=X.E.findIndex(e=>e.i>X.cur);if(X.seen<0)X.seen=X.E.length;coachUI()}
   draw()};
 let drag=null,pinch=null,lastTap=0;const PT=new Map();
 // рачна ценовна скала: влечи ја десната скала горе/долу; „A“ = автоматски
-const YM={on:false,sc:1,off:0,px:1};function yAuto(){YM.on=false;YM.sc=1;YM.off=0;draw()}
+const YM={on:false,sc:1,off:0,px:1};function hidUI(){const b=$('unh');if(b){const n=X&&X.hid?X.hid.size:0;b.hidden=!n;b.textContent='↺ Врати скриени ('+n+')'}}
+function yAuto(){YM.on=false;YM.sc=1;YM.off=0;draw()}
 $('yauto').onclick=yAuto;
 // зум околу точка: барот под прстите останува на место
 function zoomAt(nv,cx){const W=cv.clientWidth,R=54,n=AG?AG.n:0;nv=Math.max(10,Math.min(600,Math.round(nv)));const cw0=(W-R)/vis,cw1=(W-R)/nv;
@@ -558,7 +568,8 @@ cv.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;PT.set(e.po
   if(drag.axis){const dy=e.clientY-drag.y0;if(Math.abs(dy)<4)return;drag.tap=false;YM.on=true;YM.sc=Math.max(.05,Math.min(20,drag.sc*Math.exp(dy/160)));draw();return}
   if(YM.on&&drag.ypx){const dy=e.clientY-drag.y0;YM.off=drag.yo+dy*drag.ypx}
   const cw=(cv.clientWidth-54)/vis;const d=Math.round((e.clientX-drag.x)/cw);const nv=Math.max(0,Math.min((AG?AG.n:0)-10,drag.off+d));if(nv!==off||YM.on){off=nv;draw()}});
-const ptUp=e=>{if(drag&&drag.tap&&PT.size===1&&Date.now()-drag.t<250&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<10){const now=Date.now();if(now-lastTap<350){vis=VIS[ST.set.tf]||100;off=0;YM.on=false;YM.sc=1;YM.off=0;draw();lastTap=0}else lastTap=now}PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(PT.size===1){const [q]=[...PT.values()];drag={x:q.x,off,x0:q.x,y0:q.y,sc:YM.sc,yo:YM.off,ypx:YM.px}}else if(!PT.size)drag=null};
+const ptUp=e=>{if(drag&&drag.tap&&PT.size===1&&Date.now()-drag.t<250&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<10){const r=cv.getBoundingClientRect(),tx=e.clientX-r.left,ty=e.clientY-r.top;const h=X&&!drag.axis?HITS.slice().reverse().find(z=>tx>=z.x0&&tx<=z.x1&&ty>=Math.min(z.y0,z.y1)&&ty<=Math.max(z.y0,z.y1)):null;
+    if(h&&Date.now()-lastTap>=350){X.hid.add(h.k);lastTap=0;hidUI();draw();PT.delete(e.pointerId);drag=null;return}const now=Date.now();if(now-lastTap<350){vis=VIS[ST.set.tf]||100;off=0;YM.on=false;YM.sc=1;YM.off=0;draw();lastTap=0}else lastTap=now}PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(PT.size===1){const [q]=[...PT.values()];drag={x:q.x,off,x0:q.x,y0:q.y,sc:YM.sc,yo:YM.off,ypx:YM.px}}else if(!PT.size)drag=null};
 cv.addEventListener('pointerup',ptUp);cv.addEventListener('pointercancel',ptUp);
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(vis*(e.deltaY>0?1.15:.87),e.clientX-r.left)},{passive:false});
 // Safari: да не се зумира целата страница со два прста
