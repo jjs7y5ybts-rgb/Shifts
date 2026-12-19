@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-19 15:40">
+<meta name="appv" content="2026-12-19 16:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -166,6 +166,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .dctx b{font-size:13px;font-variant-numeric:tabular-nums}
 .dctx small{font-size:10.5px;color:var(--mut)}
 .dctx .mt{display:block;height:4px;border-radius:99px;background:var(--line);overflow:hidden}.dctx .mt i{display:block;height:100%;background:var(--ac)}.dctx .mt i.hi{background:var(--ny)}
+.yauto{position:absolute;right:8px;top:calc(min(56vh,520px) - 50px);width:38px;height:30px;border-radius:9px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:14px;cursor:pointer;z-index:2}
 </style>
 </head>
 <body>
@@ -189,7 +190,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     </div>
   </div>
   <div id="chart" hidden>
-    <div class="cw" id="cw"><canvas id="cv"></canvas><div class="ovl" id="ovl"></div><div class="sess" id="sess" aria-hidden="true"></div><div class="dctx" id="dctx"></div></div>
+    <div class="cw" id="cw"><canvas id="cv"></canvas><div class="ovl" id="ovl"></div><button id="yauto" class="yauto" hidden aria-label="Автоматска ценовна скала">A</button><div class="sess" id="sess" aria-hidden="true"></div><div class="dctx" id="dctx"></div></div>
     <div class="tb" id="tfb"></div>
     <div class="tb" id="tools">
       <button data-k="vw">VWAP</button><button data-k="ema">EMA 6/18</button><button data-k="lv">Нивоа</button><button data-k="fvg">FVG</button><button data-k="st">BOS/CISD</button><span class="sep"></span>
@@ -482,7 +483,7 @@ function draw(){if(!X)return;const tf=ST.set.tf,dpr=devicePixelRatio||1,W=cv.cli
   const B=AG=agg(S,st,X.cur,tf);const n=B.n;const R=54,Bt=18,cw=(W-R)/vis;
   const last=n-1-off,first=Math.max(0,last-vis+1);
   let hi=-1e9,lo=1e9;for(let j=first;j<=last;j++){if(B.h[j]>hi)hi=B.h[j];if(B.l[j]<lo)lo=B.l[j]}
-  const pad=(hi-lo)*.08+2;hi+=pad;lo-=pad;const y=v=>6+(hi-v)/(hi-lo)*(H-Bt-12),x=j=>(j-first+.5)*cw;
+  const pad=(hi-lo)*.08+2;hi+=pad;lo-=pad;if(YM.on){const mid=(hi+lo)/2+YM.off,half=(hi-lo)/2*YM.sc;hi=mid+half;lo=mid-half}YM.px=(hi-lo)/Math.max(1,H-Bt-12);$('yauto').hidden=!YM.on;const y=v=>6+(hi-v)/(hi-lo)*(H-Bt-12),x=j=>(j-first+.5)*cw;
   const ink=dark()?'#e8eaee':'#16181c',mut=dark()?'#8b93a0':'#7a828e',grid=dark()?'#1d222b':'#eef0f3';
   g.font='11px Onest,system-ui';g.textBaseline='middle';
   // мрежа и цени
@@ -536,10 +537,13 @@ function tfUI(){$('tfb').innerHTML=TFS.map(s=>'<button data-tf="'+s+'" aria-pres
 $('tfb').onclick=e=>{const b=e.target.closest('[data-tf]');if(!b)return;ST.set.tf=+b.dataset.tf;vis=VIS[ST.set.tf];off=0;save();tfUI();draw()};
 function toolsUI(){$('tools').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',!!ST.set.ov[b.dataset.k]));$('symb').textContent=ST.set.sym}
 $('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){ST.set.ov[b.dataset.k]=ST.set.ov[b.dataset.k]?0:1;save();toolsUI();draw();return}
-  const x=b.dataset.x;if(x==='zin')vis=Math.max(10,Math.round(vis*.75));if(x==='zout')vis=Math.min(600,Math.round(vis*1.33));if(x==='fit')off=0;
+  const x=b.dataset.x;if(x==='zin')vis=Math.max(10,Math.round(vis*.75));if(x==='zout')vis=Math.min(600,Math.round(vis*1.33));if(x==='fit'){off=0;YM.on=false;YM.sc=1;YM.off=0}
   if(x==='sym'){if(X.pos){alert('Прво затвори ја позицијата.');return}const t=S.t[X.cur];ST.set.sym=ST.set.sym==='MNQ'?'MES':'MNQ';save();const keep=X;startDay(X.dk,X.blind,X.from);let k=S.days[S.dmap[X.dk]].i0;while(k<S.n-1&&S.t[k+1]<=t)k++;X.cur=k;X.log=keep.log;X.qa=keep.qa;X.brief=true;X.seen=X.E.findIndex(e=>e.i>X.cur);if(X.seen<0)X.seen=X.E.length;coachUI()}
   draw()};
 let drag=null,pinch=null,lastTap=0;const PT=new Map();
+// рачна ценовна скала: влечи ја десната скала горе/долу; „A“ = автоматски
+const YM={on:false,sc:1,off:0,px:1};function yAuto(){YM.on=false;YM.sc=1;YM.off=0;draw()}
+$('yauto').onclick=yAuto;
 // зум околу точка: барот под прстите останува на место
 function zoomAt(nv,cx){const W=cv.clientWidth,R=54,n=AG?AG.n:0;nv=Math.max(10,Math.min(600,Math.round(nv)));const cw0=(W-R)/vis,cw1=(W-R)/nv;
   const fr=Math.max(0,W-R-cx),j=(n-1-off)-fr/cw0;vis=nv;off=Math.round(Math.max(0,Math.min(n-10,n-1-(j+fr/cw1))));draw()}
@@ -547,11 +551,14 @@ const ptDist=()=>{const [a,b]=[...PT.values()];return Math.hypot(a.x-b.x,a.y-b.y
 const ptMid=()=>{const [a,b]=[...PT.values()],r=cv.getBoundingClientRect();return (a.x+b.x)/2-r.left};
 cv.addEventListener('pointerdown',e=>{if(e.isPrimary){PT.clear();pinch=null}PT.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(PT.size===2){drag=null;pinch={d:ptDist(),vis};return}
-  if(PT.size===1){drag={x:e.clientX,off,t:Date.now(),x0:e.clientX,y0:e.clientY,tap:true}}else if(drag)drag.tap=false});
+  if(PT.size===1){const r=cv.getBoundingClientRect();drag={x:e.clientX,off,t:Date.now(),x0:e.clientX,y0:e.clientY,tap:true,axis:e.clientX-r.left>cv.clientWidth-54,sc:YM.sc,yo:YM.off,ypx:YM.px}}else if(drag)drag.tap=false});
 cv.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&PT.size>=2){const nv=pinch.vis*pinch.d/ptDist();if(Math.abs(nv-vis)>=1)zoomAt(nv,ptMid());return}
-  if(!drag)return;const cw=(cv.clientWidth-54)/vis;const d=Math.round((e.clientX-drag.x)/cw);const nv=Math.max(0,Math.min((AG?AG.n:0)-10,drag.off+d));if(nv!==off){off=nv;draw()}});
-const ptUp=e=>{if(drag&&drag.tap&&PT.size===1&&Date.now()-drag.t<250&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<10){const now=Date.now();if(now-lastTap<350){vis=VIS[ST.set.tf]||100;off=0;draw();lastTap=0}else lastTap=now}PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(PT.size===1){const [q]=[...PT.values()];drag={x:q.x,off}}else if(!PT.size)drag=null};
+  if(!drag)return;
+  if(drag.axis){const dy=e.clientY-drag.y0;if(Math.abs(dy)<4)return;drag.tap=false;YM.on=true;YM.sc=Math.max(.05,Math.min(20,drag.sc*Math.exp(dy/160)));draw();return}
+  if(YM.on&&drag.ypx){const dy=e.clientY-drag.y0;YM.off=drag.yo+dy*drag.ypx}
+  const cw=(cv.clientWidth-54)/vis;const d=Math.round((e.clientX-drag.x)/cw);const nv=Math.max(0,Math.min((AG?AG.n:0)-10,drag.off+d));if(nv!==off||YM.on){off=nv;draw()}});
+const ptUp=e=>{if(drag&&drag.tap&&PT.size===1&&Date.now()-drag.t<250&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<10){const now=Date.now();if(now-lastTap<350){vis=VIS[ST.set.tf]||100;off=0;YM.on=false;YM.sc=1;YM.off=0;draw();lastTap=0}else lastTap=now}PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(PT.size===1){const [q]=[...PT.values()];drag={x:q.x,off,x0:q.x,y0:q.y,sc:YM.sc,yo:YM.off,ypx:YM.px}}else if(!PT.size)drag=null};
 cv.addEventListener('pointerup',ptUp);cv.addEventListener('pointercancel',ptUp);
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(vis*(e.deltaY>0?1.15:.87),e.clientX-r.left)},{passive:false});
 // Safari: да не се зумира целата страница со два прста
