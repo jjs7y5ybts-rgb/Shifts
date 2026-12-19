@@ -1,0 +1,34 @@
+name: Трејдинг – проверка наназад
+
+on:
+  push:
+    branches: [main]
+    paths: ['lovec/bt.py', 'lovec/bt-data/**', '.github/workflows/bt.yml']
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bt
+  cancel-in-progress: true
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Симни свеќи и провери ги правилата
+        run: python3 lovec/bt.py
+      - name: Зачувај
+        run: |
+          git config user.name "bt-bot"
+          git config user.email "bt-bot@users.noreply.github.com"
+          git add lovec/bt.json lovec/bt.md
+          git diff --cached --quiet && exit 0
+          git commit -m "Трејдинг: резултати од проверка наназад"
+          for i in 1 2 3 4; do git pull --rebase -q && git push -q && break; sleep $((i*5)); done
