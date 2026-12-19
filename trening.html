@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-19 17:00">
+<meta name="appv" content="2026-12-19 17:10">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -691,7 +691,7 @@ function posUI(){const p=X&&X.pos,w=$('posw');qtyUI();if(!p){w.innerHTML='';retu
   $('pbe').onclick=()=>{X.pos.sl0=X.pos.sl0??X.pos.sl;X.pos.sl=X.pos.en;posUI();draw()};$('pcl').onclick=()=>closePos(S.c[X.cur],_t('рачно'))}
 
 /* ---------- крај на денот ---------- */
-function finish(){if(!X)return;if(X.pos)closePos(S.c[X.cur],_t('крај на денот'));X.blind=false;ST.days[X.dk]=Object.assign(ST.days[X.dk]||{},{done:Date.now()});
+function finish(){if(!X||X.fin)return;X.fin=1;if(X.pos)closePos(S.c[X.cur],_t('крај на денот'));X.blind=false;ST.days[X.dk]=Object.assign(ST.days[X.dk]||{},{done:Date.now()});
   const qn=X.qa.filter(a=>a!=null).length;X.log.push({ty:'ev',m:960,html:_t('🏁 <b>Крај на денот: ')+dName(X.dk)+_t('</b>. Погледни ја целосната анализа во табот „🧠 Анализа“.')});save();coachUI();draw();anlUI()}
 $('newd').onclick=()=>{if(X&&X.pos&&!confirm(_t('Имаш отворена позиција. Да ја затворам?')))return;if(X&&X.pos)closePos(S.c[X.cur],_t('рачно'));stop();ST.sess=null;X=null;save();pickUI()};
 
