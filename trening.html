@@ -2,12 +2,12 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-19 14:10">
+<meta name="appv" content="2026-12-19 14:40">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Смени">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 <style>
 :root{--ac:#0f8a6a}
@@ -82,13 +82,91 @@ h3{font-size:15.5px;margin:14px 0 2px}
 .cal .gr i{display:block}
 .cal .ft{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;font-size:13.5px}
 .cal .ft button{border:0;background:none;color:var(--ac);font:inherit;font-weight:600;cursor:pointer;padding:6px 0;min-height:36px}
+
+/* ===== изглед: „тргувачки ден“ ===== */
+:root{--ac:#0f8a6a;--bull:#12935f;--bear:#c8325c;--as:#6d5bd0;--ld:#2b7fb8;--ny:#d98e04;
+  --bg:light-dark(#eef2f0,#0c1311);--card:light-dark(#ffffff,#141d1a);--ink:light-dark(#10231d,#e6eeea);--mut:light-dark(#5b6b65,#93a39c);--line:light-dark(#dbe3df,#24302c);--soft:light-dark(#f5f8f6,#101815)}
+body{font-family:Onest,system-ui,sans-serif;background:var(--bg)}
+.wrap{padding-top:8px}
+.back{min-height:36px;font-size:14.5px;color:var(--mut)}
+h1{font-family:Unbounded,Onest,sans-serif;font-weight:700;font-size:24px;letter-spacing:-.01em;margin:2px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:none}
+.hint{color:var(--mut)}
+/* табови: четири колони, икона над зборот */
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:transparent;padding:0;margin-bottom:12px}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:54px;padding:6px 2px;border-radius:14px;border:1px solid transparent;font-size:12.5px;font-weight:600;color:var(--mut);background:transparent}
+.tabs button .ic{font-size:19px;line-height:1.1;filter:grayscale(1);opacity:.65}
+.tabs button[aria-selected=true]{background:var(--card);border-color:var(--line);color:var(--ink);box-shadow:none}
+.tabs button[aria-selected=true] .ic{filter:none;opacity:1}
+/* копчиња */
+.btn{border-radius:14px;font-weight:700;background:var(--ac)}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}
+/* графикон */
+.cw{background:light-dark(#fff,#0b110f);border-radius:18px;border-color:var(--line)}
+.ovl{left:6px;top:6px;padding:4px 8px;border-radius:10px;background:color-mix(in srgb,light-dark(#fff,#0b110f) 82%,transparent);font-size:11.5px}
+/* сесиска лента */
+.sess{position:relative;height:30px;margin:0 10px 8px;font-size:10.5px;font-weight:600;color:var(--mut)}
+.sess .tr{position:absolute;left:0;right:0;top:8px;height:6px;border-radius:99px;background:var(--line)}
+.sess .bd{position:absolute;top:8px;height:6px;border-radius:99px}
+.sess .bd.as{background:var(--as)}.sess .bd.ld{background:var(--ld)}.sess .bd.ny{background:var(--ny)}.sess .bd.or{background:color-mix(in srgb,var(--ny) 55%,#000);height:10px;top:6px}
+.sess .lb{position:absolute;top:17px;transform:translateX(-50%);white-space:nowrap}
+.sess .lb.as{color:var(--as)}.sess .lb.ld{color:var(--ld)}.sess .lb.ny{color:var(--ny)}
+.sess .nw{position:absolute;top:2px;width:2px;height:18px;margin-left:-1px;background:var(--ink);border-radius:2px}
+.sess .dt{position:absolute;top:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;border:1.5px solid light-dark(#fff,#0b110f);box-sizing:content-box}
+.sess .dt.g{background:var(--bull)}.sess .dt.r{background:var(--bear)}.sess .dt.y{background:var(--ny)}
+.sess .past{position:absolute;top:8px;left:0;height:6px;background:light-dark(rgba(255,255,255,.55),rgba(0,0,0,.45));border-radius:99px 0 0 99px;display:none}
+/* TF: една сегментна лента */
+#tfb{display:grid;grid-template-columns:repeat(7,1fr);gap:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;overflow:visible}
+#tfb button{min-width:0;min-height:38px;padding:0;border:0;border-radius:9px;background:transparent;font-weight:600;font-size:14px;color:var(--mut)}
+#tfb button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+/* алатки: точка во бојата на линијата */
+#tools button{min-height:38px;border-radius:99px;font-size:13.5px;font-weight:600;padding:0 12px;background:var(--card);color:var(--mut)}
+#tools button[data-k]::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--line)}
+#tools button[aria-pressed=true]{background:var(--card);border-color:var(--ink);color:var(--ink);font-weight:700}
+#tools button[data-k=vw][aria-pressed=true]::before{background:#e8590c}
+#tools button[data-k=ema][aria-pressed=true]::before{background:linear-gradient(90deg,#7048e8 50%,#1971c2 50%)}
+#tools button[data-k=lv][aria-pressed=true]::before{background:linear-gradient(90deg,var(--bear) 50%,var(--bull) 50%)}
+#tools button[data-k=fvg][aria-pressed=true]::before{border-radius:2px;background:color-mix(in srgb,var(--bear) 35%,transparent)}
+#tools button[data-k=st][aria-pressed=true]::before{background:var(--bull)}
+/* репродукција */
+.play{grid-template-columns:52px 1fr auto auto auto}
+.play button{min-height:46px;border-radius:12px;background:var(--card);font-weight:700}
+.play #pp{border-radius:50%;width:52px;height:52px;min-height:52px;padding:0;background:var(--ink);border-color:var(--ink);color:var(--card);font-size:18px}
+.play #end{font-variant-numeric:tabular-nums}
+/* дневник: лента од лево по вид на настан */
+.ev{position:relative;border-radius:14px;padding:10px 12px 11px 15px;font-size:14.5px;overflow:hidden}
+.ev::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.ev[data-ty=sweep]::before{background:var(--ny)}
+.ev[data-ty=cisd]::before,.ev[data-ty=c5]::before,.ev[data-ty=mom]::before,.ev[data-ty=jud]::before{background:var(--ac)}
+.ev[data-ty=brk]::before{background:var(--mut)}
+.ev .tm{display:block;font-weight:700;color:var(--ny);font-size:11.5px;margin-bottom:2px}
+.ev.hot{border-color:var(--ink);background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent)}
+.ev .qs button{background:var(--soft);border-radius:12px}
+.ev .qs button:not(:disabled):active{border-color:var(--ink)}
+/* налози */
+.pp3 label{font-weight:500}
+.ord button{border-radius:16px;letter-spacing:.02em}
+.ord .b{background:var(--bull)}.ord .s{background:var(--bear)}
+.posc{border-radius:16px;background:var(--card)}
+.posc .pl,.big{font-family:Unbounded,Onest,sans-serif;font-weight:700;letter-spacing:-.01em}
+.posc .pl{font-size:22px}.big{font-size:22px;line-height:1.2}
+.pos{color:var(--bull)}.neg{color:var(--bear)}
+/* анализа и статистика */
+#anl h2,#sts h2{font-size:15px;font-weight:700;margin:20px 2px 8px}
+.tbl th{font-weight:600}
+.tbl td{border-bottom-color:var(--line)}
+.cal{background:var(--soft)}
+.cal .gr button.sel{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.cal .ft button{color:var(--ac)}
+@media (prefers-reduced-motion:no-preference){.ev.hot{animation:evin .28s ease-out}@keyframes evin{from{transform:translateY(-4px);opacity:.4}to{transform:none;opacity:1}}}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <a class="back" href="./">‹ Почетна</a>
 <h1>Тренинг</h1>
-<div class="tabs" role="tablist"><button role="tab" data-t="c" aria-selected="true">📈 Ден</button><button role="tab" data-t="a" aria-selected="false">🧠 Анализа</button><button role="tab" data-t="s" aria-selected="false">📊 Статистика</button><button role="tab" data-t="d" aria-selected="false">🗂️ Податоци</button></div>
+<div class="tabs" role="tablist"><button role="tab" data-t="c" aria-selected="true"><span class="ic" aria-hidden="true">📈</span>Ден</button><button role="tab" data-t="a" aria-selected="false"><span class="ic" aria-hidden="true">🧠</span>Анализа</button><button role="tab" data-t="s" aria-selected="false"><span class="ic" aria-hidden="true">📊</span>Статистика</button><button role="tab" data-t="d" aria-selected="false"><span class="ic" aria-hidden="true">🗂️</span>Податоци</button></div>
 
 <section id="p-c">
   <div id="nodata" class="card" hidden><b>Прво вчитај ги податоците</b><p class="hint">Во „Податоци“ избери го фајлот <b>mnq-mes.trn</b>. Податоците остануваат само на овој уред.</p><button class="btn" id="gotoD">🗂️ Податоци</button></div>
@@ -105,7 +183,7 @@ h3{font-size:15.5px;margin:14px 0 2px}
     </div>
   </div>
   <div id="chart" hidden>
-    <div class="cw" id="cw"><canvas id="cv"></canvas><div class="ovl" id="ovl"></div></div>
+    <div class="cw" id="cw"><canvas id="cv"></canvas><div class="ovl" id="ovl"></div><div class="sess" id="sess" aria-hidden="true"></div></div>
     <div class="tb" id="tfb"></div>
     <div class="tb" id="tools">
       <button data-k="vw">VWAP</button><button data-k="ema">EMA 6/18</button><button data-k="lv">Нивоа</button><button data-k="fvg">FVG</button><button data-k="st">BOS/CISD</button><span class="sep"></span>
@@ -244,6 +322,14 @@ function momOut(S,d,i,dir,en,st0){const V=vwapDay(S,d);let st=st0;const R=Math.a
   return{r:dir*(S.c[end]-en)/R,i:end}}
 function trend1h(S,i){const a=S.dix[i];const st=S.alld[Math.max(0,a-6)].i0;const B=agg(S,st,i,60);if(B.n<20)return 0;const n=B.n-2,c=B.c.slice(0,n+1),e6=ema(c,6),e18=ema(c,18);return e6[n]>e18[n]?1:-1}
 function grade(e){const g=e.gp;if(!g)return null;if(!g.bias||e.m>=660)return'B';const sc=(g.daily?1:0)+(g.loc?1:0)+(g.smt?1:0)+(g.disp?1:0)+(g.both?1:0)+(g.t930?1:0);return sc>=5?'A++':sc>=3?'A+':'A'}
+
+/* ---------- сесиска лента: денот 18:00 → 16:00 NY ---------- */
+function sessUI(){const el=$('sess');if(!el||!X)return;const P0=m=>((m-1080+1440)%1440)/1320*100,bd=(c,a,b)=>'<i class="bd '+c+'" style="left:'+P0(a)+'%;width:'+(P0(b)-P0(a))+'%"></i>';
+  const lb=(c,m,t)=>'<span class="lb '+c+'" style="left:'+P0(m)+'%">'+t+'</span>';
+  let h='<i class="tr"></i>'+bd('as',1200,1439)+bd('ld',120,300)+bd('ny',570,960)+bd('or',570,585)+lb('as',1320,'Азија')+lb('ld',210,'Лондон')+lb('ny',765,'Њујорк');
+  const now=S.mod[X.cur];
+  (X.E||[]).forEach(e=>{if(e.i>X.cur||!['sweep','cisd','c5','mom','jud'].includes(e.ty))return;h+='<i class="dt '+(e.ty==='sweep'?'y':e.dir>0?'g':'r')+'" style="left:'+P0(e.m)+'%"></i>'});
+  h+='<i class="nw" style="left:'+P0(now)+'%"></i>';el.innerHTML=h}
 /* ---------- Judas (Курс 2) ---------- */
 function judasDay(S,j,d,tr,dTr,cost){if(!tr||tr!==dTr||d.r0<0)return null;const bias=tr,up=bias<0;// up = лажниот потег е нагоре
   const o=S.o[d.r0],maxD=o*.004,st=S.alld[Math.max(0,j-2)].i0,Z=[];
@@ -370,7 +456,7 @@ function draw(){if(!X)return;const tf=ST.set.tf,dpr=devicePixelRatio||1,W=cv.cli
   let hi=-1e9,lo=1e9;for(let j=first;j<=last;j++){if(B.h[j]>hi)hi=B.h[j];if(B.l[j]<lo)lo=B.l[j]}
   const pad=(hi-lo)*.08+2;hi+=pad;lo-=pad;const y=v=>6+(hi-v)/(hi-lo)*(H-Bt-12),x=j=>(j-first+.5)*cw;
   const ink=dark()?'#e8eaee':'#16181c',mut=dark()?'#8b93a0':'#7a828e',grid=dark()?'#1d222b':'#eef0f3';
-  g.font='11px Rubik,system-ui';g.textBaseline='middle';
+  g.font='11px Onest,system-ui';g.textBaseline='middle';
   // мрежа и цени
   const stepP=nice((hi-lo)*.25/4)*4;for(let v=Math.ceil(lo/stepP)*stepP;v<hi;v+=stepP){g.strokeStyle=grid;g.lineWidth=1;g.beginPath();g.moveTo(0,y(v));g.lineTo(W-R,y(v));g.stroke();g.fillStyle=mut;g.fillText(P(v),W-R+4,y(v))}
   // поделби на денови и 9:30
@@ -386,7 +472,7 @@ function draw(){if(!X)return;const tf=ST.set.tf,dpr=devicePixelRatio||1,W=cv.cli
   // нивоа
   if(ST.set.ov.lv&&X.L){for(const k of [...KL,'MO','NYO']){const lv=X.L[k];if(!lv)continue;if(lv.after&&S.mod[X.cur]<lv.after)continue;if((k==='NYO')&&S.mod[X.cur]<570)continue;if(lv.v>hi||lv.v<lo)continue;
       const col=lv.s>0?'#d6336c':lv.s<0?'#1f9d55':'#b08900';g.strokeStyle=col;g.lineWidth=1;g.setLineDash([6,4]);g.beginPath();g.moveTo(0,y(lv.v));g.lineTo(W-R,y(lv.v));g.stroke();g.setLineDash([]);
-      g.fillStyle=col;g.font='bold 10.5px Rubik,system-ui';const tw=g.measureText(lv.n).width;g.fillStyle=dark()?'rgba(13,16,23,.85)':'rgba(255,255,255,.85)';g.fillRect(W-R-tw-8,y(lv.v)-7,tw+6,13);g.fillStyle=col;g.fillText(lv.n,W-R-tw-5,y(lv.v));g.font='11px Rubik,system-ui'}}
+      g.fillStyle=col;g.font='bold 10.5px Onest,system-ui';const tw=g.measureText(lv.n).width;g.fillStyle=dark()?'rgba(13,16,23,.85)':'rgba(255,255,255,.85)';g.fillRect(W-R-tw-8,y(lv.v)-7,tw+6,13);g.fillStyle=col;g.fillText(lv.n,W-R-tw-5,y(lv.v));g.font='11px Onest,system-ui'}}
   // свеќи
   const bw=Math.max(1,Math.min(14,cw*.68));
   for(let j=first;j<=last;j++){const up=B.c[j]>=B.o[j],col=up?'#1f9d55':'#d6336c';g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(x(j),y(B.h[j]));g.lineTo(x(j),y(B.l[j]));g.stroke();
@@ -395,14 +481,15 @@ function draw(){if(!X)return;const tf=ST.set.tf,dpr=devicePixelRatio||1,W=cv.cli
   if(ST.set.ov.ema){[[6,'#7048e8'],[18,'#1971c2']].forEach(([p,col])=>{const e=ema(B.c,p);g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();for(let j=first;j<=last;j++){j===first?g.moveTo(x(j),y(e[j])):g.lineTo(x(j),y(e[j]))}g.stroke()})}
   // VWAP (од 9:30, по ден)
   if(ST.set.ov.vw){g.strokeStyle='#e8590c';g.lineWidth=2;g.beginPath();let on=false;for(let j=first;j<=last;j++){const v=vwAt(S,B.i[j]);if(v==null){on=false;continue}const d0=S.alld[S.dix[B.i[j]]];if(on&&j>first&&S.dix[B.i[j-1]]!==S.dix[B.i[j]])on=false;on?g.lineTo(x(j),y(v)):g.moveTo(x(j),y(v));on=true}g.stroke();
-    const lv=vwAt(S,X.cur);if(lv!=null&&lv<hi&&lv>lo){g.fillStyle='#e8590c';g.font='bold 10.5px Rubik,system-ui';g.fillText('VWAP',6,y(lv)-8);g.font='11px Rubik,system-ui'}}
+    const lv=vwAt(S,X.cur);if(lv!=null&&lv<hi&&lv>lo){g.fillStyle='#e8590c';g.font='bold 10.5px Onest,system-ui';g.fillText('VWAP',6,y(lv)-8);g.font='11px Onest,system-ui'}}
   // структура (BOS/MSS/CISD) на овој TF
-  if(ST.set.ov.st){const M=marks(B);g.font='bold 10px Rubik,system-ui';M.forEach(mk=>{if(mk.j<first||mk.j>last)return;const col=mk.dir>0?'#1f9d55':'#d6336c';g.strokeStyle=col;g.setLineDash([2,2]);g.beginPath();g.moveTo(x(Math.max(first,mk.sj)),y(mk.v));g.lineTo(x(mk.j),y(mk.v));g.stroke();g.setLineDash([]);g.fillStyle=col;g.fillText(mk.l,x(mk.j)-10,y(mk.v)+(mk.dir>0?-8:9))});g.font='11px Rubik,system-ui'}
+  if(ST.set.ov.st){const M=marks(B);g.font='bold 10px Onest,system-ui';M.forEach(mk=>{if(mk.j<first||mk.j>last)return;const col=mk.dir>0?'#1f9d55':'#d6336c';g.strokeStyle=col;g.setLineDash([2,2]);g.beginPath();g.moveTo(x(Math.max(first,mk.sj)),y(mk.v));g.lineTo(x(mk.j),y(mk.v));g.stroke();g.setLineDash([]);g.fillStyle=col;g.fillText(mk.l,x(mk.j)-10,y(mk.v)+(mk.dir>0?-8:9))});g.font='11px Onest,system-ui'}
   // позиција
   if(X.pos){const p=X.pos;[[p.en,ink,'влез'],[p.sl,'#d6336c','SL'],[p.tp,'#1f9d55','TP']].forEach(([v,col,t])=>{if(v>hi||v<lo)return;g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();g.moveTo(0,y(v));g.lineTo(W-R,y(v));g.stroke();g.fillStyle=col;g.fillText(t+' '+P(v),6,y(v)-8)})}
   // последна цена
   const lc=B.c[n-1];g.fillStyle='#0f8a6a';g.fillRect(W-R,y(lc)-8,R,16);g.fillStyle='#fff';g.fillText(P(lc),W-R+4,y(lc));
   const e=S.t[X.cur]+nyOff(S.t[X.cur]),m=((e%1440)+1440)%1440;
+  sessUI();
   $('ovl').innerHTML='<b>'+S.k+' · '+tfN(tf)+'</b> · '+(X.blind?'скриен ден':dName(X.dk))+'<br>'+loc(S.t[X.cur]+1)+' кај тебе · <b>'+hm((m+1)%1440)+' NY</b><br>O '+P(B.o[n-1])+' H '+P(B.h[n-1])+' L '+P(B.l[n-1])+' C <b>'+P(lc)+'</b>'}
 function nice(x){const p=10**Math.floor(Math.log10(Math.max(x,1e-9))),f=x/p;return(f<1.5?1:f<3?2:f<7?5:10)*p}
 const tfN=t=>t<60?t+'м':(t/60)+'ч';
@@ -502,8 +589,8 @@ function logEv(e,silent,noQ){const m=nyM(e.i),d=e.dir>0;let html='',q=null;
 function coachUI(){if(!X)return;const L=X.log.slice(-14).reverse();
   $('coach').innerHTML=L.map((x,k)=>{const idx=X.log.length-1-k;
     if(x.ty==='q'||(x.ty==='ev'&&x.q)){const q=x.ty==='q'?x.q:x.q;const ans=X.qa[idx];
-      return '<div class="ev'+(ans==null?' hot':'')+'">'+(x.ty==='ev'?'<div class="tm">'+hm(x.m)+' NY</div>'+x.html+'<br>':'')+'<b>❓ '+esc(q.q)+'</b><div class="qs">'+q.o.map((o,a)=>'<button data-q="'+idx+'" data-a="'+a+'" class="'+(ans!=null?(a===q.a?'ok':a===ans?'no':''):'')+'"'+(ans!=null?' disabled':'')+'>'+esc(o)+'</button>').join('')+'</div>'+(ans!=null?'<div class="ex">'+(ans===q.a?'✅ Точно. ':'❌ ')+q.ex+'</div>':'')+'</div>'}
-    return '<div class="ev">'+(x.ty==='ev'?'<div class="tm">'+hm(x.m)+' NY</div>':'')+x.html+'</div>'}).join('')}
+      return '<div class="ev'+(ans==null?' hot':'')+'" data-ty="'+(x.e?x.e.ty:'')+'">'+(x.ty==='ev'?'<div class="tm">'+hm(x.m)+' NY</div>'+x.html+'<br>':'')+'<b>❓ '+esc(q.q)+'</b><div class="qs">'+q.o.map((o,a)=>'<button data-q="'+idx+'" data-a="'+a+'" class="'+(ans!=null?(a===q.a?'ok':a===ans?'no':''):'')+'"'+(ans!=null?' disabled':'')+'>'+esc(o)+'</button>').join('')+'</div>'+(ans!=null?'<div class="ex">'+(ans===q.a?'✅ Точно. ':'❌ ')+q.ex+'</div>':'')+'</div>'}
+    return '<div class="ev" data-ty="'+(x.e?x.e.ty:'')+'">'+(x.ty==='ev'?'<div class="tm">'+hm(x.m)+' NY</div>':'')+x.html+'</div>'}).join('')}
 $('coach').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const idx=+b.dataset.q,a=+b.dataset.a;if(X.qa[idx]!=null)return;X.qa[idx]=a;const x=X.log[idx],q=x.q;
   ST.quiz.n++;if(a===q.a)ST.quiz.ok++;save();coachUI();
   if(q.tr&&a===0&&!X.pos){if(confirm('Да го отворам трејдот како што е предложен?')){const t=q.tr;if(t.ty==='mom'){openPos(t.dir,S.c[X.cur],t.sl,t.dir>0?1e9:-1e9,'сигнал: OR + VWAP');X.pos.trail=1}else openPos(t.dir,S.c[X.cur],t.sl,t.tp,'сигнал: '+(t.ty==='cisd'?'Sweep+'+t.cf+' ('+t.g+')':t.ty==='jud'?'Judas (Курс 2)':'FVG+BOS'))}}};
