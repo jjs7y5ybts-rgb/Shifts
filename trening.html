@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-20 22:50">
+<meta name="appv" content="2026-12-20 22:58">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -421,10 +421,10 @@ function blocksDay(S,d,ctf,cost){const out=[];if(d.r0<0)return out;const a0=Math
       if(!z.used&&!z.broken&&j-z.j<=36&&inRth(j)&&cnt.ob<3&&(z.dir>0?B.l[j]<=z.h:B.h[j]>=z.l)){z.used=true;const en=z.dir>0?z.h:z.l,sl=z.dir>0?z.l-1:z.h+1;let q0=B.i[j-1]+1,q=fill(z.dir,en,sl,q0,ctf);if(q>=0){const e=mk('ob',z.dir,en,sl,q,{zh:z.h,zl:z.l});if(e){out.push(e);cnt.ob++}}}
       if(z.broken&&!z.bbUsed&&j>z.broken&&j-z.broken<=36&&inRth(j)&&cnt.bb<3&&(z.dir>0?B.h[j]>=z.l:B.l[j]<=z.h)){z.bbUsed=true;const dir=-z.dir,en=dir<0?z.l:z.h,sl=dir<0?z.h+1:z.l-1;let q=fill(dir,en,sl,B.i[j-1]+1,ctf);if(q>=0){const e=mk('bb',dir,en,sl,q,{zh:z.h,zl:z.l});if(e){out.push(e);cnt.bb++}}}}
     // rejection block: долг фитил во спротивна FVG, тело надвор → влез на EQ на фитилот
-    if(inRth(j)&&cnt.rej<3&&j>=3){const rng=B.h[j]-B.l[j];if(rng>0){const uw=B.h[j]-Math.max(B.o[j],B.c[j]),lw=Math.min(B.o[j],B.c[j])-B.l[j];
+    if(inRth(j)&&cnt.rej<3&&j>=3&&!(cnt.rj&&j-cnt.rj<=10)){const rng=B.h[j]-B.l[j];if(rng>0){const uw=B.h[j]-Math.max(B.o[j],B.c[j]),lw=Math.min(B.o[j],B.c[j])-B.l[j];
       for(let k=Math.max(2,j-30);k<j-1;k++){
-        if(uw>=.4*rng&&uw>=2*body(j)&&B.h[k]<B.l[k-2]){const fb=B.h[k],ft=B.l[k-2];if(B.h[j]>=fb&&Math.max(B.o[j],B.c[j])<fb){const top=Math.max(B.o[j],B.c[j]),eq=(B.h[j]+top)/2;const q=fill(-1,eq,B.h[j]+1,B.i[j]+1,24*ctf);if(q>=0){const e=mk('rej',-1,eq,B.h[j]+1,q,{zh:B.h[j],zl:top});if(e){out.push(e);cnt.rej++}}break}}
-        if(lw>=.4*rng&&lw>=2*body(j)&&B.l[k]>B.h[k-2]){const ft=B.l[k],fb=B.h[k-2];if(B.l[j]<=ft&&Math.min(B.o[j],B.c[j])>ft){const bot=Math.min(B.o[j],B.c[j]),eq=(B.l[j]+bot)/2;const q=fill(1,eq,B.l[j]-1,B.i[j]+1,24*ctf);if(q>=0){const e=mk('rej',1,eq,B.l[j]-1,q,{zh:bot,zl:B.l[j]});if(e){out.push(e);cnt.rej++}}break}}}}}}
+        if(uw>=.4*rng&&uw>=2*body(j)&&B.h[k]<B.l[k-2]){const fb=B.h[k],ft=B.l[k-2];if(B.h[j]>=fb&&Math.max(B.o[j],B.c[j])<fb){const top=Math.max(B.o[j],B.c[j]),eq=(B.h[j]+top)/2;const q=fill(-1,eq,B.h[j]+1,B.i[j]+1,24*ctf);if(q>=0){const e=mk('rej',-1,eq,B.h[j]+1,q,{zh:B.h[j],zl:top});if(e){out.push(e);cnt.rej++;cnt.rj=j}}break}}
+        if(lw>=.4*rng&&lw>=2*body(j)&&B.l[k]>B.h[k-2]){const ft=B.l[k],fb=B.h[k-2];if(B.l[j]<=ft&&Math.min(B.o[j],B.c[j])>ft){const bot=Math.min(B.o[j],B.c[j]),eq=(B.l[j]+bot)/2;const q=fill(1,eq,B.l[j]-1,B.i[j]+1,24*ctf);if(q>=0){const e=mk('rej',1,eq,B.l[j]-1,q,{zh:bot,zl:B.l[j]});if(e){out.push(e);cnt.rej++;cnt.rj=j}}break}}}}}}
   return out}
 /* ---------- Judas (Курс 2) ---------- */
 function judasDay(S,j,d,tr,dTr,cost){if(!tr||tr!==dTr||d.r0<0)return null;const bias=tr,up=bias<0;// up = лажниот потег е нагоре
@@ -720,7 +720,7 @@ function logEv(e,silent,noQ){const m=nyM(e.i),d=e.dir>0;let html='',q=null;
     q={q:_t('Judas по Курс 2. Влегуваш?'),o:[_t('Да — ')+(d?'BUY':'SELL')+_t(', стоп зад лажниот потег, цел 2R'),_t('Не — цената оди ')+(d?_t('надолу'):_t('нагоре'))+_t(', тоа е насоката'),_t('Чекам 5м потврда')],a:0,ex:_t('Bias + лажен потег во 5м+ FVG + 1м тело низ FVG од лажниот потег = сите услови од Курс 2. На отворањето нема време за 5м потврда — „one and done“.'),tr:e}}
   else if(e.ty==='ob'||e.ty==='bb'||e.ty==='rej'){const nm=e.ty==='ob'?'Order Block':e.ty==='bb'?'Breaker':'Rejection block';
     html='🧱 <b>'+nm+' '+(d?_t('нагоре'):_t('надолу'))+'</b>: '+(e.ty==='ob'?_t('цената се врати во последната спротивна свеќа пред силниот потег'):e.ty==='bb'?_t('OB што пропадна (тело низ него), сега ретест од другата страна'):_t('долг фитил во FVG, цената се врати на половината (EQ) на фитилот'))+' ('+P(e.zl)+'–'+P(e.zh)+'). '+_t('Влез ~')+P(e.en)+_t(', стоп ')+P(e.sl)+' ('+pts(Math.abs(e.en-e.sl))+_t(' п), цел 2R ')+P(e.tp)+'.';
-    q={q:nm+_t('. Влегуваш?'),o:[(d?'BUY':'SELL')+_t(' — стоп зад зоната, цел 2R'),_t('Не — чекам потврда (CISD / BOS)'),_t('Не — зоната е против трендот')],a:0,ex:_t('Зоната е само место каде чекаш. Курсот: „Не влегуваш на нивото“ — најдобро со потврда на помал TF. Тестот покажува колку вредат зоните сами.'),tr:e}}
+    q={q:nm+_t('. Влегуваш?'),o:[(d?'BUY':'SELL')+_t(' — стоп зад зоната, цел 2R'),_t('Не — чекам потврда (CISD / BOS)'),_t('Не — зоната е против трендот')],a:1,ex:_t('Зоната е само место каде чекаш. Курсот: „Не влегуваш на нивото“ — најдобро со потврда на помал TF. Тестот покажува колку вредат зоните сами.'),tr:e}}
   else if(e.ty==='brk'){html=_t('🚧 <b>Тело затвори ')+(d?_t('над'):_t('под'))+' '+NM(e.key)+'</b> ('+P(e.v)+_t('): пробив, не sweep.');
     q={q:_t('Што правиш?'),o:[_t('Бркам — влегувам веднаш'),_t('Чекам ретест на нивото и BOS'),_t('Влегувам спротивно')],a:1,ex:_t('По пробив најдобро е ретест + BOS на помал TF. Ако следната свеќа се затвори назад — лажен пробив.')}}
   else if(e.ty==='bos'||e.ty==='mss'){html=(e.ty==='mss'?'🔄 <b>MSS</b>':'📐 <b>BOS</b>')+' '+(d?_t('нагоре'):_t('надолу'))+_t(': тело над/под ')+P(e.v)+'.'}
