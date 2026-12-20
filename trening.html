@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-20 22:58">
+<meta name="appv" content="2026-12-20 23:05">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -414,17 +414,17 @@ function blocksDay(S,d,ctf,cost){const out=[];if(d.r0<0)return out;const a0=Math
   for(let j=21;j<n;j++){let ab=0;for(let q=j-20;q<j;q++)ab+=body(q);ab/=20;
     // displacement: тело ≥1,8× просек, затвора над/под последните 10 свеќи
     const up=B.c[j]>B.o[j];let hi=-1e9,lo=1e9;for(let q=j-10;q<j;q++){hi=Math.max(hi,B.h[q]);lo=Math.min(lo,B.l[q])}
-    if(body(j)>=1.8*ab&&(up?B.c[j]>hi:B.c[j]<lo)){for(let q=j-1;q>=j-5;q--){if(up?B.c[q]<B.o[q]:B.c[q]>B.o[q]){OB.push({dir:up?1:-1,h:B.h[q],l:B.l[q],j,used:false,broken:false,bbUsed:false});break}}}
+    if(body(j)>=1.8*ab&&(up?B.c[j]>hi:B.c[j]<lo)){for(let q=j-1;q>=j-5;q--){if(up?B.c[q]<B.o[q]:B.c[q]>B.o[q]){OB.push({dir:up?1:-1,h:B.h[q],l:B.l[q],zi:B.i[q],j,used:false,broken:false,bbUsed:false});break}}}
     // OB / breaker
     for(const z of OB){if(z.j>=j)continue;
       if(!z.broken&&(z.dir>0?B.c[j]<z.l:B.c[j]>z.h)){z.broken=j;continue}
-      if(!z.used&&!z.broken&&j-z.j<=36&&inRth(j)&&cnt.ob<3&&(z.dir>0?B.l[j]<=z.h:B.h[j]>=z.l)){z.used=true;const en=z.dir>0?z.h:z.l,sl=z.dir>0?z.l-1:z.h+1;let q0=B.i[j-1]+1,q=fill(z.dir,en,sl,q0,ctf);if(q>=0){const e=mk('ob',z.dir,en,sl,q,{zh:z.h,zl:z.l});if(e){out.push(e);cnt.ob++}}}
-      if(z.broken&&!z.bbUsed&&j>z.broken&&j-z.broken<=36&&inRth(j)&&cnt.bb<3&&(z.dir>0?B.h[j]>=z.l:B.l[j]<=z.h)){z.bbUsed=true;const dir=-z.dir,en=dir<0?z.l:z.h,sl=dir<0?z.h+1:z.l-1;let q=fill(dir,en,sl,B.i[j-1]+1,ctf);if(q>=0){const e=mk('bb',dir,en,sl,q,{zh:z.h,zl:z.l});if(e){out.push(e);cnt.bb++}}}}
+      if(!z.used&&!z.broken&&j-z.j<=36&&inRth(j)&&cnt.ob<3&&(z.dir>0?B.l[j]<=z.h:B.h[j]>=z.l)){z.used=true;const en=z.dir>0?z.h:z.l,sl=z.dir>0?z.l-1:z.h+1;let q0=B.i[j-1]+1,q=fill(z.dir,en,sl,q0,ctf);if(q>=0){const e=mk('ob',z.dir,en,sl,q,{zh:z.h,zl:z.l,zi:z.zi});if(e){out.push(e);cnt.ob++}}}
+      if(z.broken&&!z.bbUsed&&j>z.broken&&j-z.broken<=36&&inRth(j)&&cnt.bb<3&&(z.dir>0?B.h[j]>=z.l:B.l[j]<=z.h)){z.bbUsed=true;const dir=-z.dir,en=dir<0?z.l:z.h,sl=dir<0?z.h+1:z.l-1;let q=fill(dir,en,sl,B.i[j-1]+1,ctf);if(q>=0){const e=mk('bb',dir,en,sl,q,{zh:z.h,zl:z.l,zi:z.zi});if(e){out.push(e);cnt.bb++}}}}
     // rejection block: долг фитил во спротивна FVG, тело надвор → влез на EQ на фитилот
     if(inRth(j)&&cnt.rej<3&&j>=3&&!(cnt.rj&&j-cnt.rj<=10)){const rng=B.h[j]-B.l[j];if(rng>0){const uw=B.h[j]-Math.max(B.o[j],B.c[j]),lw=Math.min(B.o[j],B.c[j])-B.l[j];
       for(let k=Math.max(2,j-30);k<j-1;k++){
-        if(uw>=.4*rng&&uw>=2*body(j)&&B.h[k]<B.l[k-2]){const fb=B.h[k],ft=B.l[k-2];if(B.h[j]>=fb&&Math.max(B.o[j],B.c[j])<fb){const top=Math.max(B.o[j],B.c[j]),eq=(B.h[j]+top)/2;const q=fill(-1,eq,B.h[j]+1,B.i[j]+1,24*ctf);if(q>=0){const e=mk('rej',-1,eq,B.h[j]+1,q,{zh:B.h[j],zl:top});if(e){out.push(e);cnt.rej++;cnt.rj=j}}break}}
-        if(lw>=.4*rng&&lw>=2*body(j)&&B.l[k]>B.h[k-2]){const ft=B.l[k],fb=B.h[k-2];if(B.l[j]<=ft&&Math.min(B.o[j],B.c[j])>ft){const bot=Math.min(B.o[j],B.c[j]),eq=(B.l[j]+bot)/2;const q=fill(1,eq,B.l[j]-1,B.i[j]+1,24*ctf);if(q>=0){const e=mk('rej',1,eq,B.l[j]-1,q,{zh:bot,zl:B.l[j]});if(e){out.push(e);cnt.rej++;cnt.rj=j}}break}}}}}}
+        if(uw>=.4*rng&&uw>=2*body(j)&&B.h[k]<B.l[k-2]){const fb=B.h[k],ft=B.l[k-2];if(B.h[j]>=fb&&Math.max(B.o[j],B.c[j])<fb){const top=Math.max(B.o[j],B.c[j]),eq=(B.h[j]+top)/2;const q=fill(-1,eq,B.h[j]+1,B.i[j]+1,24*ctf);if(q>=0){const e=mk('rej',-1,eq,B.h[j]+1,q,{zh:B.h[j],zl:top,zi:B.i[j]});if(e){out.push(e);cnt.rej++;cnt.rj=j}}break}}
+        if(lw>=.4*rng&&lw>=2*body(j)&&B.l[k]>B.h[k-2]){const ft=B.l[k],fb=B.h[k-2];if(B.l[j]<=ft&&Math.min(B.o[j],B.c[j])>ft){const bot=Math.min(B.o[j],B.c[j]),eq=(B.l[j]+bot)/2;const q=fill(1,eq,B.l[j]-1,B.i[j]+1,24*ctf);if(q>=0){const e=mk('rej',1,eq,B.l[j]-1,q,{zh:bot,zl:B.l[j],zi:B.i[j]});if(e){out.push(e);cnt.rej++;cnt.rj=j}}break}}}}}}
   return out}
 /* ---------- Judas (Курс 2) ---------- */
 function judasDay(S,j,d,tr,dTr,cost){if(!tr||tr!==dTr||d.r0<0)return null;const bias=tr,up=bias<0;// up = лажниот потег е нагоре
@@ -572,6 +572,13 @@ function draw(){if(!X)return;const tf=ST.set.tf,dpr=devicePixelRatio||1,W=cv.cli
   if(ST.set.ov.lv&&X.L){for(const k of [...KL,'MO','NYO']){const lv=X.L[k];if(!lv)continue;if(lv.after&&S.mod[X.cur]<lv.after)continue;if((k==='NYO')&&S.mod[X.cur]<570)continue;if(lv.v>hi||lv.v<lo)continue;if(X.hid.has('L'+k))continue;const tk=lv.s!==0&&lvTaken(k,lv);if(tk&&fresh)continue;g.globalAlpha=tk?.35:1;
       const col=lv.s>0?'#d6336c':lv.s<0?'#1f9d55':'#b08900';HITS.push({k:'L'+k,x0:0,x1:W-R,y0:y(lv.v)-9,y1:y(lv.v)+9});g.strokeStyle=col;g.lineWidth=1;g.setLineDash([6,4]);g.beginPath();g.moveTo(0,y(lv.v));g.lineTo(W-R,y(lv.v));g.stroke();g.setLineDash([]);
       g.fillStyle=col;g.font='bold 10.5px Onest,system-ui';const tw=g.measureText(lv.n).width;g.fillStyle=dark()?'rgba(13,16,23,.85)':'rgba(255,255,255,.85)';g.fillRect(W-R-tw-8,y(lv.v)-7,tw+6,13);g.fillStyle=col;g.fillText(lv.n+(tk?' ✓':''),W-R-tw-5,y(lv.v));g.font='11px Onest,system-ui';g.globalAlpha=1}}
+  // зони OB / Breaker / Rejection (се цртаат кога сигналот ќе се појави)
+  {const jOf=i=>{let a=first,b=last;if(i<B.i[first])return first-1;while(a<b){const m=(a+b+1)>>1;if(B.i[m]<=i)a=m;else b=m-1}return a};
+   (X.E||[]).forEach(e=>{if(!['ob','bb','rej'].includes(e.ty)||e.zi==null||e.i>X.cur||e.zh==null)return;const end=Math.min(X.cur,e.xi!=null?e.xi:X.cur),j0=jOf(e.zi),j1=jOf(end);if(j1<first||j0>last)return;
+     const x0=Math.max(0,x(j0)-cw/2),x1=Math.min(W-R,x(j1)+cw/2),t=Math.max(e.zh,e.zl),b=Math.min(e.zh,e.zl);if(t<lo||b>hi)return;
+     const col=e.dir>0?'18,147,95':'200,50,92';g.fillStyle='rgba('+col+',.18)';g.fillRect(x0,y(t),x1-x0,Math.max(2,y(b)-y(t)));g.strokeStyle='rgba('+col+',.75)';g.lineWidth=1;g.strokeRect(x0+.5,y(t)+.5,x1-x0-1,Math.max(2,y(b)-y(t))-1);
+     if(e.ty==='rej'){const eq=(e.zh+e.zl)/2;g.setLineDash([3,3]);g.beginPath();g.moveTo(x0,y(eq));g.lineTo(x1,y(eq));g.stroke();g.setLineDash([])}
+     g.fillStyle='rgb('+col+')';g.font='bold 9.5px Onest,system-ui';g.fillText({ob:'OB',bb:'Breaker',rej:'RB'}[e.ty],x0+3,e.dir>0?y(b)+8:y(t)-7);g.font='11px Onest,system-ui'})}
   // свеќи
   const bw=Math.max(1,Math.min(14,cw*.68));
   for(let j=first;j<=last;j++){const up=B.c[j]>=B.o[j],col=up?'#1f9d55':'#d6336c';g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1;g.beginPath();g.moveTo(x(j),y(B.h[j]));g.lineTo(x(j),y(B.l[j]));g.stroke();
