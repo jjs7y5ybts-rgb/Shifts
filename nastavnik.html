@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-21 03:58">
+<meta name="appv" content="2026-12-21 04:04">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Наставник плус</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -36,7 +36,7 @@ button,input,select{font:inherit;font-size:16px}
 </svg><div class="in">
  <a class="home" href="./">‹ Почетна</a>
  <h1>Наставник плус</h1>
- <p>Тест во две групи со клуч, дневна подготовка или Т-табела, направени од лекциите во учебникот.</p>
+ <p>Тест во една до четири групи со клуч, дневна подготовка или Т-табела, направени од лекциите во учебникот.</p>
 </div></header>
 
 <style>
@@ -186,29 +186,8 @@ input[type=text],input[type=date],select{width:100%;min-height:44px;border:1px s
 .doc ul{margin:2pt 0 2pt 15pt;padding:0}
 </style>
 
-<script src="nastavnik/geo9_t1.js"></script>
-<script src="nastavnik/geo9_t2.js"></script>
-<script src="nastavnik/geo9_t3.js"></script>
-<script src="nastavnik/geo9_t4.js"></script>
-<script src="nastavnik/geo9_cmp.js"></script>
-<script src="nastavnik/geo7_t1.js"></script>
-<script src="nastavnik/geo7_t2.js"></script>
-<script src="nastavnik/geo7_cmp.js"></script>
-<script src="nastavnik/geo8_t1.js"></script>
-<script src="nastavnik/geo8_t2.js"></script>
-<script src="nastavnik/geo8_t2b.js"></script>
-<script src="nastavnik/geo8_t3.js"></script>
-<script src="nastavnik/geo8_t4.js"></script>
-<script src="nastavnik/geo8_cmp.js"></script>
-<script src="nastavnik/pn6_t1.js"></script>
-<script src="nastavnik/pn6_t2.js"></script>
-<script src="nastavnik/pn6_t3.js"></script>
-<script src="nastavnik/pn6_t4.js"></script>
-<script src="nastavnik/pn6_t5.js"></script>
-<script src="nastavnik/pn6_t6.js"></script>
-<script src="nastavnik/pn6_cmp.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script>
+<script type="text/plain" id="appjs">
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -461,6 +440,77 @@ drawSubjects();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<style>
+.nlk{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px}
+.nlk[hidden]{display:none}
+.nlkc{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 22px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.nlkc a{color:var(--deep);text-decoration:none;font-size:15px}
+.nlkc h1{font-size:30px;font-weight:800;margin:10px 0 6px;color:var(--deep)}
+.nlkc p{margin:0 0 16px;color:var(--mute)}
+.nlkc input{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink);font-size:17px;letter-spacing:.5px;box-sizing:border-box}
+.nlkc button,.nkb button{min-height:48px;border:0;border-radius:10px;background:var(--deep);color:#fff;font:700 16px "Golos Text",Arial,sans-serif;padding:10px 18px;cursor:pointer;margin-top:12px;width:100%}
+.nmsg{margin-top:12px;font-size:15px}.nmsg .no{color:#b4232c}.nmsg .ok{color:#127a3a}
+.nkb{max-width:1180px;margin:0 auto 40px;padding:0 16px;color:var(--mute);font-size:14.5px}
+.nkb summary{cursor:pointer;color:var(--deep)}
+.nkb .row{display:grid;gap:8px;max-width:420px;margin-top:10px}
+.nkb input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.nkb .lo{background:transparent;color:var(--deep);border:1px solid var(--line)}
+</style>
+<div class="nlk" id="nlk" hidden><div class="nlkc">
+ <a href="./">‹ Почетна</a>
+ <h1>Наставник плус</h1>
+ <p>Апликацијата е заклучена. Внеси го клучот за да ја отвориш. На овој уред ќе се запомни.</p>
+ <label for="nlpw" style="font-size:14px;color:var(--mute)">Клуч</label>
+ <input id="nlpw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false">
+ <button id="nlgo" type="button">Отклучи</button>
+ <div class="nmsg" id="nlmsg" role="status"></div>
+</div></div>
+<details class="nkb" id="nkb" hidden><summary>🔑 Клуч за апликацијата</summary>
+ <div class="row">
+  <p style="margin:6px 0 0">Нов клуч (најмалку 10 знаци). Бара поврзување со GitHub во „Ловец“. Стариот клуч престанува да важи.</p>
+  <input id="nk1" type="password" placeholder="Нов клуч" autocomplete="new-password">
+  <input id="nk2" type="password" placeholder="Повтори го новиот клуч" autocomplete="new-password">
+  <button id="nkgo" type="button">Смени клуч</button>
+  <div class="nmsg" id="nkmsg" role="status"></div>
+  <button id="nkout" type="button" class="lo">Заклучи на овој уред</button>
+ </div>
+</details>
+<script>
+(()=>{const KK='nastavnik-k',REPO='jjs7y5ybts-rgb/Shifts',$=i=>document.getElementById(i);
+const u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0)),b64e=a=>{let s='';new Uint8Array(a).forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+let D=null,DD=null,PK=null;
+const get=async(f)=>fetch('nastavnik/'+f,{cache:'no-store'}).then(r=>{if(!r.ok)throw 'net';return r.json()});
+async function dkey(pw,salt,it){const m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+const imp=der=>crypto.subtle.importKey('pkcs8',der,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
+function run(src){const s=document.createElement('script');s.textContent=src;document.body.appendChild(s)}
+async function openAll(priv){DD=DD||await get('ntd.dat');const parts=[];
+ for(const c of DD.ch){const ep=await crypto.subtle.importKey('raw',u8(c.e),{name:'ECDH',namedCurve:'P-256'},false,[]);
+  const k=await crypto.subtle.deriveKey({name:'ECDH',public:ep},priv,{name:'AES-GCM',length:256},false,['decrypt']);
+  parts.push(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(c.i)},k,u8(c.c))))}
+ parts.forEach(run);run($('appjs').textContent);$('nlk').hidden=true;$('nkb').hidden=false}
+async function unwrap(pw){D=D||await get('nt.dat');const k=await dkey(pw,u8(D.s),D.it);return crypto.subtle.decrypt({name:'AES-GCM',iv:u8(D.i)},k,u8(D.c))}
+(async()=>{let k;try{k=localStorage.getItem(KK)}catch(e){}
+ if(k)try{PK=u8(k);await openAll(await imp(PK));return}catch(e){if(e==='net'){$('nlk').hidden=false;$('nlmsg').innerHTML='<span class="no">Нема интернет. Пробај пак.</span>';return}try{localStorage.removeItem(KK)}catch(x){}}
+ $('nlk').hidden=false;setTimeout(()=>$('nlpw').focus(),100)})();
+$('nlgo').onclick=async()=>{const pw=$('nlpw').value.trim();if(!pw)return;$('nlmsg').textContent='Проверувам…';
+ try{const der=await unwrap(pw);PK=new Uint8Array(der);try{localStorage.setItem(KK,b64e(der))}catch(e){}$('nlpw').value='';$('nlmsg').textContent='';await openAll(await imp(der))}
+ catch(e){$('nlmsg').innerHTML='<span class="no">'+(e==='net'?'Нема интернет. Пробај пак.':'Погрешен клуч.')+'</span>'}};
+$('nlpw').onkeydown=e=>{if(e.key==='Enter')$('nlgo').click()};
+$('nkout').onclick=()=>{if(!confirm('Да ја заклучам апликацијата на овој уред? Ќе треба пак клуч.'))return;try{localStorage.removeItem(KK)}catch(e){}location.reload()};
+$('nkgo').onclick=async()=>{const a=$('nk1').value,b=$('nk2').value,M=m=>$('nkmsg').innerHTML=m;
+ if(a.length<10)return M('<span class="no">Најмалку 10 знаци.</span>');if(a!==b)return M('<span class="no">Двата клуча не се исти.</span>');
+ let tk='';try{tk=localStorage.getItem('lovec-gh')||''}catch(e){}if(!tk)return M('<span class="no">Прво поврзи се со GitHub во „Ловец“ (🔑 Поврзи со GitHub).</span>');
+ M('Зачувувам…');
+ try{const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=310000,key=await dkey(a,salt,it);
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,PK);const body=JSON.stringify({v:1,it,s:b64e(salt),i:b64e(iv),c:b64e(ct)});
+  const H={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'},U='https://api.github.com/repos/'+REPO+'/contents/nastavnik/nt.dat';
+  const g=await fetch(U,{headers:H,cache:'no-store'});if(!g.ok)throw g.status;const sha=(await g.json()).sha;
+  const r=await fetch(U,{method:'PUT',headers:H,body:JSON.stringify({message:'Наставник плус: нов клуч',sha,content:btoa(body)})});if(!r.ok)throw r.status;
+  D=JSON.parse(body);$('nk1').value=$('nk2').value='';M('<span class="ok">✅ Клучот е сменет. Стариот престанува да важи за 1–2 минути (кога GitHub ќе објави).</span>')}
+ catch(e){M('<span class="no">Не успеав ('+e+'). Провери го поврзувањето со GitHub.</span>')}};
+})();
+</script>
 <script src="upd.js"></script>
 </body>
 </html>
