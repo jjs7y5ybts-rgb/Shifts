@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-21 02:30">
+<meta name="appv" content="2026-12-21 02:35">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Наставник плус</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -186,7 +186,7 @@ const ROMAN=['','I','II','III','IV','V','VI','VII','VIII','IX'];
 
 /* ---------- каталог ---------- */
 const CAT={
- geo:{name:'Географија',grades:{6:null,7:null,8:null,9:{book:'Географија за IX одделение (Павлов, Павловски, 2022)',topics:{1:'Азија',2:'Африка',3:'Америка',4:'Австралија со Океанија и поларни области'}}}},
+ geo:{name:'Географија',grades:{6:null,7:null,8:null,9:{topics:{1:'Азија',2:'Африка',3:'Америка',4:'Австралија со Океанија и поларни области'}}}},
  pn:{name:'Природни науки',grades:{6:null,7:null}}
 };
 const S={subj:'geo',gr:9,topic:1,sel:new Set(),out:'test',seed:Date.now()%100000,docs:[],cur:0};
@@ -209,7 +209,7 @@ function drawSubjects(){
  const g=CAT[S.subj].grades;
  $('grades').innerHTML=Object.keys(g).map(n=>`<button class="chip" type="button" data-g="${n}" aria-pressed="${S.gr==n}" ${g[n]?'':'disabled'}>${ROMAN[n]}</button>`).join('');
  const ready=g[S.gr];
- $('gradeNote').textContent=ready?ready.book:(S.subj==='pn'?'За Природни науки сè уште нема внесен учебник. Испрати го линкот до учебникот во разговорот и ќе го додадам.':'Учебникот за ова одделение сè уште не е внесен. Испрати линк во разговорот и ќе го додадам.');
+ $('gradeNote').textContent=ready?'':(S.subj==='pn'?'За Природни науки сè уште нема внесен учебник. Испрати го линкот до учебникот во разговорот и ќе го додадам.':'Учебникот за ова одделение сè уште не е внесен. Испрати линк во разговорот и ќе го додадам.');
  $('topicCard').hidden=$('outCard').hidden=!ready;
  if(ready)drawTopics();
 }
