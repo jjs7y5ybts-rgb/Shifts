@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="appv" content="2026-12-21 01:45">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наставник плус</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="Алатка за наставници: се избира предмет, одделение, тема и лекции од учебникот, а алатката подготвува тест во две групи со клуч и бодовна скала, дневна подготовка или Т-табела за споредба. Документите се гледаат на страницата и се преземаат како Word или PDF. Слично на генератор на тестови и планер на часови.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#10211d);--card:light-dark(#fffdf8,#18302a);--ink:light-dark(#172420,#e9efe9);--mute:light-dark(#5c6b66,#a3b5ae);--deep:#0f5c4d;--sun:#e07a2e;--line:light-dark(#ddd3c0,#2c4a42);--soft:light-dark(#e7f0ec,#1f3c35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "PT Sans",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,Arial,sans-serif;line-height:1.1;margin:0}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--deep);color:#fff;padding:28px 16px 34px}
+.top .in{max-width:1180px;margin:auto;display:grid;gap:18px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center}
+.top h1{font-size:clamp(32px,6vw,50px);letter-spacing:-.5px}
+.top p{margin:10px 0 0;max-width:60ch;color:#d6ebe4}
+.globe{width:100%;max-width:300px;justify-self:end}
+@media(max-width:700px){.top .in{grid-template-columns:1fr}.globe{display:none}}
+</style>
+<header class="top"><a href="./" style="display:inline-block;color:#d6ebe4;text-decoration:none;margin:0 0 8px max(0px,calc((100% - 1180px)/2))">‹ Почетна</a><div class="in">
+ <div><h1>Наставник плус</h1>
+ <p>Избери предмет, одделение, тема и лекции. Алатката ќе подготви тест со две групи и клуч, дневна подготовка или Т-табела, спремни за преземање.</p></div>
+ <svg class="globe" viewBox="0 0 300 200" aria-hidden="true">
+  <circle cx="110" cy="100" r="88" fill="#1f7a66"/><path d="M60 52c18-12 40-8 52 4 10 10 4 26-10 30-12 4-20 16-14 30 5 12-8 22-20 14-16-10-26-40-8-78z" fill="#e9d9a8"/><path d="M130 30c20 2 40 16 46 36-10 8-26 4-32 16-6 14 10 26 4 40-6 12-22 18-30 6-8-12 4-24-4-36-8-14-22-14-20-30 2-18 18-34 36-32z" fill="#e9d9a8"/><ellipse cx="110" cy="100" rx="88" ry="30" fill="none" stroke="#fff" stroke-opacity=".25"/>
+  <rect x="190" y="40" width="96" height="124" rx="6" fill="#fffdf8"/><rect x="202" y="56" width="58" height="8" rx="4" fill="#0f5c4d"/><g fill="#c9bfa9"><rect x="202" y="76" width="72" height="6" rx="3"/><rect x="202" y="92" width="64" height="6" rx="3"/><rect x="202" y="108" width="70" height="6" rx="3"/><rect x="202" y="124" width="52" height="6" rx="3"/></g><circle cx="262" cy="146" r="12" fill="#e07a2e"/><path d="M256 146l4 4 8-8" stroke="#fff" stroke-width="3" fill="none"/>
+ </svg>
+</div></header>
+
+<style>
+main{max-width:1180px;margin:auto;padding:22px 16px 60px;display:grid;gap:20px;grid-template-columns:minmax(0,420px) minmax(0,1fr);align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card+.card{margin-top:16px}
+.step{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.step b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--deep);color:#fff;font-family:Rubik;font-size:15px;flex:none}
+.step h2{font-size:20px}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input[type=text],input[type=date],select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.lessons{display:grid;gap:6px;margin-top:6px}
+.les{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--bg)}
+.les input{width:20px;height:20px;margin-top:2px;accent-color:var(--deep);flex:none}
+.les small{display:block;color:var(--mute)}
+.les.on{border-color:var(--deep);background:var(--soft)}
+.link{background:none;border:0;color:var(--deep);text-decoration:underline;cursor:pointer;padding:6px 0;min-height:36px}
+:root[data-theme=dark] .link{color:#7fd3bd}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .link{color:#7fd3bd}}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:12px;border:2px solid var(--line);border-radius:12px;cursor:pointer;background:var(--bg)}
+.opt input{width:20px;height:20px;accent-color:var(--sun);margin-top:3px;flex:none}
+.opt.on{border-color:var(--sun)}
+.opt.off{opacity:.5;cursor:not-allowed}
+.opt small{display:block;color:var(--mute)}
+.go{width:100%;min-height:52px;margin-top:14px;border:0;border-radius:12px;background:var(--sun);color:#fff;font-family:Rubik;font-weight:600;font-size:18px;cursor:pointer}
+.go:disabled{background:#b9ab95;cursor:not-allowed}
+</style>
+<main>
+<section>
+ <div class="card">
+  <div class="step"><b>1</b><h2>Податоци за наставникот</h2></div>
+  <label for="tName">Име и презиме на наставникот</label><input type="text" id="tName" autocomplete="name">
+  <label for="tSchool">Училиште</label><input type="text" id="tSchool">
+  <div class="row2">
+   <div><label for="tClass">Одделение (паралелка)</label><input type="text" id="tClass" placeholder="на пр. IX-2"></div>
+   <div><label for="tDate">Датум</label><input type="date" id="tDate"></div>
+  </div>
+ </div>
+ <div class="card">
+  <div class="step"><b>2</b><h2>Предмет и одделение</h2></div>
+  <div class="chips" id="subjects"></div>
+  <label>Одделение</label>
+  <div class="chips" id="grades"></div>
+  <p class="note" id="gradeNote"></p>
+ </div>
+ <div class="card" id="topicCard" hidden>
+  <div class="step"><b>3</b><h2>Тема и лекции</h2></div>
+  <label for="topic">Тема</label><select id="topic"></select>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="note" id="selCount" style="margin:0"></span><button class="link" id="selAll" type="button">Избери цела тема</button></div>
+  <div class="lessons" id="lessons"></div>
+ </div>
+ <div class="card" id="outCard" hidden>
+  <div class="step"><b>4</b><h2>Што да се подготви?</h2></div>
+  <div class="opts" id="opts"></div>
+  <div id="testSet">
+   <label for="nQ">Прашања по група: <strong id="nQv"></strong></label>
+   <input type="range" id="nQ" min="5" max="20" value="20" style="width:100%;accent-color:var(--sun)">
+   <p class="note" id="nQnote"></p>
+  </div>
+  <div id="ttSet" hidden>
+   <div class="row2"><div><label for="ttA">Лева колона</label><select id="ttA"></select></div><div><label for="ttB">Десна колона</label><select id="ttB"></select></div></div>
+   <label class="les" style="margin-top:10px"><input type="checkbox" id="ttAll"><span>Сите комбинации од избраните лекции <small id="ttAllN"></small></span></label>
+  </div>
+  <button class="go" id="go" type="button">Подготви</button>
+ </div>
+</section>
+
+<style>
+.out{position:sticky;top:12px}
+@media(max-width:900px){.out{position:static}}
+.empty{padding:40px 20px;text-align:center;color:var(--mute)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.tab{flex:none;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--deep);color:#fff;cursor:pointer;font-weight:700}
+.btn.alt{background:var(--sun)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.msg{font-size:14px;color:var(--mute);min-height:20px}
+.paper-wrap{background:#d9d2c3;border-radius:12px;padding:14px;overflow:auto;max-height:78vh}
+.paper{background:#fff;color:#111;width:100%;max-width:794px;margin:auto;padding:36px 40px;box-shadow:0 2px 10px #0003}
+@media(max-width:600px){.paper{padding:18px 14px}}
+</style>
+<section class="out">
+ <div class="card" id="outPanel">
+  <div class="step"><b>5</b><h2>Преглед и преземање</h2></div>
+  <div id="result"><p class="empty">Тука ќе се појави документот откако ќе избереш лекции и ќе кликнеш „Подготви“.</p></div>
+ </div>
+</section>
+</main>
+
+<style id="docCss">
+.doc{font-family:Arial,Helvetica,sans-serif;font-size:11pt;line-height:1.4;color:#111}
+.doc h1{font-family:Arial,Helvetica,sans-serif;font-size:16pt;text-align:center;margin:0 0 2pt}
+.doc h2{font-family:Arial,Helvetica,sans-serif;font-size:12pt;margin:12pt 0 4pt}
+.doc .sub{text-align:center;font-weight:bold;font-size:11.5pt;margin:0 0 8pt}
+.doc .meta{font-size:10pt;color:#333;text-align:center;margin:0 0 8pt}
+.doc p{margin:3pt 0}
+.doc .qq{margin:6pt 0 0 0;page-break-inside:avoid;break-inside:avoid}
+.doc .o{margin:1pt 0 0 22pt}
+.doc table{border-collapse:collapse;width:100%;margin:4pt 0}
+.doc td,.doc th{border:1px solid #444;padding:4pt 6pt;vertical-align:top;font-size:10pt;text-align:left}
+.doc th{background:#e8e8e8}
+.doc .tt td{border:0;border-bottom:1px solid #bbb}
+.doc .tt th{border:0;border-bottom:2.5px solid #000;background:none;font-size:11pt;text-align:center}
+.doc .tt td.c2{border-left:2.5px solid #000}
+.doc .tt td.k{background:#f0f0f0;font-weight:bold;width:24%}
+.doc .lines{border-bottom:1px solid #555;height:18pt}
+.doc .small{font-size:9.5pt;color:#333}
+.doc .pb{page-break-before:always;break-before:page}
+.doc ul{margin:2pt 0 2pt 16pt;padding:0}
+</style>
+
+<script src="nastavnik/geo9_t1.js"></script>
+<script src="nastavnik/geo9_t2.js"></script>
+<script src="nastavnik/geo9_t3.js"></script>
+<script src="nastavnik/geo9_t4.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROMAN=['','I','II','III','IV','V','VI','VII','VIII','IX'];
+
+/* ---------- каталог ---------- */
+const CAT={
+ geo:{name:'Географија',grades:{6:null,7:null,8:null,9:{book:'Географија за IX одделение (Павлов, Павловски, 2022)',topics:{1:'Азија',2:'Африка',3:'Америка',4:'Австралија со Океанија и поларни области'}}}},
+ pn:{name:'Природни науки',grades:{6:null,7:null}}
+};
+const S={subj:'geo',gr:9,topic:1,sel:new Set(),out:'test',seed:Date.now()%100000,docs:[],cur:0};
+
+/* ---------- податоци на наставникот (памтење во прелистувачот) ---------- */
+const KEY='nastavnik-plus-v1';
+try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');['tName','tSchool','tClass'].forEach(k=>{if(d[k])$(k).value=d[k]})}catch(e){}
+const today=new Date();$('tDate').value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+['tName','tSchool','tClass'].forEach(k=>$(k).addEventListener('input',()=>{try{const d={};['tName','tSchool','tClass'].forEach(x=>d[x]=$(x).value);localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}));
+const T=()=>({name:$('tName').value.trim(),school:$('tSchool').value.trim(),cls:$('tClass').value.trim(),date:$('tDate').value});
+const fmtDate=v=>{if(!v)return '';const [y,m,d]=v.split('-');return `${d}.${m}.${y}`};
+
+/* ---------- избор: предмет, одделение, тема, лекции ---------- */
+function drawSubjects(){
+ $('subjects').innerHTML=Object.entries(CAT).map(([k,v])=>`<button class="chip" type="button" data-s="${k}" aria-pressed="${S.subj===k}">${v.name}</button>`).join('');
+ const g=CAT[S.subj].grades;
+ $('grades').innerHTML=Object.keys(g).map(n=>`<button class="chip" type="button" data-g="${n}" aria-pressed="${S.gr==n}" ${g[n]?'':'disabled'}>${ROMAN[n]}</button>`).join('');
+ const ready=g[S.gr];
+ $('gradeNote').textContent=ready?ready.book:(S.subj==='pn'?'За Природни науки сè уште нема внесен учебник. Испрати го линкот до учебникот во разговорот и ќе го додадам.':'Учебникот за ова одделение сè уште не е внесен. Испрати линк во разговорот и ќе го додадам.');
+ $('topicCard').hidden=$('outCard').hidden=!ready;
+ if(ready)drawTopics();
+}
+$('subjects').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S.subj=b.dataset.s;const g=CAT[S.subj].grades;S.gr=+(Object.keys(g).find(n=>g[n])||Object.keys(g)[0]);S.sel.clear();drawSubjects()});
+$('grades').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||b.disabled)return;S.gr=+b.dataset.g;S.sel.clear();drawSubjects()});
+const lessonsOf=t=>DB.lessons.filter(l=>l.subj===S.subj&&l.gr===S.gr&&l.t===+t);
+function drawTopics(){
+ const tp=CAT[S.subj].grades[S.gr].topics;
+ $('topic').innerHTML=Object.entries(tp).map(([k,v])=>`<option value="${k}" ${S.topic==k?'selected':''}>Тема ${ROMAN[k]}: ${v}</option>`).join('');
+ drawLessons();
+}
+$('topic').addEventListener('change',e=>{S.topic=+e.target.value;S.sel.clear();drawLessons()});
+function drawLessons(){
+ const L=lessonsOf(S.topic);
+ $('lessons').innerHTML=L.map((l,i)=>`<label class="les ${S.sel.has(l.id)?'on':''}"><input type="checkbox" data-l="${l.id}" ${S.sel.has(l.id)?'checked':''}><span>${i+1}. ${esc(l.n)}<small>стр. ${l.p} · ${l.q.split('\n').length} прашања во банката</small></span></label>`).join('');
+ $('selAll').textContent=S.sel.size===L.length?'Откажи ги сите':'Избери цела тема';
+ drawOpts();
+}
+$('lessons').addEventListener('change',e=>{const id=e.target.dataset.l;if(!id)return;e.target.checked?S.sel.add(id):S.sel.delete(id);drawLessons()});
+$('selAll').addEventListener('click',()=>{const L=lessonsOf(S.topic);if(S.sel.size===L.length)S.sel.clear();else L.forEach(l=>S.sel.add(l.id));drawLessons()});
+const selected=()=>lessonsOf(S.topic).filter(l=>S.sel.has(l.id));
+
+/* ---------- опции за излез ---------- */
+function drawOpts(){
+ const n=S.sel.size;
+ $('selCount').textContent=n?`Избрани лекции: ${n}`:'Избери една или повеќе лекции';
+ if(n<2&&S.out==='tt')S.out='test';
+ const O=[
+  ['test','Тест','Група А и Група Б, посебен клуч и бодовна скала',n>0],
+  ['prep','Дневна подготовка',n>1?`Посебна подготовка за секоја од ${n} лекции`:'Подготовка за избраната лекција',n>0],
+  ['tt','Т-табела',n>=2?'Споредба на две лекции (пополнета и празна)':'Избери најмалку две лекции',n>=2]
+ ];
+ $('opts').innerHTML=O.map(([k,t,d,ok])=>`<label class="opt ${S.out===k?'on':''} ${ok?'':'off'}"><input type="radio" name="out" value="${k}" ${S.out===k?'checked':''} ${ok?'':'disabled'}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('');
+ $('testSet').hidden=S.out!=='test';$('ttSet').hidden=S.out!=='tt';
+ const max=maxPerGroup();
+ $('nQ').max=Math.max(5,max);if(+$('nQ').value>max||!$('nQ').dataset.touched)$('nQ').value=Math.min(20,max);
+ $('nQv').textContent=$('nQ').value;
+ $('nQnote').textContent=n?`Најмногу ${max} по група од избраните лекции (групите имаат различни прашања).`:'';
+ if(S.out==='tt'){const L=selected();const o=L.map(l=>`<option value="${l.id}">${esc(l.n)}</option>`).join('');const a=$('ttA').value,b=$('ttB').value;$('ttA').innerHTML=o;$('ttB').innerHTML=o;$('ttA').value=L.some(l=>l.id===a)?a:L[0].id;$('ttB').value=L.some(l=>l.id===b)&&b!==$('ttA').value?b:(L.find(l=>l.id!==$('ttA').value)||L[0]).id;$('ttAllN').textContent=`(${n*(n-1)/2} табели)`;}
+ $('go').disabled=!n;
+}
+$('opts').addEventListener('change',e=>{if(e.target.name==='out'){S.out=e.target.value;drawOpts()}});
+$('nQ').addEventListener('input',e=>{e.target.dataset.touched=1;$('nQv').textContent=e.target.value});
+function maxPerGroup(){const L=selected();if(!L.length)return 20;const tot=L.reduce((a,l)=>a+l.q.split('\n').length,0);return Math.min(30,Math.floor(tot/2))}
+
+/* ---------- помошни ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function shuf(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function parseQ(l){return l.q.split('\n').map((s,i)=>{const p=s.split('|');return {lid:l.id,type:p[0],q:p[1],ans:p[0]==='m'?p[2]:p[2],opts:p[0]==='m'?p.slice(2):null,ok:p[0]==='t'?p[2]==='1':null,fix:p[3]||''}})}
+function scale(N){const c=[.4,.55,.73,.9].map(x=>Math.ceil(x*N));const b=[0,...c,N+1];const names=['недоволен (1)','доволен (2)','добар (3)','многу добар (4)','одличен (5)'];return names.map((nm,i)=>({nm,from:b[i],to:b[i+1]-1}))}
+function scaleTable(N){const s=scale(N);return `<table><tr><th>Поени</th>${s.map(x=>`<td style="text-align:center">${x.from===x.to?x.from:x.from+'–'+x.to}</td>`).join('')}</tr><tr><th>Оценка</th>${s.map(x=>`<td style="text-align:center">${x.nm}</td>`).join('')}</tr></table>`}
+const topicName=()=>`Тема ${ROMAN[S.topic]}: ${CAT[S.subj].grades[S.gr].topics[S.topic]}`;
+const subjName=()=>CAT[S.subj].name;
+function scopeLine(L){const all=lessonsOf(S.topic).length;if(L.length===all)return topicName()+' (цела тема)';if(L.length===1)return topicName()+' – '+L[0].n;return topicName()+' – лекции: '+L.map(l=>l.n).join('; ')}
+
+/* ---------- ТЕСТ ---------- */
+function buildTest(){
+ const L=selected(),r=rng(S.seed),N=+$('nQ').value;
+ const pools={A:{m:[],t:[],f:[]},B:{m:[],t:[],f:[]}};
+ // по лекција: измешај и подели наизменично А/Б; потоа спој кружно за мешање меѓу лекциите
+ const per={A:{m:[],t:[],f:[]},B:{m:[],t:[],f:[]}};
+ L.forEach((l,li)=>{const qs=parseQ(l);['m','t','f'].forEach(ty=>{const s=shuf(qs.filter(q=>q.type===ty),r);const a=[],b=[];s.forEach((q,i)=>((i+li)%2?b:a).push(q));per.A[ty].push(a);per.B[ty].push(b)})});
+ ['A','B'].forEach(g=>['m','t','f'].forEach(ty=>{const lists=shuf(per[g][ty],r);let k=0;while(lists.some(x=>x.length)){const x=lists[k%lists.length];if(x.length)pools[g][ty].push(x.shift());k++}}));
+ const groups={};
+ ['A','B'].forEach(g=>{
+  const P=pools[g];const want={m:Math.round(N*.5),f:Math.round(N*.25)};want.t=N-want.m-want.f;
+  // без два прашања со ист одговор во иста група
+  const used=new Set(),take={m:[],f:[],t:[]};
+  const pick=(ty,n)=>{for(const q of P[ty]){if(n<=0)break;if(q._u)continue;const key=(q.type==='t'?q.q:q.ans).toLowerCase();if(used.has(key))continue;used.add(key);q._u=1;take[ty].push(q);n--}};
+  ['m','f','t'].forEach(ty=>pick(ty,want[ty]));
+  for(const ty of ['m','t','f']){const short=N-take.m.length-take.f.length-take.t.length;if(short>0)pick(ty,short)}
+  groups[g]={m:shuf(take.m,r).map(q=>({...q,opts:shuf(q.opts,r)})),f:shuf(take.f,r),t:shuf(take.t,r)};
+ });
+ const t=T(),docs=[];
+ const head=(g)=>`<h1>Тест по ${subjName().toLowerCase()}</h1><p class="sub">${esc(scopeLine(L))}</p><p class="meta">${ROMAN[S.gr]} одделение${t.school?' · '+esc(t.school):''}${t.name?' · Наставник: '+esc(t.name):''}</p>
+ <p class="sub" style="font-size:13pt">Група ${g==='A'?'А':'Б'}</p>
+ <p>Име и презиме: ______________________________ &nbsp; Одделение: ${t.cls?esc(t.cls):'______'} &nbsp; Датум: ${t.date?fmtDate(t.date):'__________'}</p>
+ <p class="small">Секое точно прашање носи 1 поен (вкупно ${count(g)}). &nbsp; Освоени поени: ______ &nbsp; Оценка: ______</p>`;
+ const count=g=>groups[g].m.length+groups[g].f.length+groups[g].t.length;
+ const L4='абвг';
+ ['A','B'].forEach(g=>{
+  const G=groups[g];let n=0,h=head(g);
+  if(G.m.length){h+=`<h2>I. Заокружи го точниот одговор.</h2>`+G.m.map(q=>`<div class="qq"><p>${++n}. ${esc(q.q)}</p>${q.opts.map((o,i)=>`<p class="o">${L4[i]}) ${esc(o)}</p>`).join('')}</div>`).join('')}
+  if(G.f.length){h+=`<h2>${G.m.length?'II':'I'}. Дополни ги речениците.</h2>`+G.f.map(q=>`<div class="qq"><p>${++n}. ${esc(q.q).replace(/_{3,}/g,'_______________')}</p></div>`).join('')}
+  if(G.t.length){h+=`<h2>${['I','II','III'][(G.m.length?1:0)+(G.f.length?1:0)]}. Напиши Т (точно) или Н (неточно).</h2>`+G.t.map(q=>`<div class="qq"><p>${++n}. ____ &nbsp;${esc(q.q)}</p></div>`).join('')}
+  h+=`<h2>Бодовна скала</h2>`+scaleTable(count(g));
+  docs.push({tab:`Група ${g==='A'?'А':'Б'}`,file:`Тест ${ROMAN[S.gr]} одд - Група ${g==='A'?'А':'Б'}`,html:h});
+ });
+ // клуч
+ const keyRows=g=>{const G=groups[g];const a=[];G.m.forEach(q=>a.push(L4[q.opts.indexOf(q.ans)]+') '+q.ans));G.f.forEach(q=>a.push(q.ans));G.t.forEach(q=>a.push(q.ok?'Т':'Н'+(q.fix?' – '+q.fix:'')));return a};
+ const ka=keyRows('A'),kb=keyRows('B'),mx=Math.max(ka.length,kb.length);
+ let k=`<h1>Клуч со одговори</h1><p class="sub">${esc(scopeLine(L))}</p><p class="meta">Тест по ${subjName().toLowerCase()} · ${ROMAN[S.gr]} одделение${t.cls?' · '+esc(t.cls):''}</p><table><tr><th style="width:8%">Бр.</th><th>Група А</th><th>Група Б</th></tr>`;
+ for(let i=0;i<mx;i++)k+=`<tr><td style="text-align:center"><b>${i+1}</b></td><td>${esc(ka[i]||'')}</td><td>${esc(kb[i]||'')}</td></tr>`;
+ k+=`</table><h2>Бодовна скала (Група А: ${count('A')} поени, Група Б: ${count('B')} поени)</h2>`+scaleTable(count('A'));
+ if(count('B')!==count('A'))k+=scaleTable(count('B'));
+ docs.push({tab:'Клуч',file:`Тест ${ROMAN[S.gr]} одд - Клуч`,html:k});
+ return docs;
+}
+
+/* ---------- ДНЕВНА ПОДГОТОВКА ---------- */
+function buildPrep(){
+ const t=T();
+ return selected().map((l,idx)=>{
+  const rem=l.rem&&l.rem.length?l.rem:['Претходно изучената наставна единица'];
+  const goals=[...l.goals,...(l.mean||[]).map(m=>'го сфаќа '+m.charAt(0).toLowerCase()+m.slice(1))];
+  const h=`<h1>Дневна подготовка</h1><p class="sub">${esc(l.n)}</p>
+  <table>
+   <tr><th style="width:26%">Наставник</th><td>${esc(t.name)||'&nbsp;'}</td><th style="width:18%">Училиште</th><td>${esc(t.school)||'&nbsp;'}</td></tr>
+   <tr><th>Предмет</th><td>${subjName()}</td><th>Одделение</th><td>${t.cls?esc(t.cls):ROMAN[S.gr]}</td></tr>
+   <tr><th>Тема</th><td>${esc(topicName())}</td><th>Датум</th><td>${t.date?fmtDate(t.date):'&nbsp;'}</td></tr>
+   <tr><th>Наставна единица</th><td>${esc(l.n)} (учебник стр. ${l.p})</td><th>Тип на час</th><td>Обработка на нов материјал</td></tr>
+  </table>
+  <h2>Цели на часот – ученикот/ученичката:</h2><ul>${goals.map(g=>`<li>${esc(g)}</li>`).join('')}</ul>
+  <h2>Клучни поими</h2><p>${esc(l.terms.join(', '))}</p>
+  <table>
+   <tr><th style="width:26%">Наставни форми</th><td>фронтална, индивидуална, работа во парови</td></tr>
+   <tr><th>Наставни методи</th><td>разговор, објаснување, демонстрација, работа со текст и карта</td></tr>
+   <tr><th>Наставни средства</th><td>учебник (стр. ${l.p}), физичко-географска карта, атлас, нема карта, компјутер и проектор</td></tr>
+   <tr><th>Корелација</th><td>${esc(l.corr||'')}</td></tr>
+  </table>
+  <h2>Тек на часот</h2>
+  <table>
+   <tr><th style="width:17%">Дел од часот</th><th>Активности на наставникот</th><th>Активности на учениците</th><th style="width:9%">Време</th></tr>
+   <tr><td><b>Воведен дел</b></td><td>Со прашања ги потсетува учениците на:<ul>${rem.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>Ја најавува наставната единица и ја запишува на таблата.</td><td>Одговараат на прашањата, го запишуваат насловот во тетратките.</td><td>5 мин.</td></tr>
+   <tr><td><b>Главен дел</b></td><td>Ја обработува содржината со помош на картата и учебникот, по точки:<ul>${l.concl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>Ги објаснува новите поими: ${esc(l.terms.join(', '))}.<br>Задава задача за работа во парови: ${esc(l.apply)}</td><td>Следат, бележат, ги покажуваат поимите на карта, работат во парови и ги презентираат резултатите.</td><td>30 мин.</td></tr>
+   <tr><td><b>Завршен дел</b></td><td>Проверува со прашања:<ul>${l.check.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>Заедно со учениците изведува заклучоци и задава домашна работа.</td><td>Одговараат на прашањата, ги запишуваат заклучоците.</td><td>10 мин.</td></tr>
+  </table>
+  <h2>План на таблата</h2>
+  <table><tr><td><b>${esc(l.n)}</b><ul>${l.concl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></td></tr></table>
+  <h2>Домашна работа</h2><p>${esc(l.apply)} Одговори на прашањата „Провери го стекнатото знаење“ од учебникот (стр. ${l.p}).</p>
+  <h2>Следење и оценување</h2><p>Формативно: усни одговори, работа на карта и активност во парови. Критериуми: точно ги именува и лоцира поимите, ги објаснува врските и изведува заклучоци.</p>
+  <h2>Забелешки и самоевалуација на наставникот</h2><div class="lines"></div><div class="lines"></div><div class="lines"></div>`;
+  return {tab:selected().length>1?`Лекција ${idx+1}`:'Подготовка',file:`Дневна подготовка - ${l.n}`,html:h};
+ });
+}
+
+/* ---------- Т-ТАБЕЛА ---------- */
+function buildTT(){
+ const L=selected();let pairs=[];
+ if($('ttAll').checked){for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)pairs.push([L[i],L[j]])}
+ else{const a=L.find(l=>l.id===$('ttA').value),b=L.find(l=>l.id===$('ttB').value);if(a===b){msg('Избери две различни лекции за Т-табелата.');return []}pairs=[[a,b]]}
+ const t=T();
+ const rows=[['Главна идеја',l=>l.tt.idea],['Клучни факти и бројки',l=>l.tt.facts],['Примери (места, објекти, луѓе)',l=>l.tt.ex],['Нови поими',l=>l.terms.join(', ')],['Заклучоци',l=>l.concl.join('; ')],['Значење',l=>l.tt.sig]];
+ const one=(a,b,filled)=>`<h1>Т-табела</h1><p class="sub">${esc(a.n)} &nbsp;/&nbsp; ${esc(b.n)}</p><p class="meta">${subjName()} · ${ROMAN[S.gr]} одделение · ${esc(topicName())}${filled?'':' · за пополнување'}</p>
+ ${filled?'':`<p>Име и презиме: ______________________________ &nbsp; Одделение: ${t.cls?esc(t.cls):'______'} &nbsp; Датум: ${t.date?fmtDate(t.date):'__________'}</p><p class="small">Со помош на учебникот спореди ги двете наставни единици според дадените критериуми.</p>`}
+ <table class="tt"><tr><th style="width:24%">Споредба</th><th>${esc(a.n).toUpperCase()}</th><th>${esc(b.n).toUpperCase()}</th></tr>
+ ${rows.map(([k,f])=>`<tr><td class="k">${k}</td><td>${filled?esc(f(a)):'<br><br><br>'}</td><td class="c2">${filled?esc(f(b)):'<br><br><br>'}</td></tr>`).join('')}</table>
+ <h2>Како се поврзани двете наставни единици?</h2><div class="lines"></div><div class="lines"></div><div class="lines"></div>`;
+ const docs=[];
+ pairs.forEach(([a,b],i)=>{const sfx=pairs.length>1?` ${i+1}`:'';docs.push({tab:`Пополнета${sfx}`,file:`Т-табела - ${a.n} и ${b.n}`,html:one(a,b,true)});docs.push({tab:`За ученици${sfx}`,file:`Т-табела за пополнување - ${a.n} и ${b.n}`,html:one(a,b,false)})});
+ return docs;
+}
+
+/* ---------- приказ ---------- */
+function msg(s){const m=document.querySelector('#result .msg');if(m)m.textContent=s}
+function render(){
+ const D=S.docs;if(!D.length)return;
+ $('result').innerHTML=`<div class="tabs" role="tablist">${D.map((d,i)=>`<button class="tab" role="tab" type="button" data-t="${i}" aria-selected="${i===S.cur}">${esc(d.tab)}</button>`).join('')}</div>
+ <div class="bar"><button class="btn" id="dlDoc" type="button">Преземи Word</button><button class="btn alt" id="dlPdf" type="button">Преземи PDF</button>${S.out==='test'?'<button class="btn ghost" id="again" type="button">Нова варијанта</button>':''}<button class="btn ghost" id="copy" type="button">Копирај текст</button></div>
+ <p class="msg" aria-live="polite"></p>
+ <div class="paper-wrap"><div class="paper"><div class="doc" id="docView">${D[S.cur].html}</div></div></div>`;
+}
+$('result').addEventListener('click',async e=>{
+ const tb=e.target.closest('[data-t]');if(tb){S.cur=+tb.dataset.t;render();return}
+ if(e.target.id==='again'){S.seed=(S.seed*7+13)%1000003;generate();msg('Подготвена е нова варијанта со други прашања и редослед.');return}
+ if(e.target.id==='copy'){try{await navigator.clipboard.writeText($('docView').innerText);msg('Текстот е копиран.')}catch(err){msg('Копирањето не е дозволено во овој прелистувач.')}return}
+ if(e.target.id==='dlDoc')return save('doc');
+ if(e.target.id==='dlPdf')return save('pdf');
+});
+function generate(){
+ if(!S.sel.size)return;
+ S.docs=S.out==='test'?buildTest():S.out==='prep'?buildPrep():buildTT();
+ if(S.cur>=S.docs.length)S.cur=0;render();
+}
+$('go').addEventListener('click',()=>{S.cur=0;generate();if(innerWidth<900)$('outPanel').scrollIntoView({behavior:'smooth'})});
+
+/* ---------- преземање ---------- */
+let DL=null;(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){DL=null}})();
+const safe=s=>s.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,90);
+function wordHtml(html){const css=$('docCss').textContent;return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><style>@page{size:21cm 29.7cm;margin:1.8cm 2cm}body{font-family:Arial}${css}</style></head><body><div class="doc">${html}</div></body></html>`}
+async function save(kind){
+ const d=S.docs[S.cur];if(!d)return;
+ 
+ try{
+  let blob,name;
+  if(kind==='doc'){blob=new Blob(['\ufeff',wordHtml(d.html)],{type:'application/msword'});name=safe(d.file)+'.doc'}
+  else{
+   if(!window.html2pdf){msg('PDF-алатката сè уште се вчитува, обиди се повторно за момент.');return}
+   msg('Се подготвува PDF…');
+   const box=document.createElement('div');box.className='doc';box.style.cssText='width:180mm;padding:0;background:#fff;color:#111';box.innerHTML=d.html;
+   blob=await html2pdf().set({margin:[14,14,14,14],html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.qq','tr']}}).from(box).outputPdf('blob');
+   name=safe(d.file)+'.pdf';
+  }
+  if(DL)await DL.save({filename:name,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}msg('Документот „'+name+'“ е испратен за преземање.');
+ }catch(err){msg('Преземањето не успеа или е откажано. Обиди се повторно.')}
+}
+
+drawSubjects();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script src="upd.js"></script>
+</body>
+</html>
