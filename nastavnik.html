@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-21 03:05">
+<meta name="appv" content="2026-12-21 03:40">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Наставник плус</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -189,6 +189,9 @@ input[type=text],input[type=date],select{width:100%;min-height:44px;border:1px s
 <script src="nastavnik/geo9_t3.js"></script>
 <script src="nastavnik/geo9_t4.js"></script>
 <script src="nastavnik/geo9_cmp.js"></script>
+<script src="nastavnik/geo7_t1.js"></script>
+<script src="nastavnik/geo7_t2.js"></script>
+<script src="nastavnik/geo7_cmp.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
 {
@@ -198,7 +201,7 @@ const ROMAN=['','I','II','III','IV','V','VI','VII','VIII','IX'];
 
 /* ---------- каталог ---------- */
 const CAT={
- geo:{name:'Географија',grades:{6:null,7:null,8:null,9:{topics:{1:'Азија',2:'Африка',3:'Америка',4:'Австралија со Океанија и поларни области'}}}},
+ geo:{name:'Географија',grades:{6:null,7:{topics:{1:'Географија на Европа',2:'Географија на Азија'}},8:null,9:{topics:{1:'Азија',2:'Африка',3:'Америка',4:'Австралија со Океанија и поларни области'}}}},
  pn:{name:'Природни науки',grades:{6:null,7:null}}
 };
 const S={subj:'geo',gr:9,topic:1,sel:new Set(),out:'test',seed:Date.now()%100000,docs:[],cur:0};
@@ -239,7 +242,7 @@ $('topic').addEventListener('change',e=>{S.topic=+e.target.value;S.sel.clear();d
 function drawLessons(){
  resetDef();
  const L=lessonsOf(S.topic);
- $('lessons').innerHTML=L.map((l,i)=>`<label class="les ${S.sel.has(l.id)?'on':''}"><input type="checkbox" data-l="${l.id}" ${S.sel.has(l.id)?'checked':''}><span>${i+1}. ${esc(l.n)}<small>стр. ${l.p} · ${l.q.split('\n').length} прашања во банката${(window.CMP||[]).some(c=>c.ls===l.id)?' · има Т-табела во лекцијата':''}</small></span></label>`).join('');
+ $('lessons').innerHTML=L.map((l,i)=>`<label class="les ${S.sel.has(l.id)?'on':''}"><input type="checkbox" data-l="${l.id}" ${S.sel.has(l.id)?'checked':''}><span>${i+1}. ${esc(l.n)}<small>стр. ${l.p} · ${l.q.split('\n').length} прашања во банката${(window.CMP||[]).some(c=>c.ls===l.id)?' · има Т-табела во лекцијата':(window.CMP||[]).some(c=>Array.isArray(c.ls)&&c.ls.includes(l.id))?' · има готова Т-табела со друга лекција':''}</small></span></label>`).join('');
  $('selAll').textContent=S.sel.size===L.length?'Откажи ги сите':'Избери цела тема';
  drawOpts();
 }
@@ -277,7 +280,7 @@ function scPrev(){$('scBox').hidden=!$('mySc').checked;if($('mySc').checked){con
  try{localStorage.setItem(SCK,JSON.stringify({on:$('mySc').checked,p:[2,3,4,5].map(k=>$('sc'+k).value)}))}catch(e){}}
 $('mySc').addEventListener('change',scPrev);[2,3,4,5].forEach(k=>$('sc'+k).addEventListener('input',scPrev));
 $('ttMode').addEventListener('change',()=>{$('ttPair').hidden=$('ttMode').value!=='pair'});
-const cmps=()=>(window.CMP||[]).filter(c=>S.sel.has(c.ls));
+const cmps=()=>(window.CMP||[]).filter(c=>Array.isArray(c.ls)?c.ls.every(x=>S.sel.has(x)):S.sel.has(c.ls));
 function maxPerGroup(){const L=selected();if(!L.length)return 20;const tot=L.reduce((a,l)=>a+l.q.split('\n').length,0);return Math.min(30,Math.floor(tot/2))}
 
 /* ---------- помошни ---------- */
@@ -374,9 +377,9 @@ function buildPrep(){
 /* ---------- Т-ТАБЕЛА ---------- */
 function buildTT(){
  const L=selected();let pairs=[];const t0=T(),mode=$('ttMode').value;
- if(mode.startsWith('c:')){const c=cmps().find(x=>'c:'+x.id===mode);if(!c)return [];const les=DB.lessons.find(l=>l.id===c.ls);
-  const oneC=filled=>`<h1>Т-табела</h1><p class="sub">${esc(c.a)} &nbsp;/&nbsp; ${esc(c.b)}</p><p class="meta">${subjName()} · ${ROMAN[S.gr]} одделение · ${esc(topicName())} · лекција „${esc(les.n)}“${filled?'':' · за пополнување'}</p>
-  ${filled?'':infoRow(t0)+`<p class="small">Со помош на учебникот (стр. ${les.p}) спореди ги според дадените критериуми.</p>`}
+ if(mode.startsWith('c:')){const c=cmps().find(x=>'c:'+x.id===mode);if(!c)return [];const lsA=[].concat(c.ls),les=DB.lessons.find(l=>l.id===lsA[0]),lesN=lsA.map(x=>'„'+DB.lessons.find(l=>l.id===x).n+'“').join(' и ');
+  const oneC=filled=>`<h1>Т-табела</h1><p class="sub">${esc(c.a)} &nbsp;/&nbsp; ${esc(c.b)}</p><p class="meta">${subjName()} · ${ROMAN[S.gr]} одделение · ${esc(topicName())} · ${lsA.length>1?'лекции':'лекција'} ${esc(lesN)}${filled?'':' · за пополнување'}</p>
+  ${filled?'':infoRow(t0)+`<p class="small">Со помош на учебникот (стр. ${lsA.map(x=>DB.lessons.find(l=>l.id===x).p).join(', ')}) спореди ги според дадените критериуми.</p>`}
   <table class="tt"><tr><th style="width:24%">Споредба</th><th>${esc(c.a).toUpperCase()}</th><th>${esc(c.b).toUpperCase()}</th></tr>
   ${c.rows.map(([k,x,y])=>`<tr><td class="k">${esc(k)}</td><td>${filled?esc(x):'<br><br><br>'}</td><td class="c2">${filled?esc(y):'<br><br><br>'}</td></tr>`).join('')}</table>
   <h2>По што се слични?</h2>${filled?`<p>${esc(c.sim)}</p>`:'<div class="lines"></div><div class="lines"></div><div class="lines"></div>'}`;
