@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-21 04:04">
+<meta name="appv" content="2026-12-21 04:12">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Наставник плус</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -125,6 +125,7 @@ input[type=text],input[type=date],select{width:100%;min-height:44px;border:1px s
    <div class="row2"><div><label for="ttA">Лева колона</label><select id="ttA"></select></div><div><label for="ttB">Десна колона</label><select id="ttB"></select></div></div>
    <label class="les" style="margin-top:10px"><input type="checkbox" id="ttAll"><span>Сите комбинации од избраните лекции <small id="ttAllN"></small></span></label>
    </div>
+   <label class="les" style="margin-top:10px"><input type="checkbox" id="ttBook" checked><span>Учениците ја пополнуваат со учебник <small>(исклучи за проверка на знаење без книга)</small></span></label>
   </div>
   <button class="go" id="go" type="button">Подготви</button>
  </div>
@@ -373,7 +374,7 @@ function buildTT(){
  const L=selected();let pairs=[];const t0=T(),mode=$('ttMode').value;
  if(mode.startsWith('c:')){const c=cmps().find(x=>'c:'+x.id===mode);if(!c)return [];const lsA=[].concat(c.ls),les=DB.lessons.find(l=>l.id===lsA[0]),lesN=lsA.map(x=>'„'+DB.lessons.find(l=>l.id===x).n+'“').join(' и ');
   const oneC=filled=>`<h1>Т-табела</h1><p class="sub">${esc(c.a)} &nbsp;/&nbsp; ${esc(c.b)}</p><p class="meta">${subjName()} · ${ROMAN[S.gr]} одделение · ${esc(topicName())} · ${lsA.length>1?'лекции':'лекција'} ${esc(lesN)}${filled?'':' · за пополнување'}</p>
-  ${filled?'':infoRow(t0)+`<p class="small">Со помош на учебникот (стр. ${lsA.map(x=>DB.lessons.find(l=>l.id===x).p).join(', ')}) спореди ги според дадените критериуми.</p>`}
+  ${filled?'':infoRow(t0)+($('ttBook').checked?`<p class="small">Со помош на учебникот (стр. ${lsA.map(x=>DB.lessons.find(l=>l.id===x).p).join(', ')}) спореди ги според дадените критериуми.</p>`:`<p class="small">Без учебник, спореди ги според дадените критериуми.</p>`)}
   <table class="tt"><tr><th style="width:24%">Споредба</th><th>${esc(c.a).toUpperCase()}</th><th>${esc(c.b).toUpperCase()}</th></tr>
   ${c.rows.map(([k,x,y])=>`<tr><td class="k">${esc(k)}</td><td>${filled?esc(x):'<br><br><br>'}</td><td class="c2">${filled?esc(y):'<br><br><br>'}</td></tr>`).join('')}</table>
   <h2>По што се слични?</h2>${filled?`<p>${esc(c.sim)}</p>`:'<div class="lines"></div><div class="lines"></div><div class="lines"></div>'}`;
@@ -383,7 +384,7 @@ function buildTT(){
  const t=T();
  const rows=[['Главна идеја',l=>l.tt.idea],['Клучни факти и бројки',l=>l.tt.facts],['Примери (места, објекти, луѓе)',l=>l.tt.ex],['Нови поими',l=>l.terms.join(', ')],['Заклучоци',l=>l.concl.join('; ')],['Значење',l=>l.tt.sig]];
  const one=(a,b,filled)=>`<h1>Т-табела</h1><p class="sub">${esc(a.n)} &nbsp;/&nbsp; ${esc(b.n)}</p><p class="meta">${subjName()} · ${ROMAN[S.gr]} одделение · ${esc(topicName())}${filled?'':' · за пополнување'}</p>
- ${filled?'':infoRow(t)+'<p class="small">Со помош на учебникот спореди ги двете наставни единици според дадените критериуми.</p>'}
+ ${filled?'':infoRow(t)+($('ttBook').checked?'<p class="small">Со помош на учебникот спореди ги двете наставни единици според дадените критериуми.</p>':'<p class="small">Без учебник, спореди ги двете наставни единици според дадените критериуми.</p>')}
  <table class="tt"><tr><th style="width:24%">Споредба</th><th>${esc(a.n).toUpperCase()}</th><th>${esc(b.n).toUpperCase()}</th></tr>
  ${rows.map(([k,f])=>`<tr><td class="k">${k}</td><td>${filled?esc(f(a)):'<br><br><br>'}</td><td class="c2">${filled?esc(f(b)):'<br><br><br>'}</td></tr>`).join('')}</table>
  <h2>Како се поврзани двете наставни единици?</h2><div class="lines"></div><div class="lines"></div><div class="lines"></div>`;
