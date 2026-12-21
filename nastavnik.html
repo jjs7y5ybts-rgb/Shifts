@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-21 03:05">
+<meta name="appv" content="2026-12-21 03:24">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Наставник плус</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -226,7 +226,7 @@ $('noDate').addEventListener('change',e=>{$('tDate').disabled=e.target.checked;t
 try{if(localStorage.getItem(KEY+'-nd')){$('noDate').checked=true;$('tDate').disabled=true}}catch(x){}
 const fmtDate=v=>{if(!v)return '';const [y,m,d]=v.split('-');return `${d}.${m}.${y}`};
 const hdr=(t,right)=>`<table class="hd"><tr><td>${[t.school&&esc(t.school),t.name&&'Наставник: '+esc(t.name)].filter(Boolean).join('<br>')||'&nbsp;'}</td><td class="r">${right||''}</td></tr></table>`;
-const infoRow=(t,pts)=>`<table class="info"><tr><td style="width:${pts?40:56}%">Име и презиме:</td><td>Одделение: ${t.cls?'<b>'+esc(t.cls)+'</b>':''}</td><td>Датум: ${t.date?'<b>'+fmtDate(t.date)+'</b>':''}</td>${pts?`<td>Поени: &nbsp;&nbsp;&nbsp; / ${pts}</td><td>Оценка:</td>`:''}</tr></table>`;
+const infoRow=(t,pts)=>{const nd=$('noDate').checked;return `<table class="info"><tr><td style="width:${pts?(nd?38:28):(nd?60:50)}%">Име и презиме:</td><td style="white-space:nowrap">Одделение: ${t.cls?'<b>'+esc(t.cls)+'</b>':''}</td>${nd?'':`<td style="white-space:nowrap">Датум: ${t.date?'<b>'+fmtDate(t.date)+'</b>':''}</td>`}${pts?`<td style="width:15%;white-space:nowrap">Поени: &nbsp;&nbsp;&nbsp; / ${pts}</td><td style="width:${nd?22:20}%">Оценка:</td>`:''}</tr></table>`};
 
 /* ---------- избор: предмет, одделение, тема, лекции ---------- */
 function drawSubjects(){
