@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-21 02:45">
+<meta name="appv" content="2026-12-21 02:55">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Наставник плус</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -429,7 +429,7 @@ async function save(kind){
    if(!window.html2pdf){msg('PDF-алатката сè уште се вчитува, обиди се повторно за момент.');return}
    msg('Се подготвува PDF…');
    const box=document.createElement('div');box.className='doc';box.style.cssText='width:180mm;padding:0;background:#fff;color:#111';box.innerHTML=d.html;
-   blob=await html2pdf().set({margin:[14,14,14,14],html2canvas:{scale:2,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.qq','tr']}}).from(box).outputPdf('blob');
+   blob=await html2pdf().set({margin:[14,14,14,14],html2canvas:{scale:2,backgroundColor:'#ffffff',scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['.qq','tr']}}).from(box).outputPdf('blob');
    name=safe(d.file)+'.pdf';
   }
   if(DL)await DL.save({filename:name,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}msg('Документот „'+name+'“ е испратен за преземање.');
