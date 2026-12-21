@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-21 02:37">
+<meta name="appv" content="2026-12-21 03:05">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Наставник плус</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -194,6 +194,12 @@ input[type=text],input[type=date],select{width:100%;min-height:44px;border:1px s
 <script src="nastavnik/geo7_t1.js"></script>
 <script src="nastavnik/geo7_t2.js"></script>
 <script src="nastavnik/geo7_cmp.js"></script>
+<script src="nastavnik/geo8_t1.js"></script>
+<script src="nastavnik/geo8_t2.js"></script>
+<script src="nastavnik/geo8_t2b.js"></script>
+<script src="nastavnik/geo8_t3.js"></script>
+<script src="nastavnik/geo8_t4.js"></script>
+<script src="nastavnik/geo8_cmp.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
 {
@@ -203,7 +209,7 @@ const ROMAN=['','I','II','III','IV','V','VI','VII','VIII','IX'];
 
 /* ---------- каталог ---------- */
 const CAT={
- geo:{name:'Географија',grades:{6:null,7:{topics:{1:'Географија на Европа',2:'Географија на Азија'}},8:null,9:{topics:{1:'Азија',2:'Африка',3:'Америка',4:'Австралија со Океанија и поларни области'}}}},
+ geo:{name:'Географија',grades:{6:null,7:{topics:{1:'Географија на Европа',2:'Географија на Азија'}},8:{topics:{1:'Географија на Африка',2:'Географија на Америка',3:'Географија на Австралија со Океанија',4:'Географија на поларните области'}},9:{topics:{1:'Азија',2:'Африка',3:'Америка',4:'Австралија со Океанија и поларни области'}}}},
  pn:{name:'Природни науки',grades:{6:null,7:null}}
 };
 const S={subj:'geo',gr:9,topic:1,sel:new Set(),out:'test',seed:Date.now()%100000,docs:[],cur:0,ng:2};
