@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-21 02:55">
+<meta name="appv" content="2026-12-21 03:05">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Наставник плус</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -205,9 +205,11 @@ const S={subj:'geo',gr:9,topic:1,sel:new Set(),out:'test',seed:Date.now()%100000
 
 /* ---------- податоци на наставникот (памтење во прелистувачот) ---------- */
 const KEY='nastavnik-plus-v1';const DEFP=[40,55,73,90];
-try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');['tName','tSchool','tClass'].forEach(k=>{if(d[k])$(k).value=d[k]})}catch(e){}
+const DEFT={tName:'Виолета Тодоровска',tSchool:'ООУ „Ацо Шопов“'};
+const resetDef=()=>Object.entries(DEFT).forEach(([k,v])=>$(k).value=v);resetDef();
+try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');['tClass'].forEach(k=>{if(d[k])$(k).value=d[k]})}catch(e){}
 const today=new Date();$('tDate').value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-['tName','tSchool','tClass'].forEach(k=>$(k).addEventListener('input',()=>{try{const d={};['tName','tSchool','tClass'].forEach(x=>d[x]=$(x).value);localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}));
+['tClass'].forEach(k=>$(k).addEventListener('input',()=>{try{const d={};['tClass'].forEach(x=>d[x]=$(x).value);localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}));
 const T=()=>({name:$('tName').value.trim(),school:$('tSchool').value.trim(),cls:$('tClass').value.trim(),date:$('noDate').checked?'':$('tDate').value});
 $('noDate').addEventListener('change',e=>{$('tDate').disabled=e.target.checked;try{localStorage.setItem(KEY+'-nd',e.target.checked?'1':'')}catch(x){}});
 try{if(localStorage.getItem(KEY+'-nd')){$('noDate').checked=true;$('tDate').disabled=true}}catch(x){}
@@ -235,6 +237,7 @@ function drawTopics(){
 }
 $('topic').addEventListener('change',e=>{S.topic=+e.target.value;S.sel.clear();drawLessons()});
 function drawLessons(){
+ resetDef();
  const L=lessonsOf(S.topic);
  $('lessons').innerHTML=L.map((l,i)=>`<label class="les ${S.sel.has(l.id)?'on':''}"><input type="checkbox" data-l="${l.id}" ${S.sel.has(l.id)?'checked':''}><span>${i+1}. ${esc(l.n)}<small>стр. ${l.p} · ${l.q.split('\n').length} прашања во банката${(window.CMP||[]).some(c=>c.ls===l.id)?' · има Т-табела во лекцијата':''}</small></span></label>`).join('');
  $('selAll').textContent=S.sel.size===L.length?'Откажи ги сите':'Избери цела тема';
