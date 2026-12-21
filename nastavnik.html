@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-21 03:40">
+<meta name="appv" content="2026-12-21 02:37">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Наставник плус</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -102,6 +102,8 @@ input[type=text],input[type=date],select{width:100%;min-height:44px;border:1px s
   <div class="step"><b>4</b><h2>Што да се подготви?</h2></div>
   <div class="opts" id="opts"></div>
   <div id="testSet">
+   <label>Број на групи</label>
+   <div class="chips" id="ngs"></div>
    <label for="nQ">Прашања по група: <strong id="nQv"></strong></label>
    <input type="range" id="nQ" min="5" max="20" value="20" style="width:100%;accent-color:var(--deep)">
    <p class="note" id="nQnote"></p>
@@ -204,7 +206,7 @@ const CAT={
  geo:{name:'Географија',grades:{6:null,7:{topics:{1:'Географија на Европа',2:'Географија на Азија'}},8:null,9:{topics:{1:'Азија',2:'Африка',3:'Америка',4:'Австралија со Океанија и поларни области'}}}},
  pn:{name:'Природни науки',grades:{6:null,7:null}}
 };
-const S={subj:'geo',gr:9,topic:1,sel:new Set(),out:'test',seed:Date.now()%100000,docs:[],cur:0};
+const S={subj:'geo',gr:9,topic:1,sel:new Set(),out:'test',seed:Date.now()%100000,docs:[],cur:0,ng:2};
 
 /* ---------- податоци на наставникот (памтење во прелистувачот) ---------- */
 const KEY='nastavnik-plus-v1';const DEFP=[40,55,73,90];
@@ -263,10 +265,12 @@ function drawOpts(){
  ];
  $('opts').innerHTML=O.map(([k,t,d,ok])=>`<label class="opt ${S.out===k?'on':''} ${ok?'':'off'}"><input type="radio" name="out" value="${k}" ${S.out===k?'checked':''} ${ok?'':'disabled'}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('');
  $('testSet').hidden=S.out!=='test';$('ttSet').hidden=S.out!=='tt';
+ if(n){while(S.ng>1&&maxPerGroup(S.ng)<5)S.ng--;}
+ $('ngs').innerHTML=[1,2,3,4].map(g=>`<button class="chip" type="button" data-ng="${g}" aria-pressed="${S.ng===g}" ${n&&maxPerGroup(g)<5?'disabled':''}>${g===1?'1 (без групи)':g}</button>`).join('');
  const max=maxPerGroup();
  $('nQ').max=Math.max(5,max);if(+$('nQ').value>max||!$('nQ').dataset.touched)$('nQ').value=Math.min(20,max);
  $('nQv').textContent=$('nQ').value;if(typeof scPrev==='function')scPrev();
- $('nQnote').textContent=n?`Најмногу ${max} по група од избраните лекции (групите имаат различни прашања).`:'';
+ $('nQnote').textContent=n?S.ng>1?`Најмногу ${max} прашања по група (групите имаат различни прашања).`:`Најмногу ${max} прашања.`:'';
  if(S.out==='tt'){const md=$('ttMode').value;$('ttMode').innerHTML=cm.map(c=>`<option value="c:${c.id}">${esc(c.a)} и ${esc(c.b)}</option>`).join('')+(n>=2?'<option value="pair">Две избрани лекции</option>':'');if([...$('ttMode').options].some(o=>o.value===md))$('ttMode').value=md;$('ttPair').hidden=$('ttMode').value!=='pair';}
  if(S.out==='tt'&&n>=2){const L=selected();const o=L.map(l=>`<option value="${l.id}">${esc(l.n)}</option>`).join('');const a=$('ttA').value,b=$('ttB').value;$('ttA').innerHTML=o;$('ttB').innerHTML=o;$('ttA').value=L.some(l=>l.id===a)?a:L[0].id;$('ttB').value=L.some(l=>l.id===b)&&b!==$('ttA').value?b:(L.find(l=>l.id!==$('ttA').value)||L[0]).id;$('ttAllN').textContent=`(${n*(n-1)/2} табели)`;}
  $('go').disabled=!n;
@@ -281,7 +285,9 @@ function scPrev(){$('scBox').hidden=!$('mySc').checked;if($('mySc').checked){con
 $('mySc').addEventListener('change',scPrev);[2,3,4,5].forEach(k=>$('sc'+k).addEventListener('input',scPrev));
 $('ttMode').addEventListener('change',()=>{$('ttPair').hidden=$('ttMode').value!=='pair'});
 const cmps=()=>(window.CMP||[]).filter(c=>Array.isArray(c.ls)?c.ls.every(x=>S.sel.has(x)):S.sel.has(c.ls));
-function maxPerGroup(){const L=selected();if(!L.length)return 20;const tot=L.reduce((a,l)=>a+l.q.split('\n').length,0);return Math.min(30,Math.floor(tot/2))}
+const poolSize=()=>selected().reduce((a,l)=>a+l.q.split('\n').length,0);
+function maxPerGroup(ng){const L=selected();if(!L.length)return 20;return Math.min(30,Math.floor(poolSize()/(ng||S.ng||2)))}
+$('ngs').addEventListener('click',e=>{const b=e.target.closest('[data-ng]');if(!b||b.disabled)return;S.ng=+b.dataset.ng;delete $('nQ').dataset.touched;drawOpts()});
 
 /* ---------- помошни ---------- */
 function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
@@ -296,27 +302,24 @@ function scopeLine(L){const all=lessonsOf(S.topic).length;if(L.length===all)retu
 
 /* ---------- ТЕСТ ---------- */
 function buildTest(){
- const L=selected(),r=rng(S.seed),N=+$('nQ').value;
- const pools={A:{m:[],t:[],f:[]},B:{m:[],t:[],f:[]}};
- // по лекција: измешај и подели наизменично А/Б; потоа спој кружно за мешање меѓу лекциите
- const per={A:{m:[],t:[],f:[]},B:{m:[],t:[],f:[]}};
- L.forEach((l,li)=>{const qs=parseQ(l);['m','t','f'].forEach(ty=>{const s=shuf(qs.filter(q=>q.type===ty),r);const a=[],b=[];s.forEach((q,i)=>((i+li)%2?b:a).push(q));per.A[ty].push(a);per.B[ty].push(b)})});
- ['A','B'].forEach(g=>['m','t','f'].forEach(ty=>{const lists=shuf(per[g][ty],r);let k=0;while(lists.some(x=>x.length)){const x=lists[k%lists.length];if(x.length)pools[g][ty].push(x.shift());k++}}));
- const groups={};
- ['A','B'].forEach(g=>{
+ const L=selected(),r=rng(S.seed),N=+$('nQ').value,NG=S.ng||2,GL=['А','Б','В','Г'].slice(0,NG),T3=['m','t','f'];
+ // по лекција: измешај и подели наизменично меѓу групите; потоа спој кружно за мешање меѓу лекциите
+ const per=GL.map(()=>({m:[],t:[],f:[]})),pools=GL.map(()=>({m:[],t:[],f:[]}));
+ L.forEach((l,li)=>{const qs=parseQ(l);T3.forEach(ty=>{const sh=shuf(qs.filter(q=>q.type===ty),r);const parts=GL.map(()=>[]);sh.forEach((q,i)=>parts[(i+li)%NG].push(q));parts.forEach((x,g)=>per[g][ty].push(x))})});
+ GL.forEach((_,g)=>T3.forEach(ty=>{const lists=shuf(per[g][ty],r);let k=0;while(lists.some(x=>x.length)){const x=lists[k%lists.length];if(x.length)pools[g][ty].push(x.shift());k++}}));
+ const groups=GL.map((_,g)=>{
   const P=pools[g];const want={m:Math.round(N*.5),f:Math.round(N*.25)};want.t=N-want.m-want.f;
-  // без два прашања со ист одговор во иста група
   const used=new Set(),take={m:[],f:[],t:[]};
   const pick=(ty,n)=>{for(const q of P[ty]){if(n<=0)break;if(q._u)continue;const key=(q.type==='t'?q.q:q.ans).toLowerCase();if(used.has(key))continue;used.add(key);q._u=1;take[ty].push(q);n--}};
   ['m','f','t'].forEach(ty=>pick(ty,want[ty]));
   for(const ty of ['m','t','f']){const short=N-take.m.length-take.f.length-take.t.length;if(short>0)pick(ty,short)}
-  groups[g]={m:shuf(take.m,r).map(q=>({...q,opts:shuf(q.opts,r)})),f:shuf(take.f,r),t:shuf(take.t,r)};
+  return {m:shuf(take.m,r).map(q=>({...q,opts:shuf(q.opts,r)})),f:shuf(take.f,r),t:shuf(take.t,r)};
  });
- const t=T(),docs=[];
- const head=(g)=>`${hdr(t,`<span class="gbox">Група ${g==='A'?'А':'Б'}</span>`)}<h1>Тест по ${subjName().toLowerCase()} · ${ROMAN[S.gr]} одделение</h1><p class="sub">${esc(scopeLine(L))}</p>${infoRow(t,count(g))}`;
+ const t=T(),docs=[],L4='абвг';
  const count=g=>groups[g].m.length+groups[g].f.length+groups[g].t.length;
- const L4='абвг';
- ['A','B'].forEach(g=>{
+ const gname=g=>NG>1?'Група '+GL[g]:'';
+ const head=g=>`${hdr(t,NG>1?`<span class="gbox">Група ${GL[g]}</span>`:'')}<h1>Тест по ${subjName().toLowerCase()} · ${ROMAN[S.gr]} одделение</h1><p class="sub">${esc(scopeLine(L))}</p>${infoRow(t,count(g))}`;
+ GL.forEach((_,g)=>{
   const G=groups[g];let n=0,h=head(g);
   const sec=(i,txt,k)=>`<h2>${['I','II','III'][i]}. ${txt}<span>${k} ${k===1?'поен':'поени'}</span></h2>`;let si=0;
   const opts=q=>q.opts.every(o=>o.length<=30)?`<table class="og"><tr><td>а) ${esc(q.opts[0])}</td><td>б) ${esc(q.opts[1])}</td></tr><tr><td>в) ${esc(q.opts[2])}</td><td>г) ${esc(q.opts[3])}</td></tr></table>`:q.opts.map((o,i)=>`<p class="o">${L4[i]}) ${esc(o)}</p>`).join('');
@@ -324,15 +327,14 @@ function buildTest(){
   if(G.f.length){h+=sec(si++,'Дополни ги речениците.',G.f.length)+G.f.map(q=>`<div class="qq"><p><span class="qn">${++n}.</span> ${esc(q.q).replace(/_{3,}/g,'<span class="ln">&nbsp;</span>')}</p></div>`).join('')}
   if(G.t.length){h+=sec(si++,'Напиши Т (точно) или Н (неточно).',G.t.length)+G.t.map(q=>`<div class="qq"><p><span class="qn">${++n}.</span> <span class="tf">&nbsp;</span>${esc(q.q)}</p></div>`).join('')}
   h+=`<h2>Бодовна скала</h2>`+scaleTable(count(g));
-  docs.push({tab:`Група ${g==='A'?'А':'Б'}`,file:`Тест ${ROMAN[S.gr]} одд - Група ${g==='A'?'А':'Б'}`,html:h});
+  docs.push({tab:NG>1?gname(g):'Тест',file:`Тест ${ROMAN[S.gr]} одд`+(NG>1?' - '+gname(g):''),html:h});
  });
- // клуч
  const keyRows=g=>{const G=groups[g];const a=[];G.m.forEach(q=>a.push(L4[q.opts.indexOf(q.ans)]+') '+q.ans));G.f.forEach(q=>a.push(q.ans));G.t.forEach(q=>a.push(q.ok?'Т':'Н'+(q.fix?' – '+q.fix:'')));return a};
- const ka=keyRows('A'),kb=keyRows('B'),mx=Math.max(ka.length,kb.length);
- let k=`${hdr(t,'<span class="gbox">Клуч</span>')}<h1>Тест по ${subjName().toLowerCase()} · ${ROMAN[S.gr]} одделение</h1><p class="sub">${esc(scopeLine(L))}${t.cls?' · '+esc(t.cls):''}</p><table><tr><th style="width:8%">Бр.</th><th>Група А</th><th>Група Б</th></tr>`;
- for(let i=0;i<mx;i++)k+=`<tr><td style="text-align:center"><b>${i+1}</b></td><td>${esc(ka[i]||'')}</td><td>${esc(kb[i]||'')}</td></tr>`;
- k+=`</table><h2>Бодовна скала (Група А: ${count('A')} поени, Група Б: ${count('B')} поени)</h2>`+scaleTable(count('A'));
- if(count('B')!==count('A'))k+=scaleTable(count('B'));
+ const K=GL.map((_,g)=>keyRows(g)),mx=Math.max(...K.map(x=>x.length));
+ let k=`${hdr(t,'<span class="gbox">Клуч</span>')}<h1>Тест по ${subjName().toLowerCase()} · ${ROMAN[S.gr]} одделение</h1><p class="sub">${esc(scopeLine(L))}${t.cls?' · '+esc(t.cls):''}</p><table><tr><th style="width:7%">Бр.</th>${GL.map(x=>`<th>${NG>1?'Група '+x:'Одговор'}</th>`).join('')}</tr>`;
+ for(let i=0;i<mx;i++)k+=`<tr><td style="text-align:center"><b>${i+1}</b></td>${K.map(x=>`<td>${esc(x[i]||'')}</td>`).join('')}</tr>`;
+ const cs=[...new Set(GL.map((_,g)=>count(g)))];
+ k+=`</table><h2>Бодовна скала${NG>1?' ('+GL.map((x,g)=>'Група '+x+': '+count(g)).join(', ')+' поени)':' ('+count(0)+' поени)'}</h2>`+cs.map(c=>(cs.length>1?`<p class="small">За ${c} поени:</p>`:'')+scaleTable(c)).join('');
  docs.push({tab:'Клуч',file:`Тест ${ROMAN[S.gr]} одд - Клуч`,html:k});
  return docs;
 }
