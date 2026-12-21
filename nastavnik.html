@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-21 02:35">
+<meta name="appv" content="2026-12-21 02:45">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Наставник плус</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -51,6 +51,7 @@ main{max-width:1180px;margin:auto;padding:22px 16px 60px;display:grid;gap:20px;g
 label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 input[type=text],input[type=date],select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg);color:var(--ink)}
 .nod{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14.5px;margin:8px 0 0;cursor:pointer}.nod input{width:18px;height:18px;accent-color:var(--deep)}
+.scg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.scg label{margin:0;font-size:13px}.scg input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink);margin-top:4px}@media(max-width:420px){.scg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
@@ -104,6 +105,17 @@ input[type=text],input[type=date],select{width:100%;min-height:44px;border:1px s
    <label for="nQ">Прашања по група: <strong id="nQv"></strong></label>
    <input type="range" id="nQ" min="5" max="20" value="20" style="width:100%;accent-color:var(--deep)">
    <p class="note" id="nQnote"></p>
+   <label class="nod" style="margin-top:12px"><input type="checkbox" id="mySc"> моја бодовна скала</label>
+   <div id="scBox" hidden>
+    <p class="note">Од колку проценти почнува оценката:</p>
+    <div class="scg">
+     <label>Доволен (2)<input type="number" id="sc2" min="1" max="100" inputmode="numeric"></label>
+     <label>Добар (3)<input type="number" id="sc3" min="1" max="100" inputmode="numeric"></label>
+     <label>Многу добар (4)<input type="number" id="sc4" min="1" max="100" inputmode="numeric"></label>
+     <label>Одличен (5)<input type="number" id="sc5" min="1" max="100" inputmode="numeric"></label>
+    </div>
+    <p class="note" id="scPrev"></p>
+   </div>
   </div>
   <div id="ttSet" hidden>
    <label for="ttMode">Што да се спореди</label><select id="ttMode"></select>
@@ -192,7 +204,7 @@ const CAT={
 const S={subj:'geo',gr:9,topic:1,sel:new Set(),out:'test',seed:Date.now()%100000,docs:[],cur:0};
 
 /* ---------- податоци на наставникот (памтење во прелистувачот) ---------- */
-const KEY='nastavnik-plus-v1';
+const KEY='nastavnik-plus-v1';const DEFP=[40,55,73,90];
 try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');['tName','tSchool','tClass'].forEach(k=>{if(d[k])$(k).value=d[k]})}catch(e){}
 const today=new Date();$('tDate').value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
 ['tName','tSchool','tClass'].forEach(k=>$(k).addEventListener('input',()=>{try{const d={};['tName','tSchool','tClass'].forEach(x=>d[x]=$(x).value);localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}));
@@ -247,14 +259,20 @@ function drawOpts(){
  $('testSet').hidden=S.out!=='test';$('ttSet').hidden=S.out!=='tt';
  const max=maxPerGroup();
  $('nQ').max=Math.max(5,max);if(+$('nQ').value>max||!$('nQ').dataset.touched)$('nQ').value=Math.min(20,max);
- $('nQv').textContent=$('nQ').value;
+ $('nQv').textContent=$('nQ').value;if(typeof scPrev==='function')scPrev();
  $('nQnote').textContent=n?`Најмногу ${max} по група од избраните лекции (групите имаат различни прашања).`:'';
  if(S.out==='tt'){const md=$('ttMode').value;$('ttMode').innerHTML=cm.map(c=>`<option value="c:${c.id}">${esc(c.a)} и ${esc(c.b)}</option>`).join('')+(n>=2?'<option value="pair">Две избрани лекции</option>':'');if([...$('ttMode').options].some(o=>o.value===md))$('ttMode').value=md;$('ttPair').hidden=$('ttMode').value!=='pair';}
  if(S.out==='tt'&&n>=2){const L=selected();const o=L.map(l=>`<option value="${l.id}">${esc(l.n)}</option>`).join('');const a=$('ttA').value,b=$('ttB').value;$('ttA').innerHTML=o;$('ttB').innerHTML=o;$('ttA').value=L.some(l=>l.id===a)?a:L[0].id;$('ttB').value=L.some(l=>l.id===b)&&b!==$('ttA').value?b:(L.find(l=>l.id!==$('ttA').value)||L[0]).id;$('ttAllN').textContent=`(${n*(n-1)/2} табели)`;}
  $('go').disabled=!n;
 }
 $('opts').addEventListener('change',e=>{if(e.target.name==='out'){S.out=e.target.value;drawOpts()}});
-$('nQ').addEventListener('input',e=>{e.target.dataset.touched=1;$('nQv').textContent=e.target.value});
+$('nQ').addEventListener('input',e=>{e.target.dataset.touched=1;$('nQv').textContent=e.target.value;scPrev()});
+const SCK=KEY+'-sc';
+try{const d=JSON.parse(localStorage.getItem(SCK)||'null');if(d){$('mySc').checked=!!d.on;[2,3,4,5].forEach((k,i)=>$('sc'+k).value=d.p[i])}}catch(e){}
+[2,3,4,5].forEach((k,i)=>{if(!$('sc'+k).value)$('sc'+k).value=DEFP[i]});
+function scPrev(){$('scBox').hidden=!$('mySc').checked;if($('mySc').checked){const N=+$('nQ').value,ok=myPct();$('scPrev').textContent=ok?'За '+N+' поени: '+scale(N).map(x=>x.nm.replace(/ \(\d\)/,'')+' '+(x.from>x.to?'—':x.from===x.to?x.from:x.from+'–'+x.to)).join(' · '):'Процентите треба да растат од доволен кон одличен (на пр. 40, 55, 73, 90).'}
+ try{localStorage.setItem(SCK,JSON.stringify({on:$('mySc').checked,p:[2,3,4,5].map(k=>$('sc'+k).value)}))}catch(e){}}
+$('mySc').addEventListener('change',scPrev);[2,3,4,5].forEach(k=>$('sc'+k).addEventListener('input',scPrev));
 $('ttMode').addEventListener('change',()=>{$('ttPair').hidden=$('ttMode').value!=='pair'});
 const cmps=()=>(window.CMP||[]).filter(c=>S.sel.has(c.ls));
 function maxPerGroup(){const L=selected();if(!L.length)return 20;const tot=L.reduce((a,l)=>a+l.q.split('\n').length,0);return Math.min(30,Math.floor(tot/2))}
@@ -263,8 +281,9 @@ function maxPerGroup(){const L=selected();if(!L.length)return 20;const tot=L.red
 function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function shuf(arr,r){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function parseQ(l){return l.q.split('\n').map((s,i)=>{const p=s.split('|');return {lid:l.id,type:p[0],q:p[1],ans:p[0]==='m'?p[2]:p[2],opts:p[0]==='m'?p.slice(2):null,ok:p[0]==='t'?p[2]==='1':null,fix:p[3]||''}})}
-function scale(N){const c=[.4,.55,.73,.9].map(x=>Math.ceil(x*N));const b=[0,...c,N+1];const names=['недоволен (1)','доволен (2)','добар (3)','многу добар (4)','одличен (5)'];return names.map((nm,i)=>({nm,from:b[i],to:b[i+1]-1}))}
-function scaleTable(N){const s=scale(N);return `<table class="sc"><tr><th>Поени</th>${s.map(x=>`<td style="text-align:center">${x.from===x.to?x.from:x.from+'–'+x.to}</td>`).join('')}</tr><tr><th>Оценка</th>${s.map(x=>`<td style="text-align:center">${x.nm}</td>`).join('')}</tr></table>`}
+function myPct(){if(!$('mySc').checked)return null;const v=[2,3,4,5].map(k=>parseFloat(String($('sc'+k).value).replace(',','.')));if(v.some(x=>!(x>0&&x<=100))||v.some((x,i)=>i&&x<=v[i-1]))return null;return v}
+function scale(N){const P=(myPct()||DEFP).map(x=>x/100);const c=P.map(x=>Math.ceil(x*N-1e-9));const b=[0,...c,N+1];const names=['недоволен (1)','доволен (2)','добар (3)','многу добар (4)','одличен (5)'];return names.map((nm,i)=>({nm,from:b[i],to:b[i+1]-1}))}
+function scaleTable(N){const s=scale(N);return `<table class="sc"><tr><th>Поени</th>${s.map(x=>`<td style="text-align:center">${x.from>x.to?'—':x.from===x.to?x.from:x.from+'–'+x.to}</td>`).join('')}</tr><tr><th>Оценка</th>${s.map(x=>`<td style="text-align:center">${x.nm}</td>`).join('')}</tr></table>`}
 const topicName=()=>`Тема ${ROMAN[S.topic]}: ${CAT[S.subj].grades[S.gr].topics[S.topic]}`;
 const subjName=()=>CAT[S.subj].name;
 function scopeLine(L){const all=lessonsOf(S.topic).length;if(L.length===all)return topicName()+' (цела тема)';if(L.length===1)return topicName()+' – '+L[0].n;return topicName()+' – лекции: '+L.map(l=>l.n).join('; ')}
