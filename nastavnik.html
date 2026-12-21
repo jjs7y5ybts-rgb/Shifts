@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-21 02:20">
+<meta name="appv" content="2026-12-21 02:30">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Наставник плус</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -338,7 +338,7 @@ function buildPrep(){
    <tr><th style="width:17%">Дел од часот</th><th>Активности на наставникот</th><th>Активности на учениците</th><th style="width:9%">Време</th></tr>
    <tr><td><b>Воведен дел</b></td><td>Со прашања ги потсетува учениците на:<ul>${rem.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>Ја најавува наставната единица и ја запишува на таблата.</td><td>Одговараат на прашањата, го запишуваат насловот во тетратките.</td><td>5 мин.</td></tr>
    <tr><td><b>Главен дел</b></td><td>Ја обработува содржината со помош на картата и учебникот, по точки:<ul>${l.concl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>Ги објаснува новите поими: ${esc(l.terms.join(', '))}.<br>Задава задача за работа во парови: ${esc(l.apply)}</td><td>Следат, бележат, ги покажуваат поимите на карта, работат во парови и ги презентираат резултатите.</td><td>30 мин.</td></tr>
-   <tr><td><b>Завршен дел</b></td><td>Проверува со прашања:<ul>${l.check.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>Заедно со учениците изведува заклучоци и задава домашна работа.</td><td>Одговараат на прашањата, ги запишуваат заклучоците.</td><td>10 мин.</td></tr>
+   <tr><td><b>Завршен дел</b></td><td>Проверува со прашања:<ul>${l.check.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>Заедно со учениците изведува заклучоци и задава домашна работа.</td><td>Одговараат на прашањата, ги запишуваат заклучоците.</td><td>5 мин.</td></tr>
   </table>
   <h2>План на таблата</h2>
   <table><tr><td><b>${esc(l.n)}</b><ul>${l.concl.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></td></tr></table>
