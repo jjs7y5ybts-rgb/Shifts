@@ -1,0 +1,18 @@
+/* Заеднички изглед на компјутер за operator.html и obuka.html (исти бои и лево мени како elektrana.html). Телефонот не го користи: се вчитува со media="(min-width:1000px)". */
+:root{--ac:#1c7ed6;--bg:light-dark(#f6f7f8,#14181b);--card:light-dark(#ffffff,#1c2226);--line:light-dark(#d3d9dd,#323b41);--pan:light-dark(#eaeef0,#181d21)}
+.enav{position:fixed;left:0;top:0;bottom:0;width:184px;display:flex;flex-direction:column;gap:2px;padding:14px 10px;background:var(--pan);border-right:1px solid var(--line);overflow-y:auto;scrollbar-width:thin}
+body:has(#gate:not([hidden])) .enav,body:has(#game:not([hidden])) .enav{display:none}
+.enav .bk{align-self:flex-start;padding:0 10px;min-height:32px;display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--ac);text-decoration:none}
+.enav>b{font-size:22px;line-height:1.08;font-weight:800;letter-spacing:-.02em;margin:0 10px 10px}
+.enav a:not(.bk){display:flex;align-items:center;gap:11px;flex:none;min-height:38px;padding:0 10px;border-radius:6px;font:500 15px/1.2 Rubik,system-ui;color:var(--ink);text-decoration:none}
+.enav a:not(.bk):hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.enav a[aria-current]{background:var(--ac)!important;color:#fff!important}.enav a[aria-current] svg{opacity:1}
+.enav hr{width:calc(100% - 20px);border:0;border-top:1px solid var(--line);margin:6px 10px}
+.enav .f1{margin-top:auto}
+.enav svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+body:not(:has(#gate:not([hidden]))) .wrap{max-width:none;margin:0;padding:0}
+body:not(:has(#gate:not([hidden]))) .wrap>.back{display:none}
+.wrap>section:not(#gate,#game){margin-left:184px;padding:20px 32px 40px}
+h1{font-size:28px;line-height:1;margin:0 0 6px}
+.card{border-radius:8px;border-color:var(--line)}
+.btn,.big{border-radius:7px;box-shadow:none}

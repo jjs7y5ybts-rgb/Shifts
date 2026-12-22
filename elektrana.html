@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-22 22:00">
+<meta name="appv" content="2026-12-23 09:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -782,6 +782,8 @@ function wide(){drawSch();if(SEL||WD.matches)show(SEL||'gt',1);if(!$('p-q').hidd
 WD.onchange=wide;if(WD.matches)show('gt',1);
 fillSq();autoOpen();
 try{localStorage.setItem('elektrana-sum',JSON.stringify({seen:Object.keys(ST.seen).length,n:Object.keys(P).length}))}catch(e){}
+/* elektrana.html#t=g отвора таб (мени во Оператор и Обука) */
+{const h=()=>{const m=/^#t=([a-z])$/.exec(location.hash),b=m&&document.querySelector('.tabs [data-t="'+m[1]+'"]');if(!b)return;history.replaceState(null,'',location.pathname);b.click()};addEventListener('hashchange',h);h()}
 </script>
 <script src="upd.js"></script>
 </body>

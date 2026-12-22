@@ -1,0 +1,7 @@
+/* Лево мени на компјутер за operator.html и obuka.html. На телефон не прави ништо видливо. */
+(()=>{const I={m:'M3 7h5v5H3zM16 12h5v5h-5zM8 9.500h4.500v5H16',s:'M7 5v14l11-7z',a:'M12 4l9 16H3zM12 10v4M12 17v.01',q:'M12 3v4M12 17v4M3 12h4M17 12h4M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12',y:'M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z',u:'M6 4h12v17H6zM9 2.500h6V6H9zM9 11h6M9 15h6',g:'M3 9l7 2v2l-7 2zM21 6l-7 4.500v3l7 4.500zM10 12h4',c:'M4 20V10l5 3v-3l5 3V4h5v16zM2 20h20',n:'M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 13h4',w:'M13 3L5 14h6l-1 7 8-11h-6z',o:'M4 6h16v10H4zM9 20h6M12 16v4M8 11h3M15 9v4',b:'M3 9l9-4 9 4-9 4zM7 11v5c3 2 7 2 10 0v-5'};
+const T={m:'Шема',s:'Старт',a:'Аларми',q:'Препознај',y:'Системи',u:'Упатства',g:'GT',c:'CCPP',n:'Белешки',w:'Напојување'},p=location.pathname;
+const a=(k,h,t,x='')=>'<a href="'+h+'"'+x+(p.endsWith(h)?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+I[k]+'"/></svg>'+t+'</a>';
+const add=()=>{if(document.querySelector('.enav'))return;const n=document.createElement('nav');n.className='enav';n.setAttribute('aria-label','Електрана');
+n.innerHTML='<a class="bk" href="./">‹ Почетна</a><b>Електрана</b>'+Object.keys(T).map(k=>(k==='y'?'<hr>':'')+a(k,'elektrana.html#t='+k,T[k])).join('')+a('o','operator.html','Игра: Оператор',' class="f1"')+a('b','obuka.html','Обука');document.body.append(n)};
+const M=matchMedia('(min-width:1000px)');const f=()=>M.matches?add():document.querySelector('.enav')?.remove();M.addEventListener('change',f);f()})();

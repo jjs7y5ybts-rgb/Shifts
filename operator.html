@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-14 05:00">
+<meta name="appv" content="2026-12-23 09:00">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Оператор</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -53,11 +53,44 @@
 .toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:30;background:#212529;color:#fff;border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.4;box-shadow:0 8px 24px #0006;opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none}
 .toast.on{opacity:1;transform:none}
 .ov{position:fixed;inset:0;z-index:40;background:#000a;display:grid;place-items:center;padding:16px}
-.ov .box{background:var(--card);border-radius:20px;padding:18px;max-width:380px;width:100%;text-align:center}
+.ov .box{background:var(--card);border-radius:20px;padding:18px;max-width:380px;width:100%;text-align:center;max-height:calc(100dvh - 32px);overflow-y:auto}
 .scope{width:220px;height:220px;margin:8px auto;display:block}
 .rep .kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.rep .kp div{background:var(--bg);border-radius:12px;padding:8px}.rep .kp b{display:block;font-size:20px}
 .stars{font-size:34px;letter-spacing:4px;margin:6px 0}
+@media(min-width:1000px){
+/* мени */
+#menu>.hint{max-width:86ch}
+#lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:18px}
+.lv{flex-wrap:wrap;align-content:flex-start;align-items:flex-start;min-height:176px;margin:0;border-radius:8px;padding:16px}
+.lv:hover:not(:disabled){border-color:var(--ac)}.lv .ic{border-radius:8px}.lv .ic+span{flex:1 0 100%}.lv b{font-size:18px}.lv small{font-size:14px}
+.lv .st{order:-1;margin:10px 0 0 auto;font-size:18px}.lv .ic{order:-2}
+#menu details{border-radius:8px;padding:6px 18px 14px}#menu details ul{columns:2;column-gap:40px}#menu details li{break-inside:avoid;margin-bottom:6px}
+/* контролна сала: сите контроли одеднаш */
+#game:not([hidden]){height:100vh;height:100dvh;display:grid;gap:10px 12px;padding:12px 20px 16px;grid-template-columns:1.12fr 1fr 1fr;grid-template-rows:auto auto auto auto auto minmax(0,1fr);
+  grid-template-areas:"nm nm qt" "ck ds ds" "pn pn pn" "a g s" "a g h" "a g l"}
+#game .top,#game #cp{display:contents}#ctabs{display:none}
+#lvn{grid-area:nm;margin:0;align-self:center;font-size:20px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+#quit{grid-area:qt;justify-self:end;width:auto;margin:0!important;min-height:36px;padding:0 16px;font-size:14px;font-weight:500}
+.clk{grid-area:ck;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}.clk .t{font-size:32px}.clk .sp button{min-width:36px;border-radius:6px}
+.disp{grid-area:ds;margin:0;border-radius:8px;padding:8px 16px 10px}.disp .r{font-size:13px}.disp .r span{flex-direction:row;align-items:baseline;gap:10px}.disp .r b{font-size:26px!important}.disp .r b span{font-size:inherit!important}
+.panel{grid-area:pn;grid-template-columns:repeat(6,1fr);gap:8px;margin:0}.pv{border-radius:8px;padding:6px 12px}.pv small{font-size:13px}.pv b{font-size:20px}
+#hint{grid-area:h;margin:0;border-radius:8px;font-size:15px}
+.alms{grid-area:l;margin:0;align-content:start;overflow-y:auto;scrollbar-width:thin}.al{border-radius:8px}.al .cd{font-size:18px}
+.cz{overflow-y:auto;scrollbar-width:thin;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px}
+.cz[data-z=a]{grid-area:a}.cz[data-z=g]{grid-area:g}.cz[data-z=s]{grid-area:s}
+.cz>.zt,.unit b{font-size:17px;font-weight:700}.cz .row{padding:6px 0}.cz .sw{min-height:38px;min-width:46px;border-radius:6px}.cz .big{min-height:44px;font-size:15px}
+.big:hover:not(:disabled),.sw:hover,.sp button:hover{filter:brightness(.94)}
+.ov .box{border-radius:12px;max-width:440px;padding:26px}.scope{width:280px;height:280px}
+.toast{left:50%;right:auto;bottom:auto;top:10px;translate:-50% 0;max-width:min(640px,60vw);border-radius:8px;padding:10px 16px}
+.ov .rep{max-width:640px}.rep .kp{grid-template-columns:repeat(4,1fr)}
+}
+@media(min-width:1000px) and (max-height:800px){.cz{padding:10px 14px}.cz .row{padding:2px 0}.cz .row .nm b{font-size:14.5px;line-height:1.25}.cz .row .nm small{display:block;line-height:1.25}.cz .sw{min-height:34px}
+.cz[data-z=s] .kn+.hint{display:none}.al{padding:6px 10px;font-size:13.5px;line-height:1.28}.cz .kn{margin-top:6px;padding:5px 9px;font-size:13.5px}.cz .sl{margin:0;min-height:30px;padding:0}.cz label.hint{margin-top:6px!important}.cz .big{min-height:36px;margin-top:6px;font-size:14px;padding:0 6px}
+.cz [data-a=gstop],.cz [data-a=gtrip]{display:inline-block;width:calc(50% - 5px);vertical-align:top;font-size:13px}.cz [data-a=gstop]{margin-right:10px}}
+@media(min-width:1400px){#game:not([hidden]){padding:16px 28px 20px;gap:12px 14px;grid-template-columns:1.1fr 1fr 1fr .95fr;grid-template-rows:auto auto auto auto minmax(0,1fr);grid-template-areas:"nm nm nm qt" "ck ds ds ds" "pn pn pn pn" "a g s h" "a g s l"}
+.cz .row{padding:10px 0}.cz .sw{min-height:44px;min-width:54px}}
 </style>
+<link rel="stylesheet" href="elpc.css" media="(min-width:1000px)">
 </head>
 <body>
 <div class="wrap">
@@ -68,11 +101,11 @@
   <h1>Оператор</h1>
   <p class="hint" style="margin-top:-4px">Ти си во контролната сала на нашата постројка (гасна + парна турбина). Пушти ја по ред, следи ја мрежата и реагирај на дефектите пред заштитата да исклучи. Секвенците, вртежите, притисоците и упатствата при дефект се од заклучените податоци на Електрана. Времињата се скратени за играта.</p>
   <div id="lvls"></div>
-  <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center">Како се игра?</summary>
+  <details class="card" id="how" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center">Како се игра?</summary>
     <ul style="padding-left:18px;margin:6px 0 0;line-height:1.45">
       <li><b>1 секунда = 1 минута</b> од смената. Може да забрзаш (×2, ×4, ×8) или паузираш.</li>
       <li>Горе е <b>табла</b>: зелено е добро, портокалово е предупредување, црвено трепка кога е опасно.</li>
-      <li>Долу се <b>контроли</b> во три таба: Помошни, Гасна, Парна. Ако копче не смее, ќе ти каже зошто.</li>
+      <li>Долу се <b>контролите</b>: Помошни, Гасна, Парна. Ако копче не смее, ќе ти каже зошто.</li>
       <li><b>Мрежата</b> бара снага по час. Колку си поблиску до бараното, толку повеќе заработуваш.</li>
       <li>Ноќе струјата е евтина: само гасна турбина губи пари, со парната заработуваш.</li>
       <li>Кај дефект има <b>одбројување</b>. Направи го вистинското пред да стигне до нула.</li>
@@ -327,6 +360,8 @@ function sIdx(S){const s=S.stt,n=C.ss.length;if(n<11)return -1;
   if(s.st==='off'){if(!run(S.cp))return 1;if(!S.gland)return 3;if(S.vac>C.vacSt)return 4;if(S.ps<C.stP)return 6;return 7}
   if(s.st==='start')return s.ph===3?9:s.rpm>=2700?8:7;if(s.st==='on')return 10;return -1}
 const kn=(a,i)=>i<0?'':'<div class="kn"><small>Кај нас · чекор '+(i+1)+' од '+a.length+'</small>'+esc(a[i])+'</div>';
+const WD=matchMedia('(min-width:1000px)');let PDN=0;WD.addEventListener('change',()=>{$('cp').innerHTML='';$('cp').dataset.k='';render()});
+$('cp').addEventListener('pointerdown',e=>{if(e.target.closest('button'))PDN=1});['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{PDN=0}));
 function render(){
   const S=G;if(!S)return;const g=S.gt,s=S.stt,n=net(S),d=demand(S);
   $('clk').textContent=hm(S.t);$('dt').textContent=Math.round(d);$('dn').textContent=Math.round(n);$('dm').textContent=Math.round(S.money).toLocaleString('de-DE')+' €';
@@ -341,11 +376,11 @@ function render(){
   Object.values(S.al).forEach(a=>L.push('<div class="al '+a.lv+'"><span>'+(a.lv==='bd'?'⚠️':'🔔')+'</span><span>'+esc(a.txt)+'</span></div>'));
   if(g.st==='trip')L.push('<div class="al bd"><span>⛔</span><span>ГТ исклучена: '+esc(g.trip)+'. Кога ќе застане: Ресет.</span></div>');
   if(s.st==='trip')L.push('<div class="al bd"><span>⛔</span><span>ПТ исклучена: '+esc(s.trip)+'.</span></div>');
-  $('alms').innerHTML=L.slice(0,2).join('')+(L.length>2?'<div class="hint" style="margin:0 4px">+ уште '+(L.length-2)+' аларм'+(L.length-2>1?'и':'')+'</div>':'');
+  const mxA=WD.matches?9:2;$('alms').innerHTML=L.slice(0,mxA).join('')+(L.length>mxA?'<div class="hint" style="margin:0 4px">+ уште '+(L.length-mxA)+' аларм'+(L.length-mxA>1?'и':'')+'</div>':'');
   // помош
   if(S.L.guide){const h=nextHint();$('hint').hidden=!h;$('hint').innerHTML=h?'💡 <b>Следно:</b> '+h:''}else $('hint').hidden=true;
   // контроли
-  let c='';
+  const ctl=TAB=>{let c='';
   if(TAB==='a'){
     c=row('💨 Воздух (компресори)',fx(S.air,1)+' bar · треба 6–6,5',sw('comp',0,S.comp[0],'A')+sw('comp',1,S.comp[1],'B'))+
       row('🛢️ Масло (AC пумпи)',S.lubeP>=2?'притисок добар':S.dc.on?'работи DC пумпата! батерија '+S.bat+' мин':'нема притисок',sw('lube',0,S.lube[0],'A')+sw('lube',1,S.lube[1],'B'))+
@@ -376,6 +411,14 @@ function render(){
     c+=s.st==='start'&&s.ph>=3?'<button class="big" data-a="ssync">⚡ Синхронизирај</button>':'';
     c+=s.st==='on'?'<button class="big sec" data-a="sstop">⏹ Нормално запирање</button>':'';
     c+=s.st==='trip'?'<button class="big sec" data-a="sreset">↺ Ресет на заштитата</button>':''}
+  return c};
+  // компјутер: сите три групи одеднаш; секоја се црта само кога има промена и никогаш додека е притиснато копче
+  if(PDN)return;
+  if(WD.matches){if(!$('cp').querySelector('.cz')){$('cp').dataset.k='';$('cp').className='';$('cp').innerHTML=['a','g','s'].map(z=>'<div class="cz" data-z="'+z+'"></div>').join('')}
+    $('cp').querySelectorAll('.cz').forEach(z=>{const h=(z.dataset.z==='a'?'<b class="zt">Помошни</b>':'')+ctl(z.dataset.z);if(z._h===h)return;const ae=document.activeElement;
+      if(ae&&ae.id==='gset'&&z.contains(ae)&&g.st==='on'){$('gsv').textContent=g.set;return}
+      const f=ae&&z.contains(ae)&&ae.dataset.a?'[data-a="'+ae.dataset.a+'"]'+(ae.dataset.i?'[data-i="'+ae.dataset.i+'"]':''):'';z._h=h;z.innerHTML=h;if(f){const n=z.querySelector(f);if(n)n.focus({preventScroll:true})}});return}
+  $('cp').className='card';const c=ctl(TAB);
   if($('cp').dataset.k!==TAB+'|'+c){$('cp').dataset.k=TAB+'|'+c;const ae=document.activeElement&&document.activeElement.id==='gset';if(!ae)$('cp').innerHTML=c;else $('gsv').textContent=g.set}}
 function nextHint(){const S=G,g=S.gt,s=S.stt;
   if(!run(S.comp))return 'Помошни → пушти <b>компресор A</b>. Без воздух вентилите не работат.';
@@ -422,7 +465,7 @@ function endGame(why){const S=G;if(S.done)return;S.done=1;cancelAnimationFrame(R
    (S.log.length?'<details style="text-align:left;margin-top:8px"><summary style="cursor:pointer">Дневник на смената</summary><p class="hint" style="margin:6px 0 0">'+S.log.map(esc).join('<br>')+'</p></details>':'')+
    '<button class="big" id="again">Пак</button><button class="big sec" id="tomenu">Нивоа</button></div></div>';
   $('again').onclick=()=>{$('ovl').innerHTML='';start(S.L)};$('tomenu').onclick=()=>{$('ovl').innerHTML='';menu()}}
-function menu(){G=null;cancelAnimationFrame(RAF);$('game').hidden=true;$('menu').hidden=false;
+function menu(){G=null;if(WD.matches)$('how').open=true;cancelAnimationFrame(RAF);$('game').hidden=true;$('menu').hidden=false;
   $('lvls').innerHTML=LV.map((L,i)=>{const B=SV.best[L.id],open=i===0||(SV.best[LV[i-1].id]||{}).st>=1||i<2;return'<button class="lv" data-l="'+i+'"'+(open?'':' disabled')+'><span class="ic">'+(open?L.ic:'🔒')+'</span><span><b>'+(i+1)+'. '+esc(L.n)+'</b><small>'+esc(L.d.replace('{g}',L.goal))+'</small>'+(B?'<small>Најдобро: '+B.m.toLocaleString('de-DE')+' €</small>':'')+'</span><span class="st">'+(B?'★'.repeat(B.st)+'<span style="opacity:.25">'+'★'.repeat(3-B.st)+'</span>':'')+'</span></button>'}).join('');
   try{const n=Object.values(SV.best).reduce((a,b)=>a+(b.st||0),0);localStorage.setItem('operator-sum',JSON.stringify({stars:n,max:LV.length*3}))}catch(e){}}
 
@@ -449,6 +492,7 @@ async function boot(){let k;try{k=localStorage.getItem('elektrana-k')}catch(e){}
   menu()}
 boot();
 </script>
+<script src="elnav.js"></script>
 <script src="upd.js"></script>
 </body>
 </html>
