@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-22 14:50">
+<meta name="appv" content="2026-12-22 15:55">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Наставник плус</title>
 <link rel="apple-touch-icon" href="nastavnik-180.png"><link rel="icon" href="nastavnik-192.png"><link rel="manifest" href="nastavnik-manifest.json"><meta name="apple-mobile-web-app-title" content="Наставник">
@@ -73,32 +73,86 @@ input[type=text],input[type=date],select{width:100%;min-height:44px;border:1px s
 .go{width:100%;min-height:52px;margin-top:14px;border:0;border-radius:10px;background:var(--sun);color:var(--sunk);font-family:inherit;font-weight:700;font-size:18px;cursor:pointer}
 .go:disabled{background:var(--line);color:var(--mute);cursor:not-allowed}
 </style>
+<style id="desk">
+/* Компјутер: сè на еден екран. Лево: што (предмет, лекции). Средина: како (заглавје, вид). Десно: преглед. */
+@media (min-width:1100px) and (min-height:620px){
+ .top{padding:0 24px;height:60px;display:flex;align-items:center}
+ .top .topo{opacity:.35}
+ .top .in{max-width:none;width:100%;margin:0;display:flex;align-items:baseline;gap:18px}
+ .top h1{font-size:25px;letter-spacing:-.4px}
+ .top p{margin:0;font-size:14px;max-width:none}
+ main{max-width:none;height:calc(100vh - 60px);padding:14px 20px;gap:14px;
+  grid-template-columns:minmax(300px,330px) minmax(320px,350px) minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+ main>section:first-child{display:contents}
+ .card{padding:12px 14px}
+ .card+.card{margin-top:0}
+ .step{margin-bottom:6px}.step h2{font-size:16.5px}
+ .step b{width:24px;height:24px;font-size:12.5px}
+ .step b[data-d]{font-size:0}.step b[data-d]::after{content:attr(data-d);font-size:12.5px}
+ .row2d{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ #topicCard .link{white-space:nowrap;min-height:0;padding:2px 0}
+ .lessons{gap:5px}
+ label{font-size:12.5px;margin:6px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .les,.les span,.opt,.nod{white-space:normal;overflow:visible}
+ input[type=text],input[type=date],select{min-height:36px;padding:5px 10px;font-size:15px}
+ .nod{font-size:13.5px;margin-top:6px}
+ .chip{min-height:36px;padding:5px 13px;font-size:15px}
+ .note{font-size:13px;margin-top:4px}
+ main>section>.card:nth-child(1){grid-column:2;grid-row:1}
+ main>section>.card:nth-child(2){grid-column:1;grid-row:1}
+ #topicCard{grid-column:1;grid-row:2;display:flex;flex-direction:column;min-height:0}
+ #topicCard[hidden]{display:none}
+ #lessons{flex:1;min-height:0;overflow:auto;align-content:start;padding-right:4px;margin-right:-4px}
+ .les{padding:7px 10px;font-size:14.5px;gap:8px}.les small{font-size:12px;line-height:1.35}
+ .les input{width:18px;height:18px}
+ #outCard{grid-column:2;grid-row:2;overflow:auto;display:flex;flex-direction:column}
+ #outCard[hidden]{display:none}
+ .opts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .opt{flex-direction:column;align-items:center;text-align:center;gap:2px;padding:8px 4px;font-size:13.5px;line-height:1.2;border-width:1.5px}
+ .opt input{margin:0;width:16px;height:16px}
+ .opt small{display:none}
+ #outCard .go{position:sticky;bottom:0;margin-top:auto;min-height:46px;font-size:17px;box-shadow:0 -12px 12px var(--card)}
+ #testSet,#ttSet{margin-bottom:12px}
+ .scg input{min-height:36px}
+ main>.out{grid-column:3;grid-row:1 / 3;position:static;min-height:0}
+ #outPanel{height:100%;display:flex;flex-direction:column;min-height:0}
+ #result{flex:1;min-height:0;display:flex;flex-direction:column}
+ #result .tabs{padding-bottom:2px}
+ #result .tab{min-height:36px;padding:5px 12px;font-size:14.5px}
+ #result .bar{margin:8px 0 6px;gap:6px}
+ #result .btn{min-height:36px;padding:5px 12px;font-size:14.5px}
+ #result .msg{min-height:0;margin:0 0 6px}
+ #result .msg:empty{display:none}
+ #result .paper-wrap{flex:1;min-height:0;max-height:none;padding:12px}
+}
+</style>
 <main>
 <section>
  <div class="card">
-  <div class="step"><b>1</b><h2>Податоци за наставникот</h2></div>
-  <label for="tName">Име и презиме на наставникот</label><input type="text" id="tName" autocomplete="name">
-  <label for="tSchool">Училиште</label><input type="text" id="tSchool">
+  <div class="step"><b data-d="3">1</b><h2>Податоци за наставникот</h2></div>
+  <div class="row2d"><div><label for="tName">Име и презиме</label><input type="text" id="tName" autocomplete="name"></div>
+  <div><label for="tSchool">Училиште</label><input type="text" id="tSchool"></div></div>
   <div class="row2">
    <div><label for="tClass">Одделение (паралелка)</label><input type="text" id="tClass" placeholder="на пр. IX-2"></div>
    <div><label for="tDate">Датум</label><input type="date" id="tDate"><label class="nod"><input type="checkbox" id="noDate"> без датум</label></div>
   </div>
  </div>
  <div class="card">
-  <div class="step"><b>2</b><h2>Предмет и одделение</h2></div>
+  <div class="step"><b data-d="1">2</b><h2>Предмет и одделение</h2></div>
   <div class="chips" id="subjects"></div>
   <label>Одделение</label>
   <div class="chips" id="grades"></div>
   <p class="note" id="gradeNote"></p>
  </div>
  <div class="card" id="topicCard" hidden>
-  <div class="step"><b>3</b><h2>Тема и лекции</h2></div>
+  <div class="step"><b data-d="2">3</b><h2>Тема и лекции</h2></div>
   <label for="topic">Тема</label><select id="topic"></select>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span class="note" id="selCount" style="margin:0"></span><button class="link" id="selAll" type="button">Избери цела тема</button></div>
   <div class="lessons" id="lessons"></div>
  </div>
  <div class="card" id="outCard" hidden>
-  <div class="step"><b>4</b><h2>Што да се подготви?</h2></div>
+  <div class="step"><b data-d="4">4</b><h2>Што да се подготви?</h2></div>
   <div class="opts" id="opts"></div>
   <div id="testSet">
    <label>Број на групи</label>
@@ -255,7 +309,7 @@ function drawOpts(){
   ['prep','Дневна подготовка',n>1?`Посебна подготовка за секоја од ${n} лекции`:'Подготовка за избраната лекција',n>0],
   ['tt','Т-табела',(cm.length?`Споредба во лекцијата (${cm.length})`+(n>=2?' или меѓу две лекции':''):n>=2?'Споредба на две лекции (пополнета и празна)':'Избери лекција со споредба или две лекции'),n>=2||cm.length>0]
  ];
- $('opts').innerHTML=O.map(([k,t,d,ok])=>`<label class="opt ${S.out===k?'on':''} ${ok?'':'off'}"><input type="radio" name="out" value="${k}" ${S.out===k?'checked':''} ${ok?'':'disabled'}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('');
+ $('opts').innerHTML=O.map(([k,t,d,ok])=>`<label class="opt ${S.out===k?'on':''} ${ok?'':'off'}" title="${d}"><input type="radio" name="out" value="${k}" ${S.out===k?'checked':''} ${ok?'':'disabled'}><span><strong>${t}</strong><small>${d}</small></span></label>`).join('');
  $('testSet').hidden=S.out!=='test';$('ttSet').hidden=S.out!=='tt';
  if(n){while(S.ng>1&&maxPerGroup(S.ng)<5)S.ng--;}
  $('ngs').innerHTML=[1,2,3,4].map(g=>`<button class="chip" type="button" data-ng="${g}" aria-pressed="${S.ng===g}" ${n&&maxPerGroup(g)<5?'disabled':''}>${g===1?'1 (без групи)':g}</button>`).join('');
