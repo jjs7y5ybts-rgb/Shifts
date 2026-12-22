@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-23 10:00">
+<meta name="appv" content="2026-12-23 14:00">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EdgeCheck: trading replay coach</title>
 <meta name="description" content="Practice trading on real past days, candle by candle. EdgeCheck asks, grades your trades and compares every rule with random entry.">
@@ -188,7 +188,29 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .tk2 input{flex:none;min-width:0;width:100%;min-height:24px;margin:0;border:0;background:none;padding:0;text-align:left;font-weight:700;color:var(--ink);box-shadow:none;outline:0;appearance:textfield;-moz-appearance:textfield}.tk2 input::-webkit-inner-spin-button{display:none}
 .tkp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px;min-height:44px}.tkp>div{min-width:0}.tkp>.r{flex:none;text-align:right;white-space:nowrap}.tkp b,.tkp small,.tkp strong{display:block}.tkp b{font-size:15px}.tkp small{font-size:12.5px;color:var(--mut);line-height:1.35}.tkp strong{font:700 22px/1 Unbounded,Onest,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.tkp strong.pos{color:var(--bull)}.tkp strong.neg{color:var(--bear)}
 .tka{display:flex;gap:6px}.tka button{flex:1}.tka button[hidden]{display:none}.tka .x{background:var(--ink);border-color:var(--ink);color:var(--card)}
-@media(min-width:640px){.tkt{min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}.tk2 label{min-height:52px}.tkp,.tka button{min-height:52px}.tkt:not([data-m=flat]){grid-template-columns:minmax(0,1fr) auto}.tka button{flex:1 0 auto;white-space:nowrap;padding:0 11px;font-size:13.5px}.tkp strong{font-size:20px}}
+@media(min-width:640px) and (max-width:1079px){.tkt{min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}.tk2 label{min-height:52px}.tkp,.tka button{min-height:52px}.tkt:not([data-m=flat]){grid-template-columns:minmax(0,1fr) auto}.tka button{flex:1 0 auto;white-space:nowrap;padding:0 11px;font-size:13.5px}.tkp strong{font-size:20px}}
+#chart:not([hidden]){display:flex;flex-direction:column}.dl,.dr,.ds{display:contents}
+.cw{order:1}.tkt{order:2}.play{order:3}#tfb{order:4}#tools{order:5}.ds>*{order:6}#kbh,#newd{order:7}
+/* компјутер: графиконот го полни екранот, налогот и дневникот се десно; истата страница, без посебна верзија */
+@media(min-width:1080px){
+.wrap{max-width:1900px;padding:10px 16px 20px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:28px;align-items:center}
+.wrap>*{grid-column:1/-1}.wrap>.h1r{display:contents}h1{grid-column:1;grid-row:1;margin:0;font-size:22px}#lang{grid-column:3;grid-row:1}
+.wrap>.tabs{grid-column:2;grid-row:1;margin:0;display:flex;gap:4px;overflow:visible}.tabs button{flex:none;flex-direction:row;gap:7px;min-height:42px;padding:0 16px;font-size:14px;border-radius:12px}.tabs button .ic{font-size:16px}
+.wrap>section{margin-top:10px;align-self:start}
+#pick,#nodata{max-width:640px;margin:0 auto}#pick .cal .gr button{aspect-ratio:auto;min-height:50px}
+#chart:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,27vw,420px);gap:12px;height:calc(100dvh - 82px);min-height:540px}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;gap:8px;min-height:0}
+.cw{grid-column:1/-1;display:flex;flex-direction:column;min-height:0}#cv{flex:1;height:0;min-height:0}.sess{flex:none}.yauto{top:auto;bottom:62px}
+.play,.dl .tb{margin-top:0}.play button{min-height:46px}#tfb{align-self:center}#tfb button{min-height:42px}#tools{grid-column:1/-1}
+.dr{display:flex;flex-direction:column;gap:8px;min-height:0}.tkt{margin-top:0;flex:none}
+.ds{display:block;order:3;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 6px 0;margin-right:-4px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}.ds>.dctx{margin-top:0}
+.ds .ev.hot{margin-left:3px;margin-right:3px}
+#kbh{flex:none;margin:0;font-size:12px;line-height:1.45}#newd{flex:none;margin:0;min-height:46px}
+.wrap:has(#p-c:not([hidden]) #chart:not([hidden]))>.foot{display:none}
+#anl,#sts{columns:2;column-gap:16px;max-width:1360px;margin:0 auto}#anl>.card,#sts>.card{break-inside:avoid}#anl>h2,#sts>h2{break-after:avoid;break-inside:avoid}#anl>:first-child,#sts>:first-child{margin-top:0}
+#p-d:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px;max-width:1360px;width:100%;justify-self:center}#p-d>*{grid-column:1;align-self:start}#p-d>.pr2{grid-column:2;grid-row:1/3}
+.foot{max-width:1360px;justify-self:center;width:100%}
+}
 .lck{position:relative;display:block;width:100%;min-height:128px;text-align:left;font:inherit;color:inherit;cursor:pointer;overflow:hidden}.lck i{display:block;height:11px;border-radius:6px;margin:0 0 15px;background:var(--mut);opacity:.5;filter:blur(5px)}.lck span{position:absolute;inset:0;display:grid;place-items:center}.lck span b{background:var(--ink);color:var(--card);padding:11px 18px;border-radius:99px;font-size:14.5px}
 .fsw{display:flex;align-items:center;gap:8px;margin-top:12px}.fsw[hidden]{display:none}.fsw span{font-size:13.5px;color:var(--mut)}.fsw b{flex:1;min-width:0;overflow-wrap:anywhere}.fsw button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .lfil{display:flex;gap:6px;overflow-x:auto;margin:12px 0 2px;scrollbar-width:none}.lfil::-webkit-scrollbar{display:none}
@@ -236,13 +258,8 @@ body.hasq .wrap{padding-bottom:46vh}
     </div>
   </div>
   <div id="chart" hidden>
+    <div class="dl">
     <div class="cw" id="cw"><canvas id="cv"></canvas><div class="ovl" id="ovl"></div><button id="yauto" class="yauto" hidden aria-label="Автоматска ценовна скала">A</button><div class="sess" id="sess" aria-hidden="true"></div></div>
-    <div class="tkt" id="tkt" data-m="flat">
-      <div class="tk1"><button class="b" id="buy"><span>▲ BUY</span><small id="bq"></small></button><button class="lm" id="lmt" aria-pressed="false">Лимит</button><button class="s" id="sell"><span>▼ SELL</span><small id="sq"></small></button></div>
-      <div class="tk2"><label>Големина<input id="qty" type="number" inputmode="decimal" step="any" value="1"></label><label>Стоп (поени)<input id="slp" type="number" inputmode="decimal" min="1" step="any" value="20"></label><label>Цел (R)<input id="tpr" type="number" inputmode="decimal" min="0.5" step="0.5" value="2"></label></div>
-      <div class="tkp"><div><b id="tpn"></b><small id="tps"></small></div><div class="r"><strong id="tpl"></strong><small id="tpk"></small></div></div>
-      <div class="tka"><button id="pbe">Стоп на BE</button><button id="phf">½ Затвори</button><button class="x" id="pcl">Затвори</button><button id="omk">Пазарно сега</button><button class="x" id="ocx">Откажи</button></div>
-    </div>
     <div class="play"><button id="pp" aria-label="Пушти">▶</button>
       <select id="spd" aria-label="Брзина"><option value="900">0,5×</option><option value="450" selected>1×</option><option value="180">2×</option><option value="60">5×</option><option value="15">20×</option></select>
       <button id="st1" aria-label="Една свеќа напред">+1м</button><button id="st15" aria-label="5 свеќи напред">+5м</button><button id="end" aria-label="До крајот на денот">16:00</button></div>
@@ -251,20 +268,32 @@ body.hasq .wrap{padding-bottom:46vh}
       <button data-k="vw">VWAP</button><button data-k="ema">EMA 6/18</button><button data-k="lv">Нивоа</button><button data-k="fvg">FVG</button><button data-k="fr">🧹 Само свежи</button><button data-x="unhide" id="unh" hidden>↺ Врати скриени</button><button data-k="st">BOS/CISD</button><span class="sep"></span>
       <button data-x="sym" id="symb"></button><button data-x="zin" aria-label="Зумирај">＋</button><button data-x="zout" aria-label="Одзумирај">－</button><button data-x="fit">⤢ Сега</button>
     </div>
+    </div>
+    <div class="dr">
+    <div class="tkt" id="tkt" data-m="flat">
+      <div class="tk1"><button class="b" id="buy"><span>▲ BUY</span><small id="bq"></small></button><button class="lm" id="lmt" aria-pressed="false">Лимит</button><button class="s" id="sell"><span>▼ SELL</span><small id="sq"></small></button></div>
+      <div class="tk2"><label>Големина<input id="qty" type="number" inputmode="decimal" step="any" value="1"></label><label>Стоп (поени)<input id="slp" type="number" inputmode="decimal" min="1" step="any" value="20"></label><label>Цел (R)<input id="tpr" type="number" inputmode="decimal" min="0.5" step="0.5" value="2"></label></div>
+      <div class="tkp"><div><b id="tpn"></b><small id="tps"></small></div><div class="r"><strong id="tpl"></strong><small id="tpk"></small></div></div>
+      <div class="tka"><button id="pbe">Стоп на BE</button><button id="phf">½ Затвори</button><button class="x" id="pcl">Затвори</button><button id="omk">Пазарно сега</button><button class="x" id="ocx">Откажи</button></div>
+    </div>
+    <div class="ds" id="ds">
     <div class="dctx" id="dctx"></div>
     <div id="plan"></div>
     <div id="cmbw"></div>
     <div class="fsw" id="fsw" hidden><span>Индикатор</span><b id="fsel"></b><button id="fsp">Сите</button></div>
     <div class="lfil" id="lfil"><button data-f="all">Сè</button><button data-f="sig">Сигнали</button><button data-f="sw">Sweep</button><button data-f="st">BOS / MSS</button><button data-f="me">Мои трејдови</button></div>
     <div class="coach" id="coach"></div>
+    </div>
     <p class="hint kbh" id="kbh" hidden>⌨️ Space = пушти/стоп · → = +1 свеќа · Shift+→ = +5 · B / S = купи/продај · L = лимит · E = стоп на BE · H = половина · X = затвори/откажи</p>
     <button class="btn sec" id="newd">📅 Друг ден</button>
+    </div>
   </div>
 </section>
 
 <section id="p-a" hidden><div id="anl"></div></section>
 <section id="p-s" hidden><div id="sts"></div></section>
 <section id="p-d" hidden>
+  <div>
   <div class="card"><b>На овој уред</b><div id="dinfo"></div><div id="dmsg" aria-live="polite"></div></div>
   <div class="card"><b>Bitcoin и Ethereum</b>
     <p class="hint">Бесплатни 1-минутни свеќи од јавниот сервис на Binance. Се преземаат директно на уредот, без сметка и без клуч.</p>
@@ -278,9 +307,12 @@ body.hasq .wrap{padding-bottom:46vh}
     <label class="btn" style="display:flex;align-items:center;justify-content:center;margin-top:10px" for="file">Избери фајл</label>
     <input id="file" type="file" hidden>
   </div>
+  </div>
+  <div class="pr2">
   <div class="card" id="ucard"><b>Мои индикатори</b><p class="hint">Состави свој сигнал без програмирање, па провери дали работел на твоите денови.</p><div id="ulist"></div><div id="ued"></div><div id="umsg" aria-live="polite"></div><input id="ufile" type="file" accept=".json,application/json" hidden></div>
   <div class="card" id="pcard"></div>
   <div class="card" id="mcard" hidden></div>
+  </div>
   <div class="card"><b>Поставки за тренерот</b>
     <div class="kv"><span>Тајмфрејм за сигнали</span><select id="ctf"><option value="0">Како графиконот</option><option value="1">1м</option><option value="2">2м</option><option value="3">3м</option><option value="5" selected>5м</option><option value="15">15м</option></select>
     <span>Прашања и пауза</span><select id="ask"><option value="1">Само на сигналите</option><option value="2">На сè (sweep, пробив, сигнали)</option><option value="0">Не — само белешки</option></select></div>
@@ -595,7 +627,7 @@ if(!ST.set.ctfm){ST.set.ctf=0;ST.set.ctfm=1}
 function rescan(){if(!X||!SY[ST.set.sym])return;const S=SY[ST.set.sym],oth=oth4(S,X.dk);const E=scanDay(S,X.dk,CTF(),oth);if(E===X.E)return;
   markRep(S,X.dk,E);X.E=E;X.bal=null;X.seen=E.findIndex(e=>e.i>X.cur);if(X.seen<0)X.seen=E.length;if(typeof draw==='function')draw()}
 const VIS={1:120,2:100,3:90,5:80,15:70,60:72,240:60};
-let vis=100,off=0;
+let vis=100,off=0;const visN=()=>Math.round((VIS[ST.set.tf]||100)*Math.max(1,Math.min(3,(($('cv')||{}).clientWidth||0)/640)));
 function markRep(S,dk,E){const LV=levels(S,dk),last={};E.forEach(e=>{if(e.ty!=='sweep')return;const lv=LV[e.key],s0=lv?lv.s:0;e.rep=(s0>0&&e.dir>0)||(s0<0&&e.dir<0);const k=e.key;if(!e.rep&&last[k]!=null&&e.i-last[k]<60)e.rep=true;if(!e.rep)last[k]=e.i})}
 function startDay(dk,blind,from){S=SY[ST.set.sym];D=S.days[S.dmap[dk]];if(!D){alert(_t('Тој ден го нема за ')+ST.set.sym);return}
   let cur=D.r0;while(cur>D.i0&&S.mod[cur]>=from&&S.mod[cur]<960)cur--;
@@ -604,7 +636,7 @@ function startDay(dk,blind,from){S=SY[ST.set.sym];D=S.days[S.dmap[dk]];if(!D){al
   markRep(S,dk,X.E);
   X.L=levels(S,dk);X.seen=X.E.findIndex(e=>e.i>cur);if(X.seen<0)X.seen=X.E.length;
   ST.sess={dk,cur,blind:X.blind,sym:ST.set.sym,from};save();
-  vis=VIS[ST.set.tf]||100;off=0;X.plan=(ST.days[dk]||{}).plan&&!(ST.days[dk]||{}).plan.res?ST.days[dk].plan:null;show('chart');sizeUI();tfUI();toolsUI();brief();draw();coachUI();posUI();cmbUI();planUI()}
+  off=0;X.plan=(ST.days[dk]||{}).plan&&!(ST.days[dk]||{}).plan.res?ST.days[dk].plan:null;show('chart');vis=visN();sizeUI();tfUI();toolsUI();brief();draw();coachUI();posUI();cmbUI();planUI()}
 function show(w){$('pick').hidden=w!=='pick';$('chart').hidden=w!=='chart';$('nodata').hidden=w!=='nodata'}
 
 /* ---------- графикон ---------- */
@@ -703,7 +735,7 @@ function marks(B){const M=[];let SH=null,SL=null,shB=1,slB=1,ld=0,ser=null,used=
 
 /* ---------- контроли за графиконот ---------- */
 function tfUI(){$('tfb').innerHTML=TFS.map(s=>'<button data-tf="'+s+'" aria-pressed="'+(ST.set.tf===s)+'">'+tfN(s)+'</button>').join('');stepUI()}
-$('tfb').onclick=e=>{const b=e.target.closest('[data-tf]');if(!b)return;ST.set.tf=+b.dataset.tf;vis=VIS[ST.set.tf];off=0;save();tfUI();if(!ST.set.ctf)rescan();draw()};
+$('tfb').onclick=e=>{const b=e.target.closest('[data-tf]');if(!b)return;ST.set.tf=+b.dataset.tf;vis=visN();off=0;save();tfUI();if(!ST.set.ctf)rescan();draw()};
 function toolsUI(){$('symb').hidden=Object.keys(SY).length<2;$('tools').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',ovOn(b.dataset.k)));$('symb').textContent=ST.set.sym}
 $('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){const k=b.dataset.k,on=ovOn(k);if(!plusOn()&&k!=='fr'){const F=ovFree();if(!on&&F.length>=FREE_T){stop();payOpen(()=>{ST.set.ov[k]=1;save();plusSync()},_t('Бесплатно може до 3 алатки одеднаш. Исклучи една или отклучи Plus.'));return}OVK.forEach(q=>{if(!F.includes(q))ST.set.ov[q]=0})}
     ST.set.ov[k]=on?0:1;save();toolsUI();draw();if(k==='st'&&!plusOn())coachUI();return}
@@ -749,7 +781,7 @@ const ptUp=e=>{if(drag&&drag.line){const k=drag.line;drag=null;PT.delete(e.point
   if(drag&&drag.tap&&PT.size===1&&Date.now()-drag.t<250&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<10){const r=cv.getBoundingClientRect(),tx=e.clientX-r.left,ty=e.clientY-r.top;const h=X&&!drag.axis?HITS.slice().reverse().find(z=>tx>=z.x0&&tx<=z.x1&&ty>=Math.min(z.y0,z.y1)&&ty<=Math.max(z.y0,z.y1)):null;
     if(h&&h.k[0]==='E'){X.bal=X.bal===+h.k.slice(1)?null:+h.k.slice(1);lastTap=0;draw();PT.delete(e.pointerId);drag=null;return}
     if(h&&Date.now()-lastTap>=350){X.hid.add(h.k);lastTap=0;hidUI();draw();PT.delete(e.pointerId);drag=null;return}
-    if(!h&&X&&X.bal!=null){X.bal=null;draw()}const now=Date.now();if(now-lastTap<350){vis=VIS[ST.set.tf]||100;off=0;YM.on=false;YM.sc=1;YM.off=0;draw();lastTap=0}else lastTap=now}PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(PT.size===1){const [q]=[...PT.values()];drag={x:q.x,off,x0:q.x,y0:q.y,sc:YM.sc,yo:YM.off,ypx:YM.px}}else if(!PT.size)drag=null};
+    if(!h&&X&&X.bal!=null){X.bal=null;draw()}const now=Date.now();if(now-lastTap<350){vis=visN();off=0;YM.on=false;YM.sc=1;YM.off=0;draw();lastTap=0}else lastTap=now}PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(PT.size===1){const [q]=[...PT.values()];drag={x:q.x,off,x0:q.x,y0:q.y,sc:YM.sc,yo:YM.off,ypx:YM.px}}else if(!PT.size)drag=null};
 cv.addEventListener('pointerup',ptUp);cv.addEventListener('pointercancel',ptUp);
 cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(vis*(e.deltaY>0?1.15:.87),e.clientX-r.left)},{passive:false});
 // Safari: да не се зумира целата страница со два прста
@@ -829,7 +861,8 @@ function coachUI(){if(!X)return;const pq=pendQ();
     const head=x.ty==='q'?'❓ '+esc(x.q.q):(x.html||'');
     const tail=isq?qHTML(x,idx,ans):'';
     return '<div class="ev'+(idx===pq?' hot open':'')+(X.open&&X.open.has(idx)?' open':'')+'" data-ty="'+ty+'" data-i="'+idx+'"><div class="row">'+(x.m!=null?'<span class="tm">'+hm(x.m)+'</span>':'')+'<div class="bd">'+head+(tail?'<br>'+tail:'')+'</div><span class="chev">▾</span></div></div>'}).join('');
-  $('sheet').hidden=true;document.body.classList.remove('hasq')}
+  $('sheet').hidden=true;document.body.classList.remove('hasq');
+  if(pq!==X.pqS){X.pqS=pq;const d=$('ds'),h=d.querySelector('.ev.hot');if(h&&getComputedStyle(d).overflowY==='auto')d.scrollTop+=h.getBoundingClientRect().top-d.getBoundingClientRect().top-8}}
 $('lfil').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;ST.set.lf=b.dataset.f;save();coachUI()};
 $('grip').onclick=()=>$('sheet').classList.toggle('min');
 {let y0=null;const sh=$('sheet');sh.addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});sh.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(dy>50)sh.classList.add('min');else if(dy<-50)sh.classList.remove('min')},{passive:true})}
