@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-22 20:00">
+<meta name="appv" content="2026-12-22 22:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -120,8 +120,8 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.sys>summary::after,.note>summary::after,.sup>summary::after,.gen>summary::after{transition:none}}
 /* ---- екран на компјутер: командна табла ----
    Мени лево, сива мимик-шема со бела опрема (бојата е само за медиумот), податоци за делот десно.
-   Листите се во две колони: содржина | читање. Секоја колона се лизга сама. Од 1000px. */
-.ric,.rl{display:none}
+   Деловите со многу текст: плочки, па читање на цел екран. Од 1000px. */
+.ric,.rl,.rt{display:none}.rhd{display:contents}
 .rail{display:contents}
 @media(min-width:1000px){
 :root{--bg:light-dark(#f6f7f8,#14181b);--card:light-dark(#ffffff,#1c2226);--line:light-dark(#d3d9dd,#323b41);--pan:light-dark(#eaeef0,#181d21);--mim:light-dark(#dce2e5,#20272c);
@@ -169,41 +169,14 @@ input,select.sq,textarea{border-radius:7px;font-size:15px}
 .part h2{font-size:24px;line-height:1.15;margin-bottom:8px}.part .lb{font-size:14px;letter-spacing:0;text-transform:none;margin-top:16px}.part .kn .lb{margin-top:0}
 .part .kn,.part .gen{margin-top:16px}.part .kn{border-radius:8px}.part .gen{border-width:1px 0 0;border-radius:0;background:none;padding:4px 0 0}.seg2 button{border-radius:7px}
 
-/* содржина | читање */
-.sp:not([hidden]){display:grid;grid-template-columns:312px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden!important;position:relative}
-.sp::before{content:"";grid-column:1;grid-row:1/-1;background:var(--pan);border-right:1px solid var(--line)}
-.sp>*,.sp>.un>*{grid-column:1;margin:0}
+/* сите делови: наслов + пребарување горе, плочки, па цел екран за читање */
 .un{display:contents}
-.sp .hd{grid-row:1;padding:16px 14px 10px}
-.sp .ix{grid-row:2;overflow-y:auto;padding:0 14px 14px;scrollbar-width:thin}
-.sp .ft{grid-row:3;margin:0 14px 14px}
-.sp .bd{grid-column:2;grid-row:1/-1;overflow-y:auto;padding:24px 36px 48px;scrollbar-width:thin}
-.sp .bd>*{max-width:800px}
-.sp .bd .nb,.sp .bd .sya{line-height:1.6}
-.sp .bd .nb p,.sp .bd .nb li,.sp .bd .sya li{max-width:74ch}
-input.hd{width:auto;margin:16px 14px 10px!important;padding:9px 11px!important}
-.ix .gix{border:0;background:none;border-radius:0;overflow:visible}.ix .gix>button+button{border-top:0}
-.ix .gix>button,.ix .gtl>*{min-height:40px;padding:7px 10px;border-radius:6px;gap:10px;font-size:14.500px}
-.ix .gix>button::after{display:none}
-.ix .gix>button:hover,.ix .gtl>*:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
-.ix .gix>button[aria-current=true],.ix .gtl>[aria-current=true]{background:var(--ac);color:#fff}
-.ix [aria-current=true] :is(small,.gn0,.gc0){color:#fff!important;opacity:.85}
-.ix .gix .gn0{font-size:14.500px;font-weight:700;width:20px}.ix .gix .gt0{font-weight:500}.ix .gix .uic{font-size:17px;width:22px}
-.ix .gh,.ix .sg{font-size:13.500px!important;font-weight:700!important;color:var(--mut)!important;margin:16px 10px 4px!important}
-.ix .gtl{grid-template-columns:1fr;gap:0;margin:0}.ix .gtl>*{flex-direction:row;align-items:center;border:0;background:none}.ix .gtl i{font-size:16px;width:20px;text-align:center}.ix .gtl b{font-size:14.500px;font-weight:500}.ix .gtl small{margin-left:auto;font-size:12.500px;text-align:right}
-.ix .btn{font-size:14px;min-height:38px}
-.bd .gh{margin-top:0}.bd .gch{margin:0 0 16px}.bd .gch b,.bd h2.gct{font-size:28px;line-height:1.15;font-weight:800;margin:0;letter-spacing:-.01em}.bd .gch span{font-size:28px}
-.bd .gix>details>.nb{padding:0 20px 20px}.bd .gix>details>summary{padding-left:20px;font-size:16px}.bd .gix>details[open]{background:var(--card)}
-.sp .gnp{border-radius:0;padding:16px 14px 14px;background:none;color:var(--ink);overflow:visible}.sp .gnp::after,.sp .gnp-t{display:none}.sp .gnp b{font-size:26px}.sp .gnp span{color:var(--mut);font-size:13.500px;line-height:1.4}.sp .gnp input{background:var(--card);border-color:var(--line);color:var(--ink);margin-top:12px}.sp .gnp input::placeholder{color:var(--mut)}
-.sp .gfw{max-width:none!important;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
-.sp .ft.opg{padding:10px 12px}.ft.opg small{display:none}
-.sp>dialog{grid-column:1/-1}
-/* плочки, па цел екран за читање (засега само GT) */
 .rd:not([hidden]){display:flex;flex-direction:column;overflow:hidden!important}
-.rd .gnp{flex:none;display:flex;align-items:center;gap:16px;border-radius:0;padding:16px 32px 12px;background:none;color:var(--ink);overflow:visible}.rd .gnp::after,.rd .gnp-t{display:none}
-.rd .gnp b{font-size:28px}.rd .gnp span{margin:0;flex:1;color:var(--mut)}.rd .gnp input{flex:none;width:min(340px,40%);margin:0;background:var(--card);border-color:var(--line);color:var(--ink)}.rd .gnp input::placeholder{color:var(--mut)}
-.rd #ggs{flex:none;padding:0 32px 12px;border-bottom:1px solid var(--line)}
-.rd #gl{flex:1;min-height:0;overflow-y:auto;padding:20px 32px 40px;scrollbar-width:thin}
+.rd :is(.gnp,.rhd,.rhd0){flex:none;display:flex;align-items:center;gap:16px;border-radius:0;padding:16px 32px 12px;background:none;color:var(--ink);overflow:visible}.rd .gnp::after,.rd .gnp-t{display:none}
+.rd .gnp b,.rd .rt{display:block;font-size:28px;line-height:1;font-weight:800;letter-spacing:-.02em}.rd :is(.gnp span,.rs){display:block;margin:0;flex:1;font-size:14px;font-weight:400;letter-spacing:0;line-height:1.35;color:var(--mut)}#p-y .rhd{min-height:72px}
+.rd :is(.gnp,.rhd,.rhd0) input{flex:none;width:min(340px,40%);margin:0;background:var(--card);border-color:var(--line);color:var(--ink)}.rd .gnp input::placeholder{color:var(--mut)}
+.rd .rix{flex:none;padding:0 32px 12px;margin:0;border-bottom:1px solid var(--line)}.rd .rix:empty{padding:0}
+.rd .rbd{flex:1;min-height:0;overflow-y:auto;padding:20px 32px 40px;scrollbar-width:thin}
 .rd .gtl{display:flex;gap:8px;margin:0}.rd .gtl>*{flex-direction:row;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:7px}.rd .gtl i{font-size:16px}.rd .gtl>*:hover,.tl:hover{border-color:var(--ac)}.rd .gtl [aria-current=true]{border-color:var(--ac);color:var(--ac)}
 .tls{display:grid;grid-template-columns:repeat(auto-fill,minmax(238px,1fr));gap:12px}
 .tl{display:flex;flex-direction:column;align-items:flex-start;min-height:150px;padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
@@ -214,18 +187,25 @@ input.hd{width:auto;margin:16px 14px 10px!important;padding:9px 11px!important}
 .rd .nb :is(p,li){max-width:82ch}
 .rd .nb:has(>.gfr){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,44%);gap:28px;align-items:start}.rd .gfr .gf:first-child{margin-top:8px}
 .rd .gfw{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}.nxt{margin-top:16px;min-height:48px;font-weight:700}
+.rd>.opg.ft{display:none}.rs0{flex:1;font-size:14px}
+.tl .te{font-size:26px;line-height:1.1}.rbd>.gh{margin:24px 0 10px}.rbd>.gh:first-child{margin-top:0}
+.rd .gix>details>summary{min-height:56px}
 /* системи */
-#p-y>.hint{padding:16px 24px 10px;font-size:13px}
-#uk.ft{padding:4px 12px 10px;max-height:60vh;overflow-y:auto}#uk>b{display:none}#uk details{border:0;background:none;padding:0;margin:0!important}#uk summary{font-size:14px;min-height:36px!important;padding:0}#uk .btn{min-height:36px;font-size:14px;margin-top:4px}
-.sya ul{margin:10px 0 0;padding-left:20px}.sya li{margin:8px 0}.sya li b{white-space:nowrap}.sya .ssh{font-size:18px;letter-spacing:0;text-transform:none;color:var(--ink);margin-top:28px}
-.sya .sup{border:1px solid var(--line);border-radius:8px;padding:2px 14px;margin-top:8px}
+.tls.sm{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}.tls.sm .tl{min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:start}.tls.sm .tl b{margin:2px 0 4px;font-size:17px}.tls.sm .tl .te{grid-row:1/3}.tls.sm .tl small{-webkit-line-clamp:2;grid-column:2}
+.rbd #uk{margin:28px 0 0!important;max-width:460px;padding:14px 18px 16px}#uk details{border:0;background:none;padding:0}
+.sya{font-size:17px;line-height:1.6;max-width:86ch}.sya .gct{font-size:32px;line-height:1.15;font-weight:800;margin:0 0 6px;letter-spacing:-.01em}.sya ul{margin:10px 0 0;padding-left:20px}.sya li{margin:8px 0}.sya .ssh{font-size:20px;letter-spacing:0;text-transform:none;color:var(--ink);margin-top:28px}
+.sya .sup{border:1px solid var(--line);border-radius:8px;padding:2px 16px;margin-top:8px}
 /* напојување */
-#wl .card:first-child{margin-top:0}#wl .wf{grid-template-columns:72px 1fr}#wl .k{font-size:13px!important}
+#wl .tl{min-height:0}#wl .tl b{margin:0 0 4px}#wl .tl .wn{margin-top:auto;padding-top:8px;font-size:13.5px;font-weight:600;color:var(--ac)}
+#wl>.card:first-child{margin-top:0}#wl .wf{grid-template-columns:64px 1fr;break-inside:avoid;font-size:15.5px}#wl .k{font-size:13px!important}
+#wl>.wfs{columns:2;column-gap:36px;column-rule:1px solid var(--line)}
+#wl:has(>.wr+.wr){display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;align-content:start}#wl>.wr+.wr{margin:0}
 /* белешки */
-#p-n .chips{flex-direction:column;-webkit-mask-image:none;mask-image:none;gap:0;padding:0 14px 14px;overflow-x:hidden}
-#p-n .chips button{display:flex;justify-content:space-between;align-items:center;min-height:38px;border:0;border-radius:6px;background:none;padding:0 10px;font-size:14.500px;white-space:normal;text-align:left}#p-n .chips button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}#p-n .chips button[aria-pressed=true]{background:var(--ac)}
-#p-n .nbar input{margin:0}#p-n #nform{align-self:start;margin:24px 36px;max-width:800px;padding:20px 24px;max-height:calc(100% - 48px);z-index:1}#nform:not([hidden])~#nl{visibility:hidden}
-#p-n #nl>.sg:first-child{margin-top:0!important}#p-n .ft .btn{min-height:36px;font-size:13.500px;padding:0 6px}
+#p-n .chips{flex-wrap:wrap;-webkit-mask-image:none;mask-image:none;gap:8px}#p-n .chips button{border-radius:7px;min-height:38px;font-size:15px}
+#p-n #nadd{min-height:44px;padding:0 18px}#p-n .nbar input{margin-left:auto}
+#p-n #nl{max-width:none}#p-n #nl>.sg:first-child{margin-top:0!important}#nform:not([hidden])~#nl{display:none}#p-n:has(#nform:not([hidden])) .ft{display:none}
+#p-n #nform{flex:none;max-height:calc(100% - 150px);overflow-y:auto;margin:20px 32px;max-width:860px;padding:20px 24px}
+#p-n .ft{flex:none;margin:0!important;display:flex;align-items:center;gap:20px;border-width:1px 0 0;border-radius:0;padding:10px 32px;background:var(--pan)}#p-n .ft>b{display:none}#p-n .ft .hint{flex:1;margin:0!important;font-size:13px}#p-n .ft .g2{flex:none;width:300px}#p-n .ft .btn{margin:0;min-height:38px;font-size:14px}
 
 /* вежби */
 #p-s:not([hidden]){display:grid;grid-template-columns:320px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:28px;padding:20px 32px 32px 20px;align-items:start}
@@ -279,52 +259,52 @@ input.hd{width:auto;margin:16px 14px 10px!important;padding:9px 11px!important}
   <div id="qo"></div>
 </section>
 
-<section id="p-u" class="sp" hidden>
+<section id="p-u" class="rd" hidden>
   <a class="card opg ft" href="obuka.html#up"><span>🎓</span><span><b>Испит од упатствата</b><small>Прашања од овие упатства, со оценка</small></span><span>›</span></a>
   <div id="uwrap" class="un">
-    <input id="uq" class="hd" type="search" placeholder="🔎 Барај во упатствата: LPL, vacuum, DH…" aria-label="Барај во упатствата">
-    <div id="ugs" class="ix"></div>
-    <div id="ul" class="bd"></div>
+    <div class="rhd"><b class="rt">Упатства</b><span class="rt rs" id="usub"></span><input id="uq" type="search" placeholder="🔎 Барај во упатствата: LPL, vacuum, DH…" aria-label="Барај во упатствата"></div>
+    <div id="ugs" class="rix"></div>
+    <div id="ul" class="rbd"></div>
   </div>
 </section>
 
 <section id="p-g" class="rd" hidden>
-  <div class="gnp hd">
+  <div class="gnp">
     <svg class="gnp-t" viewBox="0 0 120 60" aria-hidden="true"><path d="M4 22h8l30-12v40L12 38H4zM42 10h22v40H42zM64 14l34-10v52L64 46z" fill="currentColor"/><rect x="0" y="28" width="120" height="4" rx="2" fill="currentColor"/></svg>
     <b>GT13E2</b>
     <span id="gsub">Упатство за работа на гасната турбина</span>
     <input id="gq" type="search" placeholder="🔎 Барај: purge, VIGV, SFC, LPL…" aria-label="Барај во GT упатството">
   </div>
-  <div id="ggs"></div>
-  <div id="gl"></div>
+  <div id="ggs" class="rix"></div>
+  <div id="gl" class="rbd"></div>
   <dialog id="gfz" class="gfz"><div><img alt=""><p>Допри го цртежот за да го зголемиш.</p></div><button aria-label="Затвори">✕</button></dialog>
 </section>
 
-<section id="p-c" class="sp" hidden>
-  <div class="gnp gnp-c hd">
+<section id="p-c" class="rd" hidden>
+  <div class="gnp gnp-c">
     <svg class="gnp-t" viewBox="0 0 120 60" aria-hidden="true"><path d="M6 56V30h16v26zM26 56V18h10v38zM40 56V36l14-8v8l14-8v8l14-8v28zM88 56V8h8v48zM100 56V20h14v36z" fill="currentColor"/></svg>
     <b>CCPP</b>
     <span id="csub">Работа и управување на целата електрана</span>
     <input id="cq" type="search" placeholder="🔎 Барај: bypass, DH, drum, ESD…" aria-label="Барај во CCPP упатството">
   </div>
-  <div id="cgs" class="ix"></div>
-  <div id="cl" class="bd"></div>
+  <div id="cgs" class="rix"></div>
+  <div id="cl" class="rbd"></div>
   <dialog id="cfz" class="gfz"><div><img alt=""><p>Допри го цртежот за да го зголемиш.</p></div><button aria-label="Затвори">✕</button></dialog>
 </section>
 
-<section id="p-w" class="sp" hidden>
+<section id="p-w" class="rd" hidden>
   <div id="wwrap" class="un">
-    <input id="wq" class="hd" type="search" placeholder="🔎 KKS или име: MAJ10, vacuum pump…" aria-label="Барај потрошувач">
-    <div id="wbs" class="ix"></div>
-    <div id="wl" class="bd"></div>
+    <div class="rhd"><b class="rt">Напојување</b><span class="rt rs" id="wsub"></span><input id="wq" type="search" placeholder="🔎 KKS или име: MAJ10, vacuum pump…" aria-label="Барај потрошувач"></div>
+    <div id="wbs" class="rix"></div>
+    <div id="wl" class="rbd"></div>
   </div>
 </section>
 
-<section id="p-n" class="sp" hidden>
+<section id="p-n" class="rd" hidden>
   <div id="nwrap" class="un">
-  <div class="nbar hd"><input id="nq" type="search" placeholder="🔎 Барај во белешките" aria-label="Барај во белешките"><button class="btn sm" id="nadd">+ Нова</button></div>
-  <div class="chips ix" id="ntg"></div>
-  <div class="card bd" id="nform" hidden>
+  <div class="nbar rhd0"><b class="rt">Белешки</b><input id="nq" type="search" placeholder="🔎 Барај во белешките" aria-label="Барај во белешките"><button class="btn sm" id="nadd">+ Нова</button></div>
+  <div class="chips rix" id="ntg"></div>
+  <div class="card" id="nform" hidden>
     <b id="nfh">Нова белешка</b>
     <input id="nt" placeholder="Наслов" aria-label="Наслов" style="margin-top:8px">
     <input id="ng" list="ngl" placeholder="Систем (на пр. Гасна турбина)" aria-label="Систем" style="margin-top:8px"><datalist id="ngl"></datalist>
@@ -332,15 +312,15 @@ input.hd{width:auto;margin:16px 14px 10px!important;padding:9px 11px!important}
     <div class="g2"><button class="btn sec" id="ncx">Откажи</button><button class="btn" id="nsv">Зачувај</button></div>
     <button class="btn sec" id="ndl" hidden style="color:var(--no)">🗑 Избриши</button>
   </div>
-  <div id="nl" class="bd"></div>
+  <div id="nl" class="rbd"></div>
   </div>
   <div class="card ft" style="margin-top:18px"><b>Мои белешки</b><p class="hint" id="nst" style="margin:4px 0 0"></p>
     <div class="g2"><button class="btn sec" id="nim">📥 Увези фајл</button><button class="btn sec" id="nex">📤 Извези</button></div>
     <input type="file" id="nfile" accept=".json,.txt,text/plain,application/json" multiple hidden></div>
 </section>
 
-<section id="p-y" class="sp" hidden>
-  <p class="hint hd" style="margin:0 4px">Кратко резиме од описите на системите. Не е упатство: секогаш важат процедурите и упатствата на постројката.</p>
+<section id="p-y" class="rd" hidden>
+  <div class="rhd"><b class="rt">Системи</b><p class="hint rs0" style="margin:0 4px">Кратко резиме од описите на системите. Не е упатство: секогаш важат процедурите и упатствата на постројката.</p></div>
   <div id="sys" class="un"></div>
   <div class="card ft" id="uk" hidden style="margin-top:18px"><b>🔓 Отклучено на овој уред</b>
     <details style="margin-top:8px"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center">🔑 Смени лозинка</summary>
@@ -552,11 +532,17 @@ function lkUI(){const on=!!PL;document.body.classList.toggle('lkd',!on);$('lk').
   const UPL=(typeof NT!=='undefined'&&NT&&NT.up)||[],rel=n=>{const k=SYSUP.find(([r])=>r.test(n));return k?UPL.filter(u=>k[1].test(u.t)):[]};
   const more=x=>{const ad=US.filter(u=>u.n===x.n).map(u=>(u.add||[]).map(a=>'<div class="ssh">'+esc(a.h)+'</div><ul>'+a.b.map(y=>'<li>'+nhl(y)+'</li>').join('')+'</ul>').join('')).join(''),ru=rel(x.n);
     return ad+(ru.length?'<div class="ssh">📋 Упатства за работа</div>'+ru.map(u=>'<details class="sup"><summary>'+esc(u.t)+'</summary><div class="nb">'+nBody(u.b,'')+'</div></details>').join(''):'')};
-  if(WD.matches){const c=AL.find(x=>x.n===YN)||out[0]&&out[0][1][0],y0=$('sys').querySelector('.ix'),yt=y0?y0.scrollTop:0;if(!c){$('sys').innerHTML='';return}
-    $('sys').innerHTML='<div class="ix">'+out.map(([g,xs])=>'<div class="sg">'+esc(g)+'</div><div class="gix">'+xs.map(x=>'<button data-y="'+esc(x.n)+'" aria-current="'+(x===c)+'"><span class="uic">'+x.ic+'</span><span class="gt0">'+esc(x.n)+'</span></button>').join('')+'</div>').join('')+'</div><div class="bd"><article class="sya"><h2 class="gct">'+esc(c.n)+'</h2>'+(c.b.length?li(c.b):'')+more(c)+'</article></div>';$('sys').querySelector('.ix').scrollTop=yt;return}
+  const UK=$('uk');$('p-y').append(UK);
+  if(WD.matches){const L=out.flatMap(o=>o[1]),c=L.find(x=>x.n===YN),N=L.map(x=>x.n);
+    $('sys').innerHTML='<div class="rix">'+(c?rnv('y',N,c.n):'')+'</div><div class="rbd">'+(c?'<article class="sya"><h2 class="gct">'+esc(c.n)+'</h2>'+(c.b.length?li(c.b):'')+more(c)+'</article>'+nxt('y',N,c.n):out.map(([g,xs])=>'<div class="gh">'+esc(g)+'</div><div class="tls sm">'+xs.map(x=>tile('y',x.n,te(x.ic),x.n,x.b[0]||'')).join('')+'</div>').join(''))+'</div>';
+    UK.hidden=!!c;if(!c)$('sys').lastElementChild.append(UK);return}
   $('sys').innerHTML=out.map(([g,xs])=>'<div class="sg">'+esc(g)+'</div>'+xs.map(x=>{const m=more(x);
     return'<details class="card sys"><summary><span>'+x.ic+'</span>'+esc(x.n)+'</summary>'+(x.b.length?li(x.b):'')+(m?'<div class="smore" hidden>'+m+'</div><button class="btn sm sec smb" aria-expanded="false">📖 Повеќе ▾</button>':'')+'</details>'}).join('')).join('')}
-let YN='';$('sys').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){YN=b.dataset.y;lkUI();$('sys').querySelector('[aria-current=true]').focus({preventScroll:true})}});
+// плочки и „Содржина / Претходно / Следно“ (само на компјутер)
+const tile=(k,v,ic,t,d,x)=>'<button class="tl" data-'+k+'="'+esc(v)+'">'+ic+'<b>'+esc(t)+'</b>'+(d?'<small>'+esc(d)+'</small>':'')+(x||'')+'</button>',te=x=>'<span class="te" aria-hidden="true">'+x+'</span>',
+  rnv=(k,L,c,bk='data-'+k+'=""')=>{const i=L.indexOf(c),go=(v,h)=>'<button data-'+k+'="'+esc(v??'')+'"'+(v==null?' disabled':'')+'>'+h+'</button>';return'<div class="rnv"><button '+bk+'>‹ Содржина</button>'+(i<0?'':go(L[i-1],'‹ Претходно')+go(L[i+1],'Следно ›'))+'</div>'},
+  nxt=(k,L,c,f=x=>x)=>{const n=L[L.indexOf(c)+1];return n==null||L.indexOf(c)<0?'':'<button class="nxt" data-'+k+'="'+esc(n)+'">Следно: '+esc(f(n))+' ›</button>'};
+let YN='';$('sys').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){YN=b.dataset.y;lkUI()}});
 const SYSUP=[[/Мастер/,/Master|ST секвенца|Shut Down/i],[/Сирова/,/Бунар|WWTP/],[/Хемиска/,/хемикал|ADT|Cr\(IV\)/i],[/Главна ладна/,/Ладилна|CT Fans|CT fans|Taprogge|Главен систем за ладење|Фреквентни/],[/Котел/,/HRSG|ВП Пумпи|HP CV|Desuperheater|Дренажни/],[/Помошен електричен/,/AUX Boiler|Auxiliary header/],[/Возбуда/,/Voltage Dip|IPB|Модули/],[/Масла/,/масло|Oil tank/i],[/ГМС/,/GMS|гасен компресор|Gas Compressor|самозаптивање|N2/],[/Компримиран/,/сушач|CO26|Ignition air|N2/],[/Затворено ладење/,/затворен систем за ладење/i],[/Кондензатор/,/Вакуум|O2 концентрација|Главен систем за ладење/],[/Рециркулација/,/рециркулац/i],[/Заштити на гасната/,/Gas detection|TAT|Blade|Air Intake|Против замрзнувачки|Blow off|Sealing Fans/],[/запирање на ГТ/,/Shut Down|LPL|Switch-over|Adaptive|VIGV/],[/Парна турбина/,/^ST |Парна|S90|Bypass|аксијална|Експанзија/]];
 $('sys').addEventListener('click',e=>{const b=e.target.closest('.smb');if(!b)return;const m=b.previousElementSibling,o=m.hidden;m.hidden=!o;b.textContent=o?'▴ Помалку':'📖 Повеќе ▾';b.setAttribute('aria-expanded',o);if(!o)b.closest('.sys').scrollIntoView({block:'nearest',behavior:'smooth'})});
 async function autoOpen(){let k;try{k=localStorage.getItem(KK)}catch(e){}
@@ -719,20 +705,18 @@ function mkMan(c){const M={c,Q:'',C:'',F:null,FL:0,SHA:undefined,N:0,U:'https://
       if(t.trim()){const o=await decJ(t.trim());if(o.fv===fv){M.F=gClean(o.f);M.FL=fv;try{await idbDo(1,{fv,c:t.trim()},ik)}catch(e){}M.draw();return}}}catch(e){}
     M.FL=0;M.draw()};
   const fig=id=>{const x=M.F&&M.F[id];return x?'<figure class="gf"><img loading="lazy" src="'+x.d+'" alt="'+esc(x.t)+'" data-z="'+esc(id)+'"><figcaption>'+esc(x.t)+'</figcaption></figure>':''};
-  const row=(x,ql,showC,op)=>{const TW=c.tiles&&WD.matches,f=(x.f||[]).map(fig).join('')||((x.f||[]).length?(D().fv&&!M.F?'<p class="hint">'+(M.FL==='…'?'Цртежот се вчитува…':'Цртежот не е вчитан (нема интернет?).')+'</p>':''):''),pin=x.b.includes('📌'),im=(x.f||[]).length;
+  const row=(x,ql,showC,op)=>{const TW=WD.matches,f=(x.f||[]).map(fig).join('')||((x.f||[]).length?(D().fv&&!M.F?'<p class="hint">'+(M.FL==='…'?'Цртежот се вчитува…':'Цртежот не е вчитан (нема интернет?).')+'</p>':''):''),pin=x.b.includes('📌'),im=(x.f||[]).length;
     const meta=[showC?gSplit(x.c)[1]:'',pin?'📌 наше упатство':'',im?'🖼 цртеж':''].filter(Boolean).join(', ');
     return '<details'+(op||ql&&M.N<6?' open':'')+'><summary><span class="gt0">'+esc(x.t)+(meta?'<small>'+esc(meta)+'</small>':'')+'</span></summary><div class="nb">'+(TW&&f?'<div>':'')+nBody(x.b,M.Q.trim()).replace(/<(p|li)>⚠️/g,'<$1 class="gw">⚠️').replace(/<(p|li)>💡/g,'<$1 class="gi">💡').replace(/<p>📌/g,'<p class="gn">📌')+(TW&&f?'</div><div class="gfr">'+f+'</div>':f)+'</div></details>'};
   M.draw=()=>{const gs=$(P+'gs'),gl=$(P+'l');if(!gl)return;const S=(D()&&D().s)||[],w=WD.matches,cur=x=>w?' aria-current="'+(x===C)+'"':'';let C=M.C;
     if(!S.length){gs.innerHTML='';gl.innerHTML='<div class="card"><b>Уште не е увезено</b><p class="hint" style="margin:6px 0 0">Увези го фајлот '+c.fname+'. Се заклучува со лозинката, како белешките.</p><button class="btn" id="'+P+'imp">📥 Увези фајл</button></div>';return}
     const cs=[...new Set(S.map(x=>x.c))],nf=M.F?Object.keys(M.F).length:0,np=S.filter(x=>x.b.includes('📌')).length,q=M.Q.trim(),ql=q.toLowerCase();
-    if(M.C&&M.C!=='🖼'&&M.C!=='📌'&&!cs.includes(M.C))M.C='';C=M.C||(w&&!c.tiles?cs[0]:'');if(w&&ql)C='';
+    if(M.C&&M.C!=='🖼'&&M.C!=='📌'&&!cs.includes(M.C))M.C='';C=M.C;if(w&&ql)C='';
     const top='<div class="gtl">'+(np?'<button data-c="📌"'+cur('📌')+'><i>📌</i><b>Кај нас</b><small>'+np+' дела'+(w?'':' со наши промени')+'</small></button>':'')+(nf?'<button data-c="🖼"'+cur('🖼')+'><i>🖼</i><b>Цртежи</b><small>'+nf+' слики</small></button>':'')+'<a href="obuka.html#'+c.k+'"><i>🎓</i><b>Испит</b><small>'+(w?'со оценка':'Прашања со оценка')+'</small></a></div>',
       idx=()=>'<div class="gh">Содржина</div><div class="gix">'+cs.map(x=>{const [n,t]=gSplit(x);return'<button data-c="'+esc(x)+'"'+cur(x)+'><span class="gn0">'+esc(n)+'</span><span class="gt0">'+esc(t)+'</span><span class="gc0">'+S.filter(y=>y.c===x).length+'</span></button>'}).join('')+'</div>'+(np?'<p class="gnote">📌 значи наше упатство. Каде се разликува, важи нашето.</p>':'')+'<button class="btn sec" id="'+P+'imp" style="margin-top:18px">📥 '+c.imp+'</button>';
     $(P+'sub').textContent=c.sub+' '+S.length+' дела'+(nf?', '+nf+' цртежи':'')+'.';
-    const k=cs.indexOf(C),go=(i,h)=>'<button data-c="'+esc(cs[i]||'')+'"'+(cs[i]?'':' disabled')+'>'+h+'</button>';
-    if(w&&c.tiles){gs.innerHTML=C||ql?'<div class="rnv"><button data-c="">‹ Содржина</button>'+(k<0?'':go(k-1,'‹ Претходно')+go(k+1,'Следно ›'))+'</div>':top;
-      if(!C&&!ql){gl.innerHTML='<div class="tls">'+cs.map(x=>{const [n,t]=gSplit(x),d=S.filter(y=>y.c===x);return'<button class="tl" data-c="'+esc(x)+'">'+(n?'<span class="tn">'+esc(n)+'</span>':'')+'<b>'+esc(t)+'</b><small>'+esc(d.map(y=>y.t).join(', '))+'</small></button>'}).join('')+'</div>'+(np?'<p class="gnote">📌 значи наше упатство. Каде се разликува, важи нашето.</p>':'')+'<button class="btn sec" id="'+P+'imp" style="margin-top:18px;width:auto;padding:0 18px">📥 '+c.imp+'</button>';return}}
-    else if(w){const y=gs.scrollTop;gs.innerHTML=top+idx();gs.scrollTop=y}
+    if(w){gs.innerHTML=C||ql?rnv('c',cs,C):top;
+      if(!C&&!ql){gl.innerHTML='<div class="tls">'+cs.map(x=>{const [n,t]=gSplit(x);return tile('c',x,n?'<span class="tn">'+esc(n)+'</span>':'',t,S.filter(y=>y.c===x).map(y=>y.t).join(', '))}).join('')+'</div>'+(np?'<p class="gnote">📌 значи наше упатство. Каде се разликува, важи нашето.</p>':'')+'<button class="btn sec" id="'+P+'imp" style="margin-top:18px;width:auto;padding:0 18px">📥 '+c.imp+'</button>';return}}
     if(ql){const xs=S.filter(x=>(x.t+' '+x.b+' '+x.c).toLowerCase().includes(ql));M.N=xs.length;if(!w)gs.innerHTML='';
       gl.innerHTML=xs.length?'<div class="gh">'+xs.length+(xs.length===1?' дел':' дела')+' за „'+esc(q)+'“</div><div class="gix">'+xs.map(x=>row(x,1,1)).join('')+'</div>':'<p class="hint" style="margin:14px 4px">Ништо не најдов за „'+esc(q)+'“. Пробај друг збор или кратенка.</p>';return}
     if(!C){gs.innerHTML=top;gl.innerHTML=idx();return}
@@ -740,17 +724,16 @@ function mkMan(c){const M={c,Q:'',C:'',F:null,FL:0,SHA:undefined,N:0,U:'https://
     if(C==='🖼'){gl.innerHTML='<div class="gch"><b>Цртежи</b></div><div class="gfw">'+Object.keys(M.F||{}).map(fig).join('')+'</div>';return}
     if(C==='📌'){const xs=S.filter(x=>x.b.includes('📌'));M.N=xs.length;gl.innerHTML='<div class="gch"><b>Кај нас</b></div><p class="gnote" style="margin:-4px 4px 10px">Дела каде важи нашето упатство пред основното.</p><div class="gix">'+xs.map((x,i)=>row(x,0,1,w&&!i)).join('')+'</div>';return}
     const [n,t]=gSplit(C),xs=S.filter(x=>x.c===C);M.N=xs.length;
-    gl.innerHTML='<div class="gch">'+(n?'<span>'+esc(n)+'</span>':'')+'<b>'+esc(t)+'</b></div><div class="gix">'+xs.map((x,i)=>row(x,0,0,w&&!i)).join('')+'</div>'+(w&&c.tiles&&cs[k+1]?'<button class="nxt" data-c="'+esc(cs[k+1])+'">Следно: '+esc(gSplit(cs[k+1])[1])+' ›</button>':'')};
+    gl.innerHTML='<div class="gch">'+(n?'<span>'+esc(n)+'</span>':'')+'<b>'+esc(t)+'</b></div><div class="gix">'+xs.map((x,i)=>row(x,0,0,w&&!i)).join('')+'</div>'+(w?nxt('c',cs,C,x=>gSplit(x)[1]):'')};
   $(P+'q').oninput=e=>{M.Q=e.target.value;M.draw()};
   $('p-'+P).addEventListener('click',e=>{if(e.target.closest('#'+P+'imp')){$('nfile').click();return}
     const fz=$(P+'fz'),z=e.target.closest('img[data-z]');if(z&&M.F&&M.F[z.dataset.z]){const im=fz.querySelector('img');im.src=M.F[z.dataset.z].d;im.className='';fz.querySelector('p').textContent=M.F[z.dataset.z].t+' · допри за зголемување';fz.showModal();return}
     if(e.target.matches('#'+P+'fz img')){e.target.classList.toggle('big');return}
     if(e.target.closest('#'+P+'fz')){fz.close();return}
-    const b=e.target.closest('#'+P+'gs [data-c],#'+P+'l .gix>button[data-c],.tl[data-c],.nxt[data-c]');if(!b)return;M.C=b.dataset.c;if(WD.matches){M.Q=$(P+'q').value='';M.draw();$(P+'l').scrollTop=0;fcur(P+'gs')}else{M.draw();$('p-'+P).scrollIntoView({block:'start'})}});
+    const b=e.target.closest('#'+P+'gs [data-c],#'+P+'l .gix>button[data-c],.tl[data-c],.nxt[data-c]');if(!b)return;M.C=b.dataset.c;if(WD.matches){M.Q=$(P+'q').value='';M.draw();$(P+'l').scrollTop=0}else{M.draw();$('p-'+P).scrollIntoView({block:'start'})}});
   return M}
-mkMan({k:'gt',p:'g',file:'elf.dat',name:'GT',fname:'gt-upatstvo.json',sub:'Упатство за работа на гасната турбина.',tiles:1,imp:'Увези ново GT упатство'});
+mkMan({k:'gt',p:'g',file:'elf.dat',name:'GT',fname:'gt-upatstvo.json',sub:'Упатство за работа на гасната турбина.',imp:'Увези ново GT упатство'});
 mkMan({k:'cc',p:'c',file:'elc.dat',name:'CCPP',fname:'ccpp-upatstvo.json',sub:'Работа и управување на целата електрана.',imp:'Увези ново CCPP упатство'});
-const fcur=id=>{const e=$(id).querySelector('[aria-current=true]');if(e)e.focus({preventScroll:true})};
 const mAll=f=>Object.values(MAN).forEach(f);
 /* ---------- упатства за работа (NT.up, шифрирано) ---------- */
 let UQ='',UG='';
@@ -758,16 +741,17 @@ const UIC={'Општо':'📋','Гас, компресор и воздух':'⛽
 function uDraw(){if(!$('ul'))return;const U=(NT&&NT.up)||[];
   if(!U.length){$('ugs').innerHTML='';$('ul').innerHTML='<div class="card"><b>Уште не се увезени</b><p class="hint" style="margin:6px 0 0">Увези го фајлот upatstva.json. Се заклучуваат со лозинката, како белешките.</p><button class="btn" id="uimp">📥 Увези фајл</button></div>';return}
   const q=UQ.trim(),ql=q.toLowerCase(),gs=[...new Set(U.map(x=>x.g))];if(UG&&!gs.includes(UG))UG='';
-  const w=WD.matches,C=w&&ql?'':UG||(w?gs[0]:''),idx=()=>'<div class="gh">Содржина</div><div class="gix">'+gs.map(g=>'<button data-g="'+esc(g)+'"'+(w?' aria-current="'+(g===C)+'"':'')+'><span class="uic">'+(UIC[g]||'📋')+'</span><span class="gt0">'+esc(g)+'</span><span class="gc0">'+U.filter(x=>x.g===g).length+'</span></button>').join('')+'</div>';
-  if(w){const y=$('ugs').scrollTop;$('ugs').innerHTML=idx();$('ugs').scrollTop=y}
+  const w=WD.matches,C=w&&ql?'':UG,idx=()=>'<div class="gh">Содржина</div><div class="gix">'+gs.map(g=>'<button data-g="'+esc(g)+'"><span class="uic">'+(UIC[g]||'📋')+'</span><span class="gt0">'+esc(g)+'</span><span class="gc0">'+U.filter(x=>x.g===g).length+'</span></button>').join('')+'</div>';
+  if(w){$('usub').textContent='Инструкции за работа кај нас. '+U.length+' упатства.';$('ugs').innerHTML=C||ql?rnv('g',gs,C):'<div class="gtl"><a href="obuka.html#up"><i>🎓</i><b>Испит</b><small>со оценка</small></a></div>';
+    if(!C&&!ql){$('ul').innerHTML='<div class="tls">'+gs.map(g=>tile('g',g,te(UIC[g]||'📋'),g,U.filter(x=>x.g===g).map(x=>x.t).join(', '))).join('')+'</div>';return}}
   const row=(x,o,g)=>'<details'+(o?' open':'')+'><summary><span class="gt0">'+esc(x.t)+(g?'<small>'+esc(x.g)+'</small>':'')+'</span></summary><div class="nb">'+nBody(x.b,q)+'</div></details>';
   if(ql){const xs=U.filter(x=>(x.t+' '+x.b+' '+x.g).toLowerCase().includes(ql));if(!w)$('ugs').innerHTML='';
     $('ul').innerHTML=xs.length?'<div class="gh">'+xs.length+(xs.length===1?' упатство':' упатства')+' за „'+esc(q)+'“</div><div class="gix">'+xs.map(x=>row(x,xs.length<6,1)).join('')+'</div>':'<p class="hint" style="margin:14px 4px">Ништо не најдов за „'+esc(q)+'“. Пробај друг збор или кратенка.</p>';return}
   if(!C){$('ugs').innerHTML='';$('ul').innerHTML=idx();return}
   const xs=U.filter(x=>x.g===C);if(!w)$('ugs').innerHTML='<button class="gbk" data-g="">‹ Содржина</button>';
-  $('ul').innerHTML='<div class="gch">'+(w?'':'<span style="font-size:24px">'+(UIC[C]||'📋')+'</span>')+'<b>'+esc(C)+'</b></div><div class="gix">'+xs.map((x,i)=>row(x,w&&!i,0)).join('')+'</div>'}
+  $('ul').innerHTML='<div class="gch">'+(w?'':'<span style="font-size:24px">'+(UIC[C]||'📋')+'</span>')+'<b>'+esc(C)+'</b></div><div class="gix">'+xs.map((x,i)=>row(x,w&&!i,0)).join('')+'</div>'+(w?nxt('g',gs,C):'')}
 $('uq').oninput=e=>{UQ=e.target.value;uDraw()};
-$('p-u').addEventListener('click',e=>{if(e.target.closest('#uimp')){$('nfile').click();return}const b=e.target.closest('#ugs [data-g],#ul .gix>button[data-g]');if(!b)return;UG=b.dataset.g;if(WD.matches){UQ=$('uq').value='';uDraw();$('ul').scrollTop=0;fcur('ugs')}else{uDraw();$('p-u').scrollIntoView({block:'start'})}});
+$('p-u').addEventListener('click',e=>{if(e.target.closest('#uimp')){$('nfile').click();return}const b=e.target.closest('#ugs [data-g],#ul .gix>button[data-g],.tl[data-g],.nxt[data-g]');if(!b)return;UG=b.dataset.g;if(WD.matches){UQ=$('uq').value='';uDraw();$('ul').scrollTop=0}else{uDraw();$('p-u').scrollIntoView({block:'start'})}});
 /* ---------- напојување: кој потрошувач од која собирница (во NT.sw, шифрирано) ---------- */
 let WQ='',WB=null;
 function nSeq(){if(!NT||!NT.seq)return;for(const k in NT.seq){const q=NT.seq[k];if(q&&q.n&&Array.isArray(q.s)&&q.s.length>1)SEQ['u_'+k]={n:q.n,s:q.s}}fillSq()}
@@ -776,13 +760,15 @@ function wChain(bi){const W=NT.sw,out=[];let b=W.b[bi],g=0;while(b&&b.up&&g++<8)
 function wDraw(){const W=NT&&NT.sw;if(!$('wl'))return;
   if(!W){$('wbs').innerHTML='';$('wl').innerHTML='<div class="card"><b>⚡ Кој потрошувач од која собирница</b><p class="hint" style="margin:6px 0 0">Уште не е увезена листата. Увези го фајлот switchgear.json. Се заклучува со лозинката, како белешките.</p><button class="btn" id="wimp">📥 Увези фајл</button></div>';return}
   const T=['MV','LV','UPS','230V нормално','24V DC'];const ord=W.b.map((b,i)=>i).sort((a,b)=>T.indexOf(W.b[a].t)-T.indexOf(W.b[b].t));
-  const q=WQ.trim().toLowerCase(),qs=q.split(/\s+/).filter(Boolean);w=WD.matches,B=WB==null&&w?ord[0]:WB,TN={MV:'Среден напон',LV:'Низок напон',UPS:'UPS','230V нормално':'230 V нормално','24V DC':'24 V DC'},
+  const q=WQ.trim().toLowerCase(),qs=q.split(/\s+/).filter(Boolean),w=WD.matches,B=WB,TN={MV:'Среден напон',LV:'Низок напон',UPS:'UPS','230V нормално':'230 V нормално','24V DC':'24 V DC'},
     idx=()=>'<p class="hint" style="margin:12px 4px 0">Пиши KKS или име (на пр. <b>MAJ10</b>, <b>lube oil</b>) или избери собирница. Вкупно '+W.r.length+' полиња во '+W.b.length+' собирници.</p>'+
-      [...new Set(ord.map(i=>W.b[i].t))].map(t=>'<div class="gh">'+esc(TN[t]||t)+'</div><div class="gix">'+ord.filter(i=>W.b[i].t===t).map(i=>'<button data-b="'+i+'"'+(w?' aria-current="'+(!q&&i===B)+'"':'')+'><span class="gt0">'+esc(W.b[i].id)+(W.b[i].loc?'<small>'+esc(W.b[i].loc)+'</small>':'')+'</span><span class="gc0">'+W.r.filter(r=>r[0]===i).length+'</span></button>').join('')+'</div>').join('');
-  $('wbs').hidden=!!q&&!w;if(w){const y=$('wbs').scrollTop;$('wbs').innerHTML=idx();$('wbs').scrollTop=y}
+      [...new Set(ord.map(i=>W.b[i].t))].map(t=>'<div class="gh">'+esc(TN[t]||t)+'</div><div class="gix">'+ord.filter(i=>W.b[i].t===t).map(i=>'<button data-b="'+i+'"><span class="gt0">'+esc(W.b[i].id)+(W.b[i].loc?'<small>'+esc(W.b[i].loc)+'</small>':'')+'</span><span class="gc0">'+W.r.filter(r=>r[0]===i).length+'</span></button>').join('')+'</div>').join('');
+  $('wbs').hidden=!!q&&!w;
+  if(w){const O=ord.map(String);$('wsub').textContent='Кој потрошувач од која собирница. '+W.r.length+' полиња, '+W.b.length+' собирници.';$('wbs').innerHTML=q||B!=null?rnv('b',O,q?'':String(B),'data-wb="1"'):'';
+    if(!q&&B==null){$('wl').innerHTML=[...new Set(ord.map(i=>W.b[i].t))].map(t=>'<div class="gh">'+esc(TN[t]||t)+'</div><div class="tls">'+ord.filter(i=>W.b[i].t===t).map(i=>tile('b',i,'',W.b[i].id,W.b[i].loc,'<span class="wn">'+W.r.filter(r=>r[0]===i).length+' полиња</span>')).join('')+'</div>').join('');return}}
   if(B!=null&&!q){if(!w)$('wbs').innerHTML='<button class="gbk" data-wb="1">‹ Сите собирници</button>';const b=W.b[B],rs=W.r.filter(r=>r[0]===B),ch=wChain(B);
     $('wl').innerHTML='<div class="card wr"><b style="font-size:18px">⚡ '+esc(b.id)+'</b> <small>'+esc(b.t)+' · '+esc(b.loc)+'</small>'+(ch.length?'<div class="wup">Се напојува од: '+ch.join(' ← ')+'</div>':'')+'</div>'+
-      '<div class="card">'+rs.map(r=>'<div class="wf'+(wSpare(r)?' wsp':'')+'"><span class="f">'+esc(r[1]||'·')+'</span><span>'+esc(r[3]||r[2])+(r[2]&&r[3]?'<br><span class="k" style="font-size:12px">'+esc(r[2])+'</span>':'')+(r[4]?' <small style="color:var(--mut)">'+esc(r[4])+'</small>':'')+'</span></div>').join('')+'</div>';return}
+      '<div class="card'+(rs.length>8?' wfs':'')+'">'+rs.map(r=>'<div class="wf'+(wSpare(r)?' wsp':'')+'"><span class="f">'+esc(r[1]||'·')+'</span><span>'+esc(r[3]||r[2])+(r[2]&&r[3]?'<br><span class="k" style="font-size:12px">'+esc(r[2])+'</span>':'')+(r[4]?' <small style="color:var(--mut)">'+esc(r[4])+'</small>':'')+'</span></div>').join('')+'</div>';return}
   if(!q){$('wbs').innerHTML='';$('wl').innerHTML=idx();return}
   const nz=x=>x.toLowerCase().replace(/\s+/g,'');
   const hit=W.r.filter(r=>!wSpare(r)&&qs.every(t=>(r[3]+' '+r[2]+' '+W.b[r[0]].id).toLowerCase().includes(t)||nz(r[2]).includes(nz(t))));
@@ -791,7 +777,7 @@ function wDraw(){const W=NT&&NT.sw;if(!$('wl'))return;
       '<div class="bb"><button class="m" data-b="'+r[0]+'">⚡ '+esc(b.id)+(r[1]?' · поле '+esc(r[1]):'')+'</button></div>'+
       '<small>'+esc(b.t)+' · '+esc(b.loc)+(r[4]?' · '+esc(r[4]):'')+'</small>'+(ch.length?'<div class="wup">← '+ch.join(' ← ')+'</div>':'')+'</div>'}).join('')+(hit.length>80?'<p class="hint">+ уште '+(hit.length-80)+'. Пиши подетално.</p>':'')}
 $('wq').oninput=e=>{WQ=e.target.value;wDraw()};
-$('p-w').addEventListener('click',e=>{if(e.target.closest('#wimp')){$('nfile').click();return}if(e.target.closest('[data-wb]')){WB=null;wDraw();return}const b=e.target.closest('[data-b]');if(!b)return;const i=+b.dataset.b;WB=i;WQ='';$('wq').value='';wDraw();if(WD.matches){$('wl').scrollTop=0;if(e.target.closest('#wbs'))fcur('wbs');else{const c=$('wbs').querySelector('[aria-current=true]');if(c)c.scrollIntoView({block:'nearest'})}}else if(WB!=null)$('wl').parentNode.firstElementChild.scrollIntoView({block:'start',behavior:'smooth'})});
+$('p-w').addEventListener('click',e=>{if(e.target.closest('#wimp')){$('nfile').click();return}if(e.target.closest('[data-wb]')){WB=null;if(WD.matches)WQ=$('wq').value='';wDraw();return}const b=e.target.closest('[data-b]');if(!b)return;const i=+b.dataset.b;WB=i;WQ='';$('wq').value='';wDraw();if(WD.matches)$('wl').scrollTop=0;else if(WB!=null)$('wwrap').scrollIntoView({block:'start',behavior:'smooth'})});
 function wide(){drawSch();if(SEL||WD.matches)show(SEL||'gt',1);if(!$('p-q').hidden)qNew();if(PL)lkUI();if(NT){nDraw();uDraw();wDraw();mAll(M=>M.draw())}}
 WD.onchange=wide;if(WD.matches)show('gt',1);
 fillSq();autoOpen();
