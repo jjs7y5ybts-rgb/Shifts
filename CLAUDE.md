@@ -96,4 +96,5 @@
 - `TK()/P()/pts()` по инструмент; `costT()` тестови, `comU()` твои трејдови: фјучерси фиксно, другите `ST.set.fee` % (стандард 0,05). Стоп/големина стандардно од ATR (`sizeUI()`, се памети по инструмент `ST.set.sz`). Викендите не се за вежбање, но се на графиконот. SMT пар преку `PAIR`/`oth4()`.
 - Нов текст: `_t()` + превод во последниот `Object.assign(TR,…)`/`HTR`.
 - `privacy.html`, `support.html` (контакт = GitHub Issues; мејл на корисникот не се објавува без прашање).
+- ВНИМАНИЕ: никогаш симболични линкови (symlink) во repo – GitHub Pages паѓа и НИТУ ЕДНА апликација не се ажурира (затоа `CapApp-SPM/symlinks` е во .gitignore; `cap sync` ги прави сам).
 - iPhone: `edgecheck-ios` (Capacitor 9, Node 24, iOS 17.5+, само iPhone, id `app.edgecheck.trainer`); `npm run sync` ја копира `../edgecheck` во www. `codemagic.yaml` (проба + TestFlight), `.github/workflows/edgecheck-ios.yml` = рачна градба за симулатор со слика. Apple клучот оди само во Codemagic.
