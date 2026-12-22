@@ -1,0 +1,15 @@
+{
+  "name": "edgecheck-ios",
+  "private": true,
+  "version": "1.0.0",
+  "description": "iPhone обвивка за ../edgecheck (Capacitor)",
+  "scripts": {
+    "web": "node copy-web.mjs",
+    "sync": "node copy-web.mjs && cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/cli": "9.2.0",
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0"
+  }
+}

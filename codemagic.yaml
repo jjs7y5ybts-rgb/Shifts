@@ -1,0 +1,46 @@
+# EdgeCheck (папка edgecheck-ios). Ништо не се пушта само: се стартува рачно во Codemagic.
+workflows:
+  edgecheck-test:
+    name: EdgeCheck – проба (без Apple сметка)
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    working_directory: edgecheck-ios
+    environment:
+      node: 24
+      xcode: latest
+    scripts:
+      - name: Веб дел
+        script: npm ci && npm run sync
+      - name: Градба за симулатор
+        script: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+    artifacts:
+      - build/Build/Products/Debug-iphonesimulator/App.app
+
+  edgecheck-testflight:
+    name: EdgeCheck – TestFlight (треба Apple Developer)
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    working_directory: edgecheck-ios
+    integrations:
+      app_store_connect: edgecheck   # име на клучот внесен во Codemagic, никогаш во repo
+    environment:
+      node: 24
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: app.edgecheck.trainer
+    scripts:
+      - name: Веб дел
+        script: npm ci && npm run sync
+      - name: Број на градба
+        script: sed -i '' "s/CURRENT_PROJECT_VERSION = .*;/CURRENT_PROJECT_VERSION = $PROJECT_BUILD_NUMBER;/" ios/App/App.xcodeproj/project.pbxproj
+      - name: Потпис
+        script: xcode-project use-profiles
+      - name: Градба
+        script: xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

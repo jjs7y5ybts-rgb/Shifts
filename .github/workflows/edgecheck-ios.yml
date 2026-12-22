@@ -1,0 +1,25 @@
+name: EdgeCheck iPhone проба
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  sim:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: edgecheck-ios } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run sync
+      - name: Градба за симулатор
+        run: set -o pipefail; xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+      - name: Слика од симулаторот
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$ID" app.edgecheck.trainer; sleep 25
+          xcrun simctl io "$ID" screenshot sim.png
+      - uses: actions/upload-artifact@v4
+        with: { name: sim, path: edgecheck-ios/sim.png }

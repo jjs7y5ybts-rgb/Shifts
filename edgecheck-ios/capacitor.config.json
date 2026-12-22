@@ -1,0 +1,6 @@
+{
+  "appId": "app.edgecheck.trainer",
+  "appName": "EdgeCheck",
+  "webDir": "www",
+  "ios": { "contentInset": "never", "backgroundColor": "#edf1f0" }
+}
