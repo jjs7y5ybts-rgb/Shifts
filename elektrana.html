@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-23 09:00">
+<meta name="appv" content="2026-12-23 12:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -118,6 +118,16 @@ body:not(.lkd) #lk{display:none}#lk[hidden]{display:none}
 .sup>summary{font-size:15px}
 .sg{margin:22px 4px 4px}
 @media(prefers-reduced-motion:reduce){.sys>summary::after,.note>summary::after,.sup>summary::after,.gen>summary::after{transition:none}}
+/* ---- барај сѐ ---- */
+.fbt{float:right;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:0;border-radius:99px;background:var(--ac);color:#fff;font:600 15px Rubik,system-ui;cursor:pointer}.lkd .fbt{display:none}.fbt kbd{display:none}
+#zq{font-size:17px;min-height:50px}#p-z .zh{position:sticky;top:0;z-index:4;background:var(--bg);padding:4px 0 8px;clear:both}
+#zc{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 4px}#zc button,.zr button{flex:none;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:500 15px Rubik,system-ui;cursor:pointer}#zc small{color:var(--mut)}#zc [aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}#zc [aria-pressed=true] small{color:#fff}
+.zr{display:flex;flex-wrap:wrap;gap:8px}.zi{display:flex;flex-wrap:wrap;gap:6px 18px;margin:8px 4px 14px}.zi small{color:var(--mut)}.ze{margin:24px 4px;color:var(--mut)}.ze b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+#zl mark{background:color-mix(in srgb,#fab005 45%,transparent);color:inherit;border-radius:3px}#zl .gt0 b{font-weight:600}#zl summary{align-items:flex-start}
+.fs{display:block;font-weight:400;font-size:14px;line-height:1.4;color:var(--mut);margin-top:3px}details[open]>summary .fs{display:none}
+.fw{display:flex;align-items:center;gap:12px;width:100%;padding:11px 16px;border:0;background:none;color:var(--ink);font:inherit;text-align:left}button.fw{cursor:pointer}.gix>*+.fw{border-top:1px solid var(--line)}.fw small{display:block;color:var(--mut);font-size:13px}.fw .gt0{flex:1}.fw .fb{flex:none;max-width:46%;font-size:14px;font-weight:600;color:var(--ac);text-align:right}
+.zm,.zall{display:block;min-height:44px;padding:0 6px;border:0;background:none;color:var(--ac);font:600 15px Rubik,system-ui;cursor:pointer}.zgo{margin-top:14px!important}
+.zfl{animation:zfl 1.8s}@keyframes zfl{0%,50%{outline:3px solid var(--ac);outline-offset:-2px}100%{outline:3px solid transparent;outline-offset:-2px}}
 /* ---- екран на компјутер: командна табла ----
    Мени лево, сива мимик-шема со бела опрема (бојата е само за медиумот), податоци за делот десно.
    Деловите со многу текст: плочки, па читање на цел екран. Од 1000px. */
@@ -207,6 +217,11 @@ input,select.sq,textarea{border-radius:7px;font-size:15px}
 #p-n #nform{flex:none;max-height:calc(100% - 150px);overflow-y:auto;margin:20px 32px;max-width:860px;padding:20px 24px}
 #p-n .ft{flex:none;margin:0!important;display:flex;align-items:center;gap:20px;border-width:1px 0 0;border-radius:0;padding:10px 32px;background:var(--pan)}#p-n .ft>b{display:none}#p-n .ft .hint{flex:1;margin:0!important;font-size:13px}#p-n .ft .g2{flex:none;width:300px}#p-n .ft .btn{margin:0;min-height:38px;font-size:14px}
 
+/* барај сѐ */
+.rail>*{order:2}.rail .back{order:0}.rail h1{order:0}.rail .fbt{order:1;float:none;min-height:38px;margin:0 0 8px;padding:0 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--mut);font-weight:500;gap:9px}.rail .fbt:hover,.rail .fbt[aria-current]{border-color:var(--ac);color:var(--ink)}
+.fbt kbd{display:block;margin-left:auto;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font:500 12px Rubik,system-ui}
+#p-z .zh{position:static;flex:none;padding:18px 32px 12px}#p-z .zh input{max-width:900px;min-height:52px;border-radius:8px;background:var(--card);font-size:19px;padding:0 16px}#zc{flex:none;flex-wrap:wrap;padding:0 32px 14px;margin:0;border-bottom:1px solid var(--line);min-height:1px}#zc button{border-radius:7px;min-height:36px}
+#zl>*{max-width:1060px}.zr button{border-radius:7px}.fs{font-size:15px;max-width:90ch}#zl .gix>details>summary{padding-top:12px;padding-bottom:12px}.fw{padding:12px 22px;font-size:16px}button.fw:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}#zl .gh{font-size:19px}
 /* вежби */
 #p-s:not([hidden]){display:grid;grid-template-columns:320px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:28px;padding:20px 32px 32px 20px;align-items:start}
 #p-s>.card,#p-s>#sres,#p-s>#sre{grid-column:1;margin-top:0}#p-s>#sre{margin-top:12px}
@@ -223,12 +238,19 @@ input,select.sq,textarea{border-radius:7px;font-size:15px}
 </head>
 <body class="lkd">
 <div class="wrap">
-<nav class="rail" aria-label="Електрана"><a class="back" href="./">‹ Почетна</a>
+<nav class="rail" aria-label="Електрана"><a class="back" href="./">‹ Почетна</a><button class="fbt" data-find="">🔎 Барај сѐ<kbd>/</kbd></button>
 <h1>Електрана</h1>
 <div class="tabs" role="tablist"><button role="tab" data-t="m" aria-selected="true"><i>🗺️</i>Шема</button><button role="tab" data-t="s" aria-selected="false"><i>▶️</i>Старт</button><button role="tab" data-t="a" aria-selected="false"><i>🚨</i>Аларми</button><button role="tab" data-t="q" aria-selected="false"><i>🎯</i>Препознај</button><button role="tab" data-t="y" aria-selected="false"><i>📘</i>Системи</button><button role="tab" data-t="u" aria-selected="false"><i>📋</i>Упатства</button><button role="tab" data-t="g" aria-selected="false"><i>🔥</i>GT</button><button role="tab" data-t="c" aria-selected="false"><i>🏭</i>CCPP</button><button role="tab" data-t="n" aria-selected="false"><i>📝</i>Белешки</button><button role="tab" data-t="w" aria-selected="false"><i>⚡</i>Напојување</button></div><a class="rl f1" href="operator.html">Игра: Оператор</a><a class="rl" href="obuka.html">Обука</a></nav>
 <div class="card" id="lk" hidden><div class="lic">🔒</div><b class="lt">Внеси лозинка</b><p class="hint" style="margin:6px 0 16px">Уредот ќе ја памети, па нема да ја внесуваш секој пат.</p>
     <input id="lpw" type="password" autocomplete="current-password" placeholder="Лозинка" style="width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;box-sizing:border-box">
     <button class="btn" id="lgo">Отклучи</button><div id="lmsg"></div></div>
+
+<section id="p-z" class="rd" hidden>
+  <div class="zh"><input id="zq" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="🔎 vacuum, MAJ10, барабан…" aria-label="Барај во сите делови"></div>
+  <div id="zc"></div>
+  <div id="zl" class="rbd"></div>
+  <dialog id="zfz" class="gfz"><div><img alt=""><p></p></div><button aria-label="Затвори">✕</button></dialog>
+</section>
 
 <section id="p-m">
   <a class="card opg m1" href="operator.html"><span>🎮</span><span><b>Игра: Оператор</b><small>Контролна сала со бројките од нашата постројка</small></span><span>›</span></a>
@@ -604,7 +626,7 @@ $('qo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;if(b.id==='qn'
 /* ---------- табови ---------- */
 const RIC={"m": "M3 7h5v5H3zM16 12h5v5h-5zM8 9.500h4.500v5H16", "s": "M7 5v14l11-7z", "a": "M12 4l9 16H3zM12 10v4M12 17v.01", "q": "M12 3v4M12 17v4M3 12h4M17 12h4M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12", "y": "M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z", "u": "M6 4h12v17H6zM9 2.500h6V6H9zM9 11h6M9 15h6", "g": "M3 9l7 2v2l-7 2zM21 6l-7 4.500v3l7 4.500zM10 12h4", "c": "M4 20V10l5 3v-3l5 3V4h5v16zM2 20h20", "n": "M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 13h4", "w": "M13 3L5 14h6l-1 7 8-11h-6z"},ric=d=>'<svg class="ric" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
 document.querySelectorAll('.tabs [data-t]').forEach(b=>b.insertAdjacentHTML('afterbegin',ric(RIC[b.dataset.t])));document.querySelectorAll('.rl').forEach((b,i)=>b.insertAdjacentHTML('afterbegin',ric(i?'M3 9l9-4 9 4-9 4zM7 11v5c3 2 7 2 10 0v-5':'M4 6h16v10H4zM9 20h6M12 16v4M8 11h3M15 9v4')));
-function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['m','s','a','q','y','u','g','c','n','w'].forEach(k=>$('p-'+k).hidden=k!==t);stopTour();
+function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['z','m','s','a','q','y','u','g','c','n','w'].forEach(k=>$('p-'+k).hidden=k!==t);document.querySelector('.fbt').toggleAttribute('aria-current',t==='z');stopTour();
   if(t==='s'&&!SO)sInit();if(t==='a'&&!AO)aInit();if(t==='q')qNew();if(t==='y')lkUI();if(t==='n')nDraw();if(t==='w')wDraw();if(t==='u')uDraw();if(t==='g')MAN.gt.draw();if(t==='c')MAN.cc.draw()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)tab(b.dataset.t)};
 $('lgo').onclick=async()=>{const pw=$('lpw').value;if(!pw)return;$('lmsg').innerHTML='<p class="hint">Проверувам…</p>';
@@ -664,7 +686,7 @@ function nDraw(){if(!NT)return;const q=NF.trim(),ql=q.toLowerCase(),tg=x=>x.g||'
   const xs=NT.n.filter(x=>(!NG||tg(x)===NG)&&(!ql||(x.t+' '+x.b+' '+tg(x)).toLowerCase().includes(ql))).sort((a,b)=>nix(tg(a))-nix(tg(b))||tg(a).localeCompare(tg(b),'mk')||a.t.localeCompare(b.t,'mk'));
   let h='',lg=null;xs.forEach(x=>{if(!NG&&tg(x)!==lg){lg=tg(x);h+='<div class="sg">'+esc(lg)+'</div>'}
     h+='<details class="card note"'+(ql?' open':'')+'><summary><b>'+esc(x.t||'(без наслов)')+'</b>'+(NG||!lg?'<small>'+esc(tg(x))+'</small>':'')+'</summary><div class="nb">'+nBody(x.b,q)+'</div><div class="na"><span>'+esc(x.d||'')+'</span><button class="btn sm sec" data-e="'+esc(x.id)+'">✏️ Уреди</button></div></details>'});
-  $('nl').innerHTML=h||'<p class="hint" style="margin:14px 4px">'+(NT.n.length?'Ништо не најдов за „'+esc(q)+'“.':'Уште немаш белешки. Притисни „+ Нова“ или увези фајл.')+'</p>';nStat()}
+  $('nl').innerHTML=h||'<p class="hint" style="margin:14px 4px">'+(NT.n.length?'Ништо не најдов за „'+esc(q)+'“. <button class="zall" data-find="'+esc(q)+'">🔎 Барај насекаде ›</button>':'Уште немаш белешки. Притисни „+ Нова“ или увези фајл.')+'</p>';nStat()}
 function nOpen(x){NE=x?x.id:null;$('nfh').textContent=x?'Уреди белешка':'Нова белешка';$('nt').value=x?x.t:'';$('ng').value=x?x.g||'':(NG||'');$('nb').value=x?x.b:'';$('ndl').hidden=!x;$('nform').hidden=false;if(!WD.matches)$('nform').scrollIntoView({block:'start',behavior:'smooth'});if(!x)setTimeout(()=>$('nt').focus(),200)}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 $('nq').oninput=e=>{NF=e.target.value;nDraw()};
@@ -705,6 +727,7 @@ function mkMan(c){const M={c,Q:'',C:'',F:null,FL:0,SHA:undefined,N:0,U:'https://
       if(t.trim()){const o=await decJ(t.trim());if(o.fv===fv){M.F=gClean(o.f);M.FL=fv;try{await idbDo(1,{fv,c:t.trim()},ik)}catch(e){}M.draw();return}}}catch(e){}
     M.FL=0;M.draw()};
   const fig=id=>{const x=M.F&&M.F[id];return x?'<figure class="gf"><img loading="lazy" src="'+x.d+'" alt="'+esc(x.t)+'" data-z="'+esc(id)+'"><figcaption>'+esc(x.t)+'</figcaption></figure>':''};
+  M.fig=fig;
   const row=(x,ql,showC,op)=>{const TW=WD.matches,f=(x.f||[]).map(fig).join('')||((x.f||[]).length?(D().fv&&!M.F?'<p class="hint">'+(M.FL==='…'?'Цртежот се вчитува…':'Цртежот не е вчитан (нема интернет?).')+'</p>':''):''),pin=x.b.includes('📌'),im=(x.f||[]).length;
     const meta=[showC?gSplit(x.c)[1]:'',pin?'📌 наше упатство':'',im?'🖼 цртеж':''].filter(Boolean).join(', ');
     return '<details'+(op||ql&&M.N<6?' open':'')+'><summary><span class="gt0">'+esc(x.t)+(meta?'<small>'+esc(meta)+'</small>':'')+'</span></summary><div class="nb">'+(TW&&f?'<div>':'')+nBody(x.b,M.Q.trim()).replace(/<(p|li)>⚠️/g,'<$1 class="gw">⚠️').replace(/<(p|li)>💡/g,'<$1 class="gi">💡').replace(/<p>📌/g,'<p class="gn">📌')+(TW&&f?'</div><div class="gfr">'+f+'</div>':f)+'</div></details>'};
@@ -718,7 +741,7 @@ function mkMan(c){const M={c,Q:'',C:'',F:null,FL:0,SHA:undefined,N:0,U:'https://
     if(w){gs.innerHTML=C||ql?rnv('c',cs,C):top;
       if(!C&&!ql){gl.innerHTML='<div class="tls">'+cs.map(x=>{const [n,t]=gSplit(x);return tile('c',x,n?'<span class="tn">'+esc(n)+'</span>':'',t,S.filter(y=>y.c===x).map(y=>y.t).join(', '))}).join('')+'</div>'+(np?'<p class="gnote">📌 значи наше упатство. Каде се разликува, важи нашето.</p>':'')+'<button class="btn sec" id="'+P+'imp" style="margin-top:18px;width:auto;padding:0 18px">📥 '+c.imp+'</button>';return}}
     if(ql){const xs=S.filter(x=>(x.t+' '+x.b+' '+x.c).toLowerCase().includes(ql));M.N=xs.length;if(!w)gs.innerHTML='';
-      gl.innerHTML=xs.length?'<div class="gh">'+xs.length+(xs.length===1?' дел':' дела')+' за „'+esc(q)+'“</div><div class="gix">'+xs.map(x=>row(x,1,1)).join('')+'</div>':'<p class="hint" style="margin:14px 4px">Ништо не најдов за „'+esc(q)+'“. Пробај друг збор или кратенка.</p>';return}
+      gl.innerHTML=xs.length?'<div class="gh">'+xs.length+(xs.length===1?' дел':' дела')+' за „'+esc(q)+'“</div><div class="gix">'+xs.map(x=>row(x,1,1)).join('')+'</div>':'<p class="hint" style="margin:14px 4px">Ништо не најдов за „'+esc(q)+'“. Пробај друг збор или кратенка.</p><button class="zall" data-find="'+esc(q)+'">🔎 Барај насекаде ›</button>';return}
     if(!C){gs.innerHTML=top;gl.innerHTML=idx();return}
     if(!w)gs.innerHTML='<button class="gbk" data-c="">‹ Содржина</button>';
     if(C==='🖼'){gl.innerHTML='<div class="gch"><b>Цртежи</b></div><div class="gfw">'+Object.keys(M.F||{}).map(fig).join('')+'</div>';return}
@@ -746,7 +769,7 @@ function uDraw(){if(!$('ul'))return;const U=(NT&&NT.up)||[];
     if(!C&&!ql){$('ul').innerHTML='<div class="tls">'+gs.map(g=>tile('g',g,te(UIC[g]||'📋'),g,U.filter(x=>x.g===g).map(x=>x.t).join(', '))).join('')+'</div>';return}}
   const row=(x,o,g)=>'<details'+(o?' open':'')+'><summary><span class="gt0">'+esc(x.t)+(g?'<small>'+esc(x.g)+'</small>':'')+'</span></summary><div class="nb">'+nBody(x.b,q)+'</div></details>';
   if(ql){const xs=U.filter(x=>(x.t+' '+x.b+' '+x.g).toLowerCase().includes(ql));if(!w)$('ugs').innerHTML='';
-    $('ul').innerHTML=xs.length?'<div class="gh">'+xs.length+(xs.length===1?' упатство':' упатства')+' за „'+esc(q)+'“</div><div class="gix">'+xs.map(x=>row(x,xs.length<6,1)).join('')+'</div>':'<p class="hint" style="margin:14px 4px">Ништо не најдов за „'+esc(q)+'“. Пробај друг збор или кратенка.</p>';return}
+    $('ul').innerHTML=xs.length?'<div class="gh">'+xs.length+(xs.length===1?' упатство':' упатства')+' за „'+esc(q)+'“</div><div class="gix">'+xs.map(x=>row(x,xs.length<6,1)).join('')+'</div>':'<p class="hint" style="margin:14px 4px">Ништо не најдов за „'+esc(q)+'“. Пробај друг збор или кратенка.</p><button class="zall" data-find="'+esc(q)+'">🔎 Барај насекаде ›</button>';return}
   if(!C){$('ugs').innerHTML='';$('ul').innerHTML=idx();return}
   const xs=U.filter(x=>x.g===C);if(!w)$('ugs').innerHTML='<button class="gbk" data-g="">‹ Содржина</button>';
   $('ul').innerHTML='<div class="gch">'+(w?'':'<span style="font-size:24px">'+(UIC[C]||'📋')+'</span>')+'<b>'+esc(C)+'</b></div><div class="gix">'+xs.map((x,i)=>row(x,w&&!i,0)).join('')+'</div>'+(w?nxt('g',gs,C):'')}
@@ -772,7 +795,7 @@ function wDraw(){const W=NT&&NT.sw;if(!$('wl'))return;
   if(!q){$('wbs').innerHTML='';$('wl').innerHTML=idx();return}
   const nz=x=>x.toLowerCase().replace(/\s+/g,'');
   const hit=W.r.filter(r=>!wSpare(r)&&qs.every(t=>(r[3]+' '+r[2]+' '+W.b[r[0]].id).toLowerCase().includes(t)||nz(r[2]).includes(nz(t))));
-  $('wl').innerHTML=(hit.length?'':'<p class="hint" style="margin:12px 4px">Ништо не најдов за „'+esc(WQ)+'“.</p>')+hit.slice(0,80).map(r=>{const b=W.b[r[0]],ch=wChain(r[0]);
+  $('wl').innerHTML=(hit.length?'':'<p class="hint" style="margin:12px 4px">Ништо не најдов за „'+esc(WQ)+'“.</p><button class="zall" data-find="'+esc(WQ)+'">🔎 Барај насекаде ›</button>')+hit.slice(0,80).map(r=>{const b=W.b[r[0]],ch=wChain(r[0]);
     return'<div class="card wr"><b>'+esc(r[3]||r[2])+'</b>'+(r[2]&&r[3]?'<div class="k">'+esc(r[2])+'</div>':'')+
       '<div class="bb"><button class="m" data-b="'+r[0]+'">⚡ '+esc(b.id)+(r[1]?' · поле '+esc(r[1]):'')+'</button></div>'+
       '<small>'+esc(b.t)+' · '+esc(b.loc)+(r[4]?' · '+esc(r[4]):'')+'</small>'+(ch.length?'<div class="wup">← '+ch.join(' ← ')+'</div>':'')+'</div>'}).join('')+(hit.length>80?'<p class="hint">+ уште '+(hit.length-80)+'. Пиши подетално.</p>':'')}
@@ -782,8 +805,82 @@ function wide(){drawSch();if(SEL||WD.matches)show(SEL||'gt',1);if(!$('p-q').hidd
 WD.onchange=wide;if(WD.matches)show('gt',1);
 fillSq();autoOpen();
 try{localStorage.setItem('elektrana-sum',JSON.stringify({seen:Object.keys(ST.seen).length,n:Object.keys(P).length}))}catch(e){}
+/* ---------- барај сѐ: едно поле за сите делови ----------
+   Текстот и барањето се сведуваат на исти латинични букви (vakuum = вакуум, sh = ш), па се пробуваат и c→к, основа на зборот и парови англиски–македонски. */
+const ZC={а:'a',б:'b',в:'v',г:'g',д:'d',ѓ:'g',е:'e',ѐ:'e',ж:'z',з:'z',ѕ:'dz',и:'i',ѝ:'i',ј:'j',к:'k',л:'l',љ:'l',м:'m',н:'n',њ:'n',о:'o',п:'p',р:'r',с:'s',т:'t',ќ:'k',у:'u',ф:'f',х:'h',ц:'c',ч:'c',џ:'dz',ш:'s','š':'s','č':'c','ž':'z','ć':'k','đ':'g'},
+  ZD={sh:'s',ch:'c',zh:'z',gj:'g',kj:'k',lj:'l',nj:'n'};
+const ZS=['valve ventil','drum baraban','bearing lezis lezaj','boiler kotel hrsg','condens kondenz','steam parea parna','water voda','oil masl','lube podmack','cool laden','trip iskluc','air vozduh','fire pozar','level nivo','pressure pritis','vibrat vibrac','leak protek istek','seal zaptiv','feed napojn','shutdown zapiran gasen','flame plamen','ignit palen','purge procist','exhaust izduv','fault defekt gresk','breaker prekinuvac','busbar sobirnic','speed brzin vrtez','fan ventilator','tank rezervoar','ice mraz','winter zims','emergency itno','battery bateri','bypass bajpas','vacuum vakuum','compress kompres','heat green'].map(x=>zFold(x).split(' ')),
+  ZN={u:['📋','Упатства'],g:['🔥','GT'],c:['🏭','CCPP'],y:['📘','Системи'],n:['📝','Белешки'],w:['⚡','Напојување'],a:['🚨','Аларми'],s:['▶️','Секвенци'],b:['🔢','Бројки'],m:['🗺️','Шема']};
+function zFold(t,map){let o='';t=String(t);for(let i=0;i<t.length;i++){const c=t[i].toLowerCase(),d=ZD[c+(t[i+1]||'').toLowerCase()],r=d||(ZC[c]??(c.length===1?c:t[i]));if(!d&&/[aeou]/.test(r)&&o.endsWith(r)){if(map)map[map.length-1]=i+1;continue}o+=r;if(map)for(let k=0;k<r.length;k++)map.push(i,d?i+2:i+1);if(d)i++}return o}
+const zAl=c=>c!==undefined&&/[a-z0-9]/.test(c);
+function zTok(q){return zFold(q).split(/[^a-z0-9.,/-]+/).map(x=>x.replace(/^[.,/-]+|[.,/-]+$/g,'')).filter((x,i,a)=>x&&(x.length>1||/\d/.test(x))&&a.indexOf(x)===i).slice(0,6).map(t=>{
+  const v=new Map(),add=(s,w,b)=>{if(!v.has(s))v.set(s,[s,w,b])},num=/\d/.test(t),sh=t.length<=3&&!num;add(t,1,/^\d\d?$/.test(t)?2:sh);if(num||sh&&!ZS.some(g=>g.includes(t)))return[...v.values()];
+  if(t.length>=5){const k=t.replace(/c/g,'k'),d=x=>x.replace(/([a-z])\1/g,'$1');add(k,.9);add(d(t),.9);add(d(k),.9);add(t.replace(/k/g,'c'),.8);
+    [t,k].forEach(x=>{const s=x.replace(/(ata|ite|ot|ta|to|te|iot|a|i|e|o|u)$/,'');if(s.length>=4)add(s,.7,1)})}
+  ZS.forEach(g=>{if(g.some(s=>t.startsWith(s)||s.length>4&&t.length>=4&&s.startsWith(t)))g.forEach(s=>add(s,.45,1))});return[...v.values()]})}
+/* најди збор: [позиција, должина, почеток на збор] */
+function zHit(f,[s,,b],from=0){let i=f.indexOf(s,from);while(b&&i>=0&&(zAl(f[i-1])||b===2&&zAl(f[i+s.length])))i=f.indexOf(s,i+1);return i}
+let ZI=[],ZQ='',ZG='',ZL=[],ZP=0,ZO=[];
+function zIndex(){const D=[],p=(k,t,m,b,x)=>D.push(Object.assign({k,t:String(t||''),m:String(m||''),b:String(b||'')},x)),N=NT||{},nth=(S,x,f)=>S.filter(y=>y[f]===x[f]).indexOf(x);
+  (N.up||[]).forEach(x=>p('u',x.t,x.g,x.b,{c:x.g,i:nth(N.up,x,'g')}));
+  [['gt','g'],['cc','c']].forEach(([k,z])=>{const S=(N[k]&&N[k].s)||[];S.forEach(x=>p(z,x.t,gSplit(x.c)[1],x.b,{c:x.c,i:nth(S,x,'c'),f:x.f||[]}))});
+  const US=N.sys||[];[...new Set(SYS.map(x=>x.n).concat(US.filter(u=>u.ic).map(u=>u.n)))].forEach(n=>{const s=SYS.find(x=>x.n===n),u=US.filter(x=>x.n===n).flatMap(x=>x.add||[]);p('y',n,'',(s?s.b:[]).map(y=>'- '+y).concat(u.flatMap(a=>[a.h,...a.b.map(y=>'- '+y)])).join('\n'))});
+  (N.n||[]).forEach(x=>p('n',x.t||'(без наслов)',x.g||'Општо',x.b,{c:x.id}));
+  if(N.sw){N.sw.b.forEach((b,i)=>p('w',b.id,'собирница, '+b.t,b.loc,{c:i}));N.sw.r.forEach(r=>{if(!wSpare(r))p('w',r[3]||r[2],r[3]?r[2]:'',N.sw.b[r[0]].id+(r[1]?', поле '+r[1]:''),{c:r[0],r})})}
+  AL.forEach(x=>p('a',x.q,'',x.o[x.a]+(x.e?'\n'+x.e:'')));
+  for(const k in SEQ)p('s',SEQ[k].n,SEQ[k].s.length+' чекори',SEQ[k].s.map((y,i)=>(i+1)+'. '+y).join('\n'));
+  NUM.forEach(x=>p('b',x[0],'',x[1]));
+  for(const k in P){const d=P[k];p('m',d.n,'',[d.w].concat((d.t||T[k]||[]).map(y=>'- '+y),d.h.map(y=>'- '+y),d.p.map(y=>'- '+y),d.m.map(y=>'- '+y),d.a.map(y=>'- '+y)).join('\n'),{c:k})}
+  D.forEach(x=>{x.ft=zFold(x.t);x.fm=zFold(x.m);x.fb=zFold(x.b)});ZI=D}
+function zFind(q){const T=zTok(q);if(!T.length)return[];const f=zFold(q.trim()),out=[];
+  for(const x of ZI){let s=0;for(const V of T){let b=0;for(const v of V){const sc=(F,a,z)=>{const i=zHit(F,v);return i<0?0:(zAl(F[i-1])?(zHit(F,[v[0],1,v[2]||1])>=0?a:z):a)*v[1]};b=Math.max(b,sc(x.ft,10,6),sc(x.fm,x.k==='w'?6:2,x.k==='w'?5:1),sc(x.fb,3,1.5))}if(!b){s=0;break}s+=b}
+    if(!s)continue;if(T.length>1||f.length>3){if(x.ft.includes(f))s+=x.ft===f?9:5;else if(x.fb.includes(f))s+=2}out.push([s,x])}
+  return out.sort((a,b)=>b[0]-a[0]).map(([s,x])=>(x.s=s,x))}
+/* обележи ги погодоците во веќе нацртан текст */
+function zRng(t,T){const mp=[],f=zFold(t,mp),R=[];T.forEach(V=>{for(const v of V){let i=zHit(f,v),n=0;while(i>=0&&n++<200){R.push([mp[i*2],mp[(i+v[0].length-1)*2+1]]);i=zHit(f,v,i+v[0].length)}if(n&&v[1]>.5)break}});
+  R.sort((a,b)=>a[0]-b[0]);return R.reduce((o,r)=>{const l=o[o.length-1];if(l&&r[0]<=l[1])l[1]=Math.max(l[1],r[1]);else o.push(r);return o},[])}
+function zMark(el,T){const W=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),A=[];while(W.nextNode())A.push(W.currentNode);A.forEach(n=>{const t=n.data,R=zRng(t,T);if(!R.length)return;const F=document.createDocumentFragment();let p=0;R.forEach(([a,b])=>{F.append(t.slice(p,a));const m=document.createElement('mark');m.textContent=t.slice(a,b);F.append(m);p=b});F.append(t.slice(p));n.replaceWith(F)})}
+function zSnip(x,T){const t=x.b.replace(/^\s*[-•*]\s*/gm,'').replace(/\s*\n+\s*/g,'; ').replace(/([.:;,!?]); /g,'$1 ').trim(),R=zRng(t,T);let a=R.length?Math.max(0,R[0][0]-60):0;if(a){const s=t.indexOf(' ',a);a=s>0&&s<R[0][0]?s+1:a}
+  let b=Math.min(t.length,a+170);if(b<t.length){const s=t.lastIndexOf(' ',b);if(s>a+80)b=s}return(a?'… ':'')+t.slice(a,b)+(b<t.length?' …':'')}
+const zRec=()=>{try{const a=JSON.parse(localStorage.getItem('elektrana-f'));return Array.isArray(a)?a.filter(x=>typeof x==='string').slice(0,8):[]}catch(e){return[]}},
+  zKeep=()=>{const q=ZQ.trim();if(q.length<2)return;try{localStorage.setItem('elektrana-f',JSON.stringify([q,...zRec().filter(x=>x.toLowerCase()!==q.toLowerCase())].slice(0,8)))}catch(e){}};
+function zDraw(){const q=ZQ.trim(),T=zTok(q),all=q?zFind(q):[],by={};all.forEach(x=>(by[x.k]=by[x.k]||[]).push(x));const K=Object.keys(by).sort((a,b)=>by[b][0].s-by[a][0].s);if(ZG&&!by[ZG])ZG='';
+  $('zc').innerHTML=K.length>1?['',...K].map(k=>'<button data-k="'+k+'" aria-pressed="'+(k===ZG)+'">'+(k?ZN[k][1]:'Сите')+' <small>'+(k?by[k].length:all.length)+'</small></button>').join(''):'';
+  if(!all.length){ZO=[];const n={};ZI.forEach(x=>n[x.k]=(n[x.k]||0)+1);const rc=zRec();
+    $('zl').innerHTML=q&&T.length?'<p class="ze"><b>Нема ништо за „'+esc(q)+'“</b>Пробај пократок збор, кратенка или KKS ознака.</p>':
+      (rc.length?'<div class="gh">Последни пребарувања</div><div class="zr">'+rc.map(x=>'<button data-q="'+esc(x)+'">'+esc(x)+'</button>').join('')+'</div>':'')+'<div class="gh">Се бара одеднаш во</div><p class="zi">'+Object.keys(ZN).filter(k=>n[k]).map(k=>'<span>'+ZN[k][0]+' '+ZN[k][1]+' <small>'+n[k]+'</small></span>').join('')+'</p><p class="hint">Може кирилица или латиница: „vakuum“, „вакуум“ и „vacuum“ даваат исто. Може и KKS ознака, на пример дел од неа.</p>';return}
+  ZO=[];const li1=x=>{const i=ZO.push(x)-1;if(x.r)return'<button class="fw" data-w="'+i+'"><span class="gt0"><b>'+esc(x.t)+'</b>'+(x.m?'<small>'+esc(x.m)+'</small>':'')+'</span><span class="fb">⚡ '+esc(x.b)+'</span></button>';
+      if(x.k==='w')return'<button class="fw" data-w="'+i+'"><span class="gt0"><b>'+esc(x.t)+'</b><small>'+esc(x.m+(x.b?', '+x.b:''))+'</small></span><span class="fb">Отвори ›</span></button>';
+      if(x.k==='b')return'<div class="fw"><span class="gt0"><b>'+esc(x.t)+'</b><span class="fs">'+esc(x.b)+'</span></span></div>';
+      return'<details data-i="'+i+'"><summary><span class="gt0"><b>'+esc(x.t)+'</b>'+(x.m?'<small>'+esc(x.m)+'</small>':'')+'<span class="fs">'+esc(zSnip(x,T))+'</span></span></summary><div class="nb"></div></details>'};
+  $('zl').innerHTML=(ZG?[ZG]:K).map(k=>{const xs=by[k],n=ZG?ZP||40:K.length<3?8:4;return'<div class="gh">'+ZN[k][0]+' '+ZN[k][1]+'</div><div class="gix">'+xs.slice(0,n).map(li1).join('')+'</div>'+(xs.length>n?'<button class="zm" data-k="'+k+'">'+(ZG?'Прикажи уште ('+(xs.length-n)+')':'Сите '+xs.length+' од „'+ZN[k][1]+'“ ›')+'</button>':'')}).join('');
+  $('zl').querySelectorAll('.gt0').forEach(e=>zMark(e,T))}
+function zBody(x){const M=x.k==='g'?MAN.gt:x.k==='c'?MAN.cc:0,f=M?x.f.map(M.fig).join(''):'',go=!'asb'.includes(x.k);
+  return(f?'<div>':'')+nBody(x.b,'')+(go?'<button class="btn sm sec zgo">Отвори во „'+ZN[x.k][1]+'“ ›</button>':'')+(f?'</div><div class="gfr">'+f+'</div>':'')}
+function zGo(x){zKeep();const at=(box,i)=>{const L=[...$(box).querySelectorAll('.gix>details')],d=L[i];if(!d)return;L.forEach(y=>y.open=y===d);d.scrollIntoView({block:'start'});zFl(d)};
+  if(x.k==='u'){UQ=$('uq').value='';UG=x.c;tab('u');at('ul',x.i)}
+  else if(x.k==='g'||x.k==='c'){const M=x.k==='g'?MAN.gt:MAN.cc;M.Q=$(x.k+'q').value='';M.C=x.c;tab(x.k);at(x.k+'l',x.i)}
+  else if(x.k==='y'){YN=x.t;tab('y');if(!WD.matches){const d=[...document.querySelectorAll('#sys .sys')].find(y=>y.querySelector('summary').textContent.endsWith(x.t));if(d){d.open=true;const b=d.querySelector('.smb');if(b&&b.previousElementSibling.hidden)b.click();d.scrollIntoView({block:'start'});zFl(d)}}}
+  else if(x.k==='n'){NF=$('nq').value='';NG='';$('nform').hidden=true;tab('n');const b=[...$('nl').querySelectorAll('[data-e]')].find(y=>y.dataset.e===x.c);if(b){const d=b.closest('details');d.open=true;d.scrollIntoView({block:'start'});zFl(d)}}
+  else if(x.k==='w'){WQ=$('wq').value='';WB=x.c;tab('w');$('wl').scrollTop=0;if(x.r){const i=NT.sw.r.filter(r=>r[0]===x.c).indexOf(x.r),d=$('wl').querySelectorAll('.wf')[i];if(d){d.scrollIntoView({block:'center'});zFl(d)}}else if(!WD.matches)window.scrollTo(0,0)}
+  else if(x.k==='m'){tab('m');show(x.c);if(!WD.matches)$('part').scrollIntoView({block:'start'})}}
+const zFl=d=>{d.classList.add('zfl');setTimeout(()=>d.classList.remove('zfl'),1800)};
+let ZY=0;
+function zOpen(q){if(!PL)return;const on=!$('p-z').hidden;zIndex();if(q){ZQ=q;ZG='';ZP=0;ZY=0}$('zq').value=ZQ;if(!on){tab('z')}if(!on||q)zDraw();const y=ZY;$('zq').focus({preventScroll:true});if(q||on)$('zq').select();else(WD.matches?$('zl'):window).scrollTo(0,y)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-find]');if(b)zOpen(b.dataset.find)});
+addEventListener('scroll',e=>{if(!$('p-z').hidden)ZY=WD.matches?$('zl').scrollTop:scrollY},true);
+addEventListener('keydown',e=>{const k=(e.ctrlKey||e.metaKey)&&!e.altKey&&e.code==='KeyK',s=e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);if((k||s)&&PL&&!document.querySelector('dialog[open]')){e.preventDefault();zOpen('')}});
+let ZT=0;$('zq').oninput=e=>{ZQ=e.target.value;ZG='';ZP=0;clearTimeout(ZT);ZT=setTimeout(()=>{zDraw();if(WD.matches)$('zl').scrollTop=0},70)};
+$('zq').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(ZT);zDraw();if(WD.matches){const f=$('zl').querySelector('summary,button.fw');if(f)f.focus()}else e.target.blur()}};
+$('zl').addEventListener('toggle',e=>{const d=e.target;if(!d.open||!d.dataset||d.dataset.i==null)return;const n=d.querySelector('.nb');if(n.firstChild)return;zKeep();n.innerHTML=zBody(ZO[+d.dataset.i]);zMark(n.querySelector('.gfr')?n.firstChild:n,zTok(ZQ));n.querySelectorAll('.zgo mark').forEach(m=>m.replaceWith(m.textContent))},true);
+$('p-z').addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);let b;
+  if(b=c('.zgo'))return zGo(ZO[+b.closest('[data-i]').dataset.i]);if(b=c('[data-w]'))return zGo(ZO[+b.dataset.w]);
+  if(b=c('[data-q]')){ZQ=$('zq').value=b.dataset.q;ZG='';ZP=0;zDraw();return}
+  if(b=c('[data-k]')){if(b.className==='zm'&&ZG){ZP=(ZP||40)+60;zDraw();return}ZG=b.dataset.k;ZP=0;zDraw();if(WD.matches)$('zl').scrollTop=0;else $('p-z').scrollIntoView({block:'start'});return}
+  const fz=$('zfz');if(b=c('img[data-z]')){const m=fz.querySelector('img');m.src=b.src;m.className='';fz.querySelector('p').textContent=b.alt+' · допри за зголемување';fz.showModal();return}
+  if(t.matches('#zfz img')){t.classList.toggle('big');return}if(c('#zfz'))fz.close()});
 /* elektrana.html#t=g отвора таб (мени во Оператор и Обука) */
-{const h=()=>{const m=/^#t=([a-z])$/.exec(location.hash),b=m&&document.querySelector('.tabs [data-t="'+m[1]+'"]');if(!b)return;history.replaceState(null,'',location.pathname);b.click()};addEventListener('hashchange',h);h()}
+{const h=()=>{const m=/^#t=([a-z])$/.exec(location.hash);if(m&&m[1]==='z'){history.replaceState(null,'',location.pathname);const go=()=>PL?zOpen(''):0;if(PL)go();else{let n=0;const t=setInterval(()=>{if(PL||n++>50){clearInterval(t);go()}},120)}return}const b=m&&document.querySelector('.tabs [data-t="'+m[1]+'"]');if(!b)return;history.replaceState(null,'',location.pathname);b.click()};addEventListener('hashchange',h);h()}
 </script>
 <script src="upd.js"></script>
 </body>

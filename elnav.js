@@ -3,5 +3,5 @@
 const T={m:'Шема',s:'Старт',a:'Аларми',q:'Препознај',y:'Системи',u:'Упатства',g:'GT',c:'CCPP',n:'Белешки',w:'Напојување'},p=location.pathname;
 const a=(k,h,t,x='')=>'<a href="'+h+'"'+x+(p.endsWith(h)?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+I[k]+'"/></svg>'+t+'</a>';
 const add=()=>{if(document.querySelector('.enav'))return;const n=document.createElement('nav');n.className='enav';n.setAttribute('aria-label','Електрана');
-n.innerHTML='<a class="bk" href="./">‹ Почетна</a><b>Електрана</b>'+Object.keys(T).map(k=>(k==='y'?'<hr>':'')+a(k,'elektrana.html#t='+k,T[k])).join('')+a('o','operator.html','Игра: Оператор',' class="f1"')+a('b','obuka.html','Обука');document.body.append(n)};
+n.innerHTML='<a class="bk" href="./">‹ Почетна</a><b>Електрана</b><a class="fz" href="elektrana.html#t=z">🔎 Барај сѐ</a>'+Object.keys(T).map(k=>(k==='y'?'<hr>':'')+a(k,'elektrana.html#t='+k,T[k])).join('')+a('o','operator.html','Игра: Оператор',' class="f1"')+a('b','obuka.html','Обука');document.body.append(n)};
 const M=matchMedia('(min-width:1000px)');const f=()=>M.matches?add():document.querySelector('.enav')?.remove();M.addEventListener('change',f);f()})();

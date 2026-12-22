@@ -7,6 +7,7 @@ body:has(#gate:not([hidden])) .enav,body:has(#game:not([hidden])) .enav{display:
 .enav a:not(.bk){display:flex;align-items:center;gap:11px;flex:none;min-height:38px;padding:0 10px;border-radius:6px;font:500 15px/1.2 Rubik,system-ui;color:var(--ink);text-decoration:none}
 .enav a:not(.bk):hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .enav a[aria-current]{background:var(--ac)!important;color:#fff!important}.enav a[aria-current] svg{opacity:1}
+.enav a.fz{margin-bottom:8px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--mut);gap:9px}.enav a.fz:hover{border-color:var(--ac);color:var(--ink);background:var(--card)}
 .enav hr{width:calc(100% - 20px);border:0;border-top:1px solid var(--line);margin:6px 10px}
 .enav .f1{margin-top:auto}
 .enav svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
