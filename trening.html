@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-24 05:45">
+<meta name="appv" content="2026-12-24 08:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренинг</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -392,9 +392,11 @@ const KL=['PDH','PDL','ASH','ASL','LOH','LOL','ORH','ORL','EQH','EQL','RT','RB']
 
 /* ---------- VWAP (од 9:30) ---------- */
 const VWC={};
-function vwapDay(S,d){const ck=S.k+d.k;if(VWC[ck])return VWC[ck];const n=d.r1-d.r0+1,V=new Float64Array(n);let pv=0,vv=0;
-  for(let k=0;k<n;k++){const i=d.r0+k,tp=(S.h[i]+S.l[i]+S.c[i])/3,v=Math.max(1,S.v[i]);pv+=tp*v;vv+=v;V[k]=pv/vv}if(typeof X!=='undefined'&&X&&X.lv&&X.lv.i>=d.r0&&X.lv.i<=d.r1)return V;return VWC[ck]=V}
-function vwAt(S,i){const d=S.alld[S.dix[i]];if(d.r0<0||i<d.r0||i>d.r1)return null;return vwapDay(S,d)[i-d.r0]}
+function vwapDay(S,d){const ck=S.k+d.k;if(VWC[ck])return VWC[ck];const n=d.r1-d.r0+1,V=new Float64Array(n),W=new Float64Array(n);V.w=W;let pv=0,vv=0;
+  const R=X&&X.lv&&!X.lv.hid?X.lv:null;  // минутата што се гради: во кешот оди целата, vwAt() ја враќа само до тековната секунда
+  for(let k=0;k<n;k++){const i=d.r0+k,b=R&&R.i===i&&S.k===ST.set.sym?R.f:null,tp=b?(b.h+b.l+b.c)/3:(S.h[i]+S.l[i]+S.c[i])/3,v=Math.max(1,b?b.v:S.v[i]);pv+=tp*v;vv+=v;V[k]=pv/vv;W[k]=vv}V.w=W;return VWC[ck]=V}
+function vwAt(S,i){const d=S.alld[S.dix[i]];if(d.r0<0||i<d.r0||i>d.r1)return null;const V=vwapDay(S,d),k=i-d.r0,R=X&&X.lv&&!X.lv.hid?X.lv:null;
+  if(R&&i===R.i&&S.k===ST.set.sym){const v=Math.max(1,S.v[i]),tp=(S.h[i]+S.l[i]+S.c[i])/3;return k?(V[k-1]*V.w[k-1]+tp*v)/(V.w[k-1]+v):tp}return V[k]}
 
 /* ---------- скенер на ден: настани по рецептите (каузално) ---------- */
 function outcome(S,i,dir,en,sl,tp,end){for(let k=i+1;k<=end;k++){if(dir>0){if(S.l[k]<=sl)return{r:-1,i:k};if(S.h[k]>=tp)return{r:(tp-en)/(en-sl),i:k}}else{if(S.h[k]>=sl)return{r:-1,i:k};if(S.l[k]<=tp)return{r:(en-tp)/(sl-en),i:k}}}
@@ -575,7 +577,7 @@ const visD=()=>VIS[TFx()]||(TFx()<1?120:100);
 function CTF(){const c=ST.set.ctf;return c?c:Math.max(1,Math.min(15,ST.set.tf||5))}
 if(!ST.set.ctfm){ST.set.ctf=0;ST.set.ctfm=1}
 // нов тајмфрејм за сигнали во тек на денот: настаните до сега се сметаат за поминати
-function rescan(){if(!X||!SY[ST.set.sym])return;lvHide();const S=SY[ST.set.sym],oth=SY[S.k==='MNQ'?'MES':'MNQ'];const E=scanDay(S,X.dk,CTF(),oth);lvShow();if(E===X.E)return;
+function rescan(){if(!X||!SY[ST.set.sym])return;const hd=X.lv&&X.lv.hid;lvHide();const S=SY[ST.set.sym],oth=SY[S.k==='MNQ'?'MES':'MNQ'];const E=scanDay(S,X.dk,CTF(),oth);if(!hd)lvShow();if(E===X.E)return;
   markRep(S,X.dk,E);X.E=E;X.bal=null;X.seen=E.findIndex(e=>e.i>XC());if(X.seen<0)X.seen=E.length;if(typeof draw==='function')draw()}
 const VIS={1:120,2:100,3:90,5:80,15:70,60:72,240:60};
 let vis=100,off=0;
@@ -639,7 +641,7 @@ function draw(){if(!X)return;const tf=TFx(),dpr=devicePixelRatio||1,W=cv.clientW
   if(ST.set.ov.vw){g.strokeStyle='#e8590c';g.lineWidth=2;g.beginPath();let on=false;for(let j=first;j<=last;j++){let v=vwAt(S,B.i[j]);if(v==null){on=false;continue}if(B.r){const v0=vwAt(S,B.i[j]-1);if(v0!=null&&B.i[j]<X.cur)v=v0+(v-v0)*B.r[j]}const d0=S.alld[S.dix[B.i[j]]];if(on&&j>first&&S.dix[B.i[j-1]]!==S.dix[B.i[j]])on=false;on?g.lineTo(x(j),y(v)):g.moveTo(x(j),y(v));on=true}g.stroke();
     const lv=vwAt(S,X.cur);if(lv!=null&&lv<hi&&lv>lo){g.fillStyle='#e8590c';g.font='bold 10.5px Onest,system-ui';g.fillText('VWAP',6,y(lv)-8);g.font='11px Onest,system-ui'}}
   // структура (BOS/MSS/CISD) на овој TF
-  if(ST.set.ov.st){const M=marks(B);g.font='bold 10px Onest,system-ui';M.forEach(mk=>{if(mk.j<first||mk.j>last)return;const col=mk.dir>0?'#1f9d55':'#d6336c';g.strokeStyle=col;g.setLineDash([2,2]);g.beginPath();g.moveTo(x(Math.max(first,mk.sj)),y(mk.v));g.lineTo(x(mk.j),y(mk.v));g.stroke();g.setLineDash([]);g.fillStyle=col;g.fillText(mk.l,x(mk.j)-10,y(mk.v)+(mk.dir>0?-8:9))});g.font='11px Onest,system-ui'}
+  if(ST.set.ov.st){const M=marks(B);g.font='bold 10px Onest,system-ui';M.forEach(mk=>{if(mk.j<first||mk.j>last||(open&&mk.j===n-1))return;const col=mk.dir>0?'#1f9d55':'#d6336c';g.strokeStyle=col;g.setLineDash([2,2]);g.beginPath();g.moveTo(x(Math.max(first,mk.sj)),y(mk.v));g.lineTo(x(mk.j),y(mk.v));g.stroke();g.setLineDash([]);g.fillStyle=col;g.fillText(mk.l,x(mk.j)-10,y(mk.v)+(mk.dir>0?-8:9))});g.font='11px Onest,system-ui'}
   // позиција
   {const hl=(v,col,t,k,dash)=>{if(v>hi||v<lo)return;const yy=y(v);g.strokeStyle=col;g.lineWidth=1.5;if(dash)g.setLineDash([6,4]);g.beginPath();g.moveTo(0,yy);g.lineTo(W-R,yy);g.stroke();g.setLineDash([]);g.font='bold 10.5px Onest,system-ui';{const tw=g.measureText(t).width;g.fillStyle=dark()?'rgba(13,16,23,.85)':'rgba(255,255,255,.88)';g.fillRect(4,yy-15,tw+5,14)}g.fillStyle=col;g.fillText(t,6,yy-8);
       if(k){LN.push({k,y:yy});g.fillStyle=col;const hx=W-R-30;g.beginPath();g.roundRect?g.roundRect(hx,yy-8,24,16,5):g.rect(hx,yy-8,24,16);g.fill();g.fillStyle='#fff';g.fillText('⇕',hx+7,yy+1)}g.font='11px Onest,system-ui'};
@@ -756,7 +758,7 @@ function step1(){if(X.cur>=endIdx()){stop();finish();return false}X.cur++;fillOr
   return true}
 // секундни свеќи: чекор до крајот на n свеќи; false = прашање или крај на денот
 function stepSec(n){const st=secOf(TFx());for(let c=0;c<n;c++){do{if(!lvSec())return false}while(X.sec&&secCur()%st)}return true}
-function stepTF(n){if(TFx()<1){stepSec(n||1);save();draw();planUI();posUI();return}if(X&&X.lv){if(!lvFlush()){save();draw();planUI();posUI();return}}const tf=TFx();for(let c=0;c<(n||1);c++){let guard=0,ok=true;do{ok=step1();if(!ok)break;guard++}while(guard<tf&&!isTFEnd(X.cur,tf));if(!ok)break}save();draw();planUI();posUI()}
+function stepTF(n){if(TFx()<1){stepSec(n||1);save();draw();planUI();posUI();return}const tf=TFx();for(let c=0;c<(n||1);c++){let guard=0,ok=true;do{ok=X.lv?lvFlush():step1();if(!ok)break;guard++}while(guard<tf&&!isTFEnd(X.cur,tf));if(!ok)break}save();draw();planUI();posUI()}
 const minN=m=>m%1?(secOf(m)<60?secOf(m)+_t('с'):Math.floor(m)+':'+String(secOf(m)%60).padStart(2,'0')):m>=60&&m%60===0?(m/60)+_t('ч'):m+_t('м');
 function stepUI(){const tf=TFx();$('st1').textContent='+'+minN(tf);$('st1').setAttribute('aria-label',_t('Една свеќа напред (')+minN(tf)+')');$('st15').textContent='+'+minN(tf*5);$('st15').setAttribute('aria-label',_t('5 свеќи напред (')+minN(tf*5)+')')}
 function isTFEnd(i,tf){if(i>=S.n-1)return true;const a=(S.mod[i]-1080+1440)%1440,b=(S.mod[i+1]-1080+1440)%1440;return S.dix[i]!==S.dix[i+1]||Math.floor(a/tf)!==Math.floor(b/tf)}
@@ -868,7 +870,7 @@ const cmbOn=()=>ST.cmb&&ST.cmb.st==='run';
 function cmbDay(){const c=ST.cmb;return c.days[X.dk]=c.days[X.dk]||{pnl:0,n:0,loss:0}}
 function cmbBlock(){if(!cmbOn()||!X)return null;const d=cmbDay();if(d.pnl<=-CMB.dll)return _t('Дневниот лимит ($500) е достигнат — крај за денес.');if(d.loss>=CMB.maxL)return _t('Два губитоци денес — крај за денес (правило).');if(d.n>=CMB.maxT)return _t('Веќе имаш ')+CMB.maxT+_t(' трејда денес — крај за денес (правило).');return null}
 function openPos(dir,en,sl,tp,why,q){const b=cmbBlock();if(b){alert(b);return}X.pos={dir,en,sl,sl0:sl,tp,q:q||+$('qty').value||1,i:X.cur,why:why||_t('рачно'),m:nyM(X.cur),st:tagSetup(dir),lvi:X.lv?X.lv.i:null};posUI();draw()}
-function tagSetup(dir,E,cur){E=E||X.E;cur=cur==null?X.cur:cur;const lim=5*CTF();let b=null;for(const e of E){if(e.i>cur)break;if(SIGT.includes(e.ty)&&e.dir===dir&&cur-e.i<=lim)b=e}return b?b.ty:'own'}
+function tagSetup(dir,E,cur){E=E||X.E;cur=cur==null?XC():cur;const lim=5*CTF();let b=null;for(const e of E){if(e.i>cur)break;if(SIGT.includes(e.ty)&&e.dir===dir&&cur-e.i<=lim)b=e}return b?b.ty:'own'}
 function limOrd(dir){if(!X)return;if(X.pos||X.ord){alert(_t('Веќе имаш позиција или налог.'));return}const b=cmbBlock();if(b){alert(b);return}stop();
   const c=S.c[X.cur],sl=Math.max(4,Math.round((+$('slp').value||20)*4)),r=+$('tpr').value||2,en=c-dir*Math.round(sl/2);
   X.ord={dir,en,sl:en-dir*sl,tp:en+dir*Math.round(sl*r),q:+$('qty').value||1,ty:'lim'};ordKind();
@@ -1000,7 +1002,7 @@ function coachTrade(S,t,oth,live){const d=S.days[S.dmap[t.dk]];if(!d||d.r0<0)ret
   const i=t.i??tIdx(S,d,t.m),i2=t.i2??tIdx(S,d,t.m2,i);if(i<0||i2<0)return null;
   const dir=t.dir,en=t.en,sl0=t.sl0??t.sl,R=Math.abs(en-sl0),q=t.q||1;const out=[],fl={};let sc=0;
   const add=(k,ok,tx,tip,w)=>{out.push({ok,tx,tip});if(k)fl[k]=1;if(w)sc+=w};
-  const E=scanDay(S,t.dk,ctf,oth),kn=e=>e.i,sig=E.filter(e=>(SIGT.includes(e.ty))&&(!live||kn(e)<=i2));
+  const E=scanDay(S,t.dk,ctf,oth),kn=e=>e.i,sig=E.filter(e=>(SIGT.includes(e.ty))&&(!live||kn(e)<=Math.min(i2,XC())));
   // 1) сигнал
   const prev=sig.filter(e=>e.dir===dir&&kn(e)<=i&&i-kn(e)<=15).pop();
   const nxt=sig.find(e=>e.dir===dir&&kn(e)>i&&kn(e)-i<=30);
