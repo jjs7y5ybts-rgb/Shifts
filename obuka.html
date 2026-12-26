@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-23 12:00">
+<meta name="appv" content="2026-12-26 18:00">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Обука</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -33,7 +33,10 @@
 .op.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card))}
 .op:disabled{cursor:default}.op.dim{opacity:.55}
 .ex{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ac) 12%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 40%,var(--line));font-size:15px;line-height:1.4}
-.ex b{display:block;margin-bottom:2px}
+.ex b{display:block;margin-bottom:2px}.ex p{margin:6px 0 0}.ex.bad{background:color-mix(in srgb,var(--bad) 10%,var(--card));border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.why{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px;line-height:1.5}.why h4{margin:0 0 6px;font-size:14px;color:var(--mut);font-weight:600}.why p,.why li{margin:0 0 6px}.why ul,.why ol{margin:0;padding-left:20px}.why .hit{font-weight:600}.why mark{background:color-mix(in srgb,var(--okc) 30%,transparent);color:inherit;border-radius:4px;padding:0 3px}
+.why>:last-child,.why ul>:last-child,.why ol>:last-child{margin-bottom:0}.why+.why{margin-top:8px}details.why>summary{cursor:pointer;font-weight:600;min-height:28px;display:flex;align-items:center;list-style:none}details.why>summary::-webkit-details-marker{display:none}details.why>summary::after{content:"▾";margin-left:auto;padding-left:10px;color:var(--mut)}details.why[open]>summary{margin-bottom:8px}details.why[open]>summary::after{content:"▴"}
+#qnx{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:2}.today .n{flex:none}.bys{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--line)}.bys:first-of-type{margin-top:8px}.bys b{font-variant-numeric:tabular-nums}
 .res{text-align:center;padding:22px 16px}.res .big{font:800 52px Rubik,system-ui;line-height:1;color:var(--ac)}
 .seg{display:flex;gap:6px}.seg button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
@@ -43,6 +46,7 @@
 #home>*{margin:0;order:3}#home>h1,#home .td{order:0}#home>.card:has(>#sz){order:1}#home>.sy{order:4}#home>.hint{order:5}#home>h1,#home>.hint{grid-column:1/-1}#home>.card{padding:18px 20px}
 #home .td{grid-column:span 2;display:grid;grid-template-columns:minmax(0,1fr) clamp(130px,17vw,220px);gap:16px 24px;align-items:center}
 .td .btn{margin:0}.td .today .n{font-size:64px;flex:none}.td .today b{font-size:20px}.td .kp3{grid-column:1/-1;margin:0;gap:10px}.kp3 div{border-radius:7px;padding:10px 14px}.kp3 b{font-size:24px}
+#alc{grid-column:1/-1;order:2;display:grid;grid-template-columns:minmax(0,1fr) 260px 220px;gap:4px 20px;align-items:center}#alc>b{font-size:20px}#alc>.hint{grid-row:2;grid-column:1;margin:0!important}#alc>.seg{grid-column:2;grid-row:1/3;margin:0!important}#alc>.btn{grid-column:3;grid-row:1/3;margin:0}.why{border-radius:8px;padding:14px 18px;font-size:16px}
 #upc,#gtc,#ccc{display:flex;flex-direction:column}:is(#upc,#gtc,#ccc)>b{font-size:17px}:is(#upc,#gtc,#ccc)>.hint{flex:1}
 .seg{border-radius:7px}.seg button{border-radius:6px}
 #home .sy{grid-column:1/-1}.sy>b{font-size:20px}#tps{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;margin-top:12px}
@@ -76,6 +80,7 @@
     <button class="btn" id="go">Почни</button>
     <div class="kp3"><div><small>Низа</small><b id="kst">0</b></div><div><small>Научено</small><b id="kms">0 %</b></div><div><small>Точност</small><b id="kac">—</b></div></div>
   </div>
+  <div class="card" id="alc"><b>🎓 Испит за сѐ</b><p class="hint" id="als" style="margin:2px 0 8px"></p><div class="seg" id="aln" style="margin-bottom:8px"><button data-n="20">20</button><button data-n="40">40</button><button data-n="60">60</button></div><button class="btn" id="algo">Почни испит</button></div>
   <div class="card" id="upc" hidden><b>📋 Испит од упатствата</b><p class="hint" id="ups" style="margin:2px 0 8px"></p><div class="seg" id="upn" style="margin-bottom:8px"><button data-n="10">10</button><button data-n="20" aria-pressed="true">20</button><button data-n="40">40</button></div><button class="btn" id="upgo">Почни испит</button></div>
   <div class="card" id="gtc" hidden><b>🔥 Испит од GT упатството</b><p class="hint" id="gts" style="margin:2px 0 8px"></p><div class="seg" id="gtn" style="margin-bottom:8px"><button data-n="10">10</button><button data-n="20" aria-pressed="true">20</button><button data-n="40">40</button></div><button class="btn" id="gtgo">Почни испит</button></div>
   <div class="card" id="ccc" hidden><b>🏭 Испит од CCPP упатството</b><p class="hint" id="ccs" style="margin:2px 0 8px"></p><div class="seg" id="ccn" style="margin-bottom:8px"><button data-n="10">10</button><button data-n="20" aria-pressed="true">20</button><button data-n="40">40</button></div><button class="btn" id="ccgo">Почни испит</button></div>
@@ -139,15 +144,16 @@ function cloze(txt,tp,src){const m=txt.match(NRE);if(!m||txt.length>320)return n
   const v=+m[1].replace(',','.'),dec=(m[1].split(',')[1]||'').length;if(!v)return null;
   const f=fakes(v,dec,m[3]==='%');if(f.length<3)return null;const u=m[3];
   return{tp,src,q:txt.replace(m[0],'____'+m[2]+u),a:m[1]+m[2]+u,w:f.map(x=>x+m[2]+u),e:txt,k:'c'}}
-function build(D,U,G,GQ,CQ,CS){const GT=new Map((G||[]).map(x=>[x.id,x.t])),CT=new Map((CS||[]).map(x=>[x.id,x.t]));const C=upBuild(U||[]).concat((CQ||[]).map(x=>({tp:CCT,src:'CCPP: '+(CT.get(x.s)||'упатство'),q:x.q,a:x.a,w:x.w,e:x.e,k:'g'}))).concat(GQ&&GQ.length?GQ.map(x=>({tp:GTT,src:'GT: '+(GT.get(x.s)||'упатство'),q:x.q,a:x.a,w:x.w,e:x.e,k:'g'})):upBuild((G||[]).map(x=>({t:x.t,g:x.c,b:x.b})),GTT,'GT: '));
+function build(D,U,G,GQ,CQ,CS){const GT=new Map((G||[]).map(x=>[x.id,x])),CT=new Map((CS||[]).map(x=>[x.id,x]));const C=upBuild(U||[]).concat((CQ||[]).map(x=>({tp:CCT,src:'CCPP: '+((CT.get(x.s)||{}).t||'упатство'),q:x.q,a:x.a,w:x.w,e:x.e,k:'g',sec:CT.get(x.s)}))).concat(GQ&&GQ.length?GQ.map(x=>({tp:GTT,src:'GT: '+((GT.get(x.s)||{}).t||'упатство'),q:x.q,a:x.a,w:x.w,e:x.e,k:'g',sec:GT.get(x.s)})):upBuild((G||[]).map(x=>({t:x.t,g:x.c,b:x.b})),GTT,'GT: '));
   (D.NUM||[]).forEach(([q,a,w])=>C.push({tp:topic(q+' '+a),src:'Бројки',q,a,w,k:'n'}));
   (D.AL2||[]).forEach(x=>C.push({tp:topic(x.q+' '+x.o[x.a]),src:'Аларм',q:(x.ic?x.ic+' ':'')+x.q,a:x.o[x.a],w:x.o.filter((_,i)=>i!==x.a),e:x.e,k:'a'}));
   const SQ=D.SEQ||{};const stp={gt:7,st:5,sd:7,ms:8};
   for(const k in SQ){const s=SQ[k].s||[];if(s.length<4||k==='t')continue;
     for(let i=1;i<s.length;i++){const w=shuf(s.filter((_,j)=>j!==i&&j!==i-1)).slice(0,3);
-      C.push({tp:stp[k]??topic(SQ[k].n),src:SQ[k].n,q:'Кој чекор доаѓа после: „'+s[i-1]+'“?',a:s[i],w,e:'Чекор '+(i+1)+' од '+s.length+'.',k:'s'})}}
-  (D.SYS||[]).forEach(x=>{const tp=topic(x.n);(x.b||[]).forEach(b=>{const c=cloze(b,tp,x.n);if(c)C.push(c)})});
-  const T=D.T||{};for(const k in T)(T[k]||[]).forEach(b=>{const c=cloze(b,TK[k]??topic(b),'Шема');if(c)C.push(c)});
+      C.push({tp:stp[k]??topic(SQ[k].n),src:SQ[k].n,q:'Кој чекор доаѓа после: „'+s[i-1]+'“?',a:s[i],w,e:'Чекор '+(i+1)+' од '+s.length+'.',k:'s',sq:s,si:i})}}
+  (D.SYS||[]).forEach(x=>{const tp=topic(x.n);(x.b||[]).forEach(b=>{const c=cloze(b,tp,x.n);if(c){c.sec={t:x.n,b:x.b.join('\n')};C.push(c)}})});
+  const T=D.T||{};for(const k in T)(T[k]||[]).forEach(b=>{const c=cloze(b,TK[k]??topic(b),'Шема');if(c){c.sec={t:'Шема',b:T[k].join('\n')};C.push(c)}});
+  DOCS=[...(U||[]).map(x=>[x,'Упатство']),...(G||[]).map(x=>[x,'GT']),...(CS||[]).map(x=>[x,'CCPP']),...(D.SYS||[]).map(x=>[{t:x.n,b:(x.b||[]).join('\n')},'Системи']),...Object.values(D.T||{}).map(x=>[{t:'',b:x.join('\n')},'Шема'])].filter(x=>x[0]&&x[0].b);mkAbb();
   const seen=new Set();return C.filter(c=>{c.id=hash(c.k+'|'+c.q+'|'+c.a);if(seen.has(c.id))return false;seen.add(c.id);return c.w&&c.w.length>=1})}
 
 
@@ -182,18 +188,56 @@ function negQ(z,src){const m=z.match(/(?<![\p{L}])не (?=\p{L})/u);if(!m||z.len
   const q=tr?z:z.slice(0,m.index)+z.slice(m.index+3);return{tp:CTP,src,q:'Точно или неточно: „'+q+'“',a:tr?'✔️ Точно':'✖️ Неточно',w:[tr?'✖️ Неточно':'✔️ Точно'],e:tr?'Точно е.':'Точно е: '+z,k:'t'}}
 function upBuild(U,tp=UPT,pre='Упатство: '){CTP=tp;const C=[],T=U.filter(x=>x&&x.t&&x.b);TERMS={};
   T.forEach(x=>{const g=x.g||'';TERMS[g]=[...new Set((TERMS[g]||[]).concat([...String(x.b).matchAll(new RegExp(TRE.source,'gu'))].map(m=>m[1].replace(/[/-]+$/,'')).filter(t=>t.length>1&&!TX.has(t)&&!/\d{3}/.test(t))))]});
-  T.forEach(x=>{const src=pre+x.t;
+  T.forEach(x=>{const src=pre+x.t,n0=C.length;try{(()=>{
     const sp=[...String(x.b).matchAll(/^\s*-\s*Чекор\s+(\d+)\s+[–-]\s+(.{4,200})$/gmu)].map(m=>'Чекор '+m[1]+' – '+m[2].trim());
-    if(sp.length>=4)for(let i=1;i<sp.length;i++){const w=shuf(sp.filter((_,j)=>j!==i&&j!==i-1)).slice(0,3);C.push({tp,src,q:'Кој чекор доаѓа после: „'+sp[i-1]+'“?',a:sp[i],w,e:x.t,k:'s'})}
+    if(sp.length>=4)for(let i=1;i<sp.length;i++){const w=shuf(sp.filter((_,j)=>j!==i&&j!==i-1)).slice(0,3);C.push({tp,src,q:'Кој чекор доаѓа после: „'+sp[i-1]+'“?',a:sp[i],w,e:'Чекор '+(i+1)+' од '+sp.length+'.',k:'s',sq:sp,si:i})}
     const ab=[...String(x.b).matchAll(/^\s*[-•]?\s*([A-ZА-Ш∆][\w∆./-]{0,10})\s+[–-]\s+(.{3,80})$/gmu)].map(m=>[m[1],m[2].trim()]);
-    if(ab.length>=4){ab.forEach(([k,v])=>C.push({tp:CTP,src,q:'Што значи „'+k+'“?',a:v,w:shuf(ab.filter(z=>z[1]!==v).map(z=>z[1])).slice(0,3),k:'u'}));return}
+    if(ab.length>=4){ab.forEach(([k,v])=>C.push({tp:CTP,src,q:'Што значи „'+k+'“?',a:v,w:shuf(ab.filter(z=>z[1]!==v).map(z=>z[1])).slice(0,3),k:'u',ab}));return}
     sents(x).forEach(z=>{
       for(const m of z.matchAll(new RegExp(NRE.source,'gu'))){const c=clozeAt(z,m,src);if(c)C.push(c)}
       const tm=timeQ(z,src);if(tm)C.push(tm);
       const tf=tfQ(z,src)||negQ(z,src);if(tf)C.push(tf);
       const k=termQ(z,src,x.g);if(k)C.push(k);
-      const o=oppQ(z,src);if(o)C.push(o)})});
+      const o=oppQ(z,src);if(o)C.push(o)})})()}finally{for(let i=n0;i<C.length;i++)C[i].sec=x}});
   return C}
+/* ---------- објаснување по одговор: само текст од упатствата, ништо измислено ---------- */
+let DOCS=[],ABB=new Map();
+const abRE=/^\s*[-•]?\s*([A-ZА-Ш∆][A-Za-zА-Ш0-9∆./-]{1,10})\s+[–-]\s+(.{3,90})$/gmu;
+function mkAbb(){ABB=new Map();DOCS.forEach(([x])=>{if(/кратенк|поими|ознаки/i.test(x.t))for(const m of String(x.b).matchAll(abRE))if(/[A-ZА-Ш∆]{2}/u.test(m[1])&&!ABB.has(m[1]))ABB.set(m[1],m[2].trim())})}
+const STW=new Set(['колку','која','кој','кога','каде','зошто','треба','може','прави','после','кајна','според','точно','неточ','избер','чекор','доаѓа','збор','значи','овој','оваа','нашат']);
+/* премногу општи зборови: сами не се доволни за да се каже дека реченицата е за истото */
+const GEN=new Set(['ниво','нивот','норма','прити','темпе','аларм','висок','ниско','старт','минут','врте','вртеж','колка','миним','проце','тргну','запир','исклу','вклуч']);
+const stems=t=>new Set((String(t).toLowerCase().match(/[\p{L}∆]{3,}/gu)||[]).map(w=>w.slice(0,5)).filter(w=>!STW.has(w)));
+const numsOf=t=>new Set((String(t).match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace('.',',')));
+const linesOf=b=>String(b).split('\n').map(x=>x.trim()).filter(Boolean);
+/* најсличен ред во делот: ретките зборови и бројките од одговорот вредат повеќе */
+function bestLine(L,q,a){const S=L.map(stems),N=L.map(numsOf),qs=stems(q),as=stems(a),an=numsOf(a),qn=numsOf(q),df=w=>S.filter(s=>s.has(w)).length;let bi=-1,bs=0,bh=0;
+  L.forEach((l,i)=>{let sc=0,h=0;for(const w of S[i]){const x=as.has(w)?2:qs.has(w)?1:0;if(x){sc+=x/Math.sqrt(df(w));h++}}for(const n of an)if(N[i].has(n)){sc+=2.5;h++}for(const n of qn)if(N[i].has(n))sc+=1;if(/:$/.test(l))sc*=.5;if(sc>bs){bs=sc;bi=i;bh=h}});
+  return{i:bi,s:bs,h:bh}}
+/* предолг пасус се дели на реченици */
+const cut=b=>linesOf(b).flatMap(l=>l.length>320?l.split(/(?<=[^\s.]{3}[.!?])\s+(?=[А-ЯЃЅЈЉЊЌЏA-Z„⚠💡])/u):[l]);
+const isB=l=>/^[-•]\s/.test(l),noB=l=>l.replace(/^[-•]\s*/,'');
+function hl(l,a){let x=esc(l);const t=String(a||'').trim();if(t.length>1&&!/^[✔✖]/u.test(t)){const e=esc(t).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');x=x.replace(new RegExp('(?<![\\p{L}\\d,.])('+e+')(?![\\p{L}\\d])','iu'),'<mark>$1</mark>')}return x}
+function fmtL(L,hit,a){let h='',u=0;L.forEach((l,i)=>{const b=isB(l),c=i===hit?' class="hit"':'';if(b&&!u){h+='<ul>';u=1}if(!b&&u){h+='</ul>';u=0}h+=b?'<li'+c+'>'+hl(noB(l),i===hit?a:'')+'</li>':'<p'+c+'>'+hl(l,i===hit?a:'')+'</p>'});return h+(u?'</ul>':'')}
+/* редот + насловот над него + соседните редови, до околу 450 знаци */
+function around(L,i){let a=i,b=i,n=L[i].length;const add=j=>{if(j<0||j>=L.length||n+L[j].length>450)return false;n+=L[j].length;return true};
+  if(add(i+1)&&!/:$/.test(L[i+1]))b=i+1;if(add(i-1))a=i-1;let hd=null;if(isB(L[a]))for(let j=a-1;j>=0;j--)if(!isB(L[j])){if(/:$/.test(L[j]))hd=L[j];break}
+  const R=L.slice(a,b+1);let h=i-a;if(hd){R.unshift(hd);h++}return{R,h}}
+/* истата реченица веќе ја има во извадокот */
+const rep=(h,e)=>{const t=x=>x.replace(/[^\p{L}\d]/gu,'').toLowerCase(),d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('details').forEach(x=>x.remove());const z=t(e.replace(/^Точно е: /,''));return z.length>12&&t(d.textContent).includes(z)};
+function explain(c,pick){let h='',shown=c.q+' '+c.a+' '+(c.e||'');const bad=pick!=null&&pick!==c.a,same=t=>String(t).replace(/[\s.„“]/g,'').toLowerCase();
+  if(c.sq){const i=c.si,a=Math.max(0,i-2),b=Math.min(c.sq.length,i+3);h+='<div class="why"><h4>Редослед</h4><ol start="'+(a+1)+'">'+c.sq.slice(a,b).map((x,j)=>'<li'+(a+j===i?' class="hit"':'')+'>'+(a+j===i?'<mark>'+esc(x.replace(/^Чекор \d+ – /,''))+'</mark>':esc(x.replace(/^Чекор \d+ – /,'')))+'</li>').join('')+'</ol>'+(bad&&c.sq.includes(pick)?'<p style="margin-top:8px">Ти го избра чекор '+(c.sq.indexOf(pick)+1)+'.</p>':'')+'</div>'}
+  else if(c.ab){const o=bad&&c.ab.find(z=>z[1]===pick);if(o)h+='<div class="why"><p>„'+esc(pick)+'“ е '+esc(o[0])+'.</p></div>'}
+  else{let x=c.sec,from=c.src,L=x&&cut(x.b),m=null;
+    if(L){m=c.k==='c'||c.k==='t'?bestLine(L,'',c.e+' '+c.q):bestLine(L,c.q+' '+(c.e||''),c.a);if(m.h<2)m=null}
+    else if(c.k==='n'||c.k==='a'){const k=numsOf(c.a);let bs=0;const nq=stems(c.q);for(const [d,g] of c.k==='n'?DOCS:[]){const l=cut(d.b);l.forEach((t,i)=>{const N=numsOf(t);if(!k.size||![...k].every(n=>N.has(n)))return;const u=(c.a.match(/[\d\s]([\p{L}%°][\p{L}°³\/%]*)\s*$/u)||[])[1];if(u&&!t.includes(u))return;const S=stems(t);let v=0,own=0;for(const w of nq)if(S.has(w)){v++;if(!GEN.has(w))own++}if(!own)return;const lit=u&&new RegExp('(?<![\\d,.–])'+c.a.replace(/^под |^над |^околу /,'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\d])','u').test(t);if(v>=(lit?1:Math.min(3,Math.max(2,nq.size-1)))&&v>bs){bs=v;x=d;L=l;m={i};from=g+(d.t?': '+d.t:'')}})}}
+    if(m){const {R,h:hi}=around(L,m.i);const only=R.length===1&&same(noB(R[0]))===same(c.e||'');if(!only){h+='<div class="why"><h4>'+esc(from)+'</h4>'+fmtL(R,hi,c.a)+'</div>';shown+=' '+R.join(' ')}
+      if(bad&&/\d/.test(pick)&&c.k!=='t'){const j=L.findIndex((l,i)=>i!==m.i&&!R.includes(l)&&new RegExp('(?<![\\d,.])'+pick.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\d])','u').test(l));if(j>=0)h+='<div class="why"><h4>'+esc(pick)+' важи за друго</h4><p>'+hl(noB(L[j]),pick)+'</p></div>'}}
+    if(x&&L&&L.length>1)c.full=1}
+  const ab=[...ABB].filter(([k])=>new RegExp('(?<![\\p{L}\\d])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\d])','u').test(shown)).slice(0,4);
+  if(ab.length&&!c.ab)h+='<div class="why"><h4>Кратенки</h4>'+ab.map(([k,v])=>'<p><b>'+esc(k)+'</b> – '+esc(v)+'</p>').join('')+'</div>';
+  if(c.full&&c.sec)h+='<details class="why"><summary>Прочитај го целиот дел</summary>'+fmtL(linesOf(c.sec.b),-1)+'</details>';
+  return h}
 /* ---------- распоред ---------- */
 let CARDS=[],Q=[],QI=0,RUN=null;
 const st=c=>SV.c[c.id];
@@ -221,6 +265,7 @@ function home(){const t=day();const due=dueList().length,nw=newList().length;con
   $('tps').innerHTML=TOP.map((x,i)=>{const cs=CARDS.filter(c=>c.tp===i);if(!cs.length)return'';
     const m=cs.filter(c=>st(c)&&st(c).b>=MASTER).length,sn=cs.filter(c=>st(c)).length,p=Math.round(m/cs.length*100);
     return'<button class="tp" data-t="'+i+'"><span style="font-size:22px">'+x[1]+'</span><span class="m"><b>'+esc(x[0])+'</b><small>'+cs.length+' прашања · видени '+sn+'</small><div class="bar"><i style="width:'+p+'%"></i></div></span><span class="pc">'+p+' %</span><span class="go">›</span></button>'}).join('');
+  $('als').textContent=CARDS.length+' прашања: упатства, GT, CCPP, аларми, секвенци и бројки. Подеднакво од секој дел, оценка на крајот.';document.querySelectorAll('#aln button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===ALN()));
   const uc=CARDS.filter(c=>c.tp===UPT),um=uc.filter(c=>st(c)&&st(c).b>=MASTER).length;$('upc').hidden=false;
   $('ups').textContent=uc.length?uc.length+' прашања од упатствата · научено '+Math.round(um/uc.length*100)+' %. Случајни прашања, оценка на крајот.':'Прво увези ги упатствата во Електрана (таб 📋 Упатства), па пак отвори ја Обука.';
   $('upgo').hidden=$('upn').hidden=!uc.length;document.querySelectorAll('#upn button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===UPN));
@@ -232,7 +277,9 @@ function home(){const t=day();const due=dueList().length,nw=newList().length;con
   $('ccgo').hidden=$('ccn').hidden=!kc.length;document.querySelectorAll('#ccn button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===CCN));
   document.querySelectorAll('#sz button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===SV.n));
   show('home')}
-function begin(only,exam){Q=exam?shuf(CARDS.filter(c=>c.tp===only)).slice(0,exam):plan(only);if(!Q.length){home();return}QI=0;RUN={ok:0,n:Q.length,wrong:[],only,re:new Set()};show('quiz');ask()}
+/* испит за сѐ: подеднакво од секоја тема, за да не преовлада најголемото упатство */
+function mixAll(n){const G=shuf(TOP.map((_,i)=>shuf(CARDS.filter(c=>c.tp===i))).filter(a=>a.length)),q=[];while(q.length<n&&G.some(a=>a.length))for(const a of G)if(a.length&&q.length<n)q.push(a.pop());return shuf(q)}
+function begin(only,exam){Q=only==='all'?mixAll(exam):exam?shuf(CARDS.filter(c=>c.tp===only)).slice(0,exam):plan(only);if(!Q.length){home();return}QI=0;RUN={ok:0,n:Q.length,wrong:[],by:{},only,re:new Set()};show('quiz');ask()}
 function ask(){const c=Q[QI];const tot=Q.length;
   $('qb').style.width=(QI/tot*100)+'%';$('qn').textContent=(QI+1)+' / '+tot;
   $('qt').textContent=TOP[c.tp][1]+' '+TOP[c.tp][0]+' · '+c.src+(RUN.re.has(c.id)&&QI>=RUN.n?' · пак':'');
@@ -243,21 +290,23 @@ function ask(){const c=Q[QI];const tot=Q.length;
 function answer(i){const c=Q[QI],ops=JSON.parse($('qo').dataset.ops),ok=ops[i]===c.a;
   document.querySelectorAll('#qo .op').forEach((b,j)=>{b.disabled=true;if(ops[j]===c.a)b.classList.add('ok');else if(j===i)b.classList.add('no');else b.classList.add('dim')});
   const again=QI>=RUN.n;
-  if(!again){mark(c,ok);if(ok)RUN.ok++;else{RUN.wrong.push(c);if(!RUN.re.has(c.id)){RUN.re.add(c.id);Q.push(c)}}}
+  if(!again){const y=RUN.by[c.tp]=RUN.by[c.tp]||[0,0];y[1]++;if(ok)y[0]++;mark(c,ok);if(ok)RUN.ok++;else{RUN.wrong.push(c);if(!RUN.re.has(c.id)){RUN.re.add(c.id);Q.push(c)}}}
   else if(!ok&&!RUN.re.has(c.id+'2')){RUN.re.add(c.id+'2');Q.push(c)}
-  const ex=c.k==='c'?'Цело: '+c.e:c.e||'';
-  $('qx').innerHTML='<div class="ex"><b>'+(ok?'✅ Точно':'❌ Точниот одговор: '+esc(c.a))+'</b>'+(ex?esc(ex):'')+'</div>';
+  const xp=explain(c,ops[i]);$('qx').innerHTML='<div class="ex'+(ok?'':' bad')+'"><b>'+(ok?'✅ Точно':'❌ Точниот одговор: '+esc(c.a))+'</b>'+(ok?'':'<p>Ти одговори: '+esc(ops[i])+'</p>')+(c.e&&!rep(xp,c.e)?'<p>'+esc(c.e)+'</p>':'')+'</div>'+xp;
   $('qnx').hidden=false;$('qnx').textContent=QI+1<Q.length?'Следно':'Крај';$('qnx').focus({preventScroll:true})}
 function finish(){const t=day();
   if(RUN.only==null||true){if(SV.last!=t){SV.st=SV.last==t-1?SV.st+1:1;SV.last=t}save()}
   const p=Math.round(RUN.ok/RUN.n*100);const tm=CARDS.filter(c=>st(c)&&st(c).d<=t+1).length;
   $('done').innerHTML='<div class="card res"><div class="big">'+RUN.ok+' / '+RUN.n+'</div><p style="margin:8px 0 0;font-size:17px;font-weight:600">'+(p>=90?'Одлично! 🔥':p>=70?'Добро, уште малку.':'Ќе ги видиш пак наскоро.')+'</p><p class="hint" style="margin:6px 0 0">🔥 Низа: '+SV.st+(SV.st===1?' ден':' дена')+' · Утре: околу '+Math.min(SV.n,tm)+' за повторување</p></div>'+
-   (RUN.wrong.length?'<div class="card"><b>За запомнување</b>'+RUN.wrong.map(c=>'<p class="hint" style="margin:8px 0 0;color:var(--ink)">'+esc(c.k==='c'?c.e:c.q+' → '+c.a)+'</p>').join('')+'</div>':'')+
+   (RUN.wrong.length?'<div class="card"><b>За запомнување</b>'+RUN.wrong.map(c=>'<details class="why"><summary><span>'+esc(c.k==='c'?c.e:c.q+' → '+c.a)+'</span></summary>'+(explain(c)||'<p>'+esc(c.e||c.a)+'</p>')+'</details>').join('')+'</div>':'')+
+   (RUN.only==='all'?'<div class="card"><b>По делови</b>'+Object.entries(RUN.by).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([t,y])=>'<div class="bys"><span>'+TOP[t][1]+' '+esc(TOP[t][0])+'</span><b>'+y[0]+' / '+y[1]+'</b></div>').join('')+'</div>':'')+
    '<button class="btn" id="dh">Назад</button>';
   $('dh').onclick=home;show('done')}
 
 /* ---------- настани ---------- */
-let UPN=20,GTN=20,CCN=20;
+let UPN=20,GTN=20,CCN=20;const ALN=()=>[20,40,60].includes(SV.an)?SV.an:20;
+$('algo').onclick=()=>begin('all',ALN());
+$('aln').onclick=e=>{const b=e.target.closest('button');if(!b)return;SV.an=+b.dataset.n;save();home()};
 $('go').onclick=()=>begin(null);
 $('upgo').onclick=()=>begin(UPT,UPN);
 $('upn').onclick=e=>{const b=e.target.closest('button');if(!b)return;UPN=+b.dataset.n;document.querySelectorAll('#upn button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
@@ -283,9 +332,11 @@ async function boot(){let k;try{k=localStorage.getItem('elektrana-k')}catch(e){}
   let U=[],G=[],GQ=[],CQ=[],CS=[];try{let s=localStorage.getItem('elektrana-n');if(!s){const r=await fetch('eln.dat',{cache:'no-store'});if(r.ok)s=(await r.text()).trim()}
     if(s){const d=JSON.parse(s);const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(d.i)},key,u8(d.c))));U=o.up||[];G=(o.gt&&o.gt.s)||[];GQ=(o.gt&&o.gt.q)||[];CS=(o.cc&&o.cc.s)||[];CQ=(o.cc&&o.cc.q)||[]}}catch(e){}
   try{CARDS=build(new Function('STEPS','P',src+'\n;return{T,SYS,SEQ,AL2,NUM}')([],{}),U,G,GQ,CQ,CS)}catch(e){return gate('Податоците не можат да се прочитаат.')}
-  home();if(location.hash==='#up'&&CARDS.some(c=>c.tp===UPT)){history.replaceState(null,'',location.pathname);begin(UPT,UPN)}
+  home();if(location.hash==='#all'&&CARDS.length){history.replaceState(null,'',location.pathname);begin('all',ALN())}
+  else if(location.hash==='#up'&&CARDS.some(c=>c.tp===UPT)){history.replaceState(null,'',location.pathname);begin(UPT,UPN)}
   else if(location.hash==='#gt'&&CARDS.some(c=>c.tp===GTT)){history.replaceState(null,'',location.pathname);begin(GTT,GTN)}
   else if(location.hash==='#cc'&&CARDS.some(c=>c.tp===CCT)){history.replaceState(null,'',location.pathname);begin(CCT,CCN)}}
+addEventListener('hashchange',()=>{if(location.hash==='#all'&&CARDS.length){history.replaceState(null,'',location.pathname);begin('all',ALN())}});
 boot();
 </script>
 <script src="elnav.js"></script>

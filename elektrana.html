@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-23 12:00">
+<meta name="appv" content="2026-12-26 18:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Електрана</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -240,7 +240,7 @@ input,select.sq,textarea{border-radius:7px;font-size:15px}
 <div class="wrap">
 <nav class="rail" aria-label="Електрана"><a class="back" href="./">‹ Почетна</a><button class="fbt" data-find="">🔎 Барај сѐ<kbd>/</kbd></button>
 <h1>Електрана</h1>
-<div class="tabs" role="tablist"><button role="tab" data-t="m" aria-selected="true"><i>🗺️</i>Шема</button><button role="tab" data-t="s" aria-selected="false"><i>▶️</i>Старт</button><button role="tab" data-t="a" aria-selected="false"><i>🚨</i>Аларми</button><button role="tab" data-t="q" aria-selected="false"><i>🎯</i>Препознај</button><button role="tab" data-t="y" aria-selected="false"><i>📘</i>Системи</button><button role="tab" data-t="u" aria-selected="false"><i>📋</i>Упатства</button><button role="tab" data-t="g" aria-selected="false"><i>🔥</i>GT</button><button role="tab" data-t="c" aria-selected="false"><i>🏭</i>CCPP</button><button role="tab" data-t="n" aria-selected="false"><i>📝</i>Белешки</button><button role="tab" data-t="w" aria-selected="false"><i>⚡</i>Напојување</button></div><a class="rl f1" href="operator.html">Игра: Оператор</a><a class="rl" href="obuka.html">Обука</a></nav>
+<div class="tabs" role="tablist"><button role="tab" data-t="m" aria-selected="true"><i>🗺️</i>Шема</button><button role="tab" data-t="s" aria-selected="false"><i>▶️</i>Старт</button><button role="tab" data-t="a" aria-selected="false"><i>🚨</i>Аларми</button><button role="tab" data-t="q" aria-selected="false"><i>🎯</i>Препознај</button><button role="tab" data-t="y" aria-selected="false"><i>📘</i>Системи</button><button role="tab" data-t="u" aria-selected="false"><i>📋</i>Упатства</button><button role="tab" data-t="g" aria-selected="false"><i>🔥</i>GT</button><button role="tab" data-t="c" aria-selected="false"><i>🏭</i>CCPP</button><button role="tab" data-t="n" aria-selected="false"><i>📝</i>Белешки</button><button role="tab" data-t="w" aria-selected="false"><i>⚡</i>Напојување</button></div><a class="rl f1" href="operator.html">Игра: Оператор</a><a class="rl" href="obuka.html">Обука</a><a class="rl" href="obuka.html#all">Испит за сѐ</a></nav>
 <div class="card" id="lk" hidden><div class="lic">🔒</div><b class="lt">Внеси лозинка</b><p class="hint" style="margin:6px 0 16px">Уредот ќе ја памети, па нема да ја внесуваш секој пат.</p>
     <input id="lpw" type="password" autocomplete="current-password" placeholder="Лозинка" style="width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:0 12px;box-sizing:border-box">
     <button class="btn" id="lgo">Отклучи</button><div id="lmsg"></div></div>
@@ -255,6 +255,7 @@ input,select.sq,textarea{border-radius:7px;font-size:15px}
 <section id="p-m">
   <a class="card opg m1" href="operator.html"><span>🎮</span><span><b>Игра: Оператор</b><small>Контролна сала со бројките од нашата постројка</small></span><span>›</span></a>
   <a class="card opg m1" href="obuka.html"><span>📚</span><span><b>Обука</b><small id="obs">Кратки прашања секој ден од нашите податоци</small></span><span>›</span></a>
+  <a class="card opg m1" href="obuka.html#all"><span>🎓</span><span><b>Испит за сѐ</b><small>По нешто од целиот материјал, со оценка</small></span><span>›</span></a>
   <div class="sch" id="sch"></div>
   <div class="leg"><span><i style="background:var(--p-air)"></i>воздух</span><span><i style="background:var(--p-gas)"></i>гас</span><span><i style="background:var(--p-hot)"></i>топли гасови</span><span><i style="background:var(--p-stm)"></i>пареа</span><span><i style="background:var(--p-wat)"></i>вода</span><span><i style="background:var(--p-cw)"></i>ладна вода</span></div>
   <div class="g2" style="margin-top:10px"><button class="btn sec" id="run" style="margin:0">▶ Пушти тек</button><button class="btn sec" id="tour" style="margin:0">🧭 Обиколка</button></div>
@@ -625,7 +626,7 @@ $('qo').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;if(b.id==='qn'
 
 /* ---------- табови ---------- */
 const RIC={"m": "M3 7h5v5H3zM16 12h5v5h-5zM8 9.500h4.500v5H16", "s": "M7 5v14l11-7z", "a": "M12 4l9 16H3zM12 10v4M12 17v.01", "q": "M12 3v4M12 17v4M3 12h4M17 12h4M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12", "y": "M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z", "u": "M6 4h12v17H6zM9 2.500h6V6H9zM9 11h6M9 15h6", "g": "M3 9l7 2v2l-7 2zM21 6l-7 4.500v3l7 4.500zM10 12h4", "c": "M4 20V10l5 3v-3l5 3V4h5v16zM2 20h20", "n": "M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 13h4", "w": "M13 3L5 14h6l-1 7 8-11h-6z"},ric=d=>'<svg class="ric" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
-document.querySelectorAll('.tabs [data-t]').forEach(b=>b.insertAdjacentHTML('afterbegin',ric(RIC[b.dataset.t])));document.querySelectorAll('.rl').forEach((b,i)=>b.insertAdjacentHTML('afterbegin',ric(i?'M3 9l9-4 9 4-9 4zM7 11v5c3 2 7 2 10 0v-5':'M4 6h16v10H4zM9 20h6M12 16v4M8 11h3M15 9v4')));
+document.querySelectorAll('.tabs [data-t]').forEach(b=>b.insertAdjacentHTML('afterbegin',ric(RIC[b.dataset.t])));document.querySelectorAll('.rl').forEach((b,i)=>b.insertAdjacentHTML('afterbegin',ric(i===2?'M6 3h12v18H6zM9 8l1.500 1.500L13 7M9 14l1.500 1.500L13 13M15 9h1M15 15h1':i?'M3 9l9-4 9 4-9 4zM7 11v5c3 2 7 2 10 0v-5':'M4 6h16v10H4zM9 20h6M12 16v4M8 11h3M15 9v4')));
 function tab(t){document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));['z','m','s','a','q','y','u','g','c','n','w'].forEach(k=>$('p-'+k).hidden=k!==t);document.querySelector('.fbt').toggleAttribute('aria-current',t==='z');stopTour();
   if(t==='s'&&!SO)sInit();if(t==='a'&&!AO)aInit();if(t==='q')qNew();if(t==='y')lkUI();if(t==='n')nDraw();if(t==='w')wDraw();if(t==='u')uDraw();if(t==='g')MAN.gt.draw();if(t==='c')MAN.cc.draw()}
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[role=tab]');if(b)tab(b.dataset.t)};
