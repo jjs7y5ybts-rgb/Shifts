@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-26 18:00">
+<meta name="appv" content="2026-12-29 10:00">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Обука</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -81,7 +81,7 @@
     <div class="kp3"><div><small>Низа</small><b id="kst">0</b></div><div><small>Научено</small><b id="kms">0 %</b></div><div><small>Точност</small><b id="kac">—</b></div></div>
   </div>
   <div class="card" id="alc"><b>🎓 Испит за сѐ</b><p class="hint" id="als" style="margin:2px 0 8px"></p><div class="seg" id="aln" style="margin-bottom:8px"><button data-n="20">20</button><button data-n="40">40</button><button data-n="60">60</button></div><button class="btn" id="algo">Почни испит</button></div>
-  <div class="card" id="upc" hidden><b>📋 Испит од упатствата</b><p class="hint" id="ups" style="margin:2px 0 8px"></p><div class="seg" id="upn" style="margin-bottom:8px"><button data-n="10">10</button><button data-n="20" aria-pressed="true">20</button><button data-n="40">40</button></div><button class="btn" id="upgo">Почни испит</button></div>
+  <div class="card" id="upc" hidden><b>📋 Испит од времените упатства</b><p class="hint" id="ups" style="margin:2px 0 8px"></p><div class="seg" id="upn" style="margin-bottom:8px"><button data-n="10">10</button><button data-n="20" aria-pressed="true">20</button><button data-n="40">40</button></div><button class="btn" id="upgo">Почни испит</button></div>
   <div class="card" id="gtc" hidden><b>🔥 Испит од GT упатството</b><p class="hint" id="gts" style="margin:2px 0 8px"></p><div class="seg" id="gtn" style="margin-bottom:8px"><button data-n="10">10</button><button data-n="20" aria-pressed="true">20</button><button data-n="40">40</button></div><button class="btn" id="gtgo">Почни испит</button></div>
   <div class="card" id="ccc" hidden><b>🏭 Испит од CCPP упатството</b><p class="hint" id="ccs" style="margin:2px 0 8px"></p><div class="seg" id="ccn" style="margin-bottom:8px"><button data-n="10">10</button><button data-n="20" aria-pressed="true">20</button><button data-n="40">40</button></div><button class="btn" id="ccgo">Почни испит</button></div>
   <div class="card sy"><b>Знаење по системи</b><p class="hint" style="margin:2px 0 6px">Допри систем за да вежбаш само него.</p><div id="tps"></div></div>
@@ -125,7 +125,7 @@ const TOP=[
  ['Вода и котел','💧',/вода|барабан|деми|осмоз|кондензат|напојн|резервоар|бунар|котел|HRSG|спроводлив|прегрејувач|дренаж/],
  ['Гасна турбина','🔥',/ГТ(?!\p{L})|горилни|пламен|прочистув|вртежи|факли|стартер|VIGV|PLS|турбин|purge/u],
  ['Друго','📋',/./],
- ['Упатства','📋',/(?!)/],
+ ['Времени упатства','📋',/(?!)/],
  ['GT упатство','🔥',/(?!)/],
  ['CCPP упатство','🏭',/(?!)/]];
 const UPT=TOP.length-3,GTT=TOP.length-2,CCT=TOP.length-1;
@@ -265,9 +265,9 @@ function home(){const t=day();const due=dueList().length,nw=newList().length;con
   $('tps').innerHTML=TOP.map((x,i)=>{const cs=CARDS.filter(c=>c.tp===i);if(!cs.length)return'';
     const m=cs.filter(c=>st(c)&&st(c).b>=MASTER).length,sn=cs.filter(c=>st(c)).length,p=Math.round(m/cs.length*100);
     return'<button class="tp" data-t="'+i+'"><span style="font-size:22px">'+x[1]+'</span><span class="m"><b>'+esc(x[0])+'</b><small>'+cs.length+' прашања · видени '+sn+'</small><div class="bar"><i style="width:'+p+'%"></i></div></span><span class="pc">'+p+' %</span><span class="go">›</span></button>'}).join('');
-  $('als').textContent=CARDS.length+' прашања: упатства, GT, CCPP, аларми, секвенци и бројки. Подеднакво од секој дел, оценка на крајот.';document.querySelectorAll('#aln button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===ALN()));
+  $('als').textContent=CARDS.length+' прашања: времени упатства, GT, CCPP, аларми, секвенци и бројки. Подеднакво од секој дел, оценка на крајот.';document.querySelectorAll('#aln button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===ALN()));
   const uc=CARDS.filter(c=>c.tp===UPT),um=uc.filter(c=>st(c)&&st(c).b>=MASTER).length;$('upc').hidden=false;
-  $('ups').textContent=uc.length?uc.length+' прашања од упатствата · научено '+Math.round(um/uc.length*100)+' %. Случајни прашања, оценка на крајот.':'Прво увези ги упатствата во Електрана (таб 📋 Упатства), па пак отвори ја Обука.';
+  $('ups').textContent=uc.length?uc.length+' прашања од времените упатства · научено '+Math.round(um/uc.length*100)+' %. Случајни прашања, оценка на крајот.':'Прво увези ги времените упатства во Електрана (таб 📋 Времени упатства), па пак отвори ја Обука.';
   $('upgo').hidden=$('upn').hidden=!uc.length;document.querySelectorAll('#upn button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===UPN));
   const gc=CARDS.filter(c=>c.tp===GTT),gm=gc.filter(c=>st(c)&&st(c).b>=MASTER).length;$('gtc').hidden=false;
   $('gts').textContent=gc.length?gc.length+' прашања од GT упатството · научено '+Math.round(gm/gc.length*100)+' %. Случајни прашања, оценка на крајот.':'Прво увези го GT упатството во Електрана (таб 🔥 GT), па пак отвори ја Обука.';
