@@ -2,7 +2,7 @@
 <html lang="mk">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-03 16:00">
+<meta name="appv" content="2026-12-30 20:00">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CCPP алатки</title>
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
@@ -24,6 +24,12 @@
 .cv div{display:flex;justify-content:space-between;background:var(--card);border-radius:12px;padding:10px 12px;font-variant-numeric:tabular-nums}
 .cv div.on{outline:2px solid var(--ac)}
 .cv span{color:var(--mut)}
+.res .row b{white-space:nowrap;flex:none}#me .g2{align-items:start}
+#edn{display:block;font-size:12.5px;line-height:1.35;color:var(--mut);margin-top:5px}
+#tb{margin-top:14px}#tb table{width:100%;border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+#tb th{font-weight:500;font-size:12.5px;line-height:1.25;color:var(--mut);text-align:right;vertical-align:bottom;padding:0 0 6px 8px}
+#tb td{text-align:right;padding:9px 0 9px 8px;border-top:1px solid var(--line);white-space:nowrap}
+#tb th:first-child,#tb td:first-child{text-align:left;padding-left:0}#tb td:last-child{font-weight:700}#tb td.x{color:var(--mut);font-weight:500}
 </style>
 </head>
 <body>
@@ -50,10 +56,10 @@
       <label class="f">Период од<input id="ps" type="time"></label>
       <label class="f">до<input id="pe" type="time"></label>
       <label class="f">Треба да направиме (MWh)<input id="et" type="number" inputmode="decimal" step="0.01" placeholder="пр. 100"></label>
-      <label class="f">Направено досега (MWh)<input id="ed" type="number" inputmode="decimal" step="0.01" placeholder="од броилото"></label>
+      <label class="f">Направено досега (MWh)<input id="ed" type="number" inputmode="decimal" step="0.01" placeholder="од броилото"><span id="edn"></span></label>
     </div>
     <div class="chips" id="hrq"><button class="chip" data-h="0">Овој час</button><button class="chip" data-h="1">Следниот час</button></div>
-    <p class="hint">„Направено досега“ е од почетокот на часот до „Сега е“, според броилото. Пример: часот 20–21, треба 100 MWh, сега возиме 60 MW и сакаме брзо да ја прескокнеме зоната со вибрации. Ставаш нова снага 180 MW, а апликацијата кажува кога да тргнеш нагоре, така што часот да заврши точно на 100.</p>
+    <p class="hint">„Направено досега“ се пресметува само: моментална снага × време од почетокот. Ако броилото покажува друго, впиши го, и натаму се смета од тој број. Избриши го полето за пак автоматски. Ако си ја менувал снагата во текот на часот, внеси го бројот од броилото. Пример: часот 20–21, треба 100 MWh, сега возиме 60 MW и сакаме брзо да ја прескокнеме зоната со вибрации. Ставаш нова снага 180 MW, а апликацијата кажува кога да тргнеш нагоре, така што часот да заврши точно на 100.</p>
   </div>
   <div class="card" id="mp" hidden>
     <label class="f">Новата снага треба да е постигната во<input id="pt" type="time"></label>
@@ -70,6 +76,7 @@
 
   <div class="hero res" id="out" style="margin-top:14px"></div>
   <div class="fig" id="fig"><svg id="svg" aria-label="Профил на снагата"></svg></div>
+  <div class="card" id="tb" hidden></div>
   <p class="hint">Пресметката претпоставува рамномерна рампа со избраната брзина. Секогаш провери ја со диспечерот и упатствата на постројката.</p>
 </section>
 
@@ -100,9 +107,21 @@ const mins=h=>{const m=Math.round(h*60*10)/10;return m>=60?Math.floor(m/60)+' ч
 function nowFill(){const d=new Date();S.tn=pad(d.getHours())+':'+pad(d.getMinutes())+':00';if(!S.ps){S.ps=pad(d.getHours())+':00';S.pe=pad((d.getHours()+1)%24)+':00'}}
 if(!S.tn)nowFill();
 
-function p2now(P1,r,tn,pe,need){const lo=num(S.pmin),hi=num(S.pmax),f=P=>energy(P1,P,r,tn,tn,pe);
-  if(f(hi)<need-1e-6)return 'ни '+f1(hi)+' MW не е доволно';if(f(lo)>need+1e-6)return 'под '+f1(lo)+' MW';
-  let a=lo,b=hi;for(let i=0;i<50;i++){const m=(a+b)/2;if(f(m)<need)a=m;else b=m}return f1((a+b)/2)+' MW'}
+/* нова снага што ја погодува целта ако рампата почне во ts; ±Infinity ако не може */
+function p2for(P1,r,tn,ts,pe,need){const lo=num(S.pmin),hi=num(S.pmax),f=P=>energy(P1,P,r,tn,ts,pe);
+  if(f(hi)<need-1e-6)return Infinity;if(f(lo)>need+1e-6)return -Infinity;
+  let a=lo,b=hi;for(let i=0;i<50;i++){const m=(a+b)/2;if(f(m)<need)a=m;else b=m}return(a+b)/2}
+const p2now=(P1,r,tn,pe,need)=>{const v=p2for(P1,r,tn,tn,pe,need);return v===Infinity?'ни '+f1(num(S.pmax))+' MW не е доволно':v===-Infinity?'под '+f1(num(S.pmin))+' MW':f1(v)+' MW'};
+/* направено досега: од последниот број од броилото (S.anc) или од почетокот на периодот, со моменталната снага */
+function made(P1,ps,tn){const A=S.anc,ok=A&&A.ps===S.ps&&A.pe===S.pe&&A.t<=tn+1e-9&&Math.abs(Date.now()-A.at)<432e5;
+  const t0=ok?A.t:ps,e0=ok?A.e:0,auto=!ok||tn-A.t>1e-9;
+  return{e:e0+(auto?P1*(tn-t0):0),auto,n:!auto?'од броилото':(ok?f2(A.e)+' MWh од броилото во '+hm(t0)+' + ':'пресметано: ')+f1(P1)+' MW од '+hm(t0)}}
+function table(P1,r,tn,pe,Ed,Et){const Tr=pe-tn,st=Tr>5?1:Tr>2?.5:.25,T=[tn];
+  for(let t=Math.floor(tn/st+1e-6)*st+st;t<pe-1e-6;t+=st)if(t-tn>1/60)T.push(t);
+  [10,5].forEach(m=>{const t=pe-m/60;if(t-tn>1/60&&!T.some(x=>Math.abs(x-t)<1/60))T.push(t)});
+  T.sort((a,b)=>a-b);const need=Et-Ed;
+  $('tb').innerHTML='<b>Колку треба ако чекаш</b><table><thead><tr><th>Тргнуваш во</th><th>Направено (MWh)</th><th>Потребен просек (MW)</th><th>Нова снага (MW)</th></tr></thead><tbody>'+T.map((t,i)=>{const e=P1*(t-tn),v=p2for(P1,r,tn,t,pe,need),x=!isFinite(v);
+    return'<tr><td>'+(i?hm(t):'сега')+'</td><td>'+f2(Ed+e)+'</td><td>'+f1((need-e)/(pe-t))+'</td><td'+(x?' class="x"':'')+'>'+(v===Infinity?'над '+f1(num(S.pmax)):x?'под '+f1(num(S.pmin)):f1(v))+'</td></tr>'}).join('')+'</tbody></table><p class="hint" style="margin:8px 0 0">Дотогаш возиш '+f1(P1)+' MW. „Нова снага“ ја смета и рампата, затоа е над или под просекот. „Над“ и „под“ значи дека целта веќе не може да се погоди.</p>';$('tb').hidden=false}
 /* енергија од tn до te ако рампата почне во ts */
 function energy(P1,P2,r,tn,ts,te){const dr=Math.abs(P2-P1)/(r*60),sg=Math.sign(P2-P1);
   let e=P1*(ts-tn);const dur=Math.min(dr,te-ts),pe=P1+sg*r*60*dur;e+=(P1+pe)/2*dur;if(te-ts>dr)e+=P2*(te-ts-dr);return e}
@@ -114,11 +133,14 @@ function draw(pts,lab,tgt){const s=$('svg'),W=s.clientWidth,H=s.clientHeight;if(
   let g='<rect x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(H-T-B)+'" rx="8" fill="var(--card)"/>';
   [lo,hi].forEach(v=>{g+='<text x="'+(L-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--mut)">'+Math.round(v)+'</text>'});
   g+='<path d="'+d+'L'+X(x1)+','+(H-B)+'L'+X(x0)+','+(H-B)+'Z" fill="rgba(75,78,224,.15)"/><path d="'+d+'" fill="none" stroke="#4b4ee0" stroke-width="3" stroke-linejoin="round"/>';
-  if(tgt)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(tgt)+'" y2="'+Y(tgt)+'" stroke="#d97706" stroke-dasharray="5 4" stroke-width="1.5"/><text x="'+(W-R-4)+'" y="'+(Y(tgt)-5)+'" text-anchor="end" font-size="11" fill="#d97706">потребен просек '+f1(tgt)+' MW</text>';
-  lab.forEach(([x,t],i)=>{const an=X(x)>W-R-24?'end':X(x)<L+24?'start':'middle';g+='<line x1="'+X(x)+'" x2="'+X(x)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--mut)" stroke-dasharray="2 3"/><text x="'+X(x)+'" y="'+(H-8)+'" text-anchor="'+an+'" font-size="11" fill="var(--mut)">'+t+'</text>'});
+  if(tgt)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(tgt)+'" y2="'+Y(tgt)+'" stroke="#d97706" stroke-dasharray="5 4" stroke-width="1.5"/><text x="'+(L+6)+'" y="'+(Y(tgt)+(pts[0][1]<=tgt?-6:14))+'" font-size="11" fill="#d97706">потребен просек '+f1(tgt)+' MW</text>';
+  /* натписите се туркаат да не се преклопат */
+  const Q=lab.map(([x,t])=>({x:X(x),t,w:t.length*6.4+6}));Q.forEach(q=>q.c=Math.min(W-R-q.w/2+3,Math.max(L+q.w/2-3,q.x)));
+  for(let i=Q.length-2;i>=0;i--)Q[i].c=Math.min(Q[i].c,Q[i+1].c-(Q[i].w+Q[i+1].w)/2);for(let i=1;i<Q.length;i++)Q[i].c=Math.max(Q[i].c,Q[i-1].c+(Q[i].w+Q[i-1].w)/2);
+  Q.forEach(q=>{g+='<line x1="'+q.x+'" x2="'+q.x+'" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--mut)" stroke-dasharray="2 3"/><text x="'+q.c+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="var(--mut)">'+q.t+'</text>'});
   s.innerHTML=g}
 
-function calc(){const P1=num(S.p1),P2=num(S.p2),r=num(S.rate),out=$('out');
+function calc(){const P1=num(S.p1),P2=num(S.p2),r=num(S.rate),out=$('out');$('tb').hidden=true;$('edn').textContent='';
   const warn=[];if(P2>num(S.pmax))warn.push('Новата снага е над максимумот ('+S.pmax+' MW).');if(P2<num(S.pmin))warn.push('Новата снага е под техничкиот минимум ('+S.pmin+' MW).');
   if(!(P1>=0)||!(P2>=0)||!(r>0)){out.innerHTML='<div class="sub" style="margin:0">Внеси моментална и нова снага и брзина на рампата.</div>';draw([],[]);return}
   const dr=Math.abs(P2-P1)/(r*60),dir=P2<P1?'надолу':'нагоре';
@@ -129,10 +151,12 @@ function calc(){const P1=num(S.p1),P2=num(S.p2),r=num(S.rate),out=$('out');
       (late?'<div class="alert no">Доцна е: требало да почнеш '+mins(tn-ts)+' порано. Ако почнеш сега, ќе стигнеш во '+hm(tn+dr)+'.</div>':'<div class="sub">за '+mins(ts-tn)+' од сега</div>')+
       '<div style="margin-top:12px"><div class="row"><span>Рампа</span><b>'+f1(P1)+' → '+f1(P2)+' MW</b></div><div class="row"><span>Трае</span><b>'+mins(dr)+'</b></div><div class="row"><span>Енергија во текот на рампата</span><b>'+f2((P1+P2)/2*dr)+' MWh</b></div></div>'+warn.map(w=>'<div class="alert warn">'+w+'</div>').join('');
     const a=Math.min(tn,ts);draw([[a,P1],[ts,P1],[T,P2],[T+Math.max(dr*0.3,0.05),P2]],[[ts,hm(ts).slice(0,5)],[T,hm(T).slice(0,5)]]);return}
-  let ps=toH(S.ps),pe=toH(S.pe),Et=num(S.et),Ed=num(S.ed);
-  if([ps,pe,tn].some(isNaN)||isNaN(Et)||isNaN(Ed)){out.innerHTML='<div class="sub" style="margin:0">Внеси го периодот, целната енергија и колку е произведено досега.</div>';draw([],[]);return}
+  let ps=toH(S.ps),pe=toH(S.pe),Et=num(S.et);
+  if([ps,pe,tn].some(isNaN)||isNaN(Et)){out.innerHTML='<div class="sub" style="margin:0">Внеси го периодот и целната енергија.</div>';draw([],[]);return}
   if(pe<=ps)pe+=24;if(tn<ps)tn+=24;
   if(tn>pe){out.innerHTML='<div class="alert no">Моменталното време е по крајот на периодот.</div>';draw([],[]);return}
+  const M=made(P1,ps,tn),Ed=M.e;$('edn').textContent=M.n;if(document.activeElement!==$('ed'))$('ed').value=String(Math.round(Ed*100)/100);
+  if(pe-tn>1/60)table(P1,r,tn,pe,Ed,Et);
   const Tr=pe-tn,need=Et-Ed,stay=P1*Tr,avg=Tr>0?need/Tr:0;
   const lo=energy(P1,P2,r,tn,tn,pe),hiE=energy(P1,P2,r,tn,pe,pe),mn=Math.min(lo,hiE),mx=Math.max(lo,hiE);
   let html='',ts=null;
@@ -143,7 +167,7 @@ function calc(){const P1=num(S.p1),P2=num(S.p2),r=num(S.rate),out=$('out');
   else{let a=tn,b=pe;const inc=hiE>lo;for(let i=0;i<60;i++){const m=(a+b)/2,e=energy(P1,P2,r,tn,m,pe);if((e<need)===inc)a=m;else b=m}ts=(a+b)/2;
     const end=Math.min(ts+dr,pe);
     html='<div class="sub" style="margin:0 0 6px">Почни рампа '+dir+' во</div><div class="when">'+hm(ts)+'</div><div class="sub">за '+mins(ts-tn)+' од сега · '+f1(P1)+' → '+f1(P2)+' MW за '+mins(dr)+'</div>'+
-      '<div style="margin-top:12px"><div class="row"><span>Цел за часот</span><b>'+f2(Et)+' MWh</b></div><div class="row"><span>Направено досега</span><b>'+f2(Ed)+' MWh</b></div><div class="row"><span>Уште треба</span><b>'+f2(need)+' MWh за '+mins(Tr)+'</b></div><div class="row"><span>Потребна просечна снага</span><b>'+f1(avg)+' MW</b></div><div class="row"><span>Ако не менуваш ништо</span><b>'+f2(Ed+stay)+' MWh ('+(Ed+stay-Et>=0?'+':'')+f2(Ed+stay-Et)+')</b></div><div class="row"><span>Ако тргнеш веднаш, доволна е нова снага</span><b>'+p2now(P1,r,tn,pe,need)+'</b></div><div class="row"><span>Стигнуваш на '+f1(P2)+' MW во</span><b>'+(ts+dr<=pe?hm(ts+dr):'по крајот на периодот')+'</b></div></div>'}
+      '<div style="margin-top:12px"><div class="row"><span>Цел за часот</span><b>'+f2(Et)+' MWh</b></div><div class="row"><span>Направено досега'+(M.auto&&Ed?' (пресметано)':'')+'</span><b>'+f2(Ed)+' MWh</b></div><div class="row"><span>Уште треба</span><b>'+f2(need)+' MWh за '+mins(Tr)+'</b></div><div class="row"><span>Потребна просечна снага</span><b>'+f1(avg)+' MW</b></div><div class="row"><span>Ако не менуваш ништо</span><b>'+f2(Ed+stay)+' MWh ('+(Ed+stay-Et>=0?'+':'')+f2(Ed+stay-Et)+')</b></div><div class="row"><span>Ако тргнеш веднаш, доволна е нова снага</span><b>'+p2now(P1,r,tn,pe,need)+'</b></div><div class="row"><span>Стигнуваш на '+f1(P2)+' MW во</span><b>'+(ts+dr<=pe?hm(ts+dr):'по крајот на периодот')+'</b></div></div>'}
   out.innerHTML=html+warn.map(w=>'<div class="alert warn">'+w+'</div>').join('');
   if(ts!==null){const end=Math.min(ts+dr,pe),pend=P1+Math.sign(P2-P1)*r*60*(end-ts);draw([[tn,P1],[ts,P1],[end,pend],[pe,pend===P2?P2:pend]],[[tn,'сега'],[ts,hm(ts).slice(0,5)],[pe,hm(pe).slice(0,5)]],avg)}
   else draw([[tn,P1],[pe,P1]],[[tn,'сега'],[pe,hm(pe).slice(0,5)]],avg)}
@@ -151,12 +175,13 @@ function calc(){const P1=num(S.p1),P2=num(S.p2),r=num(S.rate),out=$('out');
 /* врзување */
 const F=['pmax','pmin','rate','ps','pe','et','ed','pt','p1','p2','tn'];
 const fill=()=>F.forEach(k=>{if(document.activeElement!==$(k))$(k).value=S[k]});
-F.forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;save();calc()}));
+F.forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;if(k==='ed'){const v=num(S.ed);let t=toH(S.tn);if(t<toH(S.ps))t+=24;S.anc=isNaN(v)||isNaN(t)?null:{t,e:v,ps:S.ps,pe:S.pe,at:Date.now()}}save();calc()}));
 $('rq').onclick=e=>{const b=e.target.closest('[data-r]');if(b){S.rate=b.dataset.r;fill();save();calc()}};
 $('hrq').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const H=(new Date().getHours()+ +b.dataset.h)%24;S.ps=pad(H)+':00';S.pe=pad((H+1)%24)+':00';fill();save();calc()};
 $('now').onclick=()=>{const d=new Date();S.tn=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());fill();save();calc()};
 const setMode=m=>{S.mode=m;$('mode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('me').hidden=m!=='e';$('mp').hidden=m!=='p';save();calc()};
 $('mode').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)};
+$('ed').addEventListener('blur',()=>setTimeout(calc));
 new ResizeObserver(calc).observe($('fig'));
 
 /* конвертор */
