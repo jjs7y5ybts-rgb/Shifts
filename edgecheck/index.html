@@ -2,7 +2,7 @@
 <html lang="mk" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="appv" content="2026-12-30 23:40">
+<meta name="appv" content="2026-12-30 23:55">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EdgeCheck: trading replay coach</title>
 <meta name="description" content="Practice trading on real past days, candle by candle. EdgeCheck asks, grades your trades and compares every rule with random entry.">
@@ -965,11 +965,11 @@ function draw(){if(!X)return;const tf=TFx(),dpr=devicePixelRatio||1,W=cv.clientW
   if(tf<60&&!X.cl&&!X.dr)for(let j=first;j<=last;j++){const a=S.mod[B.f[j]],b=S.mod[B.i[j]];if(b<510||a>840)continue;for(const e of newsBy(S.alld[S.dix[B.f[j]]].k)){if(e.i<2||e.m<a||e.m>b)continue;const c=e.i===3?GD():mut;g.strokeStyle=c;g.setLineDash([1,3]);g.beginPath();g.moveTo(x(j),0);g.lineTo(x(j),H-Bt);g.stroke();g.setLineDash([]);g.fillStyle=c;g.font='bold 10.5px Onest,system-ui';g.fillText(e.s.join(' + '),x(j)+4,H-Bt-22);g.font='11px Onest,system-ui'}}
   // време долу
   g.fillStyle=mut;const lbE=Math.max(1,Math.ceil(60/cw));for(let j=first;j<=last;j+=lbE){g.fillText(tLab(B.t[j],tf),x(j)-14,H-8)}
-  // FVG
+  // FVG: останува додека се почитува (допир е во ред); се брише кога фитил или тело ќе помине преку целата зона
   const fresh=!!ST.set.ov.fr;HITS.length=0;if(!X.hid)X.hid=new Set();
   if(ovOn('fvg')){const F=[];for(let j=2;j<=last;j++){const fm=open&&j===n-1;if(!fm&&B.l[j]>B.h[j-2])F.push({s:1,b:B.h[j-2],t:B.l[j],j});if(!fm&&B.h[j]<B.l[j-2])F.push({s:-1,b:B.h[j],t:B.l[j-2],j});
-      for(let q=F.length-1;q>=0;q--){const f=F[q];if(f.j<j&&((f.s>0&&(fresh?B.l[j]<=f.t:B.c[j]<f.b))||(f.s<0&&(fresh?B.h[j]>=f.b:B.c[j]>f.t))))F.splice(q,1)}}
-    F.filter(f=>f.j>=first-40&&!X.hid.has('F'+B.t[f.j]+f.s)).slice(-8).forEach(f=>{g.fillStyle=(f.s>0?CT.fu:CT.fd)+'2b';const x0=Math.max(0,x(f.j-1)-cw/2);g.fillRect(x0,y(f.t),W-R-x0,y(f.b)-y(f.t));HITS.push({k:'F'+B.t[f.j]+f.s,x0,x1:W-R,y0:y(f.t),y1:y(f.b)})})}
+      for(let q=F.length-1;q>=0;q--){const f=F[q];if(f.j<j&&(f.s>0?B.l[j]<f.b:B.h[j]>f.t))F.splice(q,1)}}
+    F.filter(f=>f.j>=first-40&&f.t>=lo&&f.b<=hi&&!X.hid.has('F'+B.t[f.j]+f.s)).slice(-20).forEach(f=>{g.fillStyle=(f.s>0?CT.fu:CT.fd)+'2b';const x0=Math.max(0,x(f.j-1)-cw/2);g.fillRect(x0,y(f.t),W-R-x0,y(f.b)-y(f.t));HITS.push({k:'F'+B.t[f.j]+f.s,x0,x1:W-R,y0:y(f.t),y1:y(f.b)})})}
   // нивоа
   if(ovOn('lv')&&X.L){for(const k of [...KL,'MO','NYO']){const lv=X.L[k];if(!lv)continue;if(lv.after&&S.mod[X.cur]<lv.after)continue;if((k==='NYO')&&S.mod[X.cur]<570)continue;if(lv.v>hi||lv.v<lo)continue;if(X.hid.has('L'+k))continue;const tk=lv.s!==0&&lvTaken(k,lv);if(tk&&fresh)continue;g.globalAlpha=tk?.35:1;
       const col=lv.s>0?GD():lv.s<0?GU():'#b08900';HITS.push({k:'L'+k,x0:0,x1:W-R,y0:y(lv.v)-9,y1:y(lv.v)+9});g.strokeStyle=col;g.lineWidth=1;g.setLineDash([6,4]);g.beginPath();g.moveTo(0,y(lv.v));g.lineTo(W-R,y(lv.v));g.stroke();g.setLineDash([]);
